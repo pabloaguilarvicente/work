@@ -1,0 +1,54 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [loading]="loading"
+    [selectable]="false"
+    [dataSource]="dataSource"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'name') {
+        <p>{{ row.name + '.label' | translate }}</p>
+    }
+
+    <!-- licences with distribution -->
+    @if (column === 'licences.distribution') {
+        <div
+            class="mt-1 w-24 rounded-full px-2 text-center text-sm font-bold"
+            [ngClass]="{
+                'bg-error-50 text-error-600 dark:bg-error-950 dark:text-error-500': row.licences.distribution === 0,
+                'bg-success-50 text-success-600 dark:bg-success-950 dark:text-success-500':
+                    row.licences.distribution > 0,
+            }"
+        >
+            {{ row.licences.distribution }}
+        </div>
+    }
+
+    <!-- add -->
+    @if (column === 'add' && formControls(row.id)) {
+        <mat-form-field class="fuse-mat-dense" [subscriptSizing]="'dynamic'">
+            <input
+                matInput
+                class="hide-arrows-input text-center"
+                type="number"
+                [formControl]="formControls(row.id)"
+                (input)="validateInputs()"
+            />
+            <mat-error>
+                @if (formControls(row.id).hasError('required')) {
+                    <span>{{ 'required_field' | translate }}</span>
+                }
+                @if (formControls(row.id).hasError('min')) {
+                    <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                }
+                @if (formControls(row.id).hasError('max')) {
+                    <span>{{ 'max_value.value' | translate: { value: row.licences.distribution } }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    }
+</ng-template>

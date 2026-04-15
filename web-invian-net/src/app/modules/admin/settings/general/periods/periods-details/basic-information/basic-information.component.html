@@ -1,0 +1,85 @@
+<form [formGroup]="formGroup" class="grid grid-cols-1 gap-2">
+    <mat-form-field class="flex-1" [floatLabel]="'always'">
+        <mat-label> {{ 'name.label' | translate }}</mat-label>
+        <input matInput [formControlName]="'name'" [placeholder]="'name.input' | translate" />
+        <mat-error>
+            @if (formGroup.controls['name'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- types_periods Selector -->
+    <invian-form-select-field
+        class="min-w-50 flex-1"
+        [label]="'period_types.label' | translate"
+        [selectControl]="formGroup.controls['types_periods_id']"
+        [placeholder]="'period_type.select'"
+        [cleanable]="true"
+        [multiple]="false"
+        [searchable]="true"
+        [fieldConfig]="periodTypesConfig.fieldConfig"
+        [serviceParams]="periodTypesConfig.serviceParams"
+        (selectionChange)="onTypePeriodChange($event)"
+    ></invian-form-select-field>
+
+    <!-- Dates -->
+    <mat-form-field class="relative min-w-50 flex-1" [floatLabel]="'always'">
+        @if (timeInDays.length > 0) {
+            <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                ({{ timeInDays }})
+            </p>
+        }
+
+        <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+        <mat-date-range-input [rangePicker]="rangePicker">
+            <input matStartDate formControlName="start_date" [placeholder]="'start_date.label' | translate" />
+            <input matEndDate formControlName="finish_date" [placeholder]="'end_date.label' | translate" />
+        </mat-date-range-input>
+
+        <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+        <mat-date-range-picker #rangePicker>
+            <mat-date-range-picker-actions>
+                <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                <button mat-raised-button [color]="'primary'" matDateRangePickerApply>
+                    {{ 'accept.label' | translate }}
+                </button>
+            </mat-date-range-picker-actions>
+        </mat-date-range-picker>
+        <mat-error>
+            @if (formGroup.controls['start_date'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+</form>
+
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- cancel -->
+    <button
+        mat-stroked-button
+        [color]="'primary'"
+        [disabled]="mode === 'update' && (formGroup.invalid || !formGroup.dirty || formGroup.disabled)"
+        class="flex min-w-24 items-center"
+        (click)="onCancel()"
+    >
+        <p>{{ 'cancel.label' | translate }}</p>
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        [color]="'primary'"
+        class="flex min-w-24 items-center"
+        [disabled]="formGroup.invalid || !formGroup.dirty || formGroup.disabled"
+        (click)="onSaveOrNext()"
+    >
+        @if (!formGroup.disabled && mode === 'create') {
+            <p>{{ 'next.label' | translate }}</p>
+        } @else if (!formGroup.disabled && mode === 'update') {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

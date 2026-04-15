@@ -1,0 +1,78 @@
+@if (faceLocked) {
+    <!-- loaded -->
+    @if (editable) {
+        <div class="relative flex h-10 w-12 items-center justify-center">
+            @if (modified) {
+                <span class="absolute right-0 top-0 h-2 w-2 animate-ping rounded-full bg-primary-500"></span>
+            }
+
+            @if (modifiedState) {
+                <mat-icon
+                    class="cursor-pointer text-warning-500 icon-size-6 dark:text-warning-400"
+                    [matTooltip]="('lock.reserved' | translate) + '. ' + ('lock.click_to_unlock' | translate)"
+                    (click)="toggleLock(false)"
+                    svgIcon="mat_outline:lock_open"
+                ></mat-icon>
+            } @else {
+                <mat-icon
+                    class="cursor-pointer text-success-500 icon-size-6 dark:text-success-400"
+                    [matTooltip]="'lock.click_to_lock' | translate"
+                    (click)="toggleLock(true)"
+                    svgIcon="heroicons_outline:lock-open"
+                ></mat-icon>
+            }
+
+            @if (faceLocked && faceLocked.length > 0 && showDetailsButton) {
+                <button
+                    [matTooltip]="'click_to_see_details.label' | translate"
+                    mat-icon-button
+                    (click)="openDialogToShowLock()"
+                >
+                    <mat-icon svgIcon="heroicons_outline:queue-list"> </mat-icon>
+                </button>
+            }
+        </div>
+    } @else {
+        <div class="flex h-10 w-10 items-center justify-center icon-size-6">
+            @if (faceLocked!.length > 0) {
+                <button
+                    mat-icon-button
+                    [matTooltip]="
+                        typeLock === 'approval'
+                            ? ('lock.locked' | translate) + '. ' + ('click_to_see_details.label' | translate)
+                            : ''
+                    "
+                    (click)="openDialogToShowLock()"
+                >
+                    @if (typeLock === 'approval') {
+                        <mat-icon
+                            class="text-error-500 dark:text-error-400"
+                            svgIcon="heroicons_outline:lock-closed"
+                        ></mat-icon>
+                    }
+
+                    @if (typeLock! === 'reservation') {
+                        <mat-icon
+                            class="text-success-500 dark:text-success-400"
+                            [matTooltip]="'lock.unlocked' | translate"
+                            svgIcon="heroicons_outline:lock-open"
+                            [matBadge]="faceLocked.length"
+                            [matBadgeOverlap]="false"
+                            aria-hidden="false"
+                        ></mat-icon>
+                    }
+                </button>
+            }
+
+            @if (faceLocked!.length === 0) {
+                <mat-icon
+                    class="text-success-500 dark:text-success-400"
+                    [matTooltip]="'lock.unlocked' | translate"
+                    svgIcon="heroicons_outline:lock-open"
+                ></mat-icon>
+            }
+        </div>
+    }
+} @else {
+    <mat-spinner [color]="'primary'" mode="indeterminate" diameter="24"></mat-spinner>
+}

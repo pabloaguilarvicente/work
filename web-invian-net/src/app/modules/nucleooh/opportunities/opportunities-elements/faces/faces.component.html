@@ -1,0 +1,135 @@
+<div class="mb-4 flex w-full flex-col flex-wrap items-start justify-between gap-2 md:flex-row">
+    <mat-button-toggle-group
+        aria-label="Button toggle to select assigned faces or unassigned faces"
+        [hideSingleSelectionIndicator]="true"
+    >
+        <mat-button-toggle
+            [disabled]="!opportunitySettings.editable.faces"
+            [checked]="viewFaceType === 'assigned'"
+            value="assigned"
+            (click)="onViewFaceTypeChanged('assigned')"
+            [ngClass]="{
+                'dark:bg-slate-700': viewFaceType === 'assigned',
+            }"
+        >
+            {{ 'faces.assigned' | translate }}
+
+            @if (resultsLength.assigned > 0) {
+                <span
+                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                >
+                    {{ resultsLength.assigned }}
+                </span>
+            }
+        </mat-button-toggle>
+
+        @if (opportunitySettings.editable.faces) {
+            <mat-button-toggle
+                [checked]="viewFaceType === 'unassigned'"
+                value="unassigned"
+                (click)="onViewFaceTypeChanged('unassigned')"
+                [ngClass]="{
+                    'dark:bg-slate-700': viewFaceType === 'unassigned',
+                }"
+            >
+                {{ 'faces.unassigned' | translate }}
+
+                @if (resultsLength.unassigned > 0) {
+                    <span
+                        class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                    >
+                        {{ resultsLength.unassigned }}
+                    </span>
+                }
+            </mat-button-toggle>
+        }
+    </mat-button-toggle-group>
+
+    <div
+        class="flex w-full justify-between sm:visible sm:gap-1 md:w-auto"
+        [matTooltip]="viewMode !== 'grouped' ? '' : ('different_than_faces_grouping' | translate)"
+    >
+        @if (viewMode === 'grid' || viewMode === 'list') {
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="viewFaceType === 'unassigned' ? search['unassigned'] : search['assigned']"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+        }
+
+        <div class="flex flex-row">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+
+            <button
+                mat-icon-button
+                [disabled]="viewMode === 'grouped'"
+                [matTooltip]="'grid.label' | translate"
+                (click)="viewMode = 'grid'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+
+            <button
+                mat-icon-button
+                [disabled]="viewMode === 'grouped'"
+                [matTooltip]="'list.label' | translate"
+                (click)="viewMode = 'list'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+
+            <button
+                mat-icon-button
+                [disabled]="viewMode === 'grouped'"
+                [matTooltip]="'map.label' | translate"
+                (click)="viewMode = 'map'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'map' }"
+                    [svgIcon]="'heroicons_outline:map'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+<nucleooh-opportunities-faces-assigned
+    [hidden]="viewFaceType === 'unassigned'"
+    [viewMode]="viewMode"
+    [opportunity]="opportunity"
+    [search]="search.assigned"
+    [opportunitySettings]="opportunitySettings"
+></nucleooh-opportunities-faces-assigned>
+
+@if (opportunitySettings.editable.faces && unassignedFacesHasBeenLoaded && (viewMode !== 'grouped' || !groupedType)) {
+    <nucleooh-opportunities-faces-unassigned
+        [hidden]="viewFaceType === 'assigned'"
+        [viewMode]="viewMode"
+        [opportunity]="opportunity"
+        [search]="search.unassigned"
+        [opportunitySettings]="opportunitySettings"
+        (loadData)="resultsLength.unassigned = $event"
+        (isGrouped)="onGroup($event)"
+        (selectedClient)="selectedClient = $event"
+    ></nucleooh-opportunities-faces-unassigned>
+}
+
+@if (opportunitySettings.editable.faces && unassignedFacesHasBeenLoaded && viewMode === 'grouped' && groupedType) {
+    <nucleooh-opportunities-faces-grouped
+        [hidden]="viewFaceType === 'assigned'"
+        [groupBy]="groupedType.face_grouping_type"
+        [availabilityType]="groupedType.availability_type"
+        [clientId]="selectedClient"
+        (loadData)="resultsLength.unassigned = $event"
+        (ungroup)="viewMode = 'list'; groupedType = null"
+    ></nucleooh-opportunities-faces-grouped>
+}

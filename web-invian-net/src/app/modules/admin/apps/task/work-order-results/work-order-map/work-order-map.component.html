@@ -1,0 +1,402 @@
+<div
+    #fullScreen
+    [ngClass]="{ 'h-screen': isFullscreen }"
+    (fullscreenchange)="handleExitFullScreen()"
+    [style.height.px]="containerHeight"
+    class="w-full"
+>
+    <mat-drawer-container class="h-full w-full" [hasBackdrop]="false">
+        <mat-drawer
+            class="h-full overflow-visible"
+            [autoFocus]="false"
+            [mode]="'side'"
+            [opened]="true"
+            (closedStart)="close()"
+            #drawer
+        >
+            <div class="h-full w-[345px] overflow-hidden">
+                <!-- list -->
+                <div [hidden]="selectedMarker" #ListOfMarkers>
+                    <div class="flex flex-wrap items-start justify-between gap-x-1 gap-y-3 p-4">
+                        <!-- date -->
+                        <div class="flex max-w-80 flex-1 flex-row items-center justify-between gap-2">
+                            <invian-filter-date
+                                [fastDateDefault]="'time_system.last_month'"
+                                [maxDate]="undefined"
+                                (rangeDatesChange)="onRangeDatesChange($event.range!)"
+                            ></invian-filter-date>
+
+                            <!-- fullscreen -->
+                            <button
+                                mat-icon-button
+                                [color]="isFullscreen ? 'primary' : ''"
+                                [matTooltip]="'fullscreen' | translate"
+                                (click)="toggleFullScreen()"
+                            >
+                                @if (!isFullscreen) {
+                                    <mat-icon [svgIcon]="'mat_outline:fullscreen'"></mat-icon>
+                                } @else {
+                                    <mat-icon [svgIcon]="'mat_outline:fullscreen_exit'"></mat-icon>
+                                }
+                            </button>
+                        </div>
+
+                        <div class="flex max-w-80 flex-1 flex-row items-center justify-between gap-2">
+                            <!-- search -->
+                            <invian-search-option-menu
+                                [searchControl]="filterGroupControl.controls['search']"
+                                [type]="'field'"
+                                (search)="getSearch()"
+                            ></invian-search-option-menu>
+
+                            <!-- filters -->
+                            <invian-filter-option-menus
+                                [formGroup]="filterGroupControl"
+                                [columns]="filterColumns"
+                                [lazy]="true"
+                                (selectionChange)="getSelection()"
+                            ></invian-filter-option-menus>
+                        </div>
+                    </div>
+
+                    <!-- columns headers -->
+                    <div class="flex h-[35px] flex-row items-center bg-gray-50 dark:bg-black dark:bg-opacity-5">
+                        <div class="w-[45px] px-4">
+                            <p class="text-start text-sm">N°</p>
+                        </div>
+                        <div class="w-[135px] px-4">
+                            <div class="text-start text-sm">
+                                <p class="text-start text-sm">
+                                    {{ 'code.label' | translate }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="w-[135px] px-4">
+                            <p class="text-start text-sm">
+                                {{ 'unit.label' | translate }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- columns items -->
+                    <div
+                        cdkScrollable
+                        class="overflow-auto bg-gray-50 dark:bg-black dark:bg-opacity-5"
+                        [style.height.px]="containerHeight - 235"
+                    >
+                        <mat-table matSort [dataSource]="workOrders" class="h-full w-full">
+                            <!-- position -->
+                            <ng-container matColumnDef="position">
+                                <mat-cell *matCellDef="let element" class="max-w-[45px]">
+                                    {{ element.position }}
+                                </mat-cell>
+                            </ng-container>
+
+                            <!-- order -->
+                            <ng-container matColumnDef="order">
+                                <mat-cell *matCellDef="let element" class="max-w-[135px]">
+                                    <div class="text-start text-sm">
+                                        <p class="truncate text-start text-sm">{{ element.code }}</p>
+                                    </div>
+                                </mat-cell>
+                            </ng-container>
+
+                            <!-- unit -->
+                            <ng-container matColumnDef="unit">
+                                <mat-cell *matCellDef="let element" class="max-w-[135px]">
+                                    {{ element.unit?.name }}
+                                </mat-cell>
+                            </ng-container>
+
+                            <ng-container matColumnDef="noData">
+                                <mat-cell *matFooterCellDef [attr.colspan]="displayedColumnsByUnits.length">
+                                    <div class="flex w-full flex-row items-center justify-center">
+                                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                        <p class="ml-1 text-sm font-bold text-slate-400">
+                                            {{ 'no_data_available' | translate }}
+                                        </p>
+                                    </div>
+                                </mat-cell>
+                            </ng-container>
+
+                            <!-- loading -->
+                            <ng-container matColumnDef="loading">
+                                <mat-cell *matFooterCellDef [attr.colspan]="displayedColumnsByUnits.length">
+                                    <div class="timeline-wrapper w-full">
+                                        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                                            <div class="timeline-item border-b border-slate-200 px-2">
+                                                <div class="animated-background"></div>
+                                            </div>
+                                        }
+                                    </div>
+                                </mat-cell>
+                            </ng-container>
+
+                            <mat-row
+                                *matFooterRowDef="['noData']"
+                                [hidden]="workOrders.length !== 0 || loading"
+                            ></mat-row>
+
+                            <mat-row
+                                *matFooterRowDef="['loading']"
+                                [hidden]="workOrders.length !== 0 || !loading"
+                            ></mat-row>
+
+                            <mat-row
+                                class="row-detail cursor-pointer"
+                                (click)="onSelectFromList(row)"
+                                *matRowDef="let row; columns: displayedColumnsByUnits"
+                            ></mat-row>
+                        </mat-table>
+                    </div>
+
+                    <!-- paginator -->
+                    <div class="paginator-container">
+                        <mat-paginator
+                            class="bg-card w-full border-t border-t-slate-200 dark:border-t-slate-900"
+                            showFirstLastButtons
+                            [ngClass]="{ hidden: workOrders.length === 0, 'animate-pulse': loading }"
+                            [disabled]="loading"
+                            [length]="resultsLength"
+                            [pageSize]="100"
+                            [hidePageSize]="true"
+                            (page)="setPageSize($event)"
+                        >
+                        </mat-paginator>
+                    </div>
+                </div>
+
+                <!-- selected marker -->
+                <div class="h-full w-full" [hidden]="!selectedMarker">
+                    <!-- back -->
+                    <div class="p-1 pb-1">
+                        <a mat-button [color]="'primary'" aria-hidden="true" (click)="selectedMarker = null">
+                            <mat-icon [svgIcon]="'heroicons_outline:arrow-long-left'"></mat-icon>
+                            <span class="ml-2">
+                                {{ 'back-list-of' | translate: { value: ('work_order.short' | translate) } }}
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- content -->
+                    <div class="overflow-auto p-3" style="height: calc(100% - 48px)">
+                        <!-- order -->
+                        <div class="mb-2 flex items-center justify-between">
+                            <div class="text-2xl font-bold">
+                                <span class="text-hint"> N°&nbsp;{{ selectedMarker?.position }} </span>
+                                &nbsp;{{ selectedMarker?.order.code }}
+                            </div>
+                            <button
+                                [matTooltip]="'work_order.go_to' | translate"
+                                mat-icon-button
+                                type="submit"
+                                [color]="'primary'"
+                                (click)="onSelectMarker()"
+                            >
+                                <mat-icon
+                                    class="icon-size-6"
+                                    svgIcon="heroicons_outline:arrow-top-right-on-square"
+                                ></mat-icon>
+                            </button>
+                        </div>
+
+                        <!-- description -->
+                        <div>{{ selectedMarker?.description }}</div>
+
+                        <!-- Divider -->
+                        <div class="mb-2 mt-2 border-t"></div>
+
+                        <!-- unit -->
+                        <div class="space-y-1">
+                            <strong>{{ selectedMarker?.unit?.name }}</strong>
+                            <div>
+                                {{ selectedMarker?.unit?.type?.name }} -
+                                {{ selectedMarker?.unit?.type_element! + '.label' | translate }}
+                            </div>
+                            <div>{{ selectedMarker?.city?.name }}</div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="mb-2 mt-2 border-t"></div>
+
+                        <!-- status -->
+                        <div class="space-y-1">
+                            <strong>{{ 'state.label' | translate }}</strong>
+                            <div>{{ selectedMarker?.status! + '.label' | translate }}</div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="mb-2 mt-2 border-t"></div>
+
+                        <!-- priority -->
+                        <div class="space-y-1">
+                            <strong>{{ 'priority.label' | translate }}</strong>
+                            <div>{{ selectedMarker?.priority! + '.label' | translate }}</div>
+                        </div>
+
+                        @if (selectedMarker?.generated) {
+                            <!-- Divider -->
+                            <div class="mb-2 mt-2 border-t"></div>
+
+                            <!-- generated -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-1">
+                                    <strong>{{ 'created_by.label' | translate }}</strong
+                                    >:
+                                    <div>
+                                        {{ selectedMarker?.generated?.name }}
+                                        {{ selectedMarker?.generated?.lastname }}
+                                    </div>
+                                    <div>{{ selectedMarker?.generated?.at! | dates: 'DATETIME_06' }}</div>
+                                </div>
+
+                                <div>
+                                    <invian-media-file
+                                        class="block h-12 w-full"
+                                        [path]="selectedMarker?.generated?.avatar_url!"
+                                        [type]="'image'"
+                                        [size]="'s'"
+                                        [maximizable]="true"
+                                        [mode]="'avatar'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            </div>
+                        }
+
+                        @if (selectedMarker?.started) {
+                            <!-- Divider -->
+                            <div class="mb-2 mt-2 border-t"></div>
+
+                            <!-- started -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-1">
+                                    <strong>{{ 'start.label' | translate }}</strong>
+                                    <div>
+                                        {{ selectedMarker?.started?.name }}
+                                        {{ selectedMarker?.started?.lastname }}
+                                    </div>
+                                    <div>{{ selectedMarker?.started?.at! | dates: 'DATETIME_06' }}</div>
+                                </div>
+
+                                <div>
+                                    <invian-media-file
+                                        class="block h-12 w-full"
+                                        [path]="selectedMarker?.started?.avatar_url!"
+                                        [type]="'image'"
+                                        [size]="'s'"
+                                        [maximizable]="true"
+                                        [mode]="'avatar'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            </div>
+                        }
+
+                        @if (selectedMarker?.finalized) {
+                            <!-- Divider -->
+                            <div class="mb-2 mt-2 border-t"></div>
+
+                            <!-- finalized -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-1">
+                                    <strong>{{ 'end.label' | translate }}</strong>
+                                    <div>
+                                        {{ selectedMarker?.finalized?.name }}
+                                        {{ selectedMarker?.finalized?.lastname }}
+                                    </div>
+                                    <div>{{ selectedMarker?.finalized?.at! | dates: 'DATETIME_06' }}</div>
+                                </div>
+
+                                <div>
+                                    <invian-media-file
+                                        class="block h-12 w-full"
+                                        [path]="selectedMarker?.finalized?.avatar_url!"
+                                        [type]="'image'"
+                                        [size]="'s'"
+                                        [maximizable]="true"
+                                        [mode]="'avatar'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            </div>
+                        }
+
+                        @if (selectedMarker?.image_url) {
+                            <!-- Divider -->
+                            <div class="mb-2 mt-2 border-t"></div>
+
+                            <!-- Image -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-1">
+                                    <strong>{{ 'image.label' | translate }}</strong>
+                                    <div>
+                                        <invian-media-file
+                                            class="block h-full overflow-hidden rounded-md bg-gray-200 dark:bg-card"
+                                            [path]="selectedMarker?.image_url!"
+                                            [maximizable]="true"
+                                            [type]="'image'"
+                                            [size]="'xl'"
+                                            [mode]="'cover'"
+                                        >
+                                        </invian-media-file>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (selectedMarker?.finalized?.at && selectedMarker?.started?.at) {
+                            <!-- Divider -->
+                            <div class="mb-2 mt-2 border-t"></div>
+
+                            <!-- duration -->
+                            <div class="flex items-center justify-between">
+                                <div class="space-y-1">
+                                    <strong>{{ 'duration.label' | translate }}</strong>
+                                    <div>
+                                        {{
+                                            [selectedMarker?.finalized?.at, selectedMarker?.started?.at]
+                                                | callback: getDateDifference
+                                        }}
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- close drawer -->
+                @if (drawer?.opened) {
+                    <button
+                        id="close-drawer"
+                        class="absolute -right-5 top-1/2 -translate-y-1/2 translate-x-1/2 transform rounded-none rounded-r-lg bg-slate-200 dark:bg-slate-700"
+                        mat-icon-button
+                        (click)="drawer.toggle()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                    </button>
+                }
+            </div>
+        </mat-drawer>
+
+        <mat-drawer-content>
+            <div class="h-full w-full">
+                <div #map class="h-full w-full"></div>
+            </div>
+
+            <!-- open drawer -->
+            @if (!drawer?.opened) {
+                <button
+                    class="absolute left-0 top-1/2 -translate-x-0 -translate-y-1/2 transform rounded-none rounded-r-lg bg-slate-200 dark:bg-slate-700"
+                    mat-icon-button
+                    (click)="drawer.toggle()"
+                >
+                    <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:arrow-right-circle'"></mat-icon>
+                </button>
+            }
+        </mat-drawer-content>
+    </mat-drawer-container>
+</div>
+
+<!-- InfoWindows -->
+<app-info-windows #infoWindows (selectMarker)="selectMarker($event.marker, $event.order)"></app-info-windows>

@@ -1,0 +1,158 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{
+        data.face
+            ? data.face.unit?.name + ' ' + data.face.type_face?.name
+            : ('add' | translate) + ' ' + ('face.label' | translate)
+    }}
+</h1>
+
+<mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+    <mat-tab class="p-0" [label]="'basic_information.label' | translate">
+        <form [formGroup]="formGroup" class="flex flex-col items-center justify-center pt-3">
+            <!-- Upload Image -->
+            <invian-upload
+                class="mb-3 h-64 w-64"
+                [accept]="allowedTypes"
+                [disabled]="loading.save"
+                [defaultImages]="data.face?.image_url ? [data.face?.image_url ?? ''] : []"
+                [showOverlay]="true"
+                (fileChange)="onFileChange($event)"
+                (deleteChange)="onFileDelete()"
+            ></invian-upload>
+
+            <!-- type_element -->
+            @if (isMixed) {
+                <mat-form-field class="w-full flex-1">
+                    <mat-label> {{ 'element_type.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'type_element'" [placeholder]="'element_type.select' | translate">
+                        @for (elementType of elementTypes; track elementType) {
+                            <mat-option [value]="elementType">
+                                {{ elementType + '.label' | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            }
+
+            <!-- types_faces_id -->
+            <invian-form-select-field
+                class="w-full flex-1"
+                [label]="'face_type.label' | translate"
+                [selectControl]="formGroup.controls['types_faces_id']"
+                [fieldConfig]="typeFaceSelectorConfig.fieldConfig"
+                [dataSource]="typeFaceSelectorConfig.dataSource"
+                [loading]="loading.type_face"
+                [subscriptSizing]="'dynamic'"
+            ></invian-form-select-field>
+
+            <!-- types_measures_id -->
+            <invian-form-select-field
+                class="w-full flex-1 mt-2"
+                [label]="'dimensions.label' | translate"
+                [selectControl]="formGroup.controls['types_measures_id']"
+                [fieldConfig]="dimensionsSelectorConfig.fieldConfig"
+                [serviceParams]="dimensionsSelectorConfig.serviceParams"
+                [searchable]="true"
+                [lazy]="true"
+            ></invian-form-select-field>
+
+
+            <!-- illuminated -->
+            <div class="flex w-full items-center justify-between">
+                <div class="flex-auto cursor-pointer">
+                    <div class="font-medium leading-6">
+                        {{ 'illuminated.label' | translate }}
+                    </div>
+                    <div class="text-secondary text-md">
+                        {{ 'Press the button to toggle the illumination' | translate }}
+                    </div>
+                </div>
+                <button mat-icon-button [disabled]="loading.save" (click)="toggleIllumination()">
+                    @if (formControls['illuminated'].value) {
+                        <mat-icon
+                            [matTooltip]="'illuminated.on' | translate"
+                            [svgIcon]="'heroicons_outline:light-bulb'"
+                            class="text-yellow-400"
+                        ></mat-icon>
+                    } @else {
+                        <mat-icon
+                            [matTooltip]="'illuminated.off' | translate"
+                            class="text-slate-400"
+                            [svgIcon]="'mat_outline:lightbulb'"
+                        ></mat-icon>
+                    }
+                </button>
+            </div>
+
+            <!-- description -->
+            <mat-form-field class="mt-3 w-full">
+                <mat-label> {{ 'description.label' | translate }}</mat-label>
+                <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+                <mat-hint class="font-semibold text-slate-400">
+                    {{ formControls['description'].value?.length || 0 }} / {{ 250 }}
+                </mat-hint>
+                <mat-error>
+                    @if (formControls['description'].errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            @if (formGroup.get('type_element')?.value === 'digital') {
+                <button mat-button type="button" [disabled]="loading.save" (click)="toggleAssignCamera()">
+                    {{ (!haveCamera ? 'camera.assign' : 'camera.unassign') | translate }}
+                </button>
+            }
+
+            @if (haveCamera) {
+                <!-- camera -->
+                <mat-form-field class="w-full flex-1">
+                    <mat-label> {{ 'camera.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'camera'">
+                        @for (camera of cameras; track camera.id) {
+                            <mat-option [value]="camera.id">
+                                {{ camera.camera.brand.name }} {{ camera.camera.model }}
+                                {{ ' (' + camera.ip + ')' }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    <mat-error>
+                        @if (formControls['camera'].errors; as errors) {
+                            {{ errors | validationError }}
+                        }
+                    </mat-error>
+                    @if (loading.camera) {
+                        <mat-spinner matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+                    }
+                </mat-form-field>
+            }
+        </form>
+
+        <!-- Action buttons -->
+        <mat-dialog-actions [align]="'end'">
+            <button mat-stroked-button type="button" [disabled]="loading.save" (click)="cancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                (click)="submit()"
+                [disabled]="formGroup.invalid || !formGroup.dirty || loading.save"
+            >
+                @if (!formGroup.disabled) {
+                    <p>{{ 'save.label' | translate }}</p>
+                } @else {
+                    <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                }
+            </button>
+        </mat-dialog-actions>
+    </mat-tab>
+
+    <mat-tab [label]="'tags.label' | translate" [disabled]="!data.face?.id">
+        @if (data.face?.id) {
+            <app-face-tags [faceId]="data.face!.id"></app-face-tags>
+        }
+    </mat-tab>
+</mat-tab-group>

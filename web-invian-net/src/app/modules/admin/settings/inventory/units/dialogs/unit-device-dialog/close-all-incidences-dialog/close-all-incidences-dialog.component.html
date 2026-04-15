@@ -1,0 +1,36 @@
+<h1 class="mb-3 text-xl font-medium leading-6">{{ 'incidences.close_all' | translate }}</h1>
+
+<form [formGroup]="formGroup" class="w-full pt-3">
+    <!-- diagnostic -->
+    <invian-form-select-field
+        class="ml-1 min-w-50 flex-1"
+        [selectControl]="formGroup.controls['diagnostics_id']"
+        [label]="'diagnostic.label'"
+        [placeholder]="'diagnostics.select'"
+        [searchable]="true"
+        [fieldConfig]="configurationDiagnostic.fieldConfig"
+        [serviceParams]="configurationDiagnostic.serviceParams"
+        [lazy]="true"
+    ></invian-form-select-field>
+</form>
+
+<!-- Action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <button mat-stroked-button type="button" mat-dialog-close [disabled]="loading">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formGroup.dirty || formGroup.invalid || loading"
+        (click)="save()"
+    >
+        @if (!loading) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

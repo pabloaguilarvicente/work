@@ -1,0 +1,100 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'segment.label' | translate }}
+</h1>
+
+<form [formGroup]="formGroup" class="pt-3">
+    <!-- 24 hours -->
+    <mat-slide-toggle
+        [formControlName]="'all_day'"
+        class="mr-24 pb-5"
+        [color]="'primary'"
+        (change)="allDaySelected($event.checked)"
+    >
+        {{ '24 ' + ('time_system.hours' | translate) }}
+    </mat-slide-toggle>
+
+    <!-- days -->
+    <mat-form-field floatLabel="always" class="w-full">
+        <mat-label>{{ 'time_system.days' | translate }}</mat-label>
+        <mat-select [placeholder]="'day.select' | translate" [formControlName]="'days'" [multiple]="multiple">
+            @for (day of daysList; track $index) {
+                <mat-option [value]="day.value">
+                    {{ 'time_system.weekdays.' + day.name | lowercase | translate }}
+                </mat-option>
+            }
+        </mat-select>
+        @if (formGroup.controls['days'].hasError('required')) {
+            <mat-error>{{ 'required_field' | translate }}</mat-error>
+        }
+    </mat-form-field>
+
+    @if (!formGroup.get('all_day')?.value) {
+        <div class="flex w-full flex-row flex-wrap justify-between gap-2">
+            <!-- start time -->
+            <mat-form-field class="min-w-15 flex-1">
+                <mat-label>{{ 'start_time.label' | translate }}</mat-label>
+                <input matInput [matTimepicker]="startTime" [formControlName]="'start_hour'" />
+                <mat-error>
+                    @if (formGroup.controls['start_hour'].hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (formGroup.controls['start_hour'].hasError('matTimepickerParse')) {
+                        <span>{{ 'format.invalid' | translate: { value: 'HH:mm' } }}</span>
+                    }
+                </mat-error>
+                <mat-timepicker-toggle matIconSuffix [for]="startTime" />
+                <mat-timepicker #startTime />
+            </mat-form-field>
+
+            <!-- end time -->
+            <mat-form-field class="min-w-15 flex-1">
+                <mat-label>{{ 'end_time.label' | translate }}</mat-label>
+                <input matInput [matTimepicker]="endTime" [formControlName]="'end_hour'" />
+                <mat-error>
+                    @if (formGroup.controls['end_hour'].hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (formGroup.controls['end_hour'].hasError('matTimepickerParse')) {
+                        <span>{{ 'format.invalid' | translate: { value: 'HH:mm' } }}</span>
+                    }
+                </mat-error>
+                <mat-timepicker-toggle matIconSuffix [for]="endTime" />
+                <mat-timepicker #endTime />
+            </mat-form-field>
+        </div>
+    }
+
+    @if (formGroup.hasError('invalidTimeRange') && formGroup.dirty) {
+        <mat-error>{{ 'range_dates.invalid_hour' | translate }}</mat-error>
+    }
+
+    @if (
+        !formGroup.hasError('invalidTimeRange') &&
+        !formGroup.controls['start_hour'].invalid &&
+        !formGroup.controls['end_hour'].invalid
+    ) {
+        <p class="text-secondary w-full text-sm">
+            {{ 'schedule.segment_duration' | translate: hourRange }}
+        </p>
+    }
+
+    <!-- Actions -->
+    <div mat-dialog-actions class="mt-4 flex items-center justify-end">
+        <!-- cancel -->
+        <button type="button" class="mr-1" mat-stroked-button (click)="onCancel()" [color]="'primary'">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            type="submit"
+            mat-flat-button
+            [color]="'primary'"
+            (click)="onSave()"
+            [disabled]="!formGroup.dirty || formGroup.invalid"
+            aria-label="SAVE"
+        >
+            {{ 'save.label' | translate }}
+        </button>
+    </div>
+</form>

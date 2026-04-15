@@ -1,0 +1,121 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'filters.details' | translate }}
+</h1>
+
+<div class="flex flex-col gap-2">
+    @if (filters.start || filters.end) {
+        <div>
+            <p class="text-hint">{{ 'range_dates.label' | translate }}</p>
+            @if (filters.start) {
+                <p>{{ 'from.label' | translate }} {{ filters.start | dates: 'DATETIME_06' }}</p>
+            }
+            @if (filters.end) {
+                <p>{{ 'to.label' | translate }} {{ filters.end | dates: 'DATETIME_06' }}</p>
+            }
+        </div>
+    }
+
+    @if (filters.ranges && (filters.ranges?.start || filters.ranges?.end)) {
+        <div>
+            <p class="text-hint">{{ 'range_dates.label' | translate }}</p>
+            <p>{{ 'from.label' | translate }} {{ filters.ranges?.start | dates: 'DATETIME_06' }}</p>
+            <p>{{ 'to.label' | translate }} {{ filters.ranges?.end | dates: 'DATETIME_06' }}</p>
+        </div>
+    }
+
+    @if (filters.filter_by) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'filter_by' | translate }}:&nbsp;</span>
+                {{ 'time_system.' + filters.filter_by | translate }}
+            </p>
+        </div>
+    }
+
+    @if (filters.type_licences) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'type_licences' | translate }}:&nbsp;</span>
+                {{ filters.type_licences + '.label' | translate }}
+            </p>
+        </div>
+    }
+
+    @if (filters.timestamp) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'timestamp.label' | translate }}:&nbsp;</span>
+                {{ filters.timestamp | dates: 'DATETIME_06' }}
+            </p>
+        </div>
+    }
+
+    @if (filters.date) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'date.label' | translate }}:&nbsp;</span>
+                {{ filters.date }}
+            </p>
+        </div>
+    }
+
+    @if (filters.campaign) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'campaign.label' | translate }}:&nbsp;</span>
+                {{ filters.campaign }}
+            </p>
+        </div>
+    }
+
+    @if (filters.tasks_id) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'task.label' | translate }}: &nbsp; </span>
+                {{ filters.tasks_id }}
+            </p>
+        </div>
+    }
+
+    @if (filters.status) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'status.label' | translate }}:&nbsp;</span>
+                {{ filters.status + '.label' | translate }}
+            </p>
+        </div>
+    }
+
+    @if (filters.segments) {
+        <div>
+            @if (isSegmentsArray()) {
+                <p>
+                    <span class="text-hint">{{ 'segment.segments' | translate }}: &nbsp;</span>
+                    @for (segment of filters.segments; track $index; let i = $index) {
+                        <span>
+                            {{ segment }}
+                            @if (i < filters.segments.length - 1) {
+                                ,
+                            }
+                            &nbsp;
+                        </span>
+                    }
+                </p>
+            } @else {
+                <p>
+                    <span class="text-hint">{{ 'segment.segments' | translate }}: &nbsp;</span>
+                    {{ filters.segments }}
+                </p>
+            }
+        </div>
+    }
+
+    @if (filters.segment) {
+        <div>
+            <p>
+                <span class="text-hint">{{ 'segment.label' | translate }}: &nbsp;</span>
+                {{ filters.segment }}
+            </p>
+        </div>
+    }
+</div>

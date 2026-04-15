@@ -1,0 +1,338 @@
+<div class="bg-card flex flex-col gap-4 rounded-2xl p-8 shadow">
+    <div class="mb-4 flex flex-row items-center justify-between border-b py-2">
+        <div class="flex flex-row items-center gap-8">
+            <p class="text-xl">
+                {{ 'divisions.label' | translate }}
+
+                @if (campaignDivisions.length > 0) {
+                    <span>({{ campaignDivisions.length }})</span>
+                }
+            </p>
+
+            <!-- automatic -->
+            <mat-slide-toggle
+                [formControl]="automaticDistributionControl"
+                [color]="'primary'"
+                (change)="resetCampaignDivisions()"
+            >
+                <div class="ml-4">
+                    <div class="font-medium leading-6">
+                        {{ 'distribution.automatic.label' | translate }}
+                    </div>
+                    <div class="text-secondary text-md/4">
+                        {{ 'distribution.automatic.description' | translate }}
+                    </div>
+                </div>
+            </mat-slide-toggle>
+        </div>
+
+        <!-- Action button -->
+        <button
+            mat-flat-button
+            class="min-w-32 px-7 disabled:pointer-events-auto"
+            type="button"
+            [color]="'primary'"
+            [disabled]="automaticDistributionControl.value ? campaignTotalDays <= campaignDivisions.length : false"
+            [matTooltip]="
+                automaticDistributionControl.value
+                    ? campaignTotalDays <= campaignDivisions.length
+                        ? ('division.max_reached' | translate)
+                        : ''
+                    : ''
+            "
+            (click)="addCampaignDivision()"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+        </button>
+    </div>
+
+    <div class="flex w-full flex-col overflow-y-auto">
+        <table mat-table multiTemplateDataRows [dataSource]="dataSource">
+            <!-- name column -->
+            <ng-container matColumnDef="name">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'name.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <!-- Name input -->
+                    <mat-form-field class="w-full min-w-60 py-4" [subscriptSizing]="'fixed'">
+                        <mat-label>{{ 'name.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControl]="formControls(row.id + '.name')"
+                            [placeholder]="'name.placeholder' | translate"
+                        />
+                        <mat-error>
+                            @if (formControls(row.id + '.name').hasError('required')) {
+                                {{ 'required_field' | translate }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </td>
+            </ng-container>
+
+            <!-- date_range column -->
+            <ng-container matColumnDef="date_range">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'range_dates.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    @let campaignDivisionDateContraints$ = campaignDivisionDateContraints.get(row.id);
+                    <!-- Date range -->
+                    <invian-input-date-range
+                        class="block min-w-60 max-w-60 py-4"
+                        [subscriptSizing]="'fixed'"
+                        [formControlStart]="formGroup.get(row.id + '.start_date')"
+                        [formControlFinish]="formGroup.get(row.id + '.finish_date')"
+                        [min]="campaignDivisionDateContraints$?.min ?? null"
+                        [max]="campaignDivisionDateContraints$?.max ?? null"
+                        (selectionChange)="onDateRangeChange(row.id, $event)"
+                    ></invian-input-date-range>
+                </td>
+            </ng-container>
+
+            <!-- amount column -->
+            <ng-container matColumnDef="amount">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'price.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <!-- Amount input -->
+                    <mat-form-field class="w-full max-w-50 py-4" [subscriptSizing]="'fixed'">
+                        <mat-label> {{ 'negotiated_price.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            type="number"
+                            class="hide-arrows-input"
+                            [formControl]="formControls(row.id + '.amount')"
+                        />
+                        <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+                    </mat-form-field>
+                </td>
+            </ng-container>
+
+            <!-- arts column -->
+            <ng-container matColumnDef="arts">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'arts.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    {{ campaignArtsSelectionMap.get(row.id)?.length || 0 }}
+
+                    <!-- Action button -->
+                    <button
+                        mat-stroked-button
+                        class="h-7 min-h-7 min-w-10 px-2"
+                        type="button"
+                        [color]="campaignDivisionToggles.get(row.id) === 'arts' ? 'primary' : ''"
+                        (click)="toggleExpandDetail('arts', row)"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            [svgIcon]="
+                                campaignDivisionToggles.get(row.id) === 'arts'
+                                    ? 'heroicons_solid:chevron-up'
+                                    : 'heroicons_solid:chevron-down'
+                            "
+                        ></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <!-- faces column -->
+            <ng-container matColumnDef="faces">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'faces.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    {{ campaignFacesSelectionMap.get(row.id)?.length || 0 }}
+
+                    <!-- Action button -->
+                    <button
+                        mat-stroked-button
+                        class="h-7 min-h-7 min-w-10 px-2"
+                        type="button"
+                        [color]="campaignDivisionToggles.get(row.id) === 'faces' ? 'primary' : ''"
+                        (click)="toggleExpandDetail('faces', row)"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            [svgIcon]="
+                                campaignDivisionToggles.get(row.id) === 'faces'
+                                    ? 'heroicons_solid:chevron-up'
+                                    : 'heroicons_solid:chevron-down'
+                            "
+                        ></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <!-- produc or services column -->
+            <ng-container matColumnDef="product_services">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'product_services.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <!-- Action button -->
+                    <button
+                        mat-stroked-button
+                        class="h-7 min-h-7 min-w-10 px-2"
+                        type="button"
+                        [color]="campaignDivisionToggles.get(row.id) === 'product_services' ? 'primary' : ''"
+                        (click)="toggleExpandDetail('product_services', row)"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            [svgIcon]="
+                                campaignDivisionToggles.get(row.id) === 'product_services'
+                                    ? 'heroicons_solid:chevron-up'
+                                    : 'heroicons_solid:chevron-down'
+                            "
+                        ></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <!-- reports column -->
+            <ng-container matColumnDef="reports">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    {{ 'documents.label' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    {{ campaignReportsMap.get(row.id)?.length || 0 }}
+
+                    <!-- Action button -->
+                    <button
+                        mat-stroked-button
+                        class="h-7 min-h-7 min-w-10 px-2"
+                        type="button"
+                        [color]="campaignDivisionToggles.get(row.id) === 'reports' ? 'primary' : ''"
+                        (click)="toggleExpandDetail('reports', row)"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            [svgIcon]="
+                                campaignDivisionToggles.get(row.id) === 'reports'
+                                    ? 'heroicons_solid:chevron-up'
+                                    : 'heroicons_solid:chevron-down'
+                            "
+                        ></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <!-- options column -->
+            <ng-container matColumnDef="options">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                ></th>
+                <td mat-cell *matCellDef="let row">
+                    <!-- Action button -->
+                    <button
+                        mat-icon-button
+                        type="button"
+                        class="disabled:pointer-events-auto"
+                        [disabled]="campaignDivisions.length === 1"
+                        [matTooltip]="
+                            (campaignDivisions.length === 1 ? 'division.min_reached' : 'delete.label') | translate
+                        "
+                        (click)="deleteCampaignDivision(row)"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <!-- expanded detail -->
+            <ng-container matColumnDef="expandedDetail">
+                <td mat-cell *matCellDef="let row" [attr.colspan]="displayedColumns.length">
+                    <div
+                        class="flex flex-col overflow-hidden"
+                        [@detailExpand]="campaignDivisionToggles.get(row.id) ? 'expanded' : 'collapsed'"
+                    >
+                        @switch (campaignDivisionToggles.get(row.id)) {
+                            @case ('arts') {
+                                <app-campaign-division-arts [campaign]="row" />
+                            }
+                            @case ('faces') {
+                                <app-campaign-division-faces [campaign]="row" />
+                            }
+                            @case ('product_services') {
+                                <app-campaign-division-product />
+                            }
+                            @case ('reports') {
+                                <app-campaign-division-reports [campaign]="row" />
+                            }
+                        }
+                    </div>
+                </td>
+            </ng-container>
+
+            <!-- NO DATA -->
+            <ng-container matColumnDef="noData">
+                <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                    <div class="flex w-full flex-row items-center justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                </th>
+            </ng-container>
+
+            <!-- LOADING -->
+            <ng-container matColumnDef="loading">
+                <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                    <div class="timeline-wrapper w-full">
+                        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track $index) {
+                            <div class="timeline-item border-b border-slate-200 px-2">
+                                <div class="animated-background"></div>
+                            </div>
+                        }
+                    </div>
+                </th>
+            </ng-container>
+
+            <!-- MAT-HEADER -->
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+            <!-- MAT-ROW -->
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <!-- EXPANDED-DETAIL -->
+            <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="h-0"></tr>
+
+            <!-- MAT-FOOTER -->
+            <tr mat-footer-row *matFooterRowDef="['noData']" [hidden]="dataSource.data.length > 0"></tr>
+        </table>
+    </div>
+</div>

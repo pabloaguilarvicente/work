@@ -1,0 +1,193 @@
+<div class="flex min-w-0 flex-auto flex-col items-center sm:flex-row sm:justify-center md:items-start md:justify-start">
+    <div
+        class="w-full px-4 py-8 sm:bg-card sm:w-auto sm:rounded-2xl sm:p-12 sm:shadow md:flex md:h-full md:justify-end md:rounded-none md:p-15 md:shadow-none"
+    >
+        <div [@zoomIn]="true" class="mx-auto w-full max-w-80 sm:mx-0 sm:w-80">
+            <!-- Logo -->
+            <div class="flex items-center justify-center">
+                <!-- Light version -->
+                <img [src]="'invian/logos/logo.svg'" class="h-14 w-40 dark:hidden" alt="logo" />
+                <!-- Dark version -->
+                <img [src]="'invian/logos/logo_white.svg'" class="hidden h-14 w-40 dark:flex" alt="dark logo" />
+            </div>
+
+            <!-- buttons -->
+            <div class="mt-8 flex w-full items-center justify-center gap-2">
+                <button
+                    mat-flat-button
+                    class="border"
+                    [color]="isMediaOwner ? 'primary' : ''"
+                    [disabled]="formGroup.disabled"
+                    (click)="setRole('media_owner')"
+                >
+                    {{ 'clients.media_owner' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    class="border"
+                    [color]="!isMediaOwner ? 'primary' : ''"
+                    [disabled]="formGroup.disabled"
+                    (click)="setRole('advertiser')"
+                >
+                    {{ 'clients.advertiser' | translate }}
+                </button>
+            </div>
+
+            <!-- Title -->
+            <div class="mt-8 text-2xl font-bold leading-tight tracking-tight">
+                {{ 'sign_in.label' | translate }}
+            </div>
+
+            <!-- Sign in form -->
+            <form [formGroup]="formGroup" class="mt-5">
+                <!-- Email field -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'email.label' | translate }}</mat-label>
+                    <input id="email" matInput [formControlName]="'email'" [name]="'email'" />
+                    <mat-error>
+                        @if (formGroup.controls['email'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formGroup.controls['email'].hasError('email')) {
+                            <span>{{ 'email.invalid' | translate }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Password field -->
+                <mat-form-field class="w-full">
+                    <mat-label> {{ 'password.label' | translate }}</mat-label>
+                    <input
+                        id="password"
+                        matInput
+                        [formControlName]="'password'"
+                        [name]="'password'"
+                        [type]="'password'"
+                        #passwordField
+                    />
+                    <button
+                        mat-icon-button
+                        type="button"
+                        matSuffix
+                        tabindex="-1"
+                        [disabled]="formGroup.disabled"
+                        (click)="
+                            passwordField.type === 'password'
+                                ? (passwordField.type = 'text')
+                                : (passwordField.type = 'password')
+                        "
+                        aria-label="view password"
+                    >
+                        <mat-icon
+                            class="icon-size-5"
+                            [svgIcon]="
+                                passwordField.type === 'password' ? 'heroicons_solid:eye' : 'heroicons_solid:eye-slash'
+                            "
+                        ></mat-icon>
+                    </button>
+                    <mat-error>
+                        @if (formGroup.controls['password'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formGroup.controls['password'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 8 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Actions -->
+                <div class="mt-1.5 inline-flex w-full items-center justify-between">
+                    <mat-checkbox [color]="'primary'" [formControlName]="'remember_me'" (change)="setRememberMe()">
+                        {{ 'remember_me.label' | translate }}
+                    </mat-checkbox>
+
+                    <a class="text-md font-medium text-primary-500 hover:underline" [routerLink]="['/forgot-password']">
+                        {{ 'forgot_password.label' | translate }}
+                    </a>
+                </div>
+
+                <!-- Submit button -->
+                <div [matTooltip]="adBlock ? ('add_block.description' | translate) : ''">
+                    <button
+                        class="fuse-mat-button-large mt-6 w-full"
+                        mat-flat-button
+                        [color]="'primary'"
+                        [disabled]="formGroup.disabled"
+                        (click)="passwordField.type = 'password'; submit()"
+                        aria-label="sign in"
+                    >
+                        @if (!formGroup.disabled) {
+                            <span>{{ 'sign_in.label' | translate }}</span>
+                        }
+
+                        @if (adBlock) {
+                            <span>{{ 'add_block.label' | translate }}</span>
+                        }
+
+                        @if (formGroup.disabled && !adBlock) {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </form>
+
+            <!-- Social buttons -->
+            <div class="mt-8 flex w-full flex-row justify-around px-14">
+                <!-- linkedin -->
+                <a
+                    mat-mini-fab
+                    [color]="'primary'"
+                    class="rounded-full border shadow-lg"
+                    href="https://www.linkedin.com/company/invian/"
+                    target="_blank"
+                    rel="linkedin"
+                    aria-label="linkedin"
+                    [matTooltip]="'LinkedIn'"
+                >
+                    <mat-icon [svgIcon]="'feather:linkedin'"></mat-icon>
+                </a>
+
+                <!-- email -->
+                <a
+                    mat-mini-fab
+                    [color]="'primary'"
+                    class="rounded-full border shadow-lg"
+                    href="mailto:info@invian.net"
+                    rel="mail"
+                    aria-label="mail"
+                    [matTooltip]="'Contactanos'"
+                >
+                    <mat-icon [svgIcon]="'feather:mail'"></mat-icon>
+                </a>
+
+                <!-- web -->
+                <a
+                    mat-mini-fab
+                    [color]="'primary'"
+                    class="rounded-full border shadow-lg"
+                    href="https://www.invian.net/"
+                    target="_blank"
+                    rel="web"
+                    aria-label="web"
+                    [matTooltip]="'Invian'"
+                >
+                    <mat-icon [svgIcon]="'feather:globe'"></mat-icon>
+                </a>
+            </div>
+
+            <!-- Separator -->
+            <div class="mt-8 flex items-center gap-x-2">
+                <div class="mt-px flex-auto border-t"></div>
+                <button class="cursor-pointer text-primary-500 hover:underline" (click)="changeEnvironment()">
+                    {{ 'environment.change' | translate }}
+                </button>
+                <div class="mt-px flex-auto border-t"></div>
+            </div>
+        </div>
+    </div>
+
+    <app-dynamic-container
+        [isMediaOwner]="isMediaOwner"
+        class="relative hidden h-full max-h-screen flex-auto overflow-hidden md:flex"
+    ></app-dynamic-container>
+</div>

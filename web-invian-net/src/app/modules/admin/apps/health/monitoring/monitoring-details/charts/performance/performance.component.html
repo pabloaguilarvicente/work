@@ -1,0 +1,23 @@
+<div class="text-secondary font-bold">
+    {{ 'resource_monitoring.label' | translate | uppercase }}
+</div>
+
+<!-- CPU -->
+<div class="border-t my-2"></div>
+<apx-chart
+    #chart
+    class="flex-auto w-full min-h-[280px]"
+    [chart]="chartOptions.chart!"
+    [colors]="chartOptions.colors!"
+    [dataLabels]="chartOptions.dataLabels!"
+    [grid]="chartOptions.grid!"
+    [labels]="chartOptions.labels!"
+    [legend]="chartOptions.legend!"
+    [plotOptions]="chartOptions.plotOptions!"
+    [series]="chartOptions.series!"
+    [stroke]="chartOptions.stroke!"
+    [tooltip]="chartOptions.tooltip!"
+    [markers]="chartOptions.markers!"
+    [xaxis]="chartOptions.xaxis!"
+    [yaxis]="chartOptions.yaxis!"
+></apx-chart>

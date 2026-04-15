@@ -1,0 +1,211 @@
+<!-- title -->
+<div class="-my-px flex h-10 flex-row items-center justify-between overflow-hidden py-2">
+    <span class="text-secondary font-medium leading-tight">
+        {{ label() | translate }}
+
+        <!-- number of selected  -->
+        @if (multiple() && selectControl.value?.length > 0) {
+            ({{ selectControl.value.length }})
+        }
+    </span>
+
+    <!-- clear -->
+    @if ([cleanable(), loading, multiple(), selectControl.value] | callback: isClearable) {
+        <button
+            mat-icon-button
+            class="ml-3 h-8 min-h-8 w-8"
+            [disabled]="selectControl.disabled"
+            [matTooltip]="'delete.all' | translate"
+            (click)="onClearSelection()"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:trash'" class="icon-size-5"></mat-icon>
+        </button>
+    }
+
+    @if (loading) {
+        <mat-spinner mode="indeterminate" diameter="20" class="ml-3"> </mat-spinner>
+    }
+</div>
+
+<!-- body -->
+<div class="min-w-64 overflow-hidden rounded-md border border-gray-300 shadow-sm dark:border-gray-500">
+    <!-- search -->
+    @if (searchable()) {
+        <div class="-my-px flex items-center px-3 py-2">
+            <div class="flex min-w-0 flex-auto items-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass'" class="icon-size-5"></mat-icon>
+                <input
+                    [formControl]="filterControl"
+                    class="ml-2 w-full min-w-0 border-0 py-1"
+                    type="text"
+                    [placeholder]="'search' | translate"
+                />
+            </div>
+
+            @if (filterControl.value) {
+                <button mat-icon-button class="ml-3 h-8 min-h-8 w-8" (click)="filterControl.setValue('')">
+                    <mat-icon [svgIcon]="'clear'" class="icon-size-5"></mat-icon>
+                </button>
+            }
+        </div>
+    }
+
+    <!-- list -->
+    <div
+        class="overflow-y-auto leading-none"
+        [ngClass]="{
+            'max-h-[209px] border-t border-gray-300 dark:border-gray-500': searchable(),
+            'max-h-[257px]': !searchable(),
+        }"
+    >
+        <mat-selection-list
+            [formControl]="formControl"
+            [multiple]="multiple()"
+            (selectionChange)="setSelectionChange($event.options[0])"
+        >
+            <!-- loading -->
+            @if (loading && filteredDataSource.length === 0) {
+                <mat-list>
+                    @for (item of [1, 2, 3, 4]; track $index) {
+                        <mat-list-item class="custom-margin">
+                            <div class="h-5 w-full min-w-20 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                        </mat-list-item>
+                    }
+                </mat-list>
+            }
+
+            <!-- no_data_available -->
+            @if (!loading && filteredDataSource.length === 0) {
+                <p class="text-secondary ml-5">
+                    {{ 'no_data_available' | translate }}
+                </p>
+            }
+
+            <!-- no service -->
+            @if (!serviceParams) {
+                @for (item of filteredDataSource; track $index) {
+                    <mat-list-option
+                        class="custom-margin"
+                        [color]="'primary'"
+                        [togglePosition]="togglePosition()"
+                        [value]="[item, fieldConfig.value] | callback: getValue"
+                        [matTooltip]="
+                            (fieldConfig.tooltip ? fieldConfig.tooltip(item) : null) ??
+                            ([item, translateService, fieldConfig.labels] | callback: getText)
+                        "
+                        [disabled]="fieldConfig.disable ? fieldConfig.disable(item) : false"
+                    >
+                        <ng-container
+                            [ngTemplateOutlet]="selection"
+                            [ngTemplateOutletContext]="{ $implicit: item }"
+                        ></ng-container>
+                    </mat-list-option>
+                }
+            }
+
+            <!-- service -->
+            @if (serviceParams) {
+                <cdk-virtual-scroll-viewport
+                    class="custom-max-width"
+                    #virtualScrollOptions
+                    [itemSize]="48"
+                    [minBufferPx]="filteredDataSource.length * 48"
+                    [maxBufferPx]="filteredDataSource.length * 48"
+                    [style.height.px]="filteredDataSource.length * 48"
+                    [style.max-height.px]="192"
+                >
+                    <mat-list-option
+                        class="custom-margin"
+                        [color]="'primary'"
+                        [togglePosition]="togglePosition()"
+                        *cdkVirtualFor="let item of filteredDataSource"
+                        [value]="[item, fieldConfig.value] | callback: getValue"
+                        [matTooltip]="
+                            (fieldConfig.tooltip ? fieldConfig.tooltip(item) : null) ??
+                            ([item, translateService, fieldConfig.labels] | callback: getText)
+                        "
+                        [disabled]="fieldConfig.disable ? fieldConfig.disable(item) : false"
+                    >
+                        <ng-container
+                            [ngTemplateOutlet]="selection"
+                            [ngTemplateOutletContext]="{ $implicit: item }"
+                        ></ng-container>
+                    </mat-list-option>
+                </cdk-virtual-scroll-viewport>
+            }
+        </mat-selection-list>
+    </div>
+</div>
+
+<!-- selection template -->
+<ng-template #selection let-item>
+    <div class="flex flex-row items-center gap-4">
+        <!-- image -->
+        @if (
+            fieldConfig.settings?.image?.value &&
+            !([fieldConfig, 'settings.image.hidden', item, false] | callback: getFunctionValue)
+        ) {
+            <div class="h-8 w-8 shrink-0">
+                <invian-media-file
+                    [path]="[item, fieldConfig.settings?.image?.value] | callback: getValue"
+                    [size]="'xs'"
+                    [mode]="'contain'"
+                ></invian-media-file>
+            </div>
+        }
+
+        <!-- avatar -->
+        @if (fieldConfig.avatar) {
+            <div class="h-8 w-8 shrink-0">
+                <invian-media-file
+                    [path]="[item, fieldConfig.avatar] | callback: getValue"
+                    [size]="'xs'"
+                    [mode]="'avatar'"
+                ></invian-media-file>
+            </div>
+        }
+
+        <!-- icon -->
+        @if (
+            fieldConfig.settings?.icon?.value &&
+            !([fieldConfig, 'settings.icon.hidden', item, false] | callback: getFunctionValue)
+        ) {
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+                <mat-icon [svgIcon]="[item, fieldConfig.settings?.icon?.value] | callback: getValue"></mat-icon>
+            </div>
+        }
+
+        <!-- status -->
+        @if (fieldConfig.status) {
+            <div>
+                @switch ([item, fieldConfig.status] | callback: getStatus) {
+                    @case ('warn') {
+                        <div class="block h-3 w-3 rounded-full bg-error-500"></div>
+                    }
+                    @case ('success') {
+                        <div class="block h-3 w-3 rounded-full bg-success-500"></div>
+                    }
+                    @case ('warning') {
+                        <div class="block h-3 w-3 rounded-full bg-warning-500"></div>
+                    }
+                    @case ('gray') {
+                        <div class="block h-3 w-3 rounded-full bg-gray-300"></div>
+                    }
+                    @case ('slate') {
+                        <div class="block h-3 w-3 rounded-full bg-slate-700"></div>
+                    }
+                }
+            </div>
+        }
+
+        <!-- text -->
+        <div class="flex w-full flex-col overflow-hidden">
+            <p class="truncate leading-5">
+                {{ [item, translateService, fieldConfig.labels] | callback: getText }}
+            </p>
+            <p class="text-hint truncate leading-5">
+                {{ [item, translateService, fieldConfig.captions] | callback: getText }}
+            </p>
+        </div>
+    </div>
+</ng-template>

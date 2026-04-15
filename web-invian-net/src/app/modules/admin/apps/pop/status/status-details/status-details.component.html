@@ -1,0 +1,393 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!licenceId"
+        [title]="!licenceId ? 'status.label' : (status?.unit?.name ?? '')"
+        [returnLink]="['/apps/pop/status']"
+        [returnLabel]="'status.label'"
+    >
+        <!-- Custom subheader -->
+        @if (status?.unit?.face?.type?.name) {
+            <ng-template #subHeader>
+                <p class="text-hint">{{ status?.unit?.face?.type?.name }}</p>
+            </ng-template>
+        }
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- re-record all -->
+            <!-- <button mat-flat-button [color]="'primary'" [disabled]="loadingReRecordAll" (click)="reRecord()">
+                @if (!loadingReRecordAll) {
+                    <mat-icon [svgIcon]="'heroicons_outline:arrow-path'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 're_record.all' | translate }}</span>
+                }
+                @if (loadingReRecordAll) {
+                    <mat-spinner matSuffix mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button> -->
+
+            <!-- Export -->
+            <!-- <div [matTooltip]="'in_progress' | translate">
+                <button
+                    disabled
+                    mat-flat-button
+                    class="text-slate-100 dark:text-slate-300 bg-slate-800 dark:bg-slate-700"
+                >
+                    <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 'export.label' | translate }}</span>
+                </button>
+            </div> -->
+        </div>
+    </invian-header-details>
+
+    @if (status?.unit?.name) {
+        <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+            <div class="mt-4 flex flex-row items-center gap-4">
+                <!-- result length -->
+                <p class="text-secondary text-base font-medium">{{ resultLength }} {{ 'proofs.label' | translate }}</p>
+
+                <!-- status counter -->
+                <div class="flex flex-row gap-2">
+                    @for (data of statusCounterData; track $index) {
+                        <div
+                            class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                            [ngClass]="[data.type] | callback: getBackgroundColorStatus"
+                        >
+                            <p class="font-bold">{{ data.total | numbers }}</p>
+                            <p>{{ data.type + '.label' | translate }}</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- action buttons -->
+            <div class="bottom-0 left-0 right-0 top-0 flex flex-row items-center justify-center gap-1">
+                <!-- final day -->
+                <div
+                    [matTooltip]="
+                        currentDateFormControl.value?.getTime() === allowedDateRange.min.getTime()
+                            ? ('previous.min_day' | translate)
+                            : ''
+                    "
+                >
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'previous.final_day' | translate"
+                        [disabled]="
+                            !currentDateFormControl.value ||
+                            currentDateFormControl.value.getTime() <= allowedDateRange.min.getTime()
+                        "
+                        (click)="goToFirstDate()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:chevron-double-left'"></mat-icon>
+                    </button>
+                </div>
+
+                <!-- min day -->
+                <div
+                    [matTooltip]="
+                        currentDateFormControl.value?.getTime() === allowedDateRange.min.getTime()
+                            ? ('previous.min_day' | translate)
+                            : ''
+                    "
+                >
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'previous.day' | translate"
+                        [disabled]="
+                            !currentDateFormControl.value ||
+                            currentDateFormControl.value.getTime() <= allowedDateRange.min.getTime()
+                        "
+                        (click)="decrementeDate()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:chevron-left'"></mat-icon>
+                    </button>
+                </div>
+
+                <!-- input -->
+                <mat-form-field [subscriptSizing]="'dynamic'">
+                    <input
+                        matInput
+                        [formControl]="currentDateFormControl"
+                        [matDatepicker]="picker"
+                        [max]="allowedDateRange.max"
+                        [min]="allowedDateRange.min"
+                    />
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+
+                <!-- next day -->
+                <div
+                    [matTooltip]="
+                        currentDateFormControl.value?.getTime() === allowedDateRange.max.getTime()
+                            ? ('next.max_day' | translate)
+                            : ''
+                    "
+                >
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'next.day' | translate"
+                        [disabled]="
+                            !currentDateFormControl.value ||
+                            currentDateFormControl.value.getTime() >= allowedDateRange.max.getTime()
+                        "
+                        (click)="incrementDate()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
+                    </button>
+                </div>
+
+                <!-- final day -->
+                <div
+                    [matTooltip]="
+                        currentDateFormControl.value?.getTime() === allowedDateRange.max.getTime()
+                            ? ('next.max_day' | translate)
+                            : ''
+                    "
+                >
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'next.final_day' | translate"
+                        [disabled]="
+                            !currentDateFormControl.value ||
+                            currentDateFormControl.value.getTime() >= allowedDateRange.max.getTime()
+                        "
+                        (click)="goToLastDate()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:chevron-double-right'"></mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-row gap-4">
+                <div>
+                    <!-- Resources Types Input -->
+                    <invian-filter-simple-menus
+                        [label]="'type.label'"
+                        [multiple]="false"
+                        [cleanable]="true"
+                        [fieldConfig]="typeFilter.fieldConfig"
+                        [dataSource]="typeFilter.dataSource"
+                        (selectionChange)="onTypeChange($event)"
+                    ></invian-filter-simple-menus>
+                </div>
+
+                <div class="hidden sm:visible sm:flex sm:gap-1">
+                    <p class="text-center leading-10">{{ ('view_as.label' | translate) + ':' }}</p>
+                    <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                            [svgIcon]="'heroicons_outline:squares-2x2'"
+                        ></mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                            [svgIcon]="'heroicons_outline:list-bullet'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div class="relative mx-6 mt-4 flex min-h-13 flex-wrap items-center justify-between gap-4">
+            <div class="h-6 w-24 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-12 w-100 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-12 w-32 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+    }
+
+    <!-- Main -->
+    @if (viewMode === 'grid') {
+        <div
+            class="mt-8 grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-slate-100 px-6 py-4 dark:bg-slate-900 xl:gap-x-8"
+        >
+            <!-- Loading -->
+            @if (!loading) {
+                <!-- Card -->
+                @for (image of images; track $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                    >
+                        <invian-media-file
+                            class="block h-60 w-full cursor-pointer bg-gray-200 dark:bg-card"
+                            [path]="image.path"
+                            [type]="image.type"
+                            [size]="'m'"
+                            [maximizable]="false"
+                            [mode]="'cover'"
+                            (click)="openFile(image)"
+                        >
+                        </invian-media-file>
+
+                        <div class="flex flex-col gap-2 p-4">
+                            <!-- name -->
+                            <div class="flex flex-row items-center justify-between">
+                                <div class="flex flex-col items-start">
+                                    <h2 class="flex-shrink-1 break-all text-2xl font-semibold leading-6">
+                                        {{ image.art.name }}
+                                    </h2>
+                                    <p class="text-secondary text-sm">
+                                        {{ 'code.label' | translate }}: {{ image.art.media_id }}
+                                    </p>
+                                </div>
+
+                                <ng-container
+                                    *ngTemplateOutlet="dynamicMenu; context: { $implicit: image, index: $index }"
+                                ></ng-container>
+                            </div>
+
+                            <div class="flex flex-row items-center justify-between">
+                                <!-- type -->
+                                @if (image.type) {
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="image.type | fileDecoration: 'tag'"
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="image.type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <span>{{ image.type + '.label' | translate }}</span>
+                                    </div>
+                                }
+
+                                <!-- captured at -->
+                                <p
+                                    class="text-secondary text-sm"
+                                    [matTooltip]="image.captured.at | dates: 'DATETIME_06'"
+                                >
+                                    {{ image.captured.at | timeAgo }}
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                } @empty {
+                    <!-- No data available -->
+                    <div class="col-span-full flex h-full flex-row items-start justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                @for (i of [0, 1, 2, 3, 4, 5]; track $index) {
+                    <article
+                        class="flex h-100 w-72 animate-pulse flex-col overflow-hidden rounded-2xl border bg-slate-300 dark:bg-slate-700"
+                    ></article>
+                }
+            }
+        </div>
+    }
+
+    <!-- list view -->
+    @if (viewMode === 'list') {
+        <div class="bg-card flex flex-auto flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [loading]="loading"
+                [dataSource]="images"
+                [showPaginator]="false"
+                [selectable]="false"
+                (sortChange)="getSort($event)"
+            >
+            </invian-table>
+        </div>
+    }
+
+    <!-- Paginator -->
+    <mat-paginator
+        class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="resultLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'type') {
+        <div class="flex items-center gap-1">
+            @if (row?.path) {
+                <invian-media-file
+                    class="h-10 w-10 cursor-pointer bg-gray-200 dark:bg-card"
+                    [path]="row?.path"
+                    [type]="row?.type"
+                    [size]="'xs'"
+                    [maximizable]="false"
+                    [mode]="'contain'"
+                    [matTooltip]="row?.captured?.at | dates: 'DATETIME_06'"
+                    (click)="goToDetails(row)"
+                >
+                </invian-media-file>
+            }
+
+            @if (row?.type) {
+                <div
+                    class="ml-2 h-fit w-fit rounded-full px-3 text-xs font-bold"
+                    [ngClass]="row.type | fileDecoration: 'tag'"
+                >
+                    {{ row.type + '.label' | translate }}
+                </div>
+            }
+        </div>
+    }
+    <!-- captured.at -->
+    @if (column === 'captured.at') {
+        <span [matTooltip]="row.captured.at | dates: 'DATETIME_06'">{{ row.captured.at | timeAgo }}</span>
+    }
+    <!-- id (acciones) -->
+    @if (column === 'id') {
+        <ng-container *ngTemplateOutlet="dynamicMenu; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<ng-template #dynamicMenu let-image let-index="index">
+    <button
+        class="hover:bg-slate-200 hover:dark:bg-slate-700"
+        mat-icon-button
+        aria-label="options"
+        [matMenuTriggerFor]="menu"
+        [disabled]="loadingFiles.get(image.id)"
+    >
+        @if (!loadingFiles.get(image.id)) {
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        }
+        @if (loadingFiles.get(image.id)) {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+
+    <mat-menu #menu="matMenu">
+        <!-- re-record -->
+        <!-- <button mat-menu-item (click)="reRecord(image)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:arrow-path'"></mat-icon>
+            {{ 're_record.label' | translate }}
+        </button> -->
+
+        <!-- copy -->
+        <button mat-menu-item (click)="copyLinkToClipboard(image)">
+            <mat-icon class="icon-size-5" svgIcon="heroicons_outline:link"></mat-icon>
+            {{ 'copy_to_clipboard.link' | translate }}
+        </button>
+
+        <!-- copy -->
+        <button mat-menu-item (click)="copyToClipboard(image)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            {{ 'copy_to_clipboard.info' | translate }}
+        </button>
+
+        <!-- delete -->
+        <button mat-menu-item (click)="deleteFile(image)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            {{ 'delete.label' | translate }}
+        </button>
+    </mat-menu>
+</ng-template>

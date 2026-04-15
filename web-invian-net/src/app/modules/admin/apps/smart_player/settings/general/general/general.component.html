@@ -1,0 +1,60 @@
+<form [formGroup]="formGroup">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                {{ 'general.label' | translate }}
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ 'general_pop_settings.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="mt-8 grid w-full grid-cols-4 gap-x-6 gap-y-3">
+        <!-- playlist_sort_type  -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['playlist_sort_type']"
+            [label]="'playlist_sort_type.label'"
+            [placeholder]="'playlist_sort_type.select' | translate"
+            [fieldConfig]="playlistSortTypeSelectorConfig.fieldConfig"
+            [dataSource]="playlistSortTypeSelectorConfig.dataSource"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="formGroup.disabled"
+            (click)="formGroup.dirty ? [getSettings(), formGroup.markAsPristine()] : null"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

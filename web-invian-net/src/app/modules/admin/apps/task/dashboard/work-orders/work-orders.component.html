@@ -1,0 +1,33 @@
+<invian-table
+    class="bg-card block"
+    [sort]="sort"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [serviceParams]="serviceParams"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- started at -->
+    @if (column === 'started.at') {
+        <p class="text-sm">{{ row.started?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- finalized at -->
+    @if (column === 'finalized.at') {
+        <p class="text-sm">{{ row.finalized?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- duration -->
+    @if (column === 'duration') {
+        <p class="text-sm">{{ [row?.duration_finalized] | callback: convertToSeconds | duration }}</p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button mat-icon-button (click)="onCopy(row)" [matTooltip]="'copy_to_clipboard.label' | translate">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+        </button>
+    }
+</ng-template>

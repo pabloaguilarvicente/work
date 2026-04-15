@@ -1,0 +1,139 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_task']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'dashboard.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-row items-center justify-end gap-4">
+            <!-- Search -->
+            @if (filters.selectedTab !== 'overview') {
+                <invian-search-option-menu
+                    [type]="'field'"
+                    (search)="getSearch($event)"
+                    [value]="searchByTabs[filters.selectedTab]"
+                ></invian-search-option-menu>
+            }
+
+            <!-- Export -->
+            @if (reference) {
+                <invian-export [reference]="reference" [metadata]="exportMetadata"></invian-export>
+            }
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col bg-slate-100 pb-6 dark:bg-slate-900">
+        <div class="flex flex-row flex-wrap items-center justify-end gap-4 px-6 pt-4">
+            <!-- type_licences -->
+            <invian-filter-simple-menus
+                [selectControl]="typeLicencesControl"
+                [label]="'type_licences'"
+                [fieldConfig]="typeLicencesFilter.fieldConfig"
+                [dataSource]="typeLicencesFilter.dataSource"
+                (selectionChange)="getSelectionTypeLicences($event)"
+            ></invian-filter-simple-menus>
+
+            <!-- unit_types -->
+            <invian-filter-simple-menus
+                [label]="'unit_types.label'"
+                [cleanable]="true"
+                [searchable]="true"
+                [fieldConfig]="typeUnitFilter.fieldConfig"
+                [serviceParams]="typeUnitFilter.serviceParams"
+                (selectionChange)="getSelectionUnitType($event)"
+            ></invian-filter-simple-menus>
+
+            <!-- date  -->
+            <invian-filter-date
+                [fastDateDefault]="'time_system.last_month'"
+                [maxDate]="undefined"
+                (rangeDatesChange)="onRangeDatesChange($event.range)"
+            ></invian-filter-date>
+        </div>
+
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="flex flex-auto flex-col"
+            (selectedTabChange)="onSelectedTabChange($event)"
+        >
+            <!-- summary -->
+            <mat-tab [label]="'overview.label' | translate">
+                <task-dashboard-overview></task-dashboard-overview>
+            </mat-tab>
+
+            <!-- work_orders -->
+            <mat-tab [label]="'work_orders.label' | translate">
+                @if (tabLazyLoading['work_orders']) {
+                    <task-dashboard-work-orders></task-dashboard-work-orders>
+                }
+            </mat-tab>
+
+            <!--tasks  -->
+            <mat-tab [label]="'tasks.label' | translate">
+                @if (tabLazyLoading['tasks']) {
+                    <task-dashboard-task></task-dashboard-task>
+                }
+            </mat-tab>
+
+            <!-- activities -->
+            <mat-tab [label]="'activities.label' | translate">
+                @if (tabLazyLoading['activities']) {
+                    <task-dashboard-activities></task-dashboard-activities>
+                }
+            </mat-tab>
+
+            <!-- face -->
+            <mat-tab
+                [label]="
+                    typeLicencesControl.value === 'face' ? ('faces.label' | translate) : ('units.label' | translate)
+                "
+            >
+                @if (tabLazyLoading['faces_units']) {
+                    <task-dashboard-licences></task-dashboard-licences>
+                }
+            </mat-tab>
+
+            <!-- users -->
+            <mat-tab [label]="'users.label' | translate">
+                @if (tabLazyLoading['users']) {
+                    <task-dashboard-users></task-dashboard-users>
+                }
+            </mat-tab>
+
+            <!-- user_groups -->
+            <mat-tab [label]="'user_group.label' | translate">
+                @if (tabLazyLoading['users_groups']) {
+                    <task-dashboard-user-group></task-dashboard-user-group>
+                }
+            </mat-tab>
+
+            <!-- breaks -->
+            <mat-tab [label]="'breaks.label' | translate">
+                @if (tabLazyLoading['breaks']) {
+                    <task-dashboard-breaks></task-dashboard-breaks>
+                }
+            </mat-tab>
+
+            <!-- materials -->
+            <mat-tab [label]="'materials.label' | translate">
+                @if (tabLazyLoading['materials']) {
+                    <task-dashboard-materials></task-dashboard-materials>
+                }
+            </mat-tab>
+        </mat-tab-group>
+    </main>
+</div>

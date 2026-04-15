@@ -1,0 +1,45 @@
+<div class="flex w-full flex-row items-center justify-start gap-4">
+    <!-- instructions -->
+    <invian-form-select-field
+        class="max-w-120 flex-1"
+        [selectControl]="instructionFormControl"
+        [placeholder]="'instruction.select'"
+        [label]="'instruction.label'"
+        [cleanable]="true"
+        [searchable]="true"
+        [fieldConfig]="settingsInstructionsFilter.fieldConfig"
+        [dataSource]="settingsInstructionsFilter.dataSource"
+    ></invian-form-select-field>
+
+    <!-- add -->
+    <button mat-flat-button [color]="'primary'" [disabled]="loading || instructionFormControl.invalid" (click)="add()">
+        <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+    </button>
+</div>
+
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="dataSource"
+    [showPaginator]="false"
+    (totalChange)="instructions.emit($event)"
+    (deleteChange)="delete($event)"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'instruction.type' && row.instruction.type) {
+        <div class="flex items-center gap-2">
+            <mat-icon
+                class="icon-size-5"
+                [svgIcon]="([row.instruction.type] | callback: instructionTypeDecorator)!.icon"
+                [ngClass]="([row.instruction.type] | callback: instructionTypeDecorator)!.color"
+            ></mat-icon>
+            <div>{{ ([row.instruction.type] | callback: instructionTypeDecorator).name | translate }}</div>
+        </div>
+    }
+</ng-template>

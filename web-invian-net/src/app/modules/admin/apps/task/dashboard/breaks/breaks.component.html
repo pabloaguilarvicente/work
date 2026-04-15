@@ -1,0 +1,28 @@
+<invian-table
+    class="bg-card block"
+    [sort]="sort"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [serviceParams]="serviceParams"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- second duration total -->
+    @if (column === 'second_duration_total') {
+        <p class="text-sm">{{ row?.second_duration_total | duration }}</p>
+    }
+
+    <!-- second duration average -->
+    @if (column === 'second_duration_average') {
+        <p class="text-sm">{{ row?.second_duration_average | duration }}</p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button mat-icon-button (click)="onCopy(row)" [matTooltip]="'copy_to_clipboard.label' | translate">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+        </button>
+    }
+</ng-template>

@@ -1,0 +1,63 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-auto @container dark:bg-transparent">
+    @if (!fullscreen) {
+        <!-- Breadcrumb -->
+        <invian-bread-crumb [items]="['services.viia_live']"></invian-bread-crumb>
+
+        <div class="flex flex-col items-center justify-between gap-4 border-b px-6 pb-4 pt-0 sm:flex-row md:px-8">
+            <!-- Title -->
+            <div class="flex flex-col">
+                <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                    {{ 'status.label' | translate }}
+                    <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                        <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- counter data -->
+            <div class="flex flex-row items-center justify-end gap-2">
+                @for (data of counterData; track data.status) {
+                    <div
+                        class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                        [ngClass]="[data.status] | callback: getBackgroundColorStatus"
+                    >
+                        <p class="font-bold">{{ data.total | numbers }}</p>
+
+                        @if (data.status === 'ok') {
+                            <p>{{ 'switched.on' | translate }}</p>
+                        }
+
+                        @if (data.status === 'warning') {
+                            <p>{{ 'switched.off' | translate }}</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Main -->
+    <mat-drawer-container
+        class="flex h-full flex-col bg-slate-100 dark:bg-slate-900"
+        autosize
+        (backdropClick)="onBackdropClick()"
+    >
+        <!-- live cards -->
+        <mat-drawer
+            [autoFocus]="false"
+            [mode]="mode === 'over' ? 'over' : 'side'"
+            #drawer
+            class="w-3/12 min-w-72 max-w-100"
+        >
+            <live-options (fullScreen)="toggleFullScreen()"></live-options>
+        </mat-drawer>
+
+        <!--  live options -->
+        <live-cards
+            class="w-9/12"
+            [mode]="mode"
+            [drawerOpen]="!isClosed"
+            (drawerToggle)="drawer.toggle(); isClosed = !isClosed"
+        ></live-cards>
+    </mat-drawer-container>
+</div>

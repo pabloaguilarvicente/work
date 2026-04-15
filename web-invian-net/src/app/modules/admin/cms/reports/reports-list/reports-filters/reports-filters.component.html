@@ -1,0 +1,59 @@
+<!-- buttons -->
+<div class="flex flex-row flex-wrap gap-3">
+    <!-- faces Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.facesAssigned)"
+        [label]="'faces.label'"
+        [cleanable]="true"
+        [fieldConfig]="config[filtersNames.facesAssigned].fieldConfig"
+        [dataSource]="config[filtersNames.facesAssigned].dataSource"
+        [disabled]="!formGroup.get(filtersNames.template)?.value"
+        (selectionChange)="facesSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- Templates Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.template)"
+        [label]="'templates.label'"
+        [multiple]="config[filtersNames.template].multiple"
+        [searchable]="true"
+        [fieldConfig]="config[filtersNames.template].fieldConfig"
+        [dataSource]="config[filtersNames.template].dataSource"
+        [loading]="loading.templates"
+        (selectionChange)="templateSelectionChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- Advertisers Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.advertiser)"
+        [label]="'advertisers.label'"
+        [cleanable]="true"
+        [multiple]="config[filtersNames.advertiser].multiple"
+        [searchable]="true"
+        [fieldConfig]="config[filtersNames.advertiser].fieldConfig"
+        [serviceParams]="config[filtersNames.advertiser].serviceParams"
+        [disabled]="!formGroup.get(filtersNames.template)?.value"
+        (selectionChange)="advertiserSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- Campaigns Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.campaign)"
+        [label]="'campaigns.label'"
+        [cleanable]="true"
+        [multiple]="config[filtersNames.campaign].multiple"
+        [searchable]="true"
+        [togglePosition]="'after'"
+        [fieldConfig]="config[filtersNames.campaign].fieldConfig"
+        [serviceParams]="config[filtersNames.campaign].serviceParams"
+        [disabled]="!formGroup.get(filtersNames.template)?.value"
+        (selectionChange)="campaignSelectionChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- Ranges Input -->
+    <invian-filter-date
+        [rangeDateDefault]="formGroup.get(filtersNames.ranges)?.value"
+        [fastDateDefault]="'time_system.today'"
+        (rangeDatesChange)="onRangeDatesChange($event.range!)"
+    ></invian-filter-date>
+</div>

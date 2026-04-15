@@ -1,0 +1,42 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!editionMode"
+        [title]="!editionMode ? 'discounts.label' : currentData?.name || ''"
+        [returnLink]="['/settings/general/discounts']"
+        [returnLabel]="'discounts.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [(selectedIndex)]="selectedTab">
+                <!-- basic information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <discounts-basic-information (nexData)="currentData = $event" (nextStep)="selectedTab = $event" />
+                </mat-tab>
+
+                <!-- tiers -->
+                <mat-tab [disabled]="!currentData">
+                    <ng-template mat-tab-label>
+                        <p class="inline-flex items-center space-x-2">
+                            <span>{{ 'tiers.label' | translate }}</span>
+                            @if (resultsLength.tiers > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsLength.tiers }}
+                                </span>
+                            }
+                        </p>
+                    </ng-template>
+
+                    @if (currentData) {
+                        <discounts-tiers [currentData]="currentData" (resultsLength)="resultsLength.tiers = $event" />
+                    }
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

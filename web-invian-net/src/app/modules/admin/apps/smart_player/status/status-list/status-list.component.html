@@ -1,0 +1,586 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.smart_player']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'status.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'faces.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <!-- <div [matTooltip]="'in_progress' | translate">
+                <button
+                    disabled
+                    mat-flat-button
+                    class="text-slate-100 dark:text-slate-300 bg-slate-800 dark:bg-slate-700"
+                >
+                    <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 'export.label' | translate }}</span>
+                </button>
+            </div> -->
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+        <!-- status summary -->
+        <div class="flex flex-row gap-2">
+            @if (!statusSummaryLoading()) {
+                @for (data of statusSummary; track $index) {
+                    <div
+                        class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                        [ngClass]="[data.status] | callback: getBackgroundColorStatus"
+                    >
+                        <p class="font-bold">{{ data.total | numbers }}</p>
+                        <p>{{ data.status + '.label' | translate }}</p>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="flex flex-row gap-2">
+            <!-- status -->
+            <invian-filter-simple-menus
+                [label]="'status.label'"
+                [fieldConfig]="statusSelectorConfig.fieldConfig"
+                [dataSource]="statusSelectorConfig.dataSource"
+                [cleanable]="true"
+                [restoreParams]="true"
+                (selectionChange)="onStatusChange($event?.value)"
+            ></invian-filter-simple-menus>
+
+            <!-- advanced filters -->
+            @if (filterColumns.length > 0) {
+                <invian-filter-option-menus
+                    [columns]="filterColumns"
+                    [lazy]="true"
+                    [restoreParams]="true"
+                    (selectionChange)="getFilters($event)"
+                ></invian-filter-option-menus>
+            }
+
+            <!-- Order columns -->
+            @if (viewMode !== 'list') {
+                <invian-order-option-menu
+                    [columns]="columns"
+                    [sort]="sort"
+                    [restoreParams]="true"
+                    (sortChange)="getSort($event)"
+                ></invian-order-option-menu>
+            }
+
+            <!-- Hide columns -->
+            @if (viewMode === 'list') {
+                <invian-hide-option-menu
+                    [columns]="columns"
+                    [restoreParams]="true"
+                    (columnsChange)="getColumns($event)"
+                ></invian-hide-option-menu>
+            }
+
+            <!-- View mode -->
+            <div class="hidden sm:visible sm:flex sm:gap-1">
+                <p class="text-center leading-10">{{ ('view_as.label' | translate) + ':' }}</p>
+
+                <!-- list -->
+                <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+
+                <!-- player_dimensions -->
+                <button
+                    mat-icon-button
+                    [matTooltip]="'player.dimensions' | translate"
+                    (click)="toggleViewMode('player_dimensions')"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'player_dimensions' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+
+                <!-- player_face -->
+                <button
+                    mat-icon-button
+                    [matTooltip]="'player.face' | translate"
+                    (click)="toggleViewMode('player_face')"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'player_face' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+
+                <!-- player_screenshots -->
+                <!-- <button
+                    mat-icon-button
+                    [matTooltip]="'player.screenshots' | translate"
+                    (click)="toggleViewMode('player_screenshots')"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'player_screenshots' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button> -->
+            </div>
+        </div>
+    </div>
+
+    @if (viewMode === 'list') {
+        <div class="flex flex-auto flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [loading]="loading"
+                [dataSource]="dataSource"
+                [showPaginator]="false"
+                [selectable]="false"
+                (sortChange)="getSort($event)"
+                (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+            ></invian-table>
+        </div>
+    }
+
+    @if (viewMode !== 'list') {
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-slate-100 px-6 py-4 dark:bg-slate-900 xl:gap-x-8">
+            @if (!loading) {
+                <!-- Card -->
+                @for (row of dataSource; track $index; let index = $index) {
+                    <article #card class="bg-card flex flex-col overflow-hidden rounded-b-2xl shadow hover:shadow-lg">
+                        <!-- player_dimensions -->
+                        @if (viewMode === 'player_dimensions') {
+                            @let screenDimensions$ = [row, card] | callback: getScreenDimensions;
+                            @let screenPositionIsInvalid$ =
+                                [row, screenDimensions$] | callback: getScreenPositionIsInvalid;
+                            <div
+                                #screen
+                                class="relative bg-success-100"
+                                [ngStyle]="{
+                                    width: screenDimensions$.width + 'px',
+                                    height: screenDimensions$.height + 'px',
+                                }"
+                                [ngClass]="{ 'bg-error-100': screenPositionIsInvalid$ }"
+                            >
+                                @let playerDimensions$ = [row, screenDimensions$] | callback: getPlayerDimensions;
+                                @let playerPosition$ = [row, screenDimensions$] | callback: getPlayerPosition;
+                                <div
+                                    class="absolute bg-success-300"
+                                    [ngStyle]="{
+                                        width: playerDimensions$.width + 'px',
+                                        height: playerDimensions$.height + 'px',
+                                        left: playerPosition$.x + 'px',
+                                        top: playerPosition$.y + 'px',
+                                    }"
+                                    [ngClass]="{ 'bg-error-300': screenPositionIsInvalid$ }"
+                                ></div>
+                            </div>
+                        }
+
+                        @if (viewMode === 'player_face') {
+                            @let faceDimensions$ = [row, card] | callback: getFaceDimensions;
+                            @let playerFaceDimensions$ = [row, faceDimensions$] | callback: getPlayerFaceDimensions;
+                            @let playerFaceDimensionsIsInvalid$ =
+                                [faceDimensions$, playerFaceDimensions$] | callback: getPlayerFaceDimensionsIsInvalid;
+                            <div
+                                #screen
+                                class="relative bg-success-100"
+                                [ngStyle]="{
+                                    width: faceDimensions$.width + 'px',
+                                    height: faceDimensions$.height + 'px',
+                                }"
+                                [ngClass]="{ 'bg-error-100': playerFaceDimensionsIsInvalid$ }"
+                            >
+                                <div
+                                    class="absolute bg-success-300"
+                                    [ngStyle]="{
+                                        width: playerFaceDimensions$.width + 'px',
+                                        height: playerFaceDimensions$.height + 'px',
+                                    }"
+                                    [ngClass]="{ 'bg-error-300': playerFaceDimensionsIsInvalid$ }"
+                                ></div>
+                            </div>
+                        }
+
+                        <!-- Content -->
+                        <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="flex flex-col">
+                                    <div class="flex flex-row items-center">
+                                        <h2 class="flex-shrink-1 text-2xl font-bold leading-7">{{ row.unit.name }}</h2>
+                                    </div>
+                                    <p class="text-secondary text-base">
+                                        <span> {{ row.face.type.name }}</span>
+                                    </p>
+                                </div>
+
+                                <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }" />
+                            </div>
+
+                            <div class="flex w-full flex-row flex-wrap items-center justify-between">
+                                @let status$ = getStatus(row.last_checked_at);
+
+                                <!-- status -->
+                                @if (row.enabled) {
+                                    <div
+                                        class="flex flex-row items-center justify-start gap-2 rounded border px-2 py-1"
+                                        [ngClass]="[status$, 'soft'] | callback: getColors"
+                                        [matTooltip]="status$ + '.label' | translate"
+                                    >
+                                        <div
+                                            class="block h-4 w-4 rounded-full"
+                                            [ngClass]="[status$, 'fill'] | callback: getColors"
+                                        ></div>
+                                        <p class="bg-transparent" [ngClass]="[status$, 'fill'] | callback: getColors">
+                                            {{ status$ + '.label' | translate }}
+                                        </p>
+                                    </div>
+                                } @else {
+                                    <mat-icon
+                                        [matTooltip]="'disabled.label' | translate"
+                                        [svgIcon]="'heroicons_outline:no-symbol'"
+                                    ></mat-icon>
+                                }
+
+                                <!-- last_checked_at -->
+                                @if (row.enabled) {
+                                    <p
+                                        class="text-md"
+                                        [ngClass]="{ 'text-error-500': status$ === 'inactive' }"
+                                        [matTooltip]="row.last_checked_at | dates: 'DATETIME_06'"
+                                    >
+                                        {{ row.last_checked_at | timeAgo }}
+                                    </p>
+                                } @else {
+                                    <div class="mr-2 flex flex-row">
+                                        <mat-icon
+                                            class="text-secondary"
+                                            [svgIcon]="'heroicons_outline:minus'"
+                                        ></mat-icon>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                } @empty {
+                    <div
+                        class="col-span-full flex h-full w-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                <!-- loader -->
+                @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+                    <article class="bg-card h-[384px] animate-pulse rounded-xl"></article>
+                }
+            }
+        </div>
+    }
+
+    <!-- Paginator -->
+    <mat-paginator
+        showFirstLastButtons
+        class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+        [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange($event)"
+    ></mat-paginator>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @let status$ = getStatus(row.last_checked_at);
+
+    <!-- status -->
+    @if (column === 'status') {
+        @if (row.enabled) {
+            <span
+                class="block h-4 w-4 rounded-full shadow-lg"
+                [ngClass]="{
+                    'bg-success-500 shadow-success-500/50': status$ === 'active',
+                    'bg-error-500 shadow-error-500/50': status$ === 'inactive',
+                    'bg-gray-500 shadow-gray-500/50': status$ === 'undefined',
+                }"
+                [matTooltip]="status$ + '.label' | translate"
+            ></span>
+        } @else {
+            <mat-icon [matTooltip]="'disabled.label' | translate" [svgIcon]="'heroicons_outline:no-symbol'"></mat-icon>
+        }
+    }
+
+    <!-- element_type -->
+    @if (column === 'face.type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.face.type_element + '.label' | translate }}
+        </p>
+    }
+
+    @if (column === 'tags') {
+        @let tags = faceTags.get(row.face.id) || [];
+        <div class="flex flex-col items-start gap-1 py-1">
+            @for (tag of tags; track tag.id) {
+                <span
+                    class="text-nowrap rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ tag.tag.name }}
+                </span>
+            }
+        </div>
+    }
+
+    <!-- last_checked_at -->
+    @if (column === 'last_checked_at') {
+        @if (row.enabled) {
+            <div class="flex flex-row items-center gap-2" [matTooltip]="row.last_checked_at | dates: 'DATETIME_06'">
+                @let statusClass$ =
+                    {
+                        'text-success-500': status$ === 'active',
+                        'text-error-500': status$ === 'inactive',
+                        'text-gray-500': status$ === 'undefined',
+                    };
+
+                <mat-icon class="ml-5 flex flex-row" [svgIcon]="'heroicons_outline:clock'" [ngClass]="statusClass$">
+                </mat-icon>
+                <p class="text-right text-sm" [ngClass]="statusClass$">
+                    {{ row.last_checked_at | timeAgo }}
+                </p>
+            </div>
+        } @else {
+            <div class="ml-5 flex flex-row">
+                <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:minus'"></mat-icon>
+            </div>
+        }
+    }
+
+    <!-- arts_download -->
+    @if (column === 'arts_download') {
+        @let percentage$ = getPercentage(row);
+
+        <button
+            class="w-full cursor-pointer p-0"
+            [matTooltip]="('arts.view_list' | translate) + ': ' + percentage$.downloaded + ' / ' + percentage$.total"
+            (click)="viewArts(row)"
+        >
+            <invian-progress-bar
+                [animated]="false"
+                [color]="
+                    !row.enabled || status$ !== 'active' || percentage$.total === 0
+                        ? 'gray'
+                        : percentage$.percentage === 100
+                          ? 'success'
+                          : 'warning'
+                "
+                [progress]="percentage$.percentage"
+            ></invian-progress-bar>
+        </button>
+    }
+
+    <!-- arts_download -->
+    @if (column === 'schedule.name') {
+        <button
+            class="text-start text-sm font-semibold leading-tight text-primary-500 hover:underline"
+            (click)="onSchedulesDialog(row)"
+        >
+            {{ row.schedule.name }}
+        </button>
+    }
+
+    <!-- playlist_sort_type -->
+    @if (column === 'playlist_sort_type') {
+        {{ 'playlist_sort_type.' + row.playlist_sort_type + '.label' | translate }}
+    }
+
+    <!-- integrations -->
+    @if (column === 'integrations') {
+        <div class="flex flex-row items-center gap-2.5">
+            @for (item of licenceIntegrations.get(row.id); track $index) {
+                <div class="relative inline-block h-5 w-5">
+                    <div
+                        class="h-5 w-5"
+                        [ngClass]="getIntegrationStatusType(item, 'class')"
+                        [matTooltip]="getIntegrationStatusType(item, 'tooltip')"
+                    >
+                        @switch (item.integration.third_party.id) {
+                            <!-- hivestack -->
+                            @case (integrationIds.HIVESTACK) {
+                                <hivestack-svg />
+                            }
+
+                            <!-- place_exchange -->
+                            @case (integrationIds.PLACE_EXCHANGE) {
+                                <place-exchange-svg />
+                            }
+
+                            <!-- outcon -->
+                            @case (integrationIds.OUTCON) {
+                                <outcon-svg />
+                            }
+
+                            <!-- admooh -->
+                            @case (integrationIds.ADMOOH) {
+                                <admooh-svg />
+                            }
+
+                            <!-- adsmovil_ooh -->
+                            @case (integrationIds.ADSMOVIL_OOH) {
+                                <adsmovil-ooh-svg />
+                            }
+                            <!-- latin_ad -->
+                            @case (integrationIds.LATIN_AD) {
+                                <latin-ad-svg />
+                            }
+
+                            <!-- beeyond -->
+                            @case (integrationIds.BEEYOND) {
+                                <beeyond-svg />
+                            }
+
+                            <!-- ivc -->
+                            @case (integrationIds.IVC) {
+                                <ivc-svg />
+                            }
+
+                            <!-- magnite -->
+                            @case (integrationIds.MAGNITE) {
+                                <magnite-svg />
+                            }
+
+                            <!-- viooh -->
+                            @case (integrationIds.VIOOH) {
+                                <viooh-svg />
+                            }
+
+                            <!-- vistar media -->
+                            @case (integrationIds.VISTAR_MEDIA) {
+                                <vistar-media-svg />
+                            }
+                        }
+                    </div>
+
+                    @if (!item.integration.enabled) {
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <mat-icon
+                                class="text-gray-500 icon-size-10"
+                                [matTooltip]="
+                                    [item.integration.third_party.name, 'disabled.all_faces' | translate].join(' ')
+                                "
+                                [svgIcon]="'heroicons_outline:no-symbol'"
+                            ></mat-icon>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <!-- version -->
+    @if (column === 'player.version') {
+        <p class="text-sm leading-tight">{{ row.version || '-' }}</p>
+    }
+
+    <!-- last_update -->
+    @if (column === 'player.version_updated_at') {
+        <p class="text-sm leading-tight">
+            {{ row.version_updated_at ? (row.version_updated_at | dates: 'DATETIME_06') : '-' }}
+        </p>
+    }
+
+    @let unitDevice = unitDevices.get(row.unit.id);
+
+    <!-- version -->
+    @if (column === 'invian.version' && unitDevice) {
+        <p class="text-sm leading-tight">{{ unitDevice.current_version || '-' }}</p>
+    }
+
+    <!-- last_update -->
+    @if (column === 'invian.version_updated_at' && unitDevice) {
+        <p class="text-sm leading-tight">
+            {{ unitDevice.version_updated_at ? (unitDevice.version_updated_at | dates: 'DATETIME_06') : '-' }}
+        </p>
+    }
+
+    <!-- options -->
+    @if (column === 'id') {
+        <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }" />
+    }
+</ng-template>
+
+<!-- optionsMenu -->
+<ng-template #optionsMenu let-row>
+    <button mat-icon-button [disabled]="licencesLoading.has(row.id)" [matMenuTriggerFor]="menu">
+        @if (!licencesLoading.has(row.id)) {
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+    <mat-menu #menu="matMenu">
+        <!-- view playlist -->
+        <a mat-menu-item [routerLink]="'/cms/availability/playlist'" [queryParams]="[row] | callback: getQueryParams">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:link'"></mat-icon>
+            <span>{{ 'go_to' | translate: { value: ('playlist.label' | translate | lowercase) } }}</span>
+        </a>
+
+        <!-- rebuild playlist -->
+        <button mat-menu-item (click)="rebuildPlaylist(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:restart_alt'"></mat-icon>
+            <span>{{ 'playlist.rebuild' | translate }}</span>
+        </button>
+
+        <!-- view campaigns -->
+        <button mat-menu-item (click)="viewCampaigns(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:list-bullet'"></mat-icon>
+            <span>{{ 'campaigns.view' | translate }}</span>
+        </button>
+
+        <!-- view arts -->
+        <button mat-menu-item (click)="viewArts(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:photo'"></mat-icon>
+            <span>{{ 'arts.view_list' | translate }}</span>
+        </button>
+
+        <!-- last incidences -->
+        <button mat-menu-item (click)="openLastIncidencesDialog(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:report_problem'"></mat-icon>
+            <span>{{ 'incidences.last' | translate }}</span>
+        </button>
+
+        <!-- copy -->
+        <button mat-menu-item (click)="onCopy(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+        </button>
+    </mat-menu>
+</ng-template>

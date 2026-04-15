@@ -1,0 +1,42 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'costs.label'"
+        [returnLink]="['/settings/general/costs']"
+        [returnLabel]="'costs.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-horizontal-stepper [linear]="true" #stepper class="bg-card rounded-2xl p-4 shadow">
+            <!-- basic information -->
+            <mat-step [completed]="completed['basicInformation']">
+                <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+                <costs-basic-information
+                    (hasChanges)="hasChanges = $event"
+                    (completed)="onCompletedBasicInformation()"
+                ></costs-basic-information>
+            </mat-step>
+
+            <!-- materials-->
+            <mat-step [completed]="completed['materials']">
+                <ng-template matStepLabel>{{ 'materials.label' | translate }}</ng-template>
+                <div class="flex flex-col gap-4 p-4 lg:flex-row">
+                    <costs-unassigned-materials class="flex-1"></costs-unassigned-materials>
+                    <costs-assigned-materials class="flex-1"></costs-assigned-materials>
+                </div>
+            </mat-step>
+
+            <!-- faces -->
+            <mat-step [completed]="completed['arts']">
+                <ng-template matStepLabel>{{ 'faces.label' | translate }}</ng-template>
+                <div class="flex flex-col gap-4 p-4 lg:flex-row">
+                    <costs-unassigned-faces class="flex-1"></costs-unassigned-faces>
+                    <costs-assigned-faces class="flex-1"></costs-assigned-faces>
+                </div>
+            </mat-step>
+        </mat-horizontal-stepper>
+    </div>
+</div>

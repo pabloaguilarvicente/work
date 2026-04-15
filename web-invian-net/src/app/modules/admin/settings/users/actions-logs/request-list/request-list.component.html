@@ -1,0 +1,42 @@
+<div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+    <invian-table
+        class="bg-card block"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [selectable]="false"
+        [serviceParams]="serviceParams"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+</div>
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- Device type -->
+    @if (column === 'device_type') {
+        <div class="flex items-center gap-2">
+            <mat-icon
+                [svgIcon]="row.device_type === 1 ? 'heroicons_outline:device-phone-mobile' : 'mat_outline:computer'"
+            ></mat-icon>
+            <p>{{ (row.device_type === 1 ? 'mobile.label' : 'desktop.label') | translate }}</p>
+        </div>
+    }
+
+    <!-- Start time -->
+    @if (column === 'start_time') {
+        <p class="text-sm">{{ [row.start_time, timeZone] | callback: getParseTime }}</p>
+    }
+
+    <!-- Response code -->
+    @if (column === 'response_code') {
+        <mat-chip
+            class="rounded px-2 py-0.5 text-sm"
+            [ngClass]="{
+                'bg-success-100 text-success-800': row.response_code >= 200 && row.response_code < 300,
+                'bg-warning-100 text-warning-800': row.response_code >= 400 && row.response_code < 500,
+                'bg-error-100 text-error-800': row.response_code >= 500 && row.response_code < 600,
+                'bg-gray-100 text-gray-800': !(row.response_code >= 200 && row.response_code < 600),
+            }"
+        >
+            {{ row.response_code }}
+        </mat-chip>
+    }
+</ng-template>

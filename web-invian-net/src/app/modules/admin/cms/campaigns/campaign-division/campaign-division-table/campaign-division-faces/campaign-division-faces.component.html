@@ -1,0 +1,72 @@
+<div class="flex flex-row items-center justify-end gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+    <!-- Search -->
+    <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+
+    <!-- Advanced filters -->
+    <invian-filter-option-menus
+        [columns]="filterColumns"
+        [lazy]="true"
+        (selectionChange)="onFilterMenuChange($event)"
+    ></invian-filter-option-menus>
+</div>
+
+@let dataSource$ = (matTableDataSource.connect() | async) || [];
+
+<invian-table
+    class="block max-h-180 overflow-hidden overflow-y-auto rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="dataSource$"
+    [showPaginator]="false"
+    (sortChange)="getSort($event)"
+    (selecteChange)="selectCampaignFace($event)"
+    (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+    (selecteColumnChange)="selecteColumnChange($event)"
+></invian-table>
+
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange($event)"
+></mat-paginator>
+
+<!-- Custom Columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name') {
+        <div class="flex flex-col">
+            <p>{{ row.face.measure.area }} {{ row.face.measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- select -->
+    @if (column === 'select') {
+        <mat-checkbox
+            [checked]="campaignFacesSelection.has(row.id)"
+            [color]="'primary'"
+            (click)="$event.stopPropagation()"
+            (change)="selectCampaignFace(row)"
+        >
+        </mat-checkbox>
+    }
+</ng-template>

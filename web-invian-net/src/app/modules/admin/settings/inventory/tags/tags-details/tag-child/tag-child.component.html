@@ -1,0 +1,17 @@
+<div class="flex w-full flex-auto flex-col gap-8 overflow-hidden">
+    <div class="flex w-full items-center justify-end px-8">
+        <button mat-flat-button type="button" [color]="'primary'" (click)="addTag()" class="ml-5">
+            {{ 'subtags.add' | translate }}
+        </button>
+    </div>
+
+    <invian-table
+        [columns]="columns"
+        [sort]="sort"
+        [serviceParams]="serviceParams"
+        (totalChange)="resultsLength = $event; loadTable.emit($event)"
+        (sortChange)="getSort($event)"
+        (deleteChange)="deleteTag($event)"
+        (selecteChange)="getTag($event)"
+    ></invian-table>
+</div>

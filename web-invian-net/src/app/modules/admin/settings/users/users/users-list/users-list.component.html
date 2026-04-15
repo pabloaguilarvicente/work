@@ -1,0 +1,266 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['settings.label', 'users.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex h-auto flex-col justify-center gap-4 border-b px-6 pb-6 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'users.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'users.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex w-full flex-wrap items-center justify-start gap-3 sm:w-auto sm:justify-end">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button
+                mat-flat-button
+                class="min-w-32 px-7"
+                [color]="'primary'"
+                [routerLink]="['/settings/users/users/details']"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Export -->
+            <div class="flex items-center gap-4">
+                <!-- Export -->
+                <invian-export [reference]="'USERS'" [filters]="selectedFilters"></invian-export>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Mode -->
+    <div
+        class="flex flex-wrap items-center justify-end bg-slate-100 px-4 py-2 dark:bg-slate-900 sm:px-6 sm:py-4 lg:px-8"
+    >
+        <div class="flex flex-wrap gap-4">
+            <!-- filters -->
+            <invian-filter-option-menus
+                [lazy]="true"
+                [columns]="filterColumns"
+                [restoreParams]="true"
+                (selectionChange)="getSelection($event)"
+            ></invian-filter-option-menus>
+
+            <!-- order -->
+            @if (viewMode === 'grid') {
+                <invian-order-option-menu
+                    [columns]="columns"
+                    [sort]="sort"
+                    [restoreParams]="true"
+                    (sortChange)="getSort($event)"
+                ></invian-order-option-menu>
+            }
+
+            <!-- hide columns -->
+            @if (viewMode === 'list') {
+                <invian-hide-option-menu
+                    [columns]="columns"
+                    [restoreParams]="true"
+                    (columnsChange)="columns = $event"
+                ></invian-hide-option-menu>
+            }
+
+            <!-- views -->
+            <div class="hidden sm:visible sm:flex sm:gap-1">
+                <p class="flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+                <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                    <mat-icon
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+                <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                    <mat-icon
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    @if (viewMode === 'grid') {
+        @if (!loading && dataSource.length === 0) {
+            <div class="flex h-full w-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-slate-100 px-6 py-4 dark:bg-slate-900 xl:gap-x-8">
+            @if (!loading) {
+                @for (item of dataSource; track $index) {
+                    <article class="bg-card flex flex-col overflow-hidden rounded-xl shadow hover:shadow-md">
+                        @let personRole$ = personRole.get(item.user.id)?.role;
+
+                        <!-- Avatar & Info -->
+                        <div class="flex flex-auto flex-col items-center gap-2 p-4">
+                            <!-- Avatar -->
+                            <invian-user
+                                class="block h-32 w-full text-7xl font-bold"
+                                [id]="item.user.id"
+                                [name]="item.name"
+                                [lastname]="item.lastname"
+                                [path]="
+                                    item.avatar_url === 'invian-sources/images/profile.png'
+                                        ? undefined
+                                        : item.avatar_url
+                                "
+                                [size]="'m'"
+                                [maximizable]="true"
+                            ></invian-user>
+
+                            <!-- Name -->
+                            <div class="mt-2 text-lg font-medium">{{ item.name }} {{ item.lastname }}</div>
+
+                            <!-- role -->
+                            @if (personRole$) {
+                                <a
+                                    class="inline-flex hover:underline"
+                                    [matTooltip]="'go_to' | translate: { value: 'role.label' | translate }"
+                                    [routerLink]="['/settings/users/roles/details', personRole$.id]"
+                                    (click)="$event.stopPropagation()"
+                                >
+                                    @if (!personRole$.locked) {
+                                        <mat-icon
+                                            class="text-primary icon-size-5"
+                                            [svgIcon]="'heroicons_outline:user-circle'"
+                                        ></mat-icon>
+                                    } @else {
+                                        <mat-icon
+                                            class="text-primary icon-size-5"
+                                            [svgIcon]="'heroicons_outline:star'"
+                                            [matTooltip]="'role_administrator.label' | translate"
+                                        ></mat-icon>
+                                    }
+
+                                    <span class="ml-1 max-w-[190px] truncate text-primary">
+                                        {{ personRole$.name }}
+                                    </span>
+                                </a>
+                            }
+
+                            <!-- Email -->
+                            <a
+                                class="inline-flex hover:underline"
+                                href="mailto: {{ item.email }}"
+                                [matTooltip]="('send_email.label' | translate) + ' ' + item.email"
+                            >
+                                <mat-icon
+                                    class="text-primary icon-size-5"
+                                    [svgIcon]="'heroicons_outline:envelope'"
+                                ></mat-icon>
+                                <span class="ml-1 max-w-[190px] truncate text-primary">
+                                    {{ item.email }}
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex w-full items-center divide-x border-t">
+                            <!-- view detaile -->
+                            <button
+                                class="flex flex-auto items-center justify-center py-4 hover:bg-hover"
+                                (click)="goToDetails(item)"
+                            >
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:identification'"></mat-icon>
+                                <span class="ml-2">{{ 'view_details.label' | translate }}</span>
+                            </button>
+
+                            <!-- delete -->
+                            <button
+                                class="flex flex-auto items-center justify-center py-4 hover:bg-hover disabled:pointer-events-auto"
+                                [disabled]="personRole$ && personRole$.locked"
+                                [matTooltip]="
+                                    personRole$ && personRole$.locked
+                                        ? ('user_administrator.not_deletable' | translate)
+                                        : undefined
+                                "
+                                (click)="onDeleteDialog(item)"
+                            >
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                                <span class="ml-2">{{ 'delete.label' | translate }}</span>
+                            </button>
+                        </div>
+                    </article>
+                }
+            } @else {
+                @for (i of [0, 1, 2, 3, 4, 5, 6, 7]; track $index) {
+                    <article class="bg-card h-[325px] animate-pulse rounded-xl"></article>
+                }
+            }
+        </div>
+    } @else {
+        <div class="flex flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [loading]="loading"
+                [dataSource]="dataSource"
+                (sortChange)="getSort($event)"
+                (deleteItemChange)="onDelete($event)"
+                (selecteChange)="goToDetails($event)"
+                [showPaginator]="false"
+            ></invian-table>
+        </div>
+    }
+
+    <!-- paginator -->
+    <mat-paginator
+        class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+        [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': loading }"
+        showFirstLastButtons
+        [disabled]="loading"
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange($event)"
+    ></mat-paginator>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- role -->
+    @let personRole$ = personRole.get(row.user.id)?.role;
+    @if (column === 'role' && personRole$) {
+        <div class="flex flex-row gap-2">
+            <a
+                class="cursor-pointer text-primary-500 hover:underline"
+                [matTooltip]="'go_to' | translate: { value: 'role.label' | translate }"
+                [routerLink]="['/settings/users/roles/details', personRole$.id]"
+                (click)="$event.stopPropagation()"
+            >
+                {{ personRole$.name }}
+            </a>
+
+            @if (personRole$.locked) {
+                <mat-icon
+                    class="text-gray-400"
+                    [svgIcon]="'heroicons_outline:star'"
+                    [matTooltip]="'role_administrator.label' | translate"
+                ></mat-icon>
+            }
+        </div>
+    }
+</ng-template>

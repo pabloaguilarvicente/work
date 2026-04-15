@@ -1,0 +1,93 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'download.arts' | translate }}</h1>
+        <p class="text-hint">{{ data.unit.name }} | {{ data.face.type.name }}</p>
+    </div>
+
+    <!-- Body -->
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [dataSource]="data.arts"
+        [selectable]="false"
+        [skeletonRows]="3"
+    ></invian-table>
+</div>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- preview -->
+    @if (column === 'path') {
+        <invian-media-file
+            class="block h-10 w-10 bg-gray-200 dark:bg-card"
+            [path]="row.art.path"
+            [type]="row.art.type"
+            [size]="'xs'"
+            [maximizable]="row.art.type !== 'carousel' && row.art.type !== 'sequence'"
+            [mode]="'contain'"
+        ></invian-media-file>
+    }
+
+    <!-- type -->
+    @if (column === 'art.type' && row.art.type) {
+        <div
+            class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+            [ngClass]="row.art.type | fileDecoration: 'tag'"
+            [matTooltip]="('file.label' | translate) + ' ' + (row.art.path | fileFormat | uppercase)"
+        >
+            {{ row.art.type + '.label' | translate }}
+        </div>
+    }
+
+    <!-- size -->
+    @if (column === 'art.size' && row.art.size !== null && row.art.size !== undefined) {
+        <p class="text-sm">
+            {{ row.art.size | fileSizes }}
+        </p>
+    }
+
+    <!-- duration -->
+    @if (
+        column === 'art.duration' &&
+        row.art.duration !== null &&
+        row.art.duration !== undefined &&
+        (row.art.type === 'video' || row.art.type === 'carousel' || row.art.type === 'sequence')
+    ) {
+        <p class="text-sm">{{ row.art.duration | duration }}</p>
+    }
+
+    <!-- downloaded_at -->
+    @if (column === 'downloaded_at') {
+        @if (row.downloaded_at) {
+            <div class="flex items-center gap-2" [matTooltip]="row.downloaded_at | dates: 'DATETIME_06'">
+                @let statusClass$ = { 'text-success-500': true };
+
+                <mat-icon class="flex flex-row" [svgIcon]="'heroicons_outline:clock'" [ngClass]="statusClass$">
+                </mat-icon>
+                <p class="text-right text-sm" [ngClass]="statusClass$">
+                    {{ row.downloaded_at | timeAgo }}
+                </p>
+            </div>
+        } @else {
+            <div class="flex items-center gap-2">
+                <mat-icon class="text-warning-500" [svgIcon]="'heroicons_outline:clock'"></mat-icon>
+                <p class="text-right text-sm text-warning-500">{{ 'pending.label' | translate }}</p>
+            </div>
+        }
+    }
+
+    <!-- copy -->
+    @if (column === 'copy') {
+        <button mat-icon-button [matTooltip]="'copy_to_clipboard.label' | translate" (click)="copyToClipboard(row.art)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+        </button>
+    }
+</ng-template>

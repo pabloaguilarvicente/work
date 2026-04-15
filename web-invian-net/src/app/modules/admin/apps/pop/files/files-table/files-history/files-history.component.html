@@ -1,0 +1,118 @@
+<div class="mt-4 flex items-start justify-between">
+    <!-- Select All -->
+    <mat-checkbox [checked]="isAllSelected" (change)="onSelectAll($event)" [disabled]="data.length !== resultsLength">
+        {{ 'select.all' | translate }}
+    </mat-checkbox>
+
+    <!-- Ranges Input -->
+    <invian-filter-date
+        [rangeDateDefault]="formGroup.value"
+        (rangeDatesChange)="onRangeDatesChange($event.range!)"
+    ></invian-filter-date>
+</div>
+
+<!-- Details -->
+<p class="flex-row">
+    <strong>{{ 'images.visualizated' | translate }}</strong> {{ data.length | numbers }} / {{ resultsLength | numbers }}
+    <strong>{{ 'images.total' | translate }}</strong>
+</p>
+
+<!-- no data -->
+@if (resultsLength === 0) {
+    <div class="flex w-full flex-row items-center justify-center">
+        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+    </div>
+}
+
+<div
+    infiniteScroll
+    [scrollWindow]="false"
+    (scrolled)="onScrollDown()"
+    class="grid h-[500px] gap-6 overflow-scroll px-6 py-4"
+    [ngClass]="columnsVariants[dynamicQtyColumns]"
+>
+    @for (item of data; track $index) {
+        <div class="card">
+            <div
+                class="group bg-card relative flex cursor-pointer flex-col overflow-hidden rounded-2xl shadow"
+                [ngClass]="{
+                    'ring ring-primary': item.selected,
+                    'ring-slate-400 hover:ring': !item.selected,
+                }"
+                aria-hidden="true"
+                (click)="onSelectFile(item)"
+            >
+                <!-- check-circle -->
+                <mat-icon
+                    class="bg-card absolute right-0 top-0 mr-3 mt-3 rounded-md icon-size-7"
+                    [ngClass]="{
+                        'text-primary': item.selected,
+                        'invisible group-hover:visible group-hover:text-slate-400': !item.selected,
+                    }"
+                    [svgIcon]="'mat_solid:check_box'"
+                ></mat-icon>
+
+                <!-- Media -->
+                <invian-media-file
+                    class="block h-60 w-full cursor-pointer bg-gray-200 dark:bg-card"
+                    [path]="item.path"
+                    [type]="item.type"
+                    [size]="'m'"
+                    [maximizable]="false"
+                    [mode]="'cover'"
+                    (click)="$event.stopPropagation(); openFile(item)"
+                >
+                </invian-media-file>
+
+                <!-- Content -->
+                <div class="flex flex-col gap-1 p-5 pb-4">
+                    <div class="flex flex-row items-center justify-between">
+                        <div class="flex flex-col">
+                            <!-- name -->
+                            <p class="break-all font-medium leading-tight">{{ item.art.name }}</p>
+
+                            <!-- media_id -->
+                            @if (item.art.media_id) {
+                                <p class="text-secondary text-sm font-light">
+                                    <span>{{ 'code.label' | translate }}:</span>
+                                    <span>{{ item.art.media_id }}</span>
+                                </p>
+                            }
+                        </div>
+
+                        <!-- copy to clipboard -->
+                        <button
+                            mat-icon-button
+                            [matTooltip]="'copy_to_clipboard.label' | translate"
+                            (click)="$event.stopPropagation(); copyToClipboard(item)"
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-row justify-between">
+                        <!-- type -->
+                        @if (item.type) {
+                            <div
+                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                [ngClass]="item.type | fileDecoration: 'tag'"
+                            >
+                                <mat-icon
+                                    class="text-inherit"
+                                    [svgIcon]="item.type | fileDecoration: 'icon'"
+                                ></mat-icon>
+                                <span>{{ item.type + '.label' | translate }}</span>
+                            </div>
+                        }
+
+                        <!-- captured at -->
+                        <p class="text-secondary text-sm" [matTooltip]="item.captured.at | dates: 'DATETIME_06'">
+                            {{ item.captured.at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

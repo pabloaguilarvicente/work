@@ -1,0 +1,53 @@
+<!-- Title -->
+<div class="text-secondary flex font-bold">
+    <p>{{ 'work_orders.city_distribution' | translate | uppercase }}</p>
+    @if (resultLength) {
+        <p class="text-hint">&nbsp;({{ resultLength + ' ' + ('cities.label' | translate | lowercase) }})</p>
+    }
+</div>
+
+<!-- Divider -->
+<div class="my-2 border-t"></div>
+
+<div [ngClass]="{ 'animated-background h-full max-h-[240px] w-full rounded-2xl': isLoading }"></div>
+
+<!-- no_data_available -->
+@if (!resultLength && !isLoading) {
+    <div class="flex h-full w-full flex-row items-center justify-center">
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            <p>{{ 'no_data_available' | translate }}</p>
+        </fuse-alert>
+    </div>
+}
+
+<!-- chart -->
+@if (chartOptions && chartOptions.series && !isLoading) {
+    <apx-chart
+        #chart
+        [series]="chartOptions.series"
+        [chart]="chartOptions.chart!"
+        [dataLabels]="chartOptions.dataLabels!"
+        [plotOptions]="chartOptions.plotOptions!"
+        [yaxis]="chartOptions.yaxis!"
+        [xaxis]="chartOptions.xaxis!"
+        [stroke]="chartOptions.stroke!"
+        [legend]="chartOptions.legend!"
+        [colors]="chartOptions.colors!"
+        [grid]="chartOptions.grid!"
+        [tooltip]="chartOptions.tooltip!"
+        [labels]="chartOptions.labels!"
+        [title]="chartOptions.title!"
+        [subtitle]="chartOptions.subtitle!"
+        [markers]="chartOptions.markers!"
+        [theme]="chartOptions.theme!"
+        class="min-h-96 min-w-full"
+    >
+    </apx-chart>
+}
+
+@if (!resultLength) {
+    <div class="donut-chart-skeleton">
+        <div id="donut-chart"></div>
+    </div>
+}

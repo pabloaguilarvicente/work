@@ -1,0 +1,166 @@
+<!-- Header -->
+<div class="flex flex-col gap-4 border-b px-6 pb-8 sm:flex-row sm:items-center sm:justify-between md:px-8">
+    <!-- Title -->
+    <div class="flex flex-col">
+        <div class="text-4xl font-extrabold tracking-tight">{{ 'contacts.label' | translate }}</div>
+        <div class="text-secondary ml-0.5 font-medium">
+            {{ resultsLength }} {{ 'contacts.label' | translate | lowercase }}
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-4">
+        <!-- Button -->
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+
+        <button mat-flat-button (click)="addNewContact()" [color]="'primary'" class="px-7">
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+        </button>
+    </div>
+</div>
+
+<!-- Grid mode -->
+@if (viewMode === 'grid') {
+    <div class="mt-4 grid w-full grid-cols-auto gap-x-6 gap-y-10 xl:gap-x-8">
+        @if (!contactsAreLoading) {
+            @for (contact of contacts; track $index) {
+                <article
+                    class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow hover:shadow-md dark:border-slate-700"
+                >
+                    <!-- Avatar & Info -->
+                    <div class="flex flex-auto flex-col items-center gap-2 p-4">
+                        <!-- Avatar -->
+                        <invian-user
+                            class="block h-32 w-full text-7xl font-bold"
+                            [id]="contact.id"
+                            [name]="contact.name"
+                            [lastname]="contact.lastname"
+                            [path]="
+                                contact.avatar_url === 'invian-sources/images/profile.png'
+                                    ? undefined
+                                    : contact.avatar_url
+                            "
+                            [size]="'m'"
+                            [maximizable]="true"
+                        ></invian-user>
+
+                        <div class="mt-2 inline-flex gap-1">
+                            <!-- Name -->
+                            <p class="text-lg font-medium">{{ contact.name }} {{ contact.lastname }}</p>
+
+                            @switch (contact.gender) {
+                                @case ('m') {
+                                    <mat-icon
+                                        [matTooltip]="'genders.male' | translate"
+                                        [svgIcon]="'mat_outline:male'"
+                                    ></mat-icon>
+                                }
+                                @case ('f') {
+                                    <mat-icon
+                                        [matTooltip]="'genders.female' | translate"
+                                        [svgIcon]="'mat_outline:female'"
+                                    ></mat-icon>
+                                }
+                            }
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="inline-flex">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:phone'"></mat-icon>
+                            <span class="text-secondary ml-1 max-w-[190px] truncate">{{ contact.phone }}</span>
+                        </div>
+
+                        <!-- Email -->
+                        <a
+                            [href]="'mailto:' + contact.email"
+                            [matTooltip]="('send_email.label' | translate) + ' ' + contact.email"
+                            class="inline-flex hover:underline"
+                        >
+                            <mat-icon
+                                class="text-primary icon-size-5"
+                                [svgIcon]="'heroicons_outline:envelope'"
+                            ></mat-icon>
+                            <span class="ml-1 max-w-[190px] truncate text-primary"> {{ contact.email }} </span>
+                        </a>
+                    </div>
+
+                    <!-- action buttons -->
+                    <div class="flex w-full divide-x border-t">
+                        <button
+                            class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                            [disabled]="rowsBeingDeleted.has(contact.id)"
+                            (click)="onEdit(contact)"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            <span class="ml-2">{{ 'edit.label' | translate }}</span>
+                        </button>
+
+                        <button
+                            class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                            [disabled]="rowsBeingDeleted.has(contact.id)"
+                            (click)="openDialogToDelete(contact.id)"
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                            <span class="ml-2">{{ 'delete.label' | translate }}</span>
+                        </button>
+                    </div>
+                </article>
+            } @empty {
+                <div class="flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+        } @else {
+            @for (i of [0, 1, 2, 3, 4, 5]; track $index) {
+                <article
+                    class="flex h-[312px] flex-auto animate-pulse flex-col items-center overflow-hidden rounded-2xl bg-slate-300 shadow dark:bg-slate-700"
+                ></article>
+            }
+        }
+    </div>
+}
+
+<!-- List mode -->
+@if (viewMode === 'list') {
+    <div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+        <invian-table
+            [columns]="columns"
+            [sort]="sort"
+            [dataSource]="contacts"
+            (sortChange)="getSort($event)"
+            (deleteChange)="deleteContact($event)"
+            (selecteChange)="onEdit($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    </div>
+}
+
+<mat-paginator
+    class="bg-gray-50 dark:bg-transparent"
+    [ngClass]="{ hidden: contacts.length === 0, 'animate-pulse': contactsAreLoading }"
+    [disabled]="contactsAreLoading"
+    showFirstLastButtons
+    [length]="resultsLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>

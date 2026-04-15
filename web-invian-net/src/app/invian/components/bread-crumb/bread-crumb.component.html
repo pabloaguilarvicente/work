@@ -1,0 +1,13 @@
+<nav aria-label="breadcrumb" class="w-full select-none px-6 pt-3 md:px-8">
+    <ol class="text-secondary flex w-full flex-row flex-wrap items-center gap-2">
+        @for (item of items; track $index) {
+            <li>
+                <a> {{ item | translate }}</a>
+            </li>
+
+            @if (items?.length !== $index + 1) {
+                <li><span>/</span></li>
+            }
+        }
+    </ol>
+</nav>

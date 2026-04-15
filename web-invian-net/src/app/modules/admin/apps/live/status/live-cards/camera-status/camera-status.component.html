@@ -1,0 +1,79 @@
+<div class="flex flex-row flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-row items-center gap-2">
+        <h1 class="mb-0 text-xl font-medium leading-10">
+            {{ 'camera.label' | translate }}
+        </h1>
+
+        @if (loading || hasData) {
+            @switch (cameraState) {
+                @case ('warning') {
+                    <span
+                        class="inline-flex h-8 w-16 animate-pulse items-center justify-center rounded-lg bg-slate-500 p-2 text-white"
+                    >
+                    </span>
+                }
+                @case ('error') {
+                    <span class="inline-flex h-8 items-center justify-center rounded-lg bg-error-500 p-2 text-white">
+                        {{ 'switched.off' | translate }}
+                    </span>
+                }
+                @case ('ok') {
+                    <span class="inline-flex h-8 items-center justify-center rounded-lg bg-success-500 p-2 text-white">
+                        {{ 'switched.on' | translate }}
+                    </span>
+                }
+            }
+        }
+    </div>
+    <p>
+        {{ data.unitName + ' - ' + data.faceType }}
+    </p>
+
+    <!-- date -->
+    <invian-filter-date
+        [disabled]="loading"
+        [fastDateDefault]="'time_system.today'"
+        [fastDateRangesMap]="fastDateRanges"
+        [minDate]="minDate"
+        (rangeDatesChange)="onRangeDatesChange($event.range!)"
+    ></invian-filter-date>
+</div>
+
+<div class="relative mt-4 flex h-full min-h-100 w-[97%] items-center justify-center">
+    @if (!loading) {
+        <!-- chart -->
+        @if (hasData) {
+            <apx-chart
+                class="absolute w-full flex-auto"
+                [ngClass]="{ hidden: loading }"
+                #chart
+                [series]="chartOptions.series!"
+                [chart]="chartOptions.chart!"
+                [colors]="chartOptions.colors!"
+                [grid]="chartOptions.grid!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+                [stroke]="chartOptions.stroke!"
+                [tooltip]="chartOptions.tooltip!"
+                [legend]="chartOptions.legend!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [theme]="chartOptions.theme!"
+            ></apx-chart>
+        } @else {
+            <!-- no data available -->
+            <div class="flex h-full w-full flex-row items-center justify-center">
+                <fuse-alert [type]="'warning'" [appearance]="'outline'">
+                    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                    <p>{{ 'no_data_available' | translate }}</p>
+                </fuse-alert>
+            </div>
+        }
+    } @else {
+        <!-- loading -->
+        <mat-spinner
+            class="absolute left-1/2 top-1/2 min-h-100 -translate-x-1/2 -translate-y-1/2 transform"
+            [color]="'primary'"
+            [diameter]="75"
+        ></mat-spinner>
+    }
+</div>

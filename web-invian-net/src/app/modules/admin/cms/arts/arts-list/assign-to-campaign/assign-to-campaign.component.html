@@ -1,0 +1,60 @@
+<h2 class="text-secondary text-2xl font-semibold">
+    {{ data.art ? data.art.name : data.arts?.length + ' ' + ('arts.selected' | translate) }}
+</h2>
+
+@if (data.art) {
+    <p class="text-hint">
+        {{ 'code.label' | translate }}: {{ data.art.media_id }} | {{ 'integrations.' + data.art.origin | translate }}
+    </p>
+}
+
+<form [formGroup]="formGroup" class="mt-4">
+    <!-- Advertiser  -->
+    <invian-form-select-field
+        class="col-span-4 flex items-center justify-between"
+        [selectControl]="formGroup.controls['advertiser']"
+        [label]="'advertiser.label'"
+        [placeholder]="'advertiser.label'"
+        [searchable]="true"
+        [cleanable]="true"
+        [fieldConfig]="advertiserSelectorConfig.fieldConfig"
+        [serviceParams]="advertiserSelectorConfig.serviceParams"
+        [lazy]="true"
+        (selectionChange)="onAdvertiserChange()"
+    ></invian-form-select-field>
+
+    <!-- Campaign  -->
+    <invian-form-select-field
+        class="col-span-4 flex items-center justify-between"
+        [selectControl]="formGroup.controls['campaign']"
+        [label]="'campaign.label'"
+        [placeholder]="'campaign.label'"
+        [searchable]="true"
+        [fieldConfig]="campaignSelectorConfig.fieldConfig"
+        [serviceParams]="campaignSelectorConfig.serviceParams"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <!-- Action buttons -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button mat-stroked-button type="button" [disabled]="!formGroup.dirty || formGroup.disabled" (click)="cancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="save()"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

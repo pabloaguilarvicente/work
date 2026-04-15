@@ -1,0 +1,504 @@
+@if (!loading.flows) {
+    <div class="flex flex-row flex-wrap gap-x-10">
+        @if (flows.length > 0) {
+            <!-- Steps -->
+            <ol class="flex max-w-80 flex-col">
+                @for (groupFlow of flows; track $index; let indexm = $index; let last = $last) {
+                    <li class="group relative" [class.current-step]="indexm === currentStep">
+                        @if (!last) {
+                            <div
+                                class="absolute left-4 top-8 -ml-px h-full w-0.5"
+                                [ngClass]="{
+                                    'bg-success-500': indexm < currentStep,
+                                    'bg-gray-300 dark:bg-gray-600': indexm >= currentStep,
+                                }"
+                            ></div>
+                        }
+                        @for (flow of groupFlow; track flow.id; let indexn = $index; let lastn = $last) {
+                            <!-- Body -->
+                            <button
+                                class="relative mb-2 flex h-24 w-full max-w-80 cursor-pointer items-center justify-start gap-2 py-5 pr-2"
+                                [ngClass]="{
+                                    'border-r-[3px] border-solid border-success-500':
+                                        flows[indexm][indexn].id === viewingFlow &&
+                                        flows[indexm][indexn].status === 'approved',
+                                    'border-r-[3px] border-solid border-primary dark:border-primary-500':
+                                        flows[indexm][indexn].id === viewingFlow &&
+                                        flows[indexm][indexn].status !== 'approved',
+                                }"
+                                (click)="goToStep(flows[indexm][indexn].id)"
+                            >
+                                <div
+                                    class="bg-card z-99 flex h-8 w-8 flex-0 items-center justify-center rounded-full ring-2 ring-inset dark:bg-default"
+                                    [matTooltip]="
+                                        ((indexm < currentStep ? 'flows.approved' : 'flows.pending') | translate) +
+                                        ' ' +
+                                        ((indexm > currentStep ? 'flows.approved_all_previous' : '') | translate)
+                                    "
+                                    [ngClass]="{
+                                        'text-on-success bg-success-100 ring-success-500 dark:bg-success-700':
+                                            flows[indexm][indexn].status === 'approved',
+                                        'bg-primary-500 ring-primary-500':
+                                            flows[indexm][indexn].status === 'pending' &&
+                                            flows[indexm][indexn].id === viewingFlow,
+                                        'ring-gray-300 group-hover:ring-gray-400 dark:ring-gray-600':
+                                            flows[indexm][indexn].status === 'pending' &&
+                                            flows[indexm][indexn].id !== viewingFlow,
+                                        'text-on-warning bg-warning-100 ring-warning-500 dark:bg-warning-700':
+                                            flows[indexm][indexn].status === 'observed',
+                                        'text-on-error bg-error-100 ring-error-500 dark:bg-error-700':
+                                            flows[indexm][indexn].status === 'rejected',
+                                    }"
+                                >
+                                    @if (indexm <= currentStep) {
+                                        <!-- Check icon, show if the step is completed -->
+                                        @if (flows[indexm][indexn].status === 'approved') {
+                                            <mat-icon
+                                                class="z-50 text-success-500 icon-size-5 dark:text-success-300"
+                                                [svgIcon]="'heroicons_solid:check'"
+                                            ></mat-icon>
+                                        }
+                                        @if (flows[indexm][indexn].status === 'observed') {
+                                            <mat-icon
+                                                class="z-50 text-warning-500 icon-size-5 dark:text-warning-300"
+                                                [svgIcon]="'heroicons_outline:exclamation-triangle'"
+                                            ></mat-icon>
+                                        }
+                                        @if (flows[indexm][indexn].status === 'rejected') {
+                                            <mat-icon
+                                                class="z-50 text-error-500 icon-size-5 dark:text-error-300"
+                                                [svgIcon]="'heroicons_solid:x-mark'"
+                                            ></mat-icon>
+                                        }
+                                        @if (
+                                            flows[indexm][indexn].status === 'pending' &&
+                                            flows[indexm][indexn].id !== viewingFlow
+                                        ) {
+                                            <div
+                                                class="z-50 text-base font-semibold text-slate-700 dark:text-slate-300"
+                                            >
+                                                {{ flows[indexm][indexn].opportunity_type_flow.position }}
+                                            </div>
+                                        }
+                                        @if (
+                                            flows[indexm][indexn].id === viewingFlow &&
+                                            flows[indexm][indexn].status === 'pending'
+                                        ) {
+                                            <div
+                                                class="z-50 text-base font-semibold text-slate-200 dark:text-slate-300"
+                                            >
+                                                {{ flows[indexm][indexn].opportunity_type_flow.position }}
+                                            </div>
+                                        }
+                                    } @else {
+                                        <!-- Step order, show if the step is not completed -->
+                                        <mat-icon
+                                            class="z-50 text-slate-500 icon-size-5 dark:text-slate-300"
+                                            svgIcon="heroicons_outline:lock-closed"
+                                        ></mat-icon>
+                                    }
+
+                                    <!-- Line between steps -->
+                                    @if (!lastn) {
+                                        <div
+                                            class="z-1 absolute left-4 top-16 -ml-px h-full w-0.5"
+                                            [ngClass]="{
+                                                'bg-success-500': indexm < currentStep,
+                                                'bg-gray-300 dark:bg-gray-500': indexm >= currentStep,
+                                            }"
+                                        ></div>
+                                    }
+                                </div>
+                                <!-- Flow name and updated date -->
+                                <div class="flex-start ml-2 flex flex-col">
+                                    <p
+                                        [matTooltip]="flows[indexm][indexn].flow.description ?? ''"
+                                        class="max-w-50 text-ellipsis text-start font-medium leading-4"
+                                        [ngClass]="{
+                                            'text-success-500':
+                                                flows[indexm][indexn].id === viewingFlow &&
+                                                flows[indexm][indexn].status === 'approved',
+                                            'text-primary dark:text-primary-500':
+                                                flows[indexm][indexn].id === viewingFlow &&
+                                                flows[indexm][indexn].status === 'pending',
+                                            'text-warning-700 dark:text-warning-500':
+                                                flows[indexm][indexn].id === viewingFlow &&
+                                                flows[indexm][indexn].status === 'observed',
+                                            'text-error-700 dark:text-error-500':
+                                                flows[indexm][indexn].id === viewingFlow &&
+                                                flows[indexm][indexn].status === 'rejected',
+                                        }"
+                                    >
+                                        {{ flows[indexm][indexn].flow.name }}
+                                    </p>
+                                    @if (flows[indexm][indexn].updated_at) {
+                                        <p
+                                            [matTooltip]="flows[indexm][indexn].updated_at | timeAgo"
+                                            class="text-secondary mt-1.5 text-start text-md leading-4"
+                                        >
+                                            {{ flows[indexm][indexn].updated_at | dates: 'DATETIME_06' }}
+                                        </p>
+                                    }
+                                </div>
+                                <!-- Avatar -->
+                                @if (flows[indexm][indexn].verified) {
+                                    <invian-media-file
+                                        class="ml-auto flex size-8 justify-end overflow-hidden rounded-full"
+                                        [path]="flows[indexm][indexn].verified.avatar_url!"
+                                        [maximizable]="true"
+                                        [type]="'image'"
+                                        [size]="'xs'"
+                                        [mode]="'cover'"
+                                        [matTooltip]="
+                                            flows[indexm][indexn].verified.name +
+                                            ' ' +
+                                            flows[indexm][indexn].verified.lastname
+                                        "
+                                    >
+                                    </invian-media-file>
+                                }
+                            </button>
+                        }
+                    </li>
+                }
+            </ol>
+            <!-- Flow detail, such as the title, status, and forms -->
+
+            @if (!loading.forms) {
+                <div class="flex flex-1 flex-col gap-4">
+                    <!-- Flow header -->
+                    <div class="flex flex-row flex-wrap items-center justify-between gap-2">
+                        <!-- Flow name and status -->
+                        <div class="flex flex-col items-start justify-center gap-2">
+                            <h2
+                                class="flex flex-row items-center justify-start gap-2 text-2xl font-semibold"
+                                [ngClass]="{
+                                    'text-success-500': viewFlow.status === 'approved',
+                                    'text-primary dark:text-primary-500': viewFlow.status === 'pending',
+                                    'text-warning dark:text-warning-500': viewFlow.status === 'observed',
+                                    'text-error dark:text-error-500': viewFlow.status === 'rejected',
+                                }"
+                            >
+                                {{ viewFlow.flow.name }}
+                                @switch (viewFlow.status) {
+                                    @case ('pending') {
+                                        <span
+                                            class="block rounded-md border border-solid border-gray-500 bg-gray-100 px-1 py-0.5 text-sm font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-300"
+                                            [matTooltip]="'pending.label' | translate"
+                                        >
+                                            {{ 'pending.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('approved') {
+                                        <span
+                                            class="block rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                                            [matTooltip]="'approved.label' | translate"
+                                        >
+                                            {{ 'approved.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('observed') {
+                                        <span
+                                            class="block rounded-md border border-solid border-warning-500 bg-warning-100 px-1 py-0.5 text-sm font-normal text-warning-500 dark:bg-warning-800 dark:text-warning-300"
+                                            [matTooltip]="'observed.label' | translate"
+                                        >
+                                            {{ 'observed.label' | translate }}
+                                        </span>
+                                    }
+                                }
+                            </h2>
+                            @if (viewFlow.status !== 'pending' && viewFlow.closure_category?.name) {
+                                <p class="text-secondary">
+                                    <span class="font-semibold">{{ 'closure_reason.label' | translate }}:</span>
+                                    {{ viewFlow.closure_category?.name }}
+                                </p>
+                            }
+                        </div>
+
+                        @if (viewFlow.status === ProcessStatus.PENDING) {
+                            @if (
+                                opportunity.status !== ProcessStatus.APPROVED &&
+                                opportunity.status !== ProcessStatus.REJECTED &&
+                                opportunity.status !== ProcessStatus.EXPIRED
+                            ) {
+                                <div
+                                    [matTooltip]="
+                                        !permissions['user_can_approve'] ? permissions['can_not_approve_reason'] : ''
+                                    "
+                                    class="flex flex-wrap justify-end gap-2"
+                                >
+                                    <!-- Approve button -->
+                                    <button
+                                        [disabled]="
+                                            !permissions['finished_forms'] ||
+                                            !permissions['user_can_approve'] ||
+                                            loading.approve ||
+                                            (viewFlow.flow.approval_type === 'art_approval' &&
+                                                currentArtsApprovalStatus !== 'approved')
+                                        "
+                                        [matTooltip]="
+                                            (permissions['user_can_approve'] && !permissions['finished_forms']) ||
+                                            (viewFlow.flow.approval_type === 'art_approval' &&
+                                                currentArtsApprovalStatus !== 'approved')
+                                                ? ('forms.not_all_filled' | translate)
+                                                : ''
+                                        "
+                                        mat-button
+                                        class="dark:disabled-bg-slate-400 border border-solid border-success-600 bg-success-100/50 text-success-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-success-300 dark:bg-success-400/50 dark:text-success-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800"
+                                        (click)="changeFlowStatus(ProcessStatus.APPROVED)"
+                                    >
+                                        @if (loading.approve) {
+                                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                                        } @else {
+                                            <span> {{ 'approve.label' | translate }}</span>
+                                        }
+                                    </button>
+
+                                    <!-- Observe button -->
+                                    <button
+                                        [disabled]="!permissions['user_can_approve'] || loading.approve"
+                                        class="border border-solid border-warning-600 bg-warning-100/50 text-warning-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-warning-300 dark:bg-warning-400/50 dark:text-warning-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800"
+                                        mat-button
+                                        (click)="changeFlowStatus(ProcessStatus.OBSERVED)"
+                                    >
+                                        @if (loading.approve) {
+                                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                                        } @else {
+                                            <span> {{ 'observe.label' | translate }}</span>
+                                        }
+                                    </button>
+
+                                    <!-- Reject button -->
+                                    <button
+                                        [disabled]="!permissions['user_can_approve'] || loading.approve"
+                                        class="border border-solid border-error-600 bg-error-100/50 text-error-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-error-300 dark:bg-error-400/50 dark:text-error-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800"
+                                        mat-button
+                                        (click)="changeFlowStatus(ProcessStatus.REJECTED)"
+                                    >
+                                        @if (loading.approve) {
+                                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                                        } @else {
+                                            <span> {{ 'reject.label' | translate }}</span>
+                                        }
+                                    </button>
+                                </div>
+                            } @else {
+                                <div class="flex max-w-100 flex-wrap justify-end gap-2 text-balance">
+                                    <p class="text-secondary text-end">
+                                        {{ 'flows.is_not_pending' | translate }}
+                                    </p>
+                                </div>
+                            }
+                        } @else {
+                            <!-- Verified by -->
+                            @if (viewFlow.verified) {
+                                <div class="flex min-w-max flex-row items-center gap-4 py-4">
+                                    <!-- Avatar -->
+                                    <invian-media-file
+                                        class="flex size-8 overflow-hidden rounded-full"
+                                        [path]="viewFlow.verified.avatar_url!"
+                                        [maximizable]="true"
+                                        [type]="'image'"
+                                        [size]="'xs'"
+                                        [mode]="'cover'"
+                                    >
+                                    </invian-media-file>
+
+                                    <div class="flex min-w-0 flex-col">
+                                        <!-- Person -->
+                                        <p class="truncate font-medium leading-tight">
+                                            @if (viewFlow.status === 'approved') {
+                                                <span>
+                                                    {{ 'approved_by' | translate }}
+                                                </span>
+                                            }
+                                            @if (viewFlow.status === 'rejected') {
+                                                <span>
+                                                    {{ 'rejected_by' | translate }}
+                                                </span>
+                                            }
+                                            @if (viewFlow.status === 'observed') {
+                                                <span>
+                                                    {{ 'observed_by' | translate }}
+                                                </span>
+                                            }
+                                            <span
+                                                [matTooltip]="viewFlow.verified.name + ' ' + viewFlow.verified.lastname"
+                                            >
+                                                {{ viewFlow.verified.name + ' ' + viewFlow.verified.lastname }}</span
+                                            >
+                                        </p>
+
+                                        <!-- Date -->
+                                        <p
+                                            [matTooltip]="viewFlow.updated_at | dates: 'DATETIME_06'"
+                                            class="text-secondary truncate leading-5"
+                                        >
+                                            {{ viewFlow.updated_at | timeAgo }}
+                                        </p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <mat-divider></mat-divider>
+
+                    <!-- Forms -->
+                    @if (flowForms && flowForms.length > 0) {
+                        <mat-accordion multi>
+                            @for (form of flowForms; track $index) {
+                                <mat-expansion-panel (opened)="onFormOpened(form.id)">
+                                    <mat-expansion-panel-header>
+                                        <mat-panel-title>
+                                            <p class="mr-2 truncate text-lg">
+                                                {{ form.form.name }}
+                                                @if (requiredForms.has(form.id)) {
+                                                    &nbsp;*
+                                                }
+                                            </p>
+                                            @switch (form.status) {
+                                                @case ('pending') {
+                                                    <span
+                                                        class="block rounded-md border border-solid border-gray-500 bg-gray-100 px-1 py-0.5 text-sm font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-300"
+                                                        [matTooltip]="'pending.label' | translate"
+                                                    >
+                                                        {{ 'pending.label' | translate }}
+                                                    </span>
+                                                }
+                                                @case ('completed') {
+                                                    <span
+                                                        class="block rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                                                        [matTooltip]="'completed.label' | translate"
+                                                    >
+                                                        {{ 'completed.label' | translate }}
+                                                    </span>
+                                                }
+                                            }
+                                        </mat-panel-title>
+                                        <mat-panel-description>
+                                            {{ form.form.description }}
+                                        </mat-panel-description>
+                                    </mat-expansion-panel-header>
+
+                                    @if (lazyLoadingForms[form.id]) {
+                                        <invian-setting-form-inputs
+                                            [formData]="form"
+                                            [client]="'advertiser'"
+                                            [opportunityFlowFormId]="form.id"
+                                            [disabledReason]="viewFlow.status === 'approved' || loading.approve"
+                                            (formStatus)="onFormStatusChange($event, form.id)"
+                                        ></invian-setting-form-inputs>
+                                    }
+                                </mat-expansion-panel>
+                            }
+                        </mat-accordion>
+                    }
+
+                    <!-- Arts approval -->
+                    @if (viewFlow.flow.approval_type === 'art_approval') {
+                        <nucleooh-opportunities-flows-approval-arts
+                            [cannotApproveReason]="
+                                !permissions['user_can_approve']
+                                    ? permissions['can_not_modifiy_arts_reason']
+                                    : undefined
+                            "
+                            [flowId]="viewFlow.id"
+                            [disabled]="
+                                opportunity.status === ProcessStatus.APPROVED ||
+                                opportunity.status === ProcessStatus.REJECTED ||
+                                opportunity.status === ProcessStatus.EXPIRED
+                            "
+                            (statusChange)="onStatusChange($event)"
+                        ></nucleooh-opportunities-flows-approval-arts>
+                    }
+
+                    @if (!viewFlow.flow.approval_type && (!flowForms || flowForms.length === 0)) {
+                        <!-- If there are not forms, triggers, rules or and specific type, show a message -->
+                        <div class="flex h-auto flex-1 flex-col items-center justify-center gap-4">
+                            <h2 class="text-secondary text-2xl font-semibold">
+                                {{ 'flows.empty' | translate }}
+                            </h2>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <ng-container *ngTemplateOutlet="formsSkeletonLoader"></ng-container>
+            }
+        } @else {
+            <div class="flex h-auto flex-1 flex-col items-center justify-center gap-4">
+                <h2
+                    invianHtmlTranslate="flows.no_flows"
+                    [translateParams]="{ value: opportunity.type.name }"
+                    [translateParamsEffects]="{ value: 'bold' }"
+                    class="text-secondary max-w-200 text-lg font-normal"
+                >
+                    <!-- Empty on purpose -->
+                </h2>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="flex flex-row gap-x-10">
+        <ol class="w-80">
+            @for (flow of [0, 1, 2, 3, 4]; track $index; let index = $index; let last = $last) {
+                <li class="group relative py-6">
+                    @if (!last) {
+                        <div
+                            class="absolute left-4 top-8 -ml-px h-full w-0.5 animate-pulse bg-slate-300 dark:bg-slate-600"
+                        ></div>
+                    }
+                    <div class="relative flex animate-pulse cursor-pointer items-center justify-start">
+                        <div
+                            class="flex h-8 w-8 flex-0 animate-pulse items-center justify-center rounded-full bg-slate-300 ring-2 ring-inset dark:bg-slate-600"
+                        ></div>
+                        <div class="flex-start ml-4 flex animate-pulse flex-col">
+                            <p class="h-5 w-50 bg-slate-300 text-start font-medium leading-4 dark:bg-slate-600"></p>
+                            <p
+                                class="text-secondary mt-1.5 h-5 w-50 bg-slate-300 text-start text-md leading-4 dark:bg-slate-600"
+                            ></p>
+                        </div>
+                        <div
+                            class="ml-auto flex h-8 w-8 flex-0 animate-pulse items-center justify-center rounded-full bg-slate-300 ring-2 ring-inset dark:bg-slate-600"
+                        ></div>
+                    </div>
+                </li>
+            }
+        </ol>
+
+        <ng-container *ngTemplateOutlet="formsSkeletonLoader"></ng-container>
+    </div>
+}
+
+<ng-template #formsSkeletonLoader>
+    <div class="flex-1">
+        <h2
+            class="h-7 w-120 animate-pulse bg-slate-300 text-2xl font-semibold text-primary dark:bg-slate-600 dark:text-primary-500"
+        >
+            &nbsp;
+        </h2>
+        <mat-divider class="my-4"></mat-divider>
+        <div class="mb-4 flex flex-row gap-8">
+            <div class="h-5 w-20 animate-pulse bg-slate-300 dark:bg-slate-600"></div>
+            <div class="h-5 w-20 animate-pulse bg-slate-300 dark:bg-slate-600"></div>
+        </div>
+        <mat-accordion multi>
+            @for (form of [0, 1, 2, 3]; track $index) {
+                <mat-expansion-panel class="dark:shadow-sm dark:shadow-black" [disabled]="true">
+                    <mat-expansion-panel-header>
+                        <mat-panel-title>
+                            <p
+                                class="h-5 w-20 animate-pulse bg-slate-300 text-start font-medium leading-4 dark:bg-slate-600"
+                            ></p>
+                        </mat-panel-title>
+                        <mat-panel-description>
+                            <p
+                                class="text-secondary mt-1.5 h-5 w-20 animate-pulse bg-slate-300 text-start text-md leading-4 dark:bg-slate-600"
+                            ></p>
+                        </mat-panel-description>
+                    </mat-expansion-panel-header>
+                </mat-expansion-panel>
+            }
+        </mat-accordion>
+    </div>
+</ng-template>

@@ -1,0 +1,427 @@
+@if (!hidden) {
+    @switch (viewMode) {
+        <!-- Grid -->
+        @case ('grid') {
+            <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 xl:gap-x-8">
+                @if (showTooLargeRangeError) {
+                    <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+                        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                        {{
+                            'max_date_range.label'
+                                | translate
+                                    : {
+                                          value: 12 + ' ' + ('time_system.months' | translate | lowercase),
+                                      }
+                        }}
+                    </fuse-alert>
+                }
+
+                @if (!loading) {
+                    <!-- Card -->
+                    @for (row of unitFaces; track $index; let index = $index) {
+                        <article
+                            class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                        >
+                            <!-- Media -->
+                            <invian-media-file
+                                class="block h-60 w-full bg-gray-200 dark:bg-card"
+                                [path]="row.image_url || ''"
+                                [type]="'image'"
+                                [size]="'m'"
+                                [maximizable]="true"
+                                [cacheable]="true"
+                                [mode]="'cover'"
+                            >
+                            </invian-media-file>
+
+                            <!-- Content -->
+                            <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                                <div class="flex w-full flex-row items-center justify-between">
+                                    <div class="flex flex-col">
+                                        <div class="inline-flex gap-1">
+                                            <!-- unit name -->
+                                            <h2 class="flex-shrink-1 mt-1 text-xl font-bold leading-none">
+                                                {{ row.unit?.name }}
+                                            </h2>
+
+                                            <!-- disabled -->
+                                            @if (!row.enabled) {
+                                                <mat-icon
+                                                    [matTooltip]="'disabled.label' | translate"
+                                                    [svgIcon]="'heroicons_outline:no-symbol'"
+                                                ></mat-icon>
+                                            }
+
+                                            <!-- illuminated -->
+                                            @if (row.illuminated) {
+                                                <mat-icon
+                                                    [matTooltip]="'illuminated.on' | translate"
+                                                    class="flex-1 text-yellow-400"
+                                                    [svgIcon]="'heroicons_outline:light-bulb'"
+                                                ></mat-icon>
+                                            } @else {
+                                                <mat-icon
+                                                    [matTooltip]="'illuminated.off' | translate"
+                                                    class="flex-1"
+                                                    [svgIcon]="'mat_outline:lightbulb'"
+                                                ></mat-icon>
+                                            }
+                                        </div>
+
+                                        <!-- face type -->
+                                        <p class="text-secondary">
+                                            <span> {{ row.type_face?.name }}</span>
+                                        </p>
+                                    </div>
+
+                                    <!-- options -->
+                                    @if (faceSettings.editable) {
+                                        <ng-container
+                                            *ngTemplateOutlet="addBtn; context: { $implicit: row }"
+                                        ></ng-container>
+                                    }
+                                </div>
+
+                                <!-- unit type -->
+                                <div class="text-secondary inline-flex w-full gap-1">
+                                    <h3 class="font-semibold">
+                                        {{ ('unit_type.label' | translate) + ': ' }}
+                                    </h3>
+                                    <p class="truncate">
+                                        {{ row.type_unit?.name }}
+                                    </p>
+                                </div>
+
+                                <!-- element type -->
+                                <div class="text-secondary inline-flex w-full gap-1">
+                                    <h3 class="font-semibold">
+                                        {{ ('element_type.label' | translate) + ': ' }}
+                                    </h3>
+                                    <p class="truncate">
+                                        {{ row.type_element + '.label' | translate }}
+                                    </p>
+                                </div>
+
+                                <div class="flex w-full flex-row items-center justify-between gap-2">
+                                    <!-- city -->
+                                    <div class="flex w-full flex-row items-center justify-start gap-1">
+                                        <mat-icon
+                                            [matTooltip]="'city.label' | translate"
+                                            [svgIcon]="'heroicons_outline:globe-alt'"
+                                        ></mat-icon>
+                                        <p class="text-secondary truncate text-md">{{ row.city?.name }}</p>
+                                    </div>
+
+                                    <!-- availability -->
+                                    <ng-container
+                                        *ngTemplateOutlet="availability; context: { $implicit: row }"
+                                    ></ng-container>
+                                </div>
+                            </div>
+                        </article>
+                    } @empty {
+                        <div class="col-span-full flex h-full flex-row items-start justify-center">
+                            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                        </div>
+                    }
+                } @else {
+                    @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+                        <article class="h-[384px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+                    }
+                }
+            </div>
+        }
+
+        <!-- List -->
+        @case ('list') {
+            <div class="flex w-full flex-row flex-wrap gap-2">
+                <div class="bg-card flex min-w-0 flex-1 flex-col overflow-hidden">
+                    @if (showTooLargeRangeError) {
+                        <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+                            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                            {{
+                                'max_date_range.label'
+                                    | translate
+                                        : {
+                                              value: 18 + ' ' + ('time_system.months' | translate | lowercase),
+                                          }
+                            }}
+                        </fuse-alert>
+                    }
+
+                    <invian-table
+                        [selectable]="false"
+                        [columns]="columnsUnassigned"
+                        [sort]="sort"
+                        [loading]="loading"
+                        [customColumns]="customColumns"
+                        [dataSource]="unitFaces"
+                        (sortChange)="getSort($event)"
+                        (selecteColumnChange)="selecteColumnChange($event)"
+                        [showPaginator]="false"
+                    ></invian-table>
+                </div>
+            </div>
+        }
+
+        <!-- Map -->
+        @case ('map') {
+            <div class="h-120 w-full">
+                @if (showTooLargeRangeError) {
+                    <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+                        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                        {{
+                            'max_date_range.label'
+                                | translate
+                                    : {
+                                          value: 12 + ' ' + ('time_system.months' | translate | lowercase),
+                                      }
+                        }}
+                    </fuse-alert>
+                }
+
+                <invian-units-map
+                    [selectableFaces]="faceSettings.selectable_faces"
+                    [availabilityType]="faceSettings.availability_type"
+                    [reload]="cleanMap"
+                    [infoWindowsSettings]="infoWindowsSettings"
+                    [serviceParams]="serviceParamsMap"
+                    (selectFaces)="onAssignFace($event, true)"
+                    (resultLength)="loadData.emit($event)"
+                >
+                </invian-units-map>
+            </div>
+        }
+    }
+}
+
+<!-- Paginator -->
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card w-full"
+    [ngClass]="{
+        hidden: unitFaces.length === 0 || viewMode === 'map' || hidden,
+        'animate-pulse': loading,
+    }"
+    [disabled]="loading"
+    [length]="facesLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<!-- Back & Next | Cancel & Save -->
+@if (faceSettings.editable && !hidden) {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        <!-- selectable faces -->
+        @if (viewMode === 'map') {
+            <div class="flex flex-1 flex-row items-center justify-start gap-2">
+                <p>{{ 'faces.selectable' | translate }}</p>
+
+                <mat-form-field [appearance]="'fill'" [subscriptSizing]="'dynamic'">
+                    <mat-select [(value)]="faceSettings.selectable_faces">
+                        <mat-option value="1">1</mat-option>
+                        <mat-option value="Infinity">{{ 'all.label' | translate }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        }
+
+        <!-- Creation Mode -->
+        @if (campaignSettings.mode === 'create') {
+            @if (!hasChanges()) {
+                <!-- back -->
+                <button
+                    mat-stroked-button
+                    matStepperPrevious
+                    [color]="'primary'"
+                    [disabled]="loading"
+                    (click)="stepperService.back('faces')"
+                >
+                    {{ 'back.label' | translate }}
+                </button>
+
+                <!-- next -->
+                <button
+                    mat-flat-button
+                    matStepperNext
+                    [color]="'primary'"
+                    [disabled]="loading"
+                    (click)="stepperService.next('faces')"
+                >
+                    @if (!loading) {
+                        <span> {{ 'next.label' | translate }}</span>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            } @else {
+                <!-- cancel -->
+                <button mat-stroked-button [color]="'primary'" [disabled]="loading" (click)="onCancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <!-- save -->
+                <button mat-flat-button [color]="'primary'" [disabled]="loading" (click)="onSave()">
+                    <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+                </button>
+            }
+        }
+
+        <!-- Update Mode -->
+        @if (campaignSettings.mode === 'update') {
+            <!-- cancel -->
+            <button mat-stroked-button [color]="'primary'" [disabled]="!hasChanges() || loading" (click)="onCancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <!-- save -->
+            <button mat-flat-button [color]="'primary'" [disabled]="!hasChanges() || loading" (click)="onSave()">
+                <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+            </button>
+        }
+    </div>
+}
+
+<!-- Save button -->
+<ng-template #saveBtn>
+    @if (!loading) {
+        <span>
+            {{ 'save.label' | translate }}
+            @if (rowsBeingAdded.size) {
+                ({{ rowsBeingAdded!.size! }})
+            }
+        </span>
+    } @else {
+        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+    }
+</ng-template>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div class="flex flex-row items-center gap-2">
+            @if (!row.enabled) {
+                <mat-icon
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                ></mat-icon>
+            }
+
+            <div [matTooltip]="row.unit.name + ' | ' + row.type_face.name + ' | ' + row.city.name">
+                <p>{{ row.unit.name }}</p>
+                <span class="text-secondary font-light"> {{ row.type_face.name }} | {{ row.city.name }} </span>
+            </div>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name' && row.type_measure) {
+        <div class="flex flex-col">
+            <p>{{ row.type_measure.area }} {{ row.type_measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.type_measure.aspect_ratio }} | {{ row.type_measure.width }} x {{ row.type_measure.height }}
+                {{ row.type_measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- availability -->
+    @if (column === 'availability_time') {
+        <ng-container *ngTemplateOutlet="availability; context: { $implicit: row }"></ng-container>
+    }
+
+    <!-- setting -->
+    @if (column === visualizationDictionary[faceSettings.sale_type ?? '']) {
+        <!-- price -->
+        @if (faceSettings.sale_type === 'price') {
+            <p class="max-w-max" [matTooltip]="'face.price' | translate">
+                {{ row.setting.price | currencies: true }}
+            </p>
+        }
+
+        <!-- impacts -->
+        @if (faceSettings.sale_type === 'impacts') {
+            <p
+                class="max-w-max"
+                [matTooltip]="
+                    'impacts_per_day.description'
+                        | translate
+                            : ([row, campaign, unitFacesAvailable.get(row.id)] | callback: getImpactsInfoTranslation)
+                "
+            >
+                {{
+                    [row, unitFacesAvailable.get(row.id)] | callback: computeImpactsPerDay | numbers: { withUnit: true }
+                }}
+            </p>
+        }
+
+        <!-- reproductions -->
+        @if (row.type_element !== 'static' && faceSettings.sale_type === 'reproductions') {
+            <p
+                class="max-w-max"
+                [matTooltip]="
+                    'guaranteed_reproductions_per_day.description'
+                        | translate: ([row, campaign] | callback: getReproductionsInfoTranslation)
+                "
+            >
+                {{ row.setting.guaranteed_reproductions | numbers }}
+            </p>
+        }
+
+        <!-- slots -->
+        @if (row.type_element !== 'static' && faceSettings.sale_type === 'slots') {
+            <p [matTooltip]="'slots.label' | translate">
+                {{ [row.setting, unitFacesAvailable.get(row.id)] | callback: computeSlot }}
+            </p>
+        }
+    }
+
+    <!-- add -->
+    @if (column === 'add') {
+        <ng-container *ngTemplateOutlet="addBtn; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<!-- Availability -->
+<ng-template #availability let-row>
+    @if (unitFacesAvailable.get(row.id)) {
+        <invian-availability-progress
+            [availability]="unitFacesAvailable.get(row.id)!.availability"
+            [availabilityType]="faceSettings.availability_type"
+            [face]="row"
+            [startDate]="campaign.start_date"
+            [endDate]="campaign.finish_date"
+            [tag]="'unassigned.label' | translate"
+            [faceSaleType]="faceSettings.sale_type!"
+        />
+    } @else {
+        <!-- <div class="mt-1 h-6 w-24 animate-pulse cursor-pointer rounded-full bg-slate-300 px-2 dark:bg-slate-700"></div> -->
+    }
+</ng-template>
+
+<!-- Add button -->
+<ng-template #addBtn let-row>
+    @if (!rowsBeingAdded.has(row.id)) {
+        <div class="w-13" [matTooltip]="getMatTooltip(row) | translate">
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                [disabled]="isAddBtnDisabled(row)"
+                (click)="onAssignFace([row])"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        </div>
+    } @else {
+        <!-- check -->
+        <mat-checkbox [checked]="true" (change)="rowsBeingAdded.delete(row.id)"></mat-checkbox>
+    }
+</ng-template>

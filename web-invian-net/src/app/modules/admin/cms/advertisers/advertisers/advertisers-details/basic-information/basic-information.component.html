@@ -1,0 +1,117 @@
+<form [formGroup]="basicInformation">
+    <div class="flex w-full flex-row flex-wrap items-center justify-between gap-2">
+        <!-- type -->
+        @if (!id) {
+            <invian-form-select-field
+                class="min-w-50"
+                [selectControl]="basicInformation.controls['is_agency']"
+                [label]="'type.label'"
+                [placeholder]="'type.select'"
+                [fieldConfig]="typeSelectorConfig.fieldConfig"
+                [dataSource]="typeSelectorConfig.dataSource"
+            ></invian-form-select-field>
+        }
+
+        <!-- name -->
+        <mat-form-field class="min-w-50 flex-1">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" />
+            @if (basicInformation.controls['name'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- business_name -->
+        <mat-form-field class="min-w-50 flex-1">
+            <mat-label> {{ 'business_name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'business_name'" />
+            @if (basicInformation.controls['business_name'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- priority -->
+        <mat-form-field class="min-w-50 flex-1">
+            <mat-label> {{ 'priority.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'priority'">
+                @for (priority of priorities; track $index) {
+                    <mat-option [value]="priority.id">
+                        {{ priority.name | translate }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <!-- advertiser_type -->
+        <invian-form-select-field
+            class="min-w-50 flex-1"
+            [selectControl]="basicInformation.controls['types_advertisers_id']"
+            [label]="entityType === 'advertiser' ? 'advertiser_type.label' : 'agency_type.label'"
+            [placeholder]="entityType === 'advertiser' ? 'advertiser_type.select' : 'agency_type.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [fieldConfig]="configurationAdvertiserType.fieldConfig"
+            [serviceParams]="configurationAdvertiserType.serviceParams"
+            [dataSource]="configurationAdvertiserType.dataSource"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- tin -->
+        <mat-form-field class="min-w-50 flex-1">
+            <mat-label> {{ 'nuit.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'tin'" />
+            @if (basicInformation.controls['tin'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- address -->
+        <mat-form-field class="min-w-50 flex-1">
+            <mat-label> {{ 'address.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'address'" />
+            @if (basicInformation.controls['address'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <!-- enabled -->
+    <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="mt-5">
+        <div class="ml-4">
+            <div class="font-medium leading-6">
+                {{ (basicInformation.controls['enabled'].value ? 'enabled.label' : 'disabled.label') | translate }}
+            </div>
+            <div class="text-secondary text-md/4">
+                {{ 'advertiser.disabled.description' | translate }}
+            </div>
+        </div>
+    </mat-slide-toggle>
+
+    <!-- action buttons -->
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <!-- cancel -->
+        <button mat-stroked-button type="button" [disabled]="!basicInformation.dirty || isLoading" (click)="onCancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            type="submit"
+            class="flex min-w-24 items-center"
+            [disabled]="basicInformation.invalid || !basicInformation.dirty || isLoading"
+            [color]="'primary'"
+            (click)="onSave()"
+        >
+            @if (!isLoading) {
+                <span> {{ 'save.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    </div>
+</form>

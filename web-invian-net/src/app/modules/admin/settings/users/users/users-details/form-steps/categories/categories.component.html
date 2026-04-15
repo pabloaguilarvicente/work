@@ -1,0 +1,64 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Header and search -->
+    <div class="col-span-full mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <!-- Header -->
+        <div>
+            <mat-label class="font-medium leading-6">{{ 'categories.select' | translate }}</mat-label>
+            <div class="text-secondary pb-5 text-md">
+                {{ 'select_category' | translate }}
+            </div>
+        </div>
+
+        <!-- Search field -->
+        <div class="col-span-full mb-2">
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="searchTerm"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+        </div>
+    </div>
+
+    @for (clientCategory of filteredCategoriesList; track $index) {
+        <div class="flex items-center justify-start">
+            <mat-checkbox
+                class="my-2 flex"
+                [color]="'primary'"
+                [disabled]="isLoading"
+                [(ngModel)]="clientCategory.selected"
+                (ngModelChange)="checkBoxDirty = true"
+            >
+                {{ clientCategory.name }}
+            </mat-checkbox>
+            @if (salesExecutivesIds.has(clientCategory.id)) {
+                <mat-icon
+                    svgIcon="heroicons_outline:briefcase"
+                    [matTooltip]="'sales_executive.label' | translate"
+                ></mat-icon>
+            }
+        </div>
+    }
+</div>
+
+<!-- action buttons -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="!checkBoxDirty || isLoading" (click)="cancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!checkBoxDirty || isLoading"
+        (click)="submit()"
+    >
+        @if (!isLoading) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

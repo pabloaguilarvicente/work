@@ -1,0 +1,993 @@
+<div class="flex flex-auto flex-col gap-2">
+    <!-- Useful data to take desicion in the distribution -->
+    <form [formGroup]="formGroup" class="flex flex-col justify-center gap-2">
+        <div class="flex w-full sm:visible sm:justify-end sm:gap-1 md:w-auto">
+            <!-- <invian-form-select-field
+                *ngIf="editable"
+                class="flex-1 min-w-50 max-w-100"
+                [label]="'grouping_type.label' | translate"
+                [selectControl]="formGroup.controls['grouping_type']"
+                [placeholder]="'grouping_type.select'"
+                [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+                [dataSource]="groupingTypesSelectorConfig.dataSource"
+            ></invian-form-select-field> -->
+
+            @if (formGroup.get('grouping_type')?.value === 'faces') {
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+            }
+
+            <!-- View Mode -->
+            <div class="flex flex-wrap items-center justify-end">
+                <div class="hidden sm:visible sm:flex sm:gap-1">
+                    <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+                    <!-- grid -->
+                    <!-- <button
+                        mat-icon-button
+                        [matTooltip]="'grid.label' | translate"
+                        [disabled]="viewMode === 'grouped'"
+                        (click)="viewMode = 'grid'"
+                    >
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                            [svgIcon]="'heroicons_outline:squares-2x2'"
+                        ></mat-icon>
+                    </button> -->
+
+                    <!-- list -->
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'list.label' | translate"
+                        [disabled]="viewMode === 'grouped'"
+                        (click)="viewMode = 'list'"
+                    >
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                            [svgIcon]="'heroicons_outline:list-bullet'"
+                        ></mat-icon>
+                    </button>
+
+                    <!-- preview -->
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'preview.label' | translate"
+                        [disabled]="viewMode === 'grouped' || loading"
+                        (click)="viewMode = 'preview'"
+                    >
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'preview' }"
+                            [svgIcon]="'heroicons_outline:eye'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (opportunitySettings.editable.distribution && viewMode !== 'preview') {
+            <div class="flex flex-row flex-wrap items-end justify-between gap-2">
+                <div class="flex flex-1 flex-row flex-wrap items-center justify-start gap-4">
+                    <!-- Campaigns dates-->
+                    <mat-form-field
+                        class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense min-w-50 max-w-80 flex-1"
+                        [subscriptSizing]="'dynamic'"
+                    >
+                        @if (timeInDays.length > 0) {
+                            <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                                ({{ timeInDays }})
+                            </p>
+                        }
+                        <mat-label> {{ 'range_dates.label' | translate }}</mat-label>
+                        <input matInput readonly [formControlName]="'range_dates'" />
+                    </mat-form-field>
+
+                    <!-- Sale Type Selector -->
+                    <mat-form-field
+                        class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense invian-mat-rounded-l min-w-50 max-w-80 flex-1"
+                        [subscriptSizing]="'dynamic'"
+                    >
+                        <mat-label> {{ 'sale_type.label' | translate }}</mat-label>
+                        <mat-select class="rounded-l-full" [formControlName]="'sale_type'">
+                            <mat-option [value]="'reproductions'">{{ 'reproductions.label' | translate }}</mat-option>
+                            <mat-option [value]="'impacts'">{{ 'impression.label' | translate }}</mat-option>
+                            <mat-option [value]="'percentage'">{{ 'screen_percentage.label' | translate }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+
+                    <!-- Art setup selector -->
+                    <mat-form-field
+                        class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense min-w-50 max-w-80 flex-1"
+                        [subscriptSizing]="'dynamic'"
+                    >
+                        <mat-label> {{ 'art_setup.label' | translate }}</mat-label>
+                        <mat-select [formControlName]="'art_setup'">
+                            <mat-option [value]="'automatic'">{{ 'automatic.label' | translate }}</mat-option>
+                            <mat-option [value]="'manual'">{{ 'manual.label' | translate }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                @if (opportunitySettings.mode === 'create') {
+                    <invian-filter-simple-menus
+                        class="ml-auto mt-6 justify-end"
+                        [selectControl]="formGroup.get('client')"
+                        [label]="'media_owner.label'"
+                        [cleanable]="true"
+                        [fieldConfig]="clientsFilter.fieldConfig"
+                        [dataSource]="clientsFilter.dataSource"
+                        (selectionChange)="onMediaOwnerChange()"
+                    ></invian-filter-simple-menus>
+                }
+
+                <div
+                    class="flex flex-row gap-1"
+                    [matTooltip]="
+                        artsManagerHasChanges() ? ('quick_arts_actions.has_changes_not_saved' | translate) : ''
+                    "
+                >
+                    <button
+                        [disabled]="
+                            dataSource.length === 0 ||
+                            !opportunitySettings.editable.distribution ||
+                            loading ||
+                            artsManagerHasChanges() ||
+                            arts.length === 0
+                        "
+                        mat-flat-button
+                        [color]="'primary'"
+                        type="button"
+                        (click)="onDistributionCriteriaSelected()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:adjustments-vertical'"></mat-icon>
+                        {{ 'quick_arts_actions.label' | translate }}
+                    </button>
+                </div>
+            </div>
+        }
+
+        @if (viewMode === 'preview') {
+            <div class="flex flex-row flex-wrap items-end justify-between gap-2">
+                <mat-form-field class="fuse-mat-rounded fuse-mat-dense">
+                    <mat-label> {{ 'object_fit.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'object_fit'">
+                        <mat-option [value]="'contain'">
+                            {{ 'object_fit.contain' | translate }}
+                        </mat-option>
+
+                        <mat-option [value]="'cover'">
+                            {{ 'object_fit.cover' | translate }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        }
+    </form>
+
+    <!-- Grid view mode -->
+    @if (viewMode === 'grid' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [selectable]="false"
+            [customColumns]="customColumnsGrid"
+            [sort]="sort"
+            [dataSource]="dataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- List view mode -->
+    @if (viewMode === 'list' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [selectable]="false"
+            [customColumns]="customColumnsList"
+            [sort]="sort"
+            [dataSource]="dataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- Preview view mode -->
+    @if (viewMode === 'preview' && currentDistributionType === 'faces') {
+        @if (!loading) {
+            <div class="flex flex-row flex-wrap justify-start gap-4">
+                <!-- Real data -->
+                @for (row of dataSource; track $index) {
+                    @if (row.arts && row.arts.length > 0) {
+                        <div class="flex flex-col gap-2">
+                            <div class="w-max truncate text-left">
+                                <p class="text-xl font-semibold">{{ row.unit.name }}</p>
+                                <p class="text-secondary text-base font-normal">
+                                    {{ row.face.type.name + ' | ' + row.city.name }}
+                                </p>
+                            </div>
+                            <div
+                                class="flex flex-row items-center justify-start gap-2 border-t border-solid border-t-slate-300 pt-2 dark:border-t-slate-700"
+                            >
+                                @for (art of row.arts; track art.id) {
+                                    <invian-preview-art-in-face
+                                        [objectFit]="formGroup.get('object_fit')?.value"
+                                        [artName]="art.art_temporary.name"
+                                        [imgUrl]="art.art_temporary.path"
+                                        [measure]="row.face.measure"
+                                    />
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+
+                <!-- No data message -->
+                @if (([dataSource] | callback: getArtsLength) === 0) {
+                    <div class="flex h-full w-full flex-row items-start justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            </div>
+        } @else {
+            <!-- Skeleton loader -->
+            @for (i of [0, 1, 2, 3, 4, 5, 6]; track i) {
+                <article class="h-[350px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+            }
+        }
+    }
+
+    <!-- List  or grid view mode for distribution types diferentes to faces -->
+    @if (viewMode === 'grouped') {
+        <!-- <opportunity-grouped-distribution
+            *ngIf="opportunitySettings.editable.distribution && formGroup.get('grouping_type')?.value !== 'faces'"
+            [groupedFaces]="groupedFaces"
+            [opportunity]="opportunity"
+            [distributionType]="formGroup.get('grouping_type')?.value" 
+        ></opportunity-grouped-distribution> -->
+    }
+
+    <mat-paginator
+        class="bg-card w-full"
+        [ngClass]="{ hidden: resultsLength === 0 || viewMode === 'grouped', 'animate-pulse': loading }"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+</div>
+
+<!-- Custom columns for invian table -->
+<ng-template #customColumnsGrid let-column="column" let-row="row">
+    @if (column === 'arts') {
+        <div class="flex flex-row-reverse flex-wrap-reverse items-center justify-end">
+            @for (art of row.arts; track $index) {
+                <div class="relative w-max">
+                    <invian-preview-art-in-face
+                        [artName]="art.art_temporary.name"
+                        [imgUrl]="art.art_temporary.path"
+                        [truncateArtName]="true"
+                        [measure]="row.face.measure"
+                        [measureBase]="100"
+                    />
+                    @if (opportunitySettings.editable.distribution) {
+                        <button
+                            class="absolute right-0 top-0"
+                            mat-icon-button
+                            [color]="'primary'"
+                            [matTooltip]="('delete.label' | translate) + ' ' + art.art_temporary.name"
+                            [attr.aria-label]="('delete.label' | translate) + ' ' + art.art_temporary.name"
+                            (click)="onRemoveArt(row, art)"
+                        >
+                            <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                        </button>
+                    }
+                </div>
+            }
+            <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+        </div>
+    }
+
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    @if (column === 'face.setting.' + visualizationDictionary[formGroup.get('sale_type')?.value ?? '']) {
+        @if (row.face.type_element === 'digital' && row.arts && row.arts.length > 0 && getCmsFormGroup(row.id)) {
+            <form
+                [matTooltip]="getCmsFormController(row.id, 'total').disabled ? ('cpm.face_no_arts' | translate) : ''"
+                class="flex w-full items-center justify-start"
+                [formGroup]="getCmsFormGroup(row.id)!"
+            >
+                <mat-form-field
+                    [ngStyle]="{
+                        'width.ch': (getCmsFormController(row.id, 'total').value + '').length + 14,
+                        'min-width.ch': 14,
+                        'max-width.ch': 60,
+                    }"
+                    [subscriptSizing]="'dynamic'"
+                    class="fuse-mat-dense my-2"
+                >
+                    @if (formGroup.controls['sale_type'].value !== 'percentage') {
+                        <span class="mr-0.5" matPrefix> # &nbsp;</span>
+                    } @else {
+                        <span class="mr-0.5" matPrefix> % &nbsp; </span>
+                    }
+                    <input matInput type="number" class="hide-arrows-input" [formControlName]="'total'" />
+
+                    <button
+                        matSuffix
+                        [matTooltip]="formGroup.controls['sale_type'].value + '.details' | translate"
+                        mat-icon-button
+                        (click)="openDialogToSeeCpmPerDay(row)"
+                    >
+                        <mat-icon svgIcon="heroicons_outline:chart-bar"></mat-icon>
+                    </button>
+                    @if (getCmsFormController(row.id, 'total').hasError('required')) {
+                        <mat-error [matTooltip]="'required_field' | translate">
+                            {{
+                                ('required_field' | translate) +
+                                    '. ' +
+                                    ('suggested_value.label'
+                                        | translate
+                                            : {
+                                                  value:
+                                                      ([
+                                                          distributionSales.unitFacesAvailability,
+                                                          row.face,
+                                                          distributionSales.saleType,
+                                                      ] | callback: getDefaultValue),
+                                              })
+                            }}
+                        </mat-error>
+                    }
+                    <!-- Min error -->
+                    @if (getCmsFormController(row.id, 'total').hasError('min')) {
+                        <mat-error
+                            [matTooltip]="
+                                'min_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.min.min }
+                            "
+                        >
+                            {{
+                                'min_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.min.min }
+                            }}
+                        </mat-error>
+                    }
+
+                    <!-- Max error -->
+                    @if (getCmsFormController(row.id, 'total').hasError('max')) {
+                        <mat-error
+                            [matTooltip]="
+                                'max_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.max.max }
+                            "
+                        >
+                            {{
+                                'max_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.max.max }
+                            }}
+                        </mat-error>
+                    }
+
+                    <!-- Mostrar advertencia si el valor es menor que el límite -->
+                    @if (
+                        getCmsFormController(row.id, 'total')['breakpointWarning']?.type === 'below' &&
+                        !getCmsFormController(row.id, 'total').hasError('max')
+                    ) {
+                        <mat-hint
+                            [matTooltip]="
+                                'oversell_warning.description'
+                                    | translate
+                                        : {
+                                              value: getCmsFormController(row.id, 'total')['breakpointWarning'].limit,
+                                              unit:
+                                                  formGroup.controls['sale_type'].value === 'percentage'
+                                                      ? '%'
+                                                      : (formGroup.controls['sale_type'].value + '.label' | translate),
+                                          }
+                            "
+                        >
+                            <span class="text-warning-600 dark:text-warning-300">
+                                {{
+                                    'subsell_warning.label'
+                                        | translate
+                                            : {
+                                                  value: getCmsFormController(row.id, 'total')['breakpointWarning']
+                                                      .difference,
+                                              }
+                                }}
+                            </span>
+                        </mat-hint>
+                    }
+
+                    <!-- Mostrar error si el valor es mayor que el límite -->
+                    @if (
+                        getCmsFormController(row.id, 'total')['breakpointWarning']?.type === 'above' &&
+                        !getCmsFormController(row.id, 'total')?.hasError('max')
+                    ) {
+                        <mat-hint
+                            [matTooltip]="
+                                'oversell_warning.description'
+                                    | translate
+                                        : {
+                                              value: getCmsFormController(row.id, 'total')['breakpointWarning'].limit,
+                                              unit:
+                                                  formGroup.controls['sale_type'].value === 'percentage'
+                                                      ? '%'
+                                                      : (formGroup.controls['sale_type'].value + '.label' | translate),
+                                          }
+                            "
+                        >
+                            <span class="text-warning-600 dark:text-warning-300">
+                                {{
+                                    'oversell_warning.label'
+                                        | translate
+                                            : {
+                                                  value: getCmsFormController(row.id, 'total')?.['breakpointWarning']
+                                                      .difference,
+                                              }
+                                }}
+                            </span>
+                        </mat-hint>
+                    }
+                </mat-form-field>
+                @if (getCmsFormGroup(row.id)?.hasError('sumMismatch')) {
+                    <mat-error>
+                        {{
+                            'sum_mismatch.label'
+                                | translate
+                                    : {
+                                          shouldBe: getCmsFormGroup(row.id)?.errors?.['sumMismatch'].shouldBe,
+                                      }
+                        }}
+                    </mat-error>
+                }
+            </form>
+        }
+    }
+</ng-template>
+
+<ng-template #customColumnsList let-column="column" let-row="row">
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + '|' + row.face.type.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} </span>
+        </div>
+    }
+
+    @if (column === 'art_minimum_duration') {
+        @if (row.face.type_element === 'digital' && row.face.setting.arts_minimum_duration) {
+            <mat-form-field
+                [formGroup]="artMinimumDurationFG"
+                [subscriptSizing]="'dynamic'"
+                class="fuse-mat-dense fuse my-1 w-full max-w-60"
+                [matTooltip]="getArtMinimumDurationTooltip(row)"
+            >
+                <input class="min-w-24" matInput [formControlName]="row.id + ''" />
+                <p matSuffix>s</p>
+            </mat-form-field>
+        }
+        @if (artMinimumDurationFG.get(row.id + '')?.hasError('min')) {
+            <mat-error>
+                {{ 'arts_minimum_duration.is' | translate: { value: 1 } }}
+            </mat-error>
+        }
+    }
+
+    @if (column === 'arts') {
+        @if (formGroup.controls['art_setup'].value === 'automatic' || row.face.type_element === 'static') {
+            <div class="flex items-center justify-start">
+                <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+                @if ((!row.arts || row.arts.length === 0) && row.face.type_element === 'digital') {
+                    <p class="text-secondary">
+                        {{ 'arts_minimum_duration.is' | translate: { value: row.face.setting.arts_minimum_duration } }}
+                    </p>
+                }
+                <mat-chip-listbox class="reverse" [selectable]="false">
+                    @for (art of row.arts; track $index) {
+                        <mat-chip
+                            [removable]="opportunitySettings.editable.distribution"
+                            (removed)="onRemoveArt(row, art)"
+                            [ngClass]="{
+                                'bg-warning-500 text-warning-100 dark:bg-warning-700 dark:text-warning-300':
+                                    row.face.setting.arts_minimum_duration &&
+                                    row.face.type_element === 'digital' &&
+                                    art.art_temporary.type !== 'image' &&
+                                    art.art_temporary.type !== 'html' &&
+                                    formGroup.controls['art_setup'].value === 'manual' &&
+                                    art.art_temporary.duration !== artMinimumDurationFG.controls[row.id + ''].value,
+                            }"
+                        >
+                            <p
+                                class="max-w-[16ch] truncate text-ellipsis"
+                                [matTooltip]="
+                                    artsWithDurationLowerThanMinimum.has(art.date.id + '|' + row.id)
+                                        ? ('arts_minimum_duration.is'
+                                              | translate: { value: row.face.setting.arts_minimum_duration }) +
+                                          '. ' +
+                                          ('duration.label' | translate) +
+                                          ': ' +
+                                          art.art_temporary.duration +
+                                          ' s '
+                                        : art.art_temporary.name + ' | ' + getArtDuration(art)
+                                "
+                            >
+                                {{ art.art_temporary.name }}
+                            </p>
+                            @if (opportunitySettings.editable.distribution) {
+                                <button
+                                    [matTooltip]="('delete.label' | translate) + ' ' + art.art_temporary.name"
+                                    matChipRemove
+                                    [attr.aria-label]="('delete.label' | translate) + ' ' + art.art_temporary.name"
+                                >
+                                    <mat-icon>cancel</mat-icon>
+                                </button>
+                            }
+                        </mat-chip>
+                    }
+                </mat-chip-listbox>
+            </div>
+        } @else {
+            <div class="flex flex-col items-start justify-start">
+                <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+                @if (
+                    row.face.type_element === 'digital' &&
+                    row.arts &&
+                    row.arts.length > 0 &&
+                    getCmsFormGroup(row.id) !== undefined
+                ) {
+                    @for (art of row.arts; track art.date.id) {
+                        <mat-form-field
+                            [formGroup]="getCmsFormGroup(row.id)!"
+                            [subscriptSizing]="'dynamic'"
+                            [floatLabel]="'auto'"
+                            [hideRequiredMarker]="true"
+                            class="fuse-mat-dense my-1 w-full max-w-60"
+                            [matTooltip]="formGroup.controls['sale_type'].value + '.insert' | translate"
+                        >
+                            <mat-label
+                                [ngClass]="{
+                                    'text-warning-600 dark:text-warning-400':
+                                        row.face.setting.arts_minimum_duration &&
+                                        art.art_temporary.type !== 'image' &&
+                                        art.art_temporary.type !== 'html' &&
+                                        formGroup.controls['art_setup'].value === 'manual' &&
+                                        art.art_temporary.duration !== artMinimumDurationFG.controls[row.id + ''].value,
+                                }"
+                                [matTooltip]="art.art_temporary.name + ' | ' + getArtDuration(art)"
+                            >
+                                {{ art.art_temporary.name }} {{ art.date.id }}
+                            </mat-label>
+                            @if (formGroup.controls['sale_type'].value !== 'percentage') {
+                                <span class="mr-0.5" matPrefix> # &nbsp;</span>
+                            } @else {
+                                <span class="mr-0.5" matPrefix> % &nbsp; </span>
+                            }
+
+                            <input
+                                class="min-w-24"
+                                inputFormatter
+                                rounded="true"
+                                matInput
+                                [formControlName]="art.date.id + ''"
+                            />
+                            @if (opportunitySettings.editable.distribution) {
+                                <button
+                                    matSuffix
+                                    [matTooltip]="('delete.label' | translate) + ' ' + art.art_temporary.name"
+                                    mat-icon-button
+                                    (click)="onRemoveArt(row, art)"
+                                >
+                                    <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                                </button>
+                            }
+                        </mat-form-field>
+                    }
+                }
+            </div>
+        }
+    }
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    @if (column === 'face.setting.' + visualizationDictionary[formGroup.get('sale_type')?.value ?? '']) {
+        @if (row.face.type_element === 'digital' && getCmsFormGroup(row.id)) {
+            <form
+                [matTooltip]="getCmsFormController(row.id, 'total').disabled ? ('cpm.face_no_arts' | translate) : ''"
+                class="flex w-full items-center justify-start"
+                [formGroup]="getCmsFormGroup(row.id)!"
+            >
+                <mat-form-field
+                    [ngStyle]="{
+                        'width.ch': (getCmsFormController(row.id, 'total').value + '').length + 11,
+                        'min-width.ch': 14,
+                        'max-width.ch': 60,
+                    }"
+                    [subscriptSizing]="'dynamic'"
+                    class="fuse-mat-dense relative my-2"
+                >
+                    @if (formGroup.controls['sale_type'].value !== 'percentage') {
+                        <span class="mr-0.5" matPrefix> # &nbsp;</span>
+                    } @else {
+                        <span class="mr-0.5" matPrefix> % &nbsp; </span>
+                    }
+                    <input
+                        invianRoundNumber
+                        matInput
+                        type="number"
+                        class="hide-arrows-input"
+                        [formControlName]="'total'"
+                    />
+
+                    <!-- <button
+                        matSuffix
+                        [matTooltip]="formGroup.controls['sale_type'].value + '.details' | translate"
+                        mat-icon-button
+                        (click)="openDialogToSeeCpmPerDay(row)"
+                    >
+                        <mat-icon svgIcon="heroicons_outline:chart-bar"></mat-icon>
+                    </button> -->
+                    @if (getCmsFormController(row.id, 'total').hasError('required')) {
+                        <mat-error [matTooltip]="'required_field' | translate">
+                            {{ 'required_field' | translate }}
+                        </mat-error>
+                    }
+                    <!-- Min error -->
+                    @if (getCmsFormController(row.id, 'total').hasError('min')) {
+                        <mat-error
+                            [matTooltip]="
+                                'min_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.min.min }
+                            "
+                        >
+                            {{
+                                'min_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.min.min }
+                            }}
+                        </mat-error>
+                    }
+                    <!-- Max error -->
+                    @if (getCmsFormController(row.id, 'total').hasError('max')) {
+                        <mat-error
+                            [matTooltip]="
+                                'max_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.max.max }
+                            "
+                        >
+                            {{
+                                'max_value.value'
+                                    | translate: { value: getCmsFormController(row.id, 'total').errors?.max.max }
+                            }}.
+                            {{
+                                'oversell_warning.label'
+                                    | translate
+                                        : {
+                                              value:
+                                                  getCmsFormController(row.id, 'total').value -
+                                                  getCmsFormController(row.id, 'total').errors?.max.max,
+                                          }
+                            }}
+                        </mat-error>
+                    }
+                    <!-- Mostrar advertencia si el valor es menor que el límite -->
+                    @if (
+                        getCmsFormController(row.id, 'total')['breakpointWarning']?.type === 'below' &&
+                        !getCmsFormController(row.id, 'total').hasError('max')
+                    ) {
+                        <mat-hint
+                            [matTooltip]="
+                                'oversell_warning.description'
+                                    | translate
+                                        : {
+                                              value: getCmsFormController(row.id, 'total')['breakpointWarning'].limit,
+                                              unit:
+                                                  formGroup.controls['sale_type'].value === 'percentage'
+                                                      ? '%'
+                                                      : (formGroup.controls['sale_type'].value + '.label' | translate),
+                                          }
+                            "
+                        >
+                            <span class="text-warning-600 dark:text-warning-300">
+                                {{
+                                    'subsell_warning.label'
+                                        | translate
+                                            : {
+                                                  value: getCmsFormController(row.id, 'total')['breakpointWarning']
+                                                      .difference,
+                                              }
+                                }}
+                            </span>
+                        </mat-hint>
+                    }
+
+                    <!-- Mostrar error si el valor es mayor que el límite -->
+                    @if (
+                        getCmsFormController(row.id, 'total')['breakpointWarning']?.type === 'above' &&
+                        !getCmsFormController(row.id, 'total').hasError('max')
+                    ) {
+                        <mat-hint
+                            [matTooltip]="
+                                'oversell_warning.description'
+                                    | translate
+                                        : {
+                                              value: getCmsFormController(row.id, 'total')['breakpointWarning'].limit,
+                                              unit:
+                                                  formGroup.controls['sale_type'].value === 'percentage'
+                                                      ? '%'
+                                                      : (formGroup.controls['sale_type'].value + '.label' | translate),
+                                          }
+                            "
+                        >
+                            <span class="text-warning-600 dark:text-warning-300">
+                                {{
+                                    'oversell_warning.label'
+                                        | translate
+                                            : {
+                                                  value: getCmsFormController(row.id, 'total')['breakpointWarning']
+                                                      .difference,
+                                              }
+                                }}
+                            </span>
+                        </mat-hint>
+                    }
+                </mat-form-field>
+                @if (getCmsFormGroup(row.id)?.hasError('sumMismatch')) {
+                    <mat-error>
+                        {{
+                            'sum_mismatch.label'
+                                | translate
+                                    : {
+                                          shouldBe: getCmsFormGroup(row.id)?.errors?.['sumMismatch'].shouldBe,
+                                      }
+                        }}
+                    </mat-error>
+                }
+
+                @if (row.face.type_element !== 'static' && !getCmsFormGroup(row.id)?.hasError('sumMismatch')) {
+                    <p class="ml-2 text-slate-400">
+                        @switch (formGroup.controls['sale_type'].value) {
+                            @case ('reproductions') {
+                                <span>
+                                    {{ getTotalValue(row) | numbers }}
+                                    {{ 'reproductions.total' | translate }}
+                                </span>
+                            }
+                            @case ('impacts') {
+                                <span> {{ getTotalValue(row) | numbers }} {{ 'impacts.label' | translate }} </span>
+                            }
+                            @case ('percentage') {
+                                <span>
+                                    {{ getCmsFormController(row.id, 'total').value | numbers: { truncate: true } }}%
+                                    {{ 'screen_percentage.label' | translate }}
+                                </span>
+                            }
+                        }
+                    </p>
+                }
+            </form>
+        }
+    }
+</ng-template>
+
+<!-- Color legend -->
+@if (dataSource.length > 0) {
+    <article class="flex flex-col items-start justify-start gap-2 rounded-md py-2">
+        <header class="row-col flex items-center justify-center gap-2">
+            <h2 class="text-secondary mb-1 text-lg font-semibold">
+                {{ 'art_color_legend.label' | translate }}
+            </h2>
+
+            <button
+                [@rotationAnimation]="!isColorLegendHidden"
+                mat-icon-button
+                class="icon-size-5"
+                (click)="isColorLegendHidden = !isColorLegendHidden"
+            >
+                <mat-icon class="m-1" [svgIcon]="'heroicons_outline:chevron-up'"></mat-icon>
+            </button>
+        </header>
+        @if (!isColorLegendHidden) {
+            <div @expandCollapse class="flex w-full flex-col items-start justify-start gap-2 overflow-hidden">
+                <div class="flex w-full flex-col items-start justify-start gap-2">
+                    <p class="inline-flex items-center justify-start text-base leading-4 text-warning-600">
+                        <span class="mr-1 flex size-2 rounded-full bg-warning-600"></span>
+                        {{ 'arts_minimum_duration.warning_description' | translate }}
+                    </p>
+
+                    <p
+                        class="inline-flex items-center justify-start text-base leading-4 text-slate-600 dark:text-slate-300"
+                    >
+                        <span class="mr-1 flex size-2 rounded-full bg-slate-600 dark:text-slate-300"></span>
+                        {{ 'arts_minimum_duration.normal_description' | translate }}
+                    </p>
+                </div>
+            </div>
+        }
+    </article>
+}
+
+<!-- Action buttons -->
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (opportunitySettings.mode === 'create') {
+        @if (!hasChanges()) {
+            <button
+                mat-stroked-button
+                [color]="'primary'"
+                matStepperPrevious
+                [disabled]="loading"
+                (click)="stepperService.back('distribution')"
+            >
+                {{ 'back.label' | translate }}
+            </button>
+            <button
+                mat-flat-button
+                [color]="'primary'"
+                matStepperNext
+                [disabled]="loading"
+                (click)="stepperService.next('distribution')"
+            >
+                @if (!loading) {
+                    <span> {{ 'finish.label' | translate }}</span>
+                } @else {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        } @else {
+            <button mat-stroked-button [color]="'primary'" [disabled]="!hasChanges()" (click)="onCancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+            <button mat-flat-button [color]="'primary'" [disabled]="!hasChanges()" (click)="onSave()">
+                <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+            </button>
+        }
+    }
+
+    <!-- Update Mode -->
+    @if (opportunitySettings.mode === 'update' && opportunitySettings.editable.distribution) {
+        <button mat-stroked-button [color]="'primary'" [disabled]="!hasChanges() || loading" (click)="onCancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            [disabled]="!hasChanges() || isInvalid() || loading"
+            (click)="onSave()"
+        >
+            <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+        </button>
+    }
+</div>
+
+<!-- save button template -->
+<ng-template #saveBtn>
+    @if (!loading) {
+        <span>{{ 'save.label' | translate }}</span>
+    } @else {
+        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+    }
+</ng-template>
+
+<!-- Add art button template -->
+<ng-template #btnAddArts let-row>
+    <invian-selector-with-preview
+        [previewConfig]="computePreviewerConfig(row)"
+        [dataSource]="missingArtsFromFaceMap?.get(row.id) ?? []"
+        (selectionChange)="onAddArts($event, row)"
+        [multiple]="row.face.type_element !== 'static'"
+        [lazy]="true"
+        [dimension]="{ width: row.face.measure.width, height: row.face.measure.height }"
+    >
+        <button
+            invian-selector-trigger
+            [disabled]="disableAddButton(row)"
+            [matTooltip]="getAddTooltip(row) | translate"
+            mat-icon-button
+            [color]="'primary'"
+            class="disabled:pointer-events-auto"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        </button>
+
+        <ng-template #itemTemplate let-option let-disabled="disabled">
+            <div class="flex w-full flex-col justify-start pl-2">
+                <!-- name -->
+                <h4
+                    class="line-clamp-1 break-all text-base font-semibold leading-4 text-slate-800 dark:text-white"
+                    [matTooltip]="option.art_temporary.name"
+                >
+                    {{ option.art_temporary.name }}
+                </h4>
+
+                <!-- media id -->
+                @if (option.art_temporary.media_id) {
+                    <div class="mt-0.5 flex flex-row gap-1">
+                        <span class="text-secondary text-sm leading-3">{{ 'code.label' | translate }}:</span>
+                        <p class="text-sm font-light leading-3">{{ option.art_temporary.media_id }}</p>
+                    </div>
+                }
+
+                <div class="mt-1.5 flex flex-wrap gap-1">
+                    <!-- type -->
+                    @if (option.art_temporary.type) {
+                        <div
+                            class="flex items-center justify-center"
+                            [matTooltip]="option.art_temporary.type + '.label' | translate"
+                        >
+                            <span
+                                class="rounded-md px-2 py-1 text-sm font-semibold leading-3"
+                                [ngClass]="option.art_temporary.type | fileDecoration: 'tag'"
+                            >
+                                {{ option.art_temporary.type + '.label' | translate }}
+                            </span>
+                        </div>
+                    }
+
+                    <!-- duration -->
+                    @if (
+                        option.art_temporary.duration !== null &&
+                        option.art_temporary.duration !== undefined &&
+                        (option.art_temporary.type === 'video' ||
+                            option.art_temporary.type === 'carousel' ||
+                            option.art_temporary.type === 'sequence')
+                    ) {
+                        <div
+                            class="flex items-center justify-center rounded-md px-2 py-1 leading-3"
+                            [ngClass]="
+                                option.art_temporary.duration < (row.face.setting.arts_minimum_duration || 0) &&
+                                option.art_temporary.type !== 'image' &&
+                                option.art_temporary.type !== 'html'
+                                    ? 'bg-error-900/50'
+                                    : 'bg-gray-900/50'
+                            "
+                            [matTooltip]="
+                                ('duration.label' | translate) +
+                                '. ' +
+                                (option.art_temporary.duration < (row.face.setting.arts_minimum_duration || 0) &&
+                                option.art_temporary.type !== 'image' &&
+                                option.art_temporary.type !== 'html'
+                                    ? ('arts_minimum_duration.is'
+                                      | translate: { value: row.face.setting.arts_minimum_duration })
+                                    : '')
+                            "
+                        >
+                            @if (
+                                option.art_temporary.duration < (row.face.setting.arts_minimum_duration || 0) &&
+                                option.art_temporary.type !== 'image' &&
+                                option.art_temporary.type !== 'html'
+                            ) {
+                                <span class="text-sm font-semibold text-error-900">
+                                    {{ option.art_temporary.duration | duration: { format: 'short' } }}
+                                </span>
+                            } @else {
+                                <span class="text-sm font-semibold text-white">
+                                    {{ option.art_temporary.duration | duration: { format: 'short' } }}
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </ng-template>
+    </invian-selector-with-preview>
+</ng-template>
+
+<!-- No data message -->
+<ng-template #noData let-length>
+    @if (length === 0 && !loading) {
+        <div class="flex h-full w-full flex-row items-start justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+</ng-template>

@@ -1,0 +1,221 @@
+<form [formGroup]="formGroup" class="flex flex-col gap-2">
+    <div class="grid gap-2 sm:grid-cols-6">
+        <!-- Name -->
+        <mat-form-field class="col-span-6 sm:col-span-4" [floatLabel]="'always'">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" [placeholder]="'name.input' | translate" />
+            @if (formGroup.controls['name'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- Advertiser Selector -->
+        <invian-form-select-field
+            class="col-span-6 sm:col-span-2"
+            [label]="'advertiser.label' | translate"
+            [selectControl]="formGroup.controls['advertisers_id']"
+            [placeholder]="'advertiser.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [fieldConfig]="advertiserSelectorConfig.fieldConfig"
+            [serviceParams]="advertiserSelectorConfig.serviceParams"
+            [dataSource]="advertiserSelectorConfig.dataSource"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Operation Selector -->
+        <invian-form-select-field
+            class="col-span-6 sm:col-span-2"
+            [label]="'operation_type.label' | translate"
+            [selectControl]="formGroup.controls['types_operations_id']"
+            [placeholder]="'operation.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [fieldConfig]="operationSelectorConfig.fieldConfig"
+            [serviceParams]="operationSelectorConfig.serviceParams"
+            [dataSource]="operationSelectorConfig.dataSource"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Date range -->
+        <invian-input-date-range
+            class="col-span-6 sm:col-span-2"
+            [showPeriods]="campaignSettings.mode === 'create'"
+            [formControlStart]="formGroup.controls['start_date']"
+            [formControlFinish]="formGroup.controls['finish_date']"
+            [max]="nextYear"
+        >
+        </invian-input-date-range>
+
+        <!-- Sales Executive Selector -->
+        <invian-form-select-field
+            class="col-span-6 sm:col-span-2"
+            [label]="'sales_executive.label' | translate"
+            [selectControl]="formGroup.controls['responsable']"
+            [placeholder]="'sales_executive.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [fieldConfig]="responsableSelectorConfig.fieldConfig"
+            [serviceParams]="responsableSelectorConfig.serviceParams"
+            [dataSource]="responsableSelectorConfig.dataSource"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Contract code -->
+        <mat-form-field class="col-span-6 sm:col-span-2" [floatLabel]="'always'">
+            <mat-label> {{ 'contract_code.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'contract_code'" [placeholder]="'contract_code.input' | translate" />
+            @if (formGroup.controls['contract_code'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- Price -->
+        <mat-form-field class="col-span-6 sm:col-span-2">
+            <mat-label> {{ 'negotiated_price.label' | translate }}</mat-label>
+            <input matInput type="number" class="hide-arrows-input" onlyNumbers [formControlName]="'amount'" />
+            <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+            <mat-error>
+                @if (formGroup.controls['amount'].hasError('required')) {
+                    <span>{{ 'required_field' | translate }}</span>
+                }
+                @if (formGroup.controls['amount'].hasError('min')) {
+                    <span>
+                        {{
+                            'min_length.value' | translate: { value: formGroup.controls['amount'].errors?.['min'].min }
+                        }}
+                    </span>
+                }
+                @if (formGroup.controls['amount'].hasError('max')) {
+                    <span>
+                        {{
+                            'max_length.value' | translate: { value: formGroup.controls['amount'].errors?.['max'].max }
+                        }}
+                    </span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <div class="col-span-6 flex flex-row gap-2 sm:col-span-2">
+            <!-- Origin Selector -->
+            <invian-form-select-field
+                class="w-full"
+                [label]="'origin.label' | translate"
+                [selectControl]="formGroup.controls['origin']"
+                [placeholder]="'origin.select'"
+                [fieldConfig]="originSelectorConfig.fieldConfig"
+                [dataSource]="originSelectorConfig.dataSource"
+                (selectionChange)="onOriginSelectionChange($event)"
+            ></invian-form-select-field>
+
+            @switch (originSelected?.third_party_id) {
+                <!-- MAGNITE -->
+                @case (integrationIds.MAGNITE) {
+                    <form [formGroup]="integrationFormGroup" class="w-full">
+                        <!-- deal_id -->
+                        <mat-form-field class="w-full">
+                            <mat-label>{{ 'Deal Id' | translate }}</mat-label>
+                            <input matInput [formControlName]="'reference_id'" />
+                            @if (integrationFormGroup.controls['reference_id'].hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+                    </form>
+                }
+            }
+        </div>
+
+        <!-- description -->
+        <mat-form-field class="col-span-6" [floatLabel]="'always'">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea
+                matInput
+                [formControlName]="'description'"
+                [placeholder]="'description.input' | translate"
+                [rows]="4"
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="4"
+                cdkAutosizeMaxRows="10"
+            ></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 1000 }}
+            </mat-hint>
+            <mat-error>
+                @if (formGroup.controls['description'].hasError('minlength')) {
+                    <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                }
+                @if (formGroup.controls['description'].hasError('maxlength')) {
+                    <span>{{ 'max_length.characters' | translate: { value: 1000 } }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+</form>
+
+@if (campaignSettings.mode === 'update') {
+    <invian-creator-updater-info [creatorUpdater]="creatorUpdater"></invian-creator-updater-info>
+}
+
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (campaignSettings.mode === 'create' && campaignSettings.editable.basicInformation) {
+        <button
+            mat-flat-button
+            class="flex min-w-24 items-center"
+            matStepperNext
+            [color]="'primary'"
+            [disabled]="
+                loading ||
+                formGroup.invalid ||
+                integrationFormGroup.invalid ||
+                (!formGroup.dirty && !integrationFormGroup.dirty)
+            "
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'next.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    }
+
+    <!-- Edition Mode -->
+    @if (campaignSettings.mode === 'update' && campaignSettings.editable.basicInformation) {
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            class="flex min-w-24 items-center"
+            [color]="'primary'"
+            [disabled]="
+                loading ||
+                formGroup.invalid ||
+                integrationFormGroup.invalid ||
+                (!formGroup.dirty && !integrationFormGroup.dirty)
+            "
+            (click)="cancel()"
+        >
+            <p>{{ 'cancel.label' | translate }}</p>
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            class="flex min-w-24 items-center"
+            [color]="'primary'"
+            [disabled]="
+                loading ||
+                formGroup.invalid ||
+                integrationFormGroup.invalid ||
+                (!formGroup.dirty && !integrationFormGroup.dirty)
+            "
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    }
+</div>

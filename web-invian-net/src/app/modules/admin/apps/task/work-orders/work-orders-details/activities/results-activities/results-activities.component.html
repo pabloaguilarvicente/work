@@ -1,0 +1,260 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'work_orders.result_short' | translate }}
+        </h2>
+
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        class="overflow-hidden rounded-2xl"
+        [columns]="columns"
+        [showPaginator]="true"
+        [customColumns]="customColumns"
+        [dataSource]="filteredDataSource"
+        (totalChange)="resultsLength = $event"
+    ></invian-table>
+</div>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <button mat-flat-button [disabled]="!resultsLength" type="submit" [color]="'primary'" (click)="goForward()">
+        {{ 'next.label' | translate }}
+    </button>
+</div>
+
+<!-- Add button -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- activity -->
+    @if (column === 'activity.name') {
+        <div class="flex items-center justify-start">
+            @if (row.required) {
+                <mat-icon
+                    [matTooltip]="'required.label' | translate"
+                    [svgIcon]="'mat_outline:priority_high'"
+                    class="mr-1 text-xs"
+                ></mat-icon>
+            }
+            <span [matTooltip]="row.activity?.description">{{ row.activity?.name }}</span>
+        </div>
+    }
+
+    <!-- type -->
+    @if (column === 'activity.type') {
+        <div class="flex flex-row items-center justify-start">
+            <div>
+                <mat-icon
+                    class="ml-2 mr-2 h-5 w-5 pt-1"
+                    [ngClass]="row!.activity!.type!.color!"
+                    [svgIcon]="row.activity.type?.icon"
+                ></mat-icon>
+            </div>
+            <div>{{ row.activity.type.translate | translate }}</div>
+        </div>
+    }
+
+    <!-- details -->
+    @if (column === 'details') {
+        @switch (row.activity?.type?.key) {
+            <!-- SELECT -->
+            @case ('select') {
+                @if (row.value) {
+                    <div [matTooltip]="('task.label' | translate) + ':  ' + row.task.name" class="w-full">
+                        {{ row.value }}
+                    </div>
+                }
+            }
+
+            <!-- MULTI_SELECT -->
+            @case ('multi_select') {
+                <ul [matTooltip]="('task.label' | translate) + ':  ' + row.task.name" class="min-w-30 pl-1 text-center">
+                    @for (item of row.value; track $index) {
+                        <li class="my-2 flex min-h-5 w-full flex-row items-center rounded-md text-center">
+                            {{ item }}
+                        </li>
+                    }
+                </ul>
+            }
+
+            <!-- CHECK -->
+            @case ('check') {
+                <div [matTooltip]="('task.label' | translate) + ':  ' + row.task.name" class="w-full">
+                    @if (row.value === true) {
+                        <mat-icon class="text-success-500" [svgIcon]="'flaticon_activities:check'"></mat-icon>
+                    }
+                    @if (row.value === false) {
+                        <mat-icon class="text-error-500" [svgIcon]="'flaticon_activities:cancel'"></mat-icon>
+                    }
+                </div>
+            }
+
+            <!-- IMAGE -->
+            @case ('image') {
+                @if (row.value) {
+                    <div [matTooltip]="('task.label' | translate) + ':  ' + row.task.name" class="flex w-full">
+                        <invian-media-file
+                            class="block h-10 w-10"
+                            [path]="row.value!"
+                            [type]="'image'"
+                            [size]="'xs'"
+                            [maximizable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+                    </div>
+                }
+            }
+
+            <!-- POP -->
+            @case ('pop') {
+                @if (row.value) {
+                    <div
+                        [matTooltip]="('task.label' | translate) + ':  ' + row.task.name"
+                        class="flex w-full justify-start"
+                    >
+                        <invian-media-file
+                            class="block h-10 w-10"
+                            [path]="row.value!"
+                            [type]="'image'"
+                            [size]="'xs'"
+                            [maximizable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+                    </div>
+                }
+            }
+
+            <!-- AUDIO -->
+            @case ('audio') {
+                @if (row.value) {}
+            }
+
+            <!-- PROGRESS -->
+            @case ('progress') {
+                @if (row.value) {
+                    <div class="flex flex-row">
+                        <div [matTooltip]="('task.label' | translate) + ':  ' + row.task.name" class="w-[150px]">
+                            <invian-progress-bar
+                                [matTooltip]="('task.label' | translate) + ':  ' + row.task.name"
+                                [progress]="row.value"
+                                [color]="row.activity.status === 'finalized' ? 'success' : 'error'"
+                            >
+                            </invian-progress-bar>
+                        </div>
+                    </div>
+                }
+            }
+
+            <!-- NUMBER -->
+            @case ('number') {
+                @if (row.value) {
+                    <span [matTooltip]="('task.label' | translate) + ':  ' + row.task.name"> {{ row.value }} </span>
+                }
+            }
+
+            <!-- TEXT -->
+            @case ('text') {
+                @if (row.value) {
+                    <span [matTooltip]="('task.label' | translate) + ':  ' + row.task.name"> {{ row.value }}</span>
+                }
+            }
+
+            <!-- VIDEO -->
+            @case ('video') {
+                @if (row.value) {
+                    <div
+                        [matTooltip]="('task.label' | translate) + ':  ' + row.task.name"
+                        class="flex w-full justify-start"
+                    >
+                        <invian-media-file
+                            class="block h-10 w-10"
+                            [path]="row.value!"
+                            [type]="'video'"
+                            [size]="'xs'"
+                            [maximizable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+                    </div>
+                }
+            }
+
+            <!-- GPS -->
+            @case ('gps') {
+                @if (row.value) {
+                    <button
+                        [matTooltip]="'location.label' | translate"
+                        mat-icon-button
+                        (click)="openDialogMaps(row, row.value)"
+                    >
+                        <mat-icon class="icon-size-5" [svgIcon]="'flaticon_activities:gps'"></mat-icon>
+                    </button>
+                }
+            }
+
+            <!-- SEMAPHORE -->
+            @case ('semaphore') {
+                @switch (row.value) {
+                    @case ('green') {
+                        <div class="w-full">
+                            <mat-icon
+                                class="text-success-200 icon-size-6 dark:text-success-700"
+                                [svgIcon]="'flaticon_activities:semaphore'"
+                            ></mat-icon>
+                        </div>
+                    }
+                    @case ('yellow') {
+                        <div class="w-full">
+                            <mat-icon
+                                class="text-warning-200 icon-size-6 dark:text-warning-700"
+                                [svgIcon]="'flaticon_activities:semaphore'"
+                            ></mat-icon>
+                        </div>
+                    }
+                    @case ('red') {
+                        <div class="w-full">
+                            <mat-icon
+                                class="text-error-200 icon-size-6 dark:text-error-700"
+                                [svgIcon]="'flaticon_activities:semaphore'"
+                            ></mat-icon>
+                        </div>
+                    }
+                }
+            }
+
+            <!-- DATE -->
+            @case ('date') {
+                @if (row.value) {
+                    <div class="w-full">
+                        <span>{{ row.value }}</span>
+                    </div>
+                }
+            }
+
+            <!-- TIME -->
+            @case ('time') {
+                @if (row.value) {
+                    <div class="w-full">
+                        <span>{{ row.value }}</span>
+                    </div>
+                }
+            }
+
+            <!-- DATETIME -->
+            @case ('datetime') {
+                @if (row.value) {
+                    <div class="w-full">
+                        <span>{{ row.value }}</span>
+                    </div>
+                }
+            }
+        }
+    }
+</ng-template>

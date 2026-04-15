@@ -1,0 +1,60 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'settings.label' | translate }}
+</h1>
+
+<form class="flex w-full flex-col pt-3" [formGroup]="formGroup">
+    <mat-form-field [floatLabel]="'always'" class="w-full">
+        <mat-label>{{ 'settings.label' | translate }}</mat-label>
+        <mat-select [formControlName]="'configurations_id'" [placeholder]="'settings.select' | translate">
+            @for (configuration of configurations; track configuration.id) {
+                <mat-option [value]="configuration.id">
+                    {{ configuration.name }}
+                </mat-option>
+            }
+        </mat-select>
+        @if (configurationLoading) {
+            <mat-spinner matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+        }
+        <mat-error>{{ 'required_field' | translate }}</mat-error>
+    </mat-form-field>
+
+    <form [formGroupName]="'options'" class="flex flex-col">
+        <div class="my-2 flex-1">
+            <div class="flex flex-row items-center">
+                <mat-icon [svgIcon]="'heroicons_outline:clock'"></mat-icon>
+                <p class="mx-1">{{ 'availability_limit.label' | translate }}</p>
+                <p class="mx-1 font-semibold">{{ formGroup.get('options.target_availability')?.value }}%</p>
+            </div>
+            <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel>
+                <input matSliderThumb [formControlName]="'target_availability'" />
+            </mat-slider>
+        </div>
+
+        <div class="my-2 flex-1">
+            <div class="flex flex-row">
+                <mat-icon [svgIcon]="'heroicons_outline:shield-check'"></mat-icon>
+                <p class="mx-1">{{ 'confiability_limit.label' | translate }}</p>
+                <p class="mx-1 font-semibold">{{ formGroup.get('options.target_confiability')?.value }}%</p>
+            </div>
+            <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel>
+                <input matSliderThumb [formControlName]="'target_confiability'" />
+            </mat-slider>
+        </div>
+    </form>
+
+    <div mat-dialog-actions class="flex flex-row justify-end">
+        <button mat-stroked-button type="button" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button
+            mat-flat-button
+            type="submit"
+            [disabled]="formGroup.invalid || !formGroup.dirty"
+            [color]="'primary'"
+            (click)="save()"
+        >
+            {{ 'save.label' | translate }}
+        </button>
+    </div>
+</form>

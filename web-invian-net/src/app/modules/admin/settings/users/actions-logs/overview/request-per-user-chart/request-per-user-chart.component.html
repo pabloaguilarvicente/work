@@ -1,0 +1,74 @@
+<div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="text-secondary flex font-bold">
+        <p>{{ 'petition.user' | translate | uppercase }}</p>
+    </div>
+
+    <!-- RANKING -->
+    <invian-filter-simple-menus
+        [selectControl]="rankingControl"
+        [label]="'summary_ranking.tooltip'"
+        [multiple]="false"
+        [fieldConfig]="rankingSelectorConfig.fieldConfig"
+        [dataSource]="rankingSelectorConfig.dataSource"
+        (selectionChange)="acceptRanking()"
+    ></invian-filter-simple-menus>
+</div>
+
+<!-- DIVIDER -->
+<div class="my-2 border-t"></div>
+
+@if (!resultlength) {
+    <div class="flex h-full w-full flex-row items-center justify-center">
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            <p>{{ 'no_data_available' | translate }}</p>
+        </fuse-alert>
+    </div>
+}
+
+@if (chartOptions && chartOptions.series && resultlength) {
+    <apx-chart
+        #chart
+        [series]="chartOptions.series"
+        [chart]="chartOptions.chart!"
+        [dataLabels]="chartOptions.dataLabels!"
+        [plotOptions]="chartOptions.plotOptions!"
+        [yaxis]="chartOptions.yaxis!"
+        [xaxis]="chartOptions.xaxis!"
+        [stroke]="chartOptions.stroke!"
+        [legend]="chartOptions.legend!"
+        [colors]="chartOptions.colors!"
+        [grid]="chartOptions.grid!"
+        [tooltip]="chartOptions.tooltip!"
+        [labels]="chartOptions.labels!"
+        [title]="chartOptions.title!"
+        [subtitle]="chartOptions.subtitle!"
+        [markers]="chartOptions.markers!"
+        [theme]="chartOptions.theme!"
+        class="min-h-96 min-w-full"
+    >
+    </apx-chart>
+
+    <!-- Avatars below x-axis, one per column -->
+    <div class="grid w-full" [style.gridTemplateColumns]="'repeat(' + chartData.length + ', 1fr)'">
+        @for (person of chartData; track person.users_id) {
+            <div class="flex w-full flex-col items-center justify-center">
+                <invian-media-file
+                    class="flex size-8 overflow-hidden rounded-full"
+                    [path]="person.user.avatar_url"
+                    [maximizable]="true"
+                    [type]="'image'"
+                    [size]="'xs'"
+                    [mode]="'avatar'"
+                >
+                </invian-media-file>
+            </div>
+        }
+    </div>
+}
+
+@if (!resultlength) {
+    <div class="donut-chart-skeleton">
+        <div id="donut-chart"></div>
+    </div>
+}

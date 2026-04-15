@@ -1,0 +1,97 @@
+{
+    "name": "web-viiamanager-v3",
+    "version": "21.0.0",
+    "description": "viia manager v3",
+    "keywords": [
+        "webapp",
+        "angular"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Wilder Chavez Lamadrid",
+            "email": "wili.525186@gmail.com"
+        },
+        {
+            "name": "Alex Mamani Acurio",
+            "email": "alexmamani0101@gmail.com"
+        },
+        {
+            "name": "Italo Rivadeneyra Reyes",
+            "email": "italorivadebeyra@gmail.com"
+        }
+    ],
+    "scripts": {
+        "ng": "ng",
+        "start": "ng serve --no-hmr",
+        "start:mem": "node --max_old_space_size=6144 ./node_modules/@angular/cli/bin/ng serve --no-hmr",
+        "build": "ng build",
+        "build:dev": "node --max_old_space_size=6144 ./node_modules/@angular/cli/bin/ng build --configuration web-development",
+        "build:test": "node --max_old_space_size=6144 ./node_modules/@angular/cli/bin/ng build --configuration web-testing",
+        "build:prod": "node --max_old_space_size=6144 ./node_modules/@angular/cli/bin/ng build --configuration web-production",
+        "watch": "ng build --watch --configuration development",
+        "test": "ng test",
+        "lint": "ng lint"
+    },
+    "private": true,
+    "dependencies": {
+        "@angular/animations": "^19.2.18",
+        "@angular/cdk": "^19.2.19",
+        "@angular/common": "^19.2.18",
+        "@angular/compiler": "^19.2.18",
+        "@angular/core": "^19.2.18",
+        "@angular/forms": "^19.2.18",
+        "@angular/material": "^19.2.19",
+        "@angular/material-date-fns-adapter": "^19.2.19",
+        "@angular/platform-browser": "^19.2.18",
+        "@angular/platform-browser-dynamic": "^19.2.18",
+        "@angular/router": "^19.2.18",
+        "@angular/service-worker": "^19.2.18",
+        "@googlemaps/js-api-loader": "^1.16.10",
+        "@googlemaps/markerclusterer": "^2.6.2",
+        "@ngx-translate/core": "^16.0.4",
+        "@ngx-translate/http-loader": "^16.0.1",
+        "angular-calendar": "^0.31.1",
+        "apexcharts": "^3.54.1",
+        "date-fns": "^4.1.0",
+        "hls.js": "^1.6.15",
+        "lodash-es": "^4.17.23",
+        "ng-apexcharts": "^1.8.0",
+        "ngx-infinite-scroll": "^19.0.0",
+        "ngx-mat-select-search": "^7.0.10",
+        "perfect-scrollbar": "^1.5.6",
+        "rxjs": "^7.8.2",
+        "tslib": "^2.8.1",
+        "zone.js": "~0.15.1"
+    },
+    "devDependencies": {
+        "@angular-devkit/build-angular": "^19.2.20",
+        "@angular/cli": "^19.2.20",
+        "@angular/compiler-cli": "^19.2.18",
+        "@tailwindcss/container-queries": "^0.1.1",
+        "@tailwindcss/typography": "^0.5.19",
+        "@types/chroma-js": "^2.4.5",
+        "@types/google.maps": "^3.58.1",
+        "@types/jasmine": "^4.6.6",
+        "@types/lodash": "^4.17.23",
+        "@types/lodash-es": "^4.17.12",
+        "angular-eslint": "^19.8.1",
+        "autoprefixer": "^10.4.24",
+        "chroma-js": "^2.6.0",
+        "eslint": "^9.39.3",
+        "jasmine-core": "~4.6.1",
+        "karma": "~6.4.4",
+        "karma-chrome-launcher": "~3.2.0",
+        "karma-coverage": "~2.2.1",
+        "karma-jasmine": "~5.1.0",
+        "karma-jasmine-html-reporter": "^2.2.0",
+        "lodash": "^4.17.23",
+        "postcss": "^8.5.6",
+        "prettier": "^3.8.1",
+        "prettier-plugin-organize-imports": "^4.3.0",
+        "prettier-plugin-tailwindcss": "^0.7.2",
+        "tailwindcss": "^3.4.19",
+        "typescript": "^5.8.3",
+        "typescript-eslint": "^8.56.0"
+    }
+}

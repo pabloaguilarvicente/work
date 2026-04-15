@@ -1,0 +1,120 @@
+/*
+ slide Animations
+*/
+.slide-in-from-left {
+    animation: slideInFromLeft 1s ease-in forwards;
+}
+
+.slide-in-to-right {
+    animation: slideInToRight 1s ease-in forwards;
+}
+
+.slide-in-from-right {
+    animation: slideInFromRight 1s ease-in forwards;
+}
+
+.slide-in-to-left {
+    animation: slideInToLeft 1s ease-in forwards;
+}
+
+@keyframes slideInFromLeft {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromRight {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInToLeft {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(+100%);
+        opacity: 0;
+    }
+}
+
+@keyframes slideInToRight {
+    0% {
+        transform: translateX(+100%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.fade-in-a {
+    animation: fadeIn 2s;
+}
+
+.fade-in-b {
+    animation: fadeInB 2s;
+}
+
+.fade-in-c {
+    animation: fadeInC 2s;
+}
+
+.fade-out {
+    animation: fadeOut 1s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fadeInB {
+    0% {
+        opacity: 0;
+    }
+    20% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInC {
+    0% {
+        opacity: 0;
+    }
+    30% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}

@@ -1,0 +1,66 @@
+<div class="flex flex-auto flex-col p-4">
+    <!-- header -->
+    <div class="mb-4 flex flex-row justify-between">
+        <h3 class="text-secondary text-xl font-medium">{{ 'sales.grouped.type_unit' | translate }}</h3>
+    </div>
+
+    <!-- cards -->
+    <div class="relative mb-6 grid flex-auto grid-cols-auto flex-row gap-4">
+        @if (!loading) {
+            @for (card of cards; track $index) {
+                <div
+                    class="bg-card flex flex-col gap-2 rounded-2xl border border-slate-300 p-6 shadow dark:border-slate-700"
+                >
+                    <div class="flex flex-row items-center justify-between gap-2">
+                        <p class="truncate text-balance break-words text-xl font-medium">
+                            {{ card.type_unit.name }}
+                        </p>
+                        <p
+                            class="flex w-max items-center justify-start rounded-3xl bg-primary-500 px-1.5 py-0.5 text-start text-sm font-bold leading-4 text-on-primary-500"
+                            [matTooltip]="('total.label' | translate) + ': ' + card.total + ''"
+                        >
+                            <span class="max-w-12 truncate sm:max-w-26 md:max-w-40">
+                                {{ card.total }}
+                            </span>
+                        </p>
+                    </div>
+
+                    <p class="w-full text-center font-semibold">
+                        <span class="text-[54px]">
+                            {{ card.total - card.available_units }}
+                        </span>
+                        /
+                        <span class="text-base">
+                            {{ card.total }}
+                        </span>
+                    </p>
+
+                    <invian-progress-bar
+                        [color]="'success'"
+                        [progress]="((card.total - card.available_units) * 100) / card.total"
+                    ></invian-progress-bar>
+                </div>
+            }
+        } @else {
+            @for (i of [1, 2, 3, 4]; track $index) {
+                <div
+                    class="flex size-80 animate-pulse flex-col gap-2 rounded-2xl border border-slate-300 bg-slate-300 p-6 shadow dark:border-slate-700 dark:bg-slate-700"
+                ></div>
+            }
+        }
+
+        <div class="relative col-span-full mb-6 flex flex-auto flex-col items-center justify-center">
+            @if (emptyData) {
+                <fuse-alert class="my-4" [type]="'warning'" [appearance]="'soft'">
+                    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                    @if (emptyData === 'no_segment') {
+                        <span>{{ 'segment.select' | translate }}</span>
+                    }
+                    @if (emptyData === 'no_data') {
+                        <span>{{ 'no_data_available' | translate }}</span>
+                    }
+                </fuse-alert>
+            }
+        </div>
+    </div>
+</div>

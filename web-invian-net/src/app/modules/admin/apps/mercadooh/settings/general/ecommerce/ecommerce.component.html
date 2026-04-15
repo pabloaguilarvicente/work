@@ -1,0 +1,425 @@
+<form [formGroup]="platformSettingsForm!">
+    <!-- Inputs -->
+    <div class="mt-8 flex w-full flex-col gap-3">
+        <!-- Name -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'name.label' | translate }}
+            </mat-label>
+            <input matInput [formControlName]="'name'" name="name" required [placeholder]="'name.input' | translate" />
+            <mat-error>
+                @if (formControls!['name'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+
+        <!-- Title -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'title.label' | translate }}
+            </mat-label>
+            <input
+                required
+                matInput
+                [formControlName]="'title'"
+                name="title"
+                [placeholder]="'title.placeholder' | translate"
+            />
+            <mat-error>
+                @if (formControls!['title'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+
+        <!-- Description -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'description.label' | translate }}
+            </mat-label>
+            <input
+                matInput
+                [formControlName]="'description'"
+                name="description"
+                [placeholder]="'description.input' | translate"
+            />
+            <mat-error>
+                @if (formControls!['description'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+
+        <!-- Domain -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'domain.label' | translate }}
+            </mat-label>
+            <input
+                required
+                matInput
+                [formControlName]="'domain'"
+                name="domain"
+                [placeholder]="'domain.placeholder' | translate"
+                invianTrim
+            />
+            <mat-error>
+                @if (formControls!['domain'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+    </div>
+
+    <br />
+
+    <!-- Analytics -->
+    <mat-divider class="pb-2"></mat-divider>
+
+    <div class="mt-2 flex flex-col gap-4">
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'analytics.label' | translate }}
+        </div>
+        <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+            <div class="text-secondary">{{ 'analytics.description' | translate }}</div>
+        </div>
+    </div>
+
+    <div [formGroupName]="'analytics'" class="mt-8 flex w-full flex-col gap-3">
+        <!-- ID Google  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'google_id.label' | translate }}
+            </mat-label>
+            <input
+                required
+                matInput
+                [formControlName]="'google'"
+                name="google"
+                [placeholder]="'google_id.placeholder' | translate"
+            />
+            <mat-error>
+                @if (formControlsAnalytics!['google'].hasError('minlength')) {
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                }
+            </mat-error>
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+    </div>
+
+    <br />
+
+    <!-- Payment gateway -->
+    <mat-divider class="pb-2"></mat-divider>
+
+    <div class="mt-2 flex flex-col gap-4">
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'payment_gateway.label' | translate }}
+        </div>
+        <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+            <div class="text-secondary">{{ 'payment_gateway.description' | translate }}</div>
+        </div>
+    </div>
+
+    <form [formGroupName]="'payment_gateway'" class="mt-8 flex w-full flex-col gap-3">
+        <!-- Pay Method  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'payment_method.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'method'" [placeholder]="'payment_method.select' | translate">
+                <mat-option value="mercadopago">MercadoPago</mat-option>
+                <mat-option value="paypal">PayPal</mat-option>
+            </mat-select>
+            <mat-error>
+                @if (formControlsPaymentGateway!['method'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Public Key  -->
+        @if (platformSettingsForm?.get('payment_gateway.method')?.value === 'mercadopago') {
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'public_key.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'public_key'"
+                    name="public_key"
+                    [placeholder]="'public_key.placeholder' | translate"
+                />
+                <mat-error>
+                    @if (formControlsPaymentGateway!['public_key'].hasError('minlength')) {
+                        {{ 'min_length.characters' | translate: { value: 3 } }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        }
+
+        <!-- Private Key  -->
+        @if (platformSettingsForm?.get('payment_gateway.method')?.value === 'mercadopago') {
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'private_key.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'access_token'"
+                    name="access_token"
+                    [placeholder]="'private_key.placeholder' | translate"
+                />
+                <mat-error>
+                    @if (formControlsPaymentGateway!['access_token'].hasError('minlength')) {
+                        {{ 'min_length.characters' | translate: { value: 3 } }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        }
+
+        <!-- Client id -->
+        @if (platformSettingsForm?.get('payment_gateway.method')?.value === 'paypal') {
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'client_id.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'client_id'"
+                    name="client_id"
+                    [placeholder]="'client_id.placeholder' | translate"
+                />
+                <mat-error>
+                    @if (formControlsPaymentGateway!['client_id'].hasError('minlength')) {
+                        {{ 'min_length.characters' | translate: { value: 3 } }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        }
+
+        <!-- with pix  -->
+        @if (platformSettingsForm?.get('payment_gateway.method')?.value === 'mercadopago') {
+            <div class="flex w-full items-center justify-between gap-4">
+                <mat-slide-toggle [formControlName]="'with_pix'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+                <div class="flex-auto">
+                    <div class="font-medium leading-6">
+                        {{ 'with_pix.label' | translate }}
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Choose currency  -->
+        <div class="flex w-full items-center justify-between gap-4">
+            <mat-slide-toggle [formControlName]="'choose_currency'" [color]="'primary'" class="mr-4">
+            </mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'choose_currency.label' | translate }}
+                </div>
+            </div>
+        </div>
+    </form>
+</form>
+
+<br />
+
+<!-- Design -->
+<mat-divider class="pb-2"></mat-divider>
+
+<div class="mt-2 flex flex-col gap-4">
+    <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+        {{ 'design.label' | translate }}
+    </div>
+    <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+        <div class="text-secondary">{{ 'design.description' | translate }}</div>
+    </div>
+</div>
+
+<div class="mt-8 grid w-full justify-items-center gap-x-6 gap-y-3 sm:grid-cols-2">
+    <!-- Upload logo -->
+    <div class="bg-card col-start-1 flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+        <div class="flex h-26 w-full flex-col justify-center">
+            <img
+                [src]="
+                    (formControlsLayout['logo_url'].value || '' | images: 'm' | noCache) ||
+                    'images/white-label/logo.png'
+                "
+                (error)="formControlsLayout['logo_url'].setValue('')"
+                class="h-26 object-contain"
+                alt="logo"
+            />
+        </div>
+
+        <div class="text-hint text-md">
+            {{ 'logo.suggestion' | translate }}
+        </div>
+
+        <invian-upload
+            [accept]="allowedTypes.logo"
+            [disabled]="loading.logo"
+            [label]="'logo.upload'"
+            [type]="'button'"
+            (fileChange)="onFileChange($event, 'logo')"
+        ></invian-upload>
+
+        <mat-error>
+            @if (formControlsLayout['logo_url'].hasError('required')) {
+                {{ 'required_field' | translate }}
+            }
+        </mat-error>
+    </div>
+
+    <!-- Upload icon -->
+    <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+        <div class="flex h-26 w-full flex-col justify-center">
+            <img
+                [src]="(formControlsLayout['icon_url'].value || '' | images | noCache) || 'images/white-label/icon.png'"
+                (error)="formControlsLayout['icon_url'].setValue('')"
+                class="h-26 object-contain"
+                alt="icon"
+            />
+        </div>
+
+        <div class="text-hint text-md">
+            {{ 'icon.suggestion' | translate }}
+        </div>
+
+        <invian-upload
+            [accept]="allowedTypes.icon"
+            [disabled]="loading.icon"
+            [label]="'icon.upload'"
+            [type]="'button'"
+            (fileChange)="onFileChange($event, 'icon')"
+        ></invian-upload>
+
+        <mat-error>
+            @if (formControlsLayout['icon_url'].hasError('required')) {
+                {{ 'required_field' | translate }}
+            }
+        </mat-error>
+    </div>
+
+    <!-- Preview Url  -->
+    <div class="bg-card col-span-2 flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+        <div class="flex h-26 w-full flex-col justify-center">
+            <img
+                [src]="
+                    (formControlsLayout['preview_url'].value || '' | images | noCache) || 'images/white-label/icon.png'
+                "
+                (error)="formControlsLayout['preview_url'].setValue('')"
+                class="h-26 object-contain"
+                alt="icon"
+            />
+        </div>
+
+        <div class="text-hint text-center text-md">{{ 'background.suggestion' | translate }}</div>
+
+        <invian-upload
+            [accept]="allowedTypes.preview"
+            [disabled]="loading.preview"
+            [label]="'preview_images.upload'"
+            [type]="'button'"
+            (fileChange)="onFileChange($event, 'preview_url')"
+        ></invian-upload>
+
+        <mat-error>
+            @if (formControlsLayout['preview_url'].hasError('required')) {
+                {{ 'required_field' | translate }}
+            }
+        </mat-error>
+    </div>
+</div>
+
+<br />
+<form [formGroup]="platformSettingsForm!">
+    <!-- Limit -->
+    <mat-divider class="pb-2"></mat-divider>
+
+    <div class="mt-2 flex flex-col gap-4">
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'limits.label' | translate }}
+        </div>
+        <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+            <div class="text-secondary">{{ 'limits.description' | translate }}</div>
+        </div>
+    </div>
+
+    <form [formGroupName]="'limit'" class="mt-8 flex w-full flex-col gap-3">
+        <!-- Content Limit  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'content_limit.label' | translate }}</mat-label>
+            <input
+                matInput
+                [formControlName]="'content'"
+                [name]="'content_limit'"
+                [placeholder]="'content_limit.input' | translate"
+                type="number"
+                class="hide-arrows-input"
+            />
+            <mat-error>
+                @if (formControlsLimit!['content'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Days limit before payment  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'days_before_payment.label' | translate }}</mat-label>
+            <input
+                matInput
+                [formControlName]="'days_before_payment'"
+                [name]="'days_before_payment'"
+                [placeholder]="'days_before_payment.input' | translate"
+                type="number"
+                class="hide-arrows-input"
+            />
+            <mat-error>
+                @if (formControlsLimit!['days_before_payment'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </form>
+
+    <!-- Maps -->
+    <mat-divider class="pb-2"></mat-divider>
+
+    <div class="mt-2 flex flex-col gap-4">
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'maps.label' | translate }}
+        </div>
+        <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+            <div class="text-secondary">{{ 'maps.definition' | translate }}</div>
+        </div>
+    </div>
+
+    <form [formGroupName]="'maps'" class="mt-8 flex w-full flex-col gap-3">
+        <!-- Marker Type   -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'marker_type.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'marker_type'" [placeholder]="'type.select' | translate">
+                <mat-option value="marker">
+                    {{ 'view_marker.label' | translate }}
+                </mat-option>
+                <mat-option value="price">
+                    {{ 'view_price.label' | translate }}
+                </mat-option>
+            </mat-select>
+            <mat-error>
+                @if (formControlsMaps!['marker_type'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </form>
+</form>

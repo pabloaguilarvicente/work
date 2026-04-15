@@ -1,0 +1,35 @@
+<h1 class="mb-3 text-xl font-medium leading-6">{{ 'settings.label' | translate }}</h1>
+
+<!-- url -->
+<mat-form-field [floatLabel]="'always'" class="w-full pt-3">
+    <mat-label>{{ 'RTSP' | translate }}</mat-label>
+    <input
+        matInput
+        [formControl]="formControl"
+        [name]="'url'"
+        [placeholder]="'rtsp.placeholder' | translate"
+        invianTrim
+    />
+    <mat-error>
+        {{ 'required_field' | translate }}
+    </mat-error>
+</mat-form-field>
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formControl.dirty || formControl.invalid"
+        (click)="save()"
+    >
+        {{ 'save.label' | translate }}
+    </button>
+</div>

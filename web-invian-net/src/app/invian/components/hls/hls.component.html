@@ -1,0 +1,41 @@
+<video
+    class="mx-auto"
+    [style.height]="maxHeight + 'px'"
+    [ngClass]="{ hidden: error !== '' }"
+    #streamVideo
+    controls
+    autoplay
+    playsinline
+></video>
+
+@if (error !== '') {
+    <div class="flex h-full w-full items-center justify-center" [style.maxHeight]="maxHeight + 'px'">
+        @if (error === 'INVALID_URL') {
+            <fuse-alert [style.maxHeight]="maxHeight + 'px'" [type]="'error'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                {{ 'invalid_streaming_url.label' | translate }}
+            </fuse-alert>
+        }
+
+        @if (error === 'NETWORK_ERROR') {
+            <fuse-alert [style.maxHeight]="maxHeight + 'px'" [type]="'error'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                {{ 'network_error.label' | translate }}
+            </fuse-alert>
+        }
+
+        @if (error === 'MEDIA_ERROR') {
+            <fuse-alert [style.maxHeight]="maxHeight + 'px'" [type]="'error'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                {{ 'media_error.label' | translate }}
+            </fuse-alert>
+        }
+
+        @if (error === 'DEFAULT') {
+            <fuse-alert [style.maxHeight]="maxHeight + 'px'" [type]="'error'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                {{ 'hsl_error.label' | translate }}
+            </fuse-alert>
+        }
+    </div>
+}

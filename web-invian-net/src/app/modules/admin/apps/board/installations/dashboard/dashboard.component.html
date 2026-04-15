@@ -1,0 +1,195 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_board', 'installations.label']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'tracking.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Button -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="search"
+                (search)="onSearch($event)"
+            ></invian-search-option-menu>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col pb-6">
+        <!-- filters -->
+        <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <!-- status counter -->
+            <div class="flex flex-row gap-2">
+                @for (data of counterData; track $index) {
+                    <div
+                        class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                        [ngClass]="[data[0]] | callback: getBackgroundColorStatus"
+                    >
+                        <p class="font-bold">{{ data[1] | numbers }}</p>
+                        <p>
+                            {{ data[0] + '.label' | translate }}
+                            @if (data[0] !== 'total') {
+                                <span>({{ [data[1], counterData] | callback: getAdvance }}%)</span>
+                            }
+                        </p>
+                    </div>
+                }
+            </div>
+
+            <!-- Periods & Segments filter -->
+            <button
+                [matMenuTriggerFor]="menu"
+                [matTooltip]="'segments.filter' | translate"
+                mat-stroked-button
+                [color]="'primary'"
+                class="min-w-10"
+                [ngClass]="{
+                    'bg-primary-500 text-white': currentSegmentData.segmentValue.currentValue,
+                    'text-primary-500': !currentSegmentData.segmentValue.currentValue,
+                }"
+            >
+                @if (!currentSegmentData.segmentValue.currentValue) {
+                    <span>{{ 'segments.filter' | translate }}</span>
+                }
+                @if (currentSegmentData.segmentValue.currentValue?.name) {
+                    <span>{{ currentSegmentData.segmentValue.currentValue?.name }}</span>
+                }
+            </button>
+            <mat-menu #menu="matMenu" class="max-w-256 rounded-2xl px-4 pb-1 pt-4">
+                <!-- Periods selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['periods']"
+                    [label]="'periods.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="periodSelectorConfig.fieldConfig"
+                    [serviceParams]="periodSelectorConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onPeriodChange($event?.id)"
+                >
+                </invian-form-select-field>
+
+                <!-- Segments selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['segments']"
+                    [label]="'segments.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="segmentsFieldConfig.fieldConfig"
+                    [serviceParams]="segmentsFieldConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onSegmentChange($event)"
+                >
+                </invian-form-select-field>
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <div class="flex flex-1 flex-row justify-end gap-2">
+                        <button
+                            mat-stroked-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            (click)="onCancelSegment()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+                        <button
+                            mat-flat-button
+                            [disabled]="!formGroup.controls['segments'].dirty || formGroup.controls['segments'].invalid"
+                            [color]="'primary'"
+                            (click)="onAcceptSegment()"
+                        >
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </mat-menu>
+        </div>
+
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="w-full"
+            (selectedTabChange)="onTabChange($event)"
+        >
+            <!-- campaigns -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'campaigns.label' | translate }}</span>
+                        @if (resultsData['campaigns'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['campaigns'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <board-installations-dashboard-campaigns
+                    [search]="searchValueTab['campaigns']"
+                    [segment]="currentSegmentData.segments"
+                    (loadData)="resultsData['campaigns'] = $event"
+                ></board-installations-dashboard-campaigns>
+            </mat-tab>
+
+            <!-- routes -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'routes.label' | translate }}</span>
+                        @if (resultsData['routes'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['routes'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <board-installations-dashboard-routes
+                    [search]="searchValueTab['routes']"
+                    [segment]="currentSegmentData.segments"
+                    (loadData)="resultsData['routes'] = $event"
+                ></board-installations-dashboard-routes>
+            </mat-tab>
+
+            <!-- cities -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'cities.label' | translate }}</span>
+                        @if (resultsData['cities'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['cities'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <board-installations-dashboard-cities
+                    [search]="searchValueTab['cities']"
+                    [segment]="currentSegmentData.segments"
+                    (loadData)="resultsData['cities'] = $event"
+                ></board-installations-dashboard-cities>
+            </mat-tab>
+        </mat-tab-group>
+    </main>
+</div>

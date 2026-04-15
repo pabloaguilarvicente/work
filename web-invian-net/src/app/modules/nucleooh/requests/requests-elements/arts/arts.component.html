@@ -1,0 +1,315 @@
+<div class="flex w-full flex-row justify-end gap-2 py-4">
+    @if (requestSettings.editable.arts) {
+        <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="openDialogToAddArt()">
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+        </button>
+    }
+
+    <!-- View Mode -->
+    <div class="flex flex-wrap items-center justify-end">
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Card container -->
+@if (viewMode === 'grid') {
+    <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-transparent px-6 py-4 xl:gap-x-8">
+        @if (loading) {
+            @for (i of skeleton; track $index) {
+                <article class="h-[384px] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-600"></article>
+            }
+        } @else {
+            <!-- Card -->
+            @for (row of filteredDatasource; track $index) {
+                <article
+                    class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                >
+                    <!-- Media -->
+                    <invian-media-file
+                        class="block h-60 w-full bg-white dark:bg-slate-700"
+                        [path]="row.path"
+                        [type]="row.type"
+                        [size]="'m'"
+                        [maximizable]="true"
+                        [mode]="'contain'"
+                    >
+                    </invian-media-file>
+
+                    <!-- Content -->
+                    <div class="flex flex-col gap-3 p-4">
+                        <div class="flex flex-row items-center justify-between">
+                            <div class="flex max-w-[90%] flex-col">
+                                <p class="break-all text-2xl font-semibold leading-tight">{{ row.name }}</p>
+                            </div>
+                            <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+                        </div>
+
+                        <div class="flex flex-wrap justify-between gap-3">
+                            <!-- type -->
+                            @if (row.type) {
+                                <div
+                                    class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                    [ngClass]="row.type | fileDecoration: 'tag'"
+                                >
+                                    <mat-icon
+                                        class="text-inherit"
+                                        [svgIcon]="row.type | fileDecoration: 'icon'"
+                                    ></mat-icon>
+                                    <span>{{ row.type + '.label' | translate }}</span>
+                                </div>
+                            }
+
+                            <!-- size -->
+                            @if (row.size) {
+                                <div class="flex items-center justify-center">
+                                    <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                    <span class="text-secondary ml-1.5 text-md">{{ row.size | fileSizes }}</span>
+                                </div>
+                            }
+
+                            <!-- duration -->
+                            <div class="flex items-center justify-center">
+                                <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                <span class="text-secondary ml-1.5 text-md">{{ row.duration | duration }}</span>
+                            </div>
+                            <!-- status -->
+                            <div class="flex items-center justify-center">
+                                @switch (row.status) {
+                                    @case ('rejected') {
+                                        <span
+                                            [matTooltip]="'rejected.label' | translate"
+                                            class="rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                                        >
+                                            {{ 'rejected.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('approved') {
+                                        <span
+                                            [matTooltip]="'approved.label' | translate"
+                                            class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                                        >
+                                            {{ 'approved.label' | translate }}
+                                        </span>
+                                    }
+                                    @default {
+                                        <span
+                                            [matTooltip]="'pending.label' | translate"
+                                            class="rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-500"
+                                        >
+                                            {{ 'pending.label' | translate }}
+                                        </span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+
+    @if (!loading && dataSource.length === 0) {
+        <div class="my-4 flex w-full flex-row items-center justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+} @else {
+    <div class="flex flex-auto flex-col">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="filteredDatasource"
+            (sortChange)="getSort($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    </div>
+}
+
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="dataSource.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.status) {
+            @case ('pending') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                    [matTooltip]="'pending.label' | translate"
+                ></div>
+            }
+            @case ('approved') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></div>
+            }
+            @case ('rejected') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                    [matTooltip]="'observed.label' | translate"
+                ></div>
+            }
+        }
+    }
+
+    <!-- path -->
+    @if (column === 'path') {
+        <invian-media-file
+            class="block h-10 w-10 bg-gray-200 dark:bg-card"
+            [path]="row.path"
+            [type]="row.type"
+            [size]="'xs'"
+            [maximizable]="true"
+            [mode]="'contain'"
+        >
+        </invian-media-file>
+    }
+
+    @if (column === 'size') {
+        <!-- size -->
+        @if (row.size) {
+            <div>
+                {{ row.size | fileSizes }}
+            </div>
+        }
+    }
+
+    <!-- duration -->
+    @if (column === 'duration') {
+        {{ row.duration | duration }}
+    }
+
+    <!-- type -->
+    @if (column === 'type') {
+        @if (row.type) {
+            <div
+                class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+                [ngClass]="row.type | fileDecoration: 'tag'"
+            >
+                {{ row.type + '.label' | translate }}
+            </div>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<div class="flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (requestSettings.mode === 'create') {
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            matStepperPrevious
+            [disabled]="loading"
+            (click)="stepperService.back('arts')"
+        >
+            {{ 'back.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            [disabled]="loading"
+            (click)="stepperService.next('arts')"
+        >
+            @if (!loading) {
+                <span>{{ 'next.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    }
+</div>
+
+<ng-template #optionsMenu let-row>
+    <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+        @if (
+            row.type.toString() !== 'carousel' &&
+            row.type.toString() !== 'sequence' &&
+            requestSettings.mode === 'update' &&
+            requestSettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="editSimpleArt(row)">
+                <mat-icon svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                <span>{{ 'edit.label' | translate }}</span>
+            </button>
+        }
+        @if (row.type.toString() === 'carousel' || row.type.toString() === 'sequence') {
+            <button mat-menu-item (click)="goToDetails(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'view_details.label' | translate }}</span>
+            </button>
+        }
+        @if (
+            (row.type.toString() === 'carousel' || row.type.toString() === 'sequence') &&
+            requestSettings.mode === 'update' &&
+            requestSettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="openDialogToAddArt(undefined, row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span>{{ 'add_more_arts.label' | translate }}</span>
+            </button>
+        }
+        @if (
+            requestSettings.editable.arts &&
+            request &&
+            request.type.toString() === 'approval_art' &&
+            row.status === 'rejected'
+        ) {
+            <button mat-menu-item [disabled]="row.loading" (click)="updateArtsTemporary(row, 'replaced')">
+                <mat-icon class="icon-size-5" svgIcon="heroicons_outline:arrow-path-rounded-square"></mat-icon>
+                {{ 'replace.label' | translate }}
+            </button>
+        }
+
+        <button mat-menu-item (click)="copyToClipboard(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            {{ 'copy_to_clipboard.label' | translate }}
+        </button>
+        <button mat-menu-item (click)="download(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+            <span>{{ 'download.label' | translate }}</span>
+        </button>
+        @if (requestSettings.editable.arts) {
+            <button mat-menu-item (click)="deleteArt(row.id)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                {{ 'delete.label' | translate }}
+            </button>
+        }
+    </mat-menu>
+</ng-template>

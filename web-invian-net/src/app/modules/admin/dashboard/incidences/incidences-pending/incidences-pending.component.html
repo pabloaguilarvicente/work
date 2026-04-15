@@ -1,0 +1,191 @@
+<div class="mb-6 grid grid-cols-2 items-end gap-4 md:flex md:justify-end">
+    <mat-button-toggle-group
+        name="incidencesTypes"
+        aria-label="Incidences Types"
+        class="col-span-2 flex w-full flex-col sm:col-span-1 sm:flex-row"
+        [hideSingleSelectionIndicator]="true"
+    >
+        @for (i of activeTypesIncidences; track $index) {
+            <mat-button-toggle
+                [ngClass]="{ 'bg-transparent': selectedTypeFilter !== i[0] }"
+                [checked]="i[0] === selectedTypeFilter"
+                [value]="i[0]"
+                (click)="filterByType(i[0])"
+            >
+                <span> {{ i[0] + '.label' | translate }} </span>
+                <span
+                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                    >{{ i[1] }}</span
+                >
+            </mat-button-toggle>
+        }
+    </mat-button-toggle-group>
+
+    <invian-order-option-menu
+        class="col-start-2 flex justify-end"
+        [columns]="columns"
+        [sort]="sort"
+        (sortChange)="getSort($event)"
+    ></invian-order-option-menu>
+</div>
+
+<div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 pb-6 xl:gap-x-8">
+    @if (!loading) {
+        <!-- Card -->
+        @for (incidence of filteredPendingIncidences; track $index) {
+            <article
+                class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 shadow hover:shadow-lg dark:border-slate-800"
+                [ngClass]="{ 'animate-pulse': rowsBeingDeleted.has(incidence.id) }"
+            >
+                <!-- Article Image -->
+                <div class="relative h-60 w-full">
+                    <!-- Media -->
+                    <invian-media-file
+                        class="bg-card block h-60 w-full"
+                        [path]="
+                            incidence.image_url ||
+                            'https://s3.amazonaws.com/viia-manager/service/vsc/flaticon_incidencias/' +
+                                incidence.type +
+                                '.svg'
+                        "
+                        [size]="incidence.image_url ? 'm' : undefined"
+                        [maximizable]="incidence.image_url ? true : false"
+                        [mode]="incidence.image_url ? 'cover' : 'contain'"
+                    >
+                    </invian-media-file>
+
+                    <!-- Captured by -->
+                    @let id$ = incidence.captured.by.id;
+                    <invian-user
+                        class="absolute bottom-2 right-2 h-10 w-10"
+                        [matTooltip]="
+                            !id$ ? 'Invian' : incidence.captured.by.name + ' ' + incidence.captured.by.lastname
+                        "
+                        [id]="id$"
+                        [name]="!id$ ? 'Invian' : incidence.captured.by.name"
+                        [lastname]="!id$ ? '' : incidence.captured.by.lastname"
+                        [path]="
+                            incidence.captured.by.avatar_url === 'invian-sources/images/profile.png'
+                                ? undefined
+                                : incidence.captured.by.avatar_url
+                        "
+                        [size]="'xs'"
+                    ></invian-user>
+                </div>
+
+                <!-- Content -->
+                <div class="flex w-full flex-1 flex-col items-start justify-between gap-2 p-4">
+                    <div class="flex w-full flex-row items-center justify-between">
+                        <div class="flex flex-col">
+                            <!-- name -->
+                            <h2 class="flex-shrink-1 text-2xl font-bold leading-7">{{ incidence.unit.name }}</h2>
+
+                            <!-- type_face -->
+                            @if (incidence.type_face) {
+                                <p class="text-secondary">{{ incidence.type_face.name }}</p>
+                            }
+                        </div>
+
+                        <button
+                            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                            mat-icon-button
+                            aria-label="options"
+                            [disabled]="rowsBeingDeleted.has(incidence.id)"
+                            [matMenuTriggerFor]="menu"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                        </button>
+
+                        <mat-menu #menu="matMenu">
+                            <!-- view details -->
+                            <button mat-menu-item (click)="onSelectRow(incidence)">
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                                <span>{{ 'view_details.label' | translate }}</span>
+                            </button>
+
+                            <!-- view observations -->
+                            <button mat-menu-item (click)="viewObservations(incidence)">
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:list-bullet'"></mat-icon>
+                                <span>{{ 'observations.view' | translate }}</span>
+                            </button>
+
+                            <!-- resolved -->
+                            <button mat-menu-item (click)="markAsResolved(incidence)">
+                                <mat-icon
+                                    class="icon-size-5"
+                                    [svgIcon]="'heroicons_outline:clipboard-check'"
+                                ></mat-icon>
+                                <span>{{ 'mark_as_resolved.label' | translate }}</span>
+                            </button>
+
+                            <!-- convert in task -->
+                            <button mat-menu-item (click)="convertInTask(incidence)">
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:bookmark'"></mat-icon>
+                                <span>{{ 'escalate_to_work_order.label' | translate }}</span>
+                            </button>
+
+                            <!-- copy -->
+                            <button mat-menu-item (click)="copyToClipboard(incidence)">
+                                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                                {{ 'copy_to_clipboard.label' | translate }}
+                            </button>
+
+                            <!-- download -->
+                            @if (incidence.image_url) {
+                                <button mat-menu-item (click)="download(incidence.image_url)">
+                                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:download'"></mat-icon>
+                                    <span>{{ 'file.download' | translate }}</span>
+                                </button>
+                            }
+                        </mat-menu>
+                    </div>
+
+                    <!-- category -->
+                    <div class="text-secondary inline-flex w-full items-center gap-1 text-left">
+                        <h3 class="h-6 text-lg font-semibold leading-tight">
+                            {{ ('category.label' | translate) + ': ' }}
+                        </h3>
+                        <p class="truncate">
+                            {{ incidence.category.name }}
+                        </p>
+                    </div>
+
+                    <div class="flex w-full flex-row items-center justify-between">
+                        <!-- type -->
+                        <div class="flex flex-row rounded bg-slate-100 px-2 py-1 dark:bg-slate-700">
+                            <mat-icon class="mr-1" [svgIcon]="incidencesTypeData[incidence.type].icon"></mat-icon>
+                            <p>{{ incidence.type + '.label' | translate }}</p>
+                        </div>
+
+                        <!-- date -->
+                        <p class="text-right" [matTooltip]="incidence.captured.at | dates: 'DATETIME_06'">
+                            {{ incidence.captured.at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+            </article>
+        } @empty {
+            <!-- No data available -->
+            <div class="col-span-5 flex w-full flex-row items-center justify-center overflow-hidden">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+            <article class="h-[384px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+        }
+    }
+</div>
+
+<!-- Pagination -->
+<mat-paginator
+    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+    [ngClass]="{ hidden: filteredPendingIncidences.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="resultsLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>

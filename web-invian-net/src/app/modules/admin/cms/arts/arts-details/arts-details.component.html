@@ -1,0 +1,148 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="formControls['name'].value"
+        [returnLink]="['/cms/arts']"
+        [returnLabel]="'arts.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Media and form -->
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+            <!-- Media -->
+            <invian-media-file
+                class="block h-60 w-full overflow-hidden rounded-t-md bg-gray-200 dark:bg-card"
+                [path]="art?.path ?? ''"
+                [type]="art?.type"
+                [maximizable]="false"
+                [open]="clickedToOpen"
+            >
+            </invian-media-file>
+
+            <!-- Options media -->
+            <div class="mb-4 flex items-center justify-end gap-4 bg-gray-900 px-4">
+                <button class="my-2 flex items-center justify-center" [matTooltip]="'Descargar'" (click)="download()">
+                    <mat-icon [svgIcon]="'mat_outline:file_download'"></mat-icon>
+                </button>
+                <button class="my-2 flex items-center justify-center" [matTooltip]="'Agrandar'" (click)="open()">
+                    <mat-icon [svgIcon]="'mat_outline:crop_free'"></mat-icon>
+                </button>
+            </div>
+
+            <!-- Metadata media -->
+            <div class="mb-8 mt-2 flex flex-row flex-wrap gap-3">
+                <!-- type -->
+                @if (art?.type) {
+                    <div
+                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                        [ngClass]="art!.type | fileDecoration: 'tag'"
+                    >
+                        <mat-icon class="text-inherit" [svgIcon]="art!.type | fileDecoration: 'icon'"></mat-icon>
+                        <span>{{ art!.type + '.label' | translate }}</span>
+                    </div>
+                }
+
+                <!-- size -->
+                @if (art?.size) {
+                    <div class="flex items-center justify-center">
+                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                        <span class="text-secondary ml-1.5 text-md">{{ art!.size! | fileSizes }}</span>
+                    </div>
+                }
+
+                <!-- duration -->
+                @if (art && (art.type === 'video' || art.type === 'carousel' || art.type === 'sequence')) {
+                    <div class="flex items-center justify-center">
+                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                        <span class="text-secondary ml-1.5 text-md">{{ art.duration | duration }}</span>
+                    </div>
+                }
+            </div>
+
+            <form [formGroup]="formGroup">
+                <div class="flex flex-col">
+                    <!-- name -->
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" [name]="'name'" />
+                        <mat-error>
+                            @if (formControls['name'].hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                            @if (formControls['name'].hasError('minlength')) {
+                                <span>
+                                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                                </span>
+                            }
+                            @if (formControls['name'].hasError('maxlength')) {
+                                <span>
+                                    {{ 'max_length.characters' | translate: { value: 150 } }}
+                                </span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="flex-1">
+                        <mat-label>{{ 'duration.label' | translate }} (s)</mat-label>
+                        <input matInput [formControlName]="'duration'" />
+                        @if (formControls['duration'].hasError('required')) {
+                            <mat-error class="h-4">
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                        @if (formControls['duration'].hasError('max')) {
+                            <mat-error class="h-4">
+                                {{ 'max_length.video_duration' | translate }}
+                            </mat-error>
+                        }
+                        @if (formControls['duration'].hasError('min')) {
+                            <mat-error class="h-4">
+                                {{ 'min_value.value' | translate: { value: 1 } }}
+                            </mat-error>
+                        }
+                        @if (formControls['name'].enabled && formControls['duration'].disabled) {
+                            <mat-hint>{{ 'duration.only_editable_when_no_campaigns' | translate }}</mat-hint>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-4 flex items-center justify-end gap-4">
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="!formGroup.dirty || formGroup.disabled"
+                        (click)="cancel()"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                        (click)="submit()"
+                    >
+                        @if (!formGroup.disabled) {
+                            <p>{{ 'save.label' | translate }}</p>
+                        }
+
+                        @if (formGroup.disabled) {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Register and update by -->
+        <invian-creator-updater-info [creatorUpdater]="creatorUpdater"> </invian-creator-updater-info>
+    </div>
+</div>

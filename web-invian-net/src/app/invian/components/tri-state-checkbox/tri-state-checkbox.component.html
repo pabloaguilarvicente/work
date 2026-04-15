@@ -1,0 +1,59 @@
+<div class="flex flex-row items-center justify-start gap-1">
+    <div
+        matRipple
+        [matRippleDisabled]="disabled || readonly || false"
+        [ngStyle]="style"
+        class="align-bottom relative box-content size-[18px] flex-none cursor-pointer whitespace-nowrap rounded-full p-[11px] leading-none"
+        [ngClass]="{ 'hover:bg-[rgba(0,0,0,0.05)]': !disabled && !readonly }"
+        aria-hidden="true"
+        (click)="onClick($event, input)"
+    >
+        <div class="absolute -m-px h-px w-px overflow-hidden border-0">
+            <input
+                #input
+                [attr.id]="inputId"
+                type="checkbox"
+                [name]="name"
+                [attr.tabindex]="tabindex"
+                [readonly]="readonly"
+                [disabled]="disabled"
+                (focus)="onFocus()"
+                (blur)="onBlur()"
+                [attr.aria-labelledby]="ariaLabelledBy"
+                [attr.aria-label]="ariaLabel"
+                inputmode="none"
+            />
+        </div>
+        <div
+            class="box-border flex size-[18px] items-center justify-center rounded-sm border-2 border-solid font-normal"
+            [ngClass]="{
+                'border-success-500 bg-success-500 dark:border-success-500': value === true,
+                'border-error-500 bg-error-500 dark:border-error-500': value === false,
+                'border-slate-500 bg-white hover:border-slate-800 dark:border-slate-500 dark:bg-slate-900 hover:dark:border-slate-300':
+                    value === null && !disabled,
+                'border-gray-300 opacity-50 dark:bg-gray-600': disabled,
+            }"
+            role="checkbox"
+            [attr.aria-checked]="value === true"
+        >
+            @if (value === true) {
+                <mat-icon class="m-1 text-white icon-size-5" svgIcon="heroicons_outline:check"></mat-icon>
+            }
+            @if (value === false) {
+                <mat-icon class="m-1 text-white icon-size-5" svgIcon="heroicons_outline:x-mark"></mat-icon>
+            }
+        </div>
+    </div>
+
+    @if (label) {
+        <label
+            class="cursor-pointer text-start text-base font-normal leading-4"
+            [ngClass]="{ 'text-secondary': disabled }"
+            [attr.for]="inputId"
+            aria-hidden="true"
+            (click)="onClick($event, input)"
+        >
+            {{ label }}
+        </label>
+    }
+</div>

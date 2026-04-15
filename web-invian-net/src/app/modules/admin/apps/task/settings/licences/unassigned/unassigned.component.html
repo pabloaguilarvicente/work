@@ -1,0 +1,64 @@
+<!-- body -->
+<div class="w-full flex-1 flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-900">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <button mat-button class="bg-hover" [matMenuTriggerFor]="menu">
+            {{ selectedOption + '.unassigned' | translate }}
+        </button>
+
+        <!-- menu -->
+        <mat-menu #menu="matMenu">
+            @for (item of selectionOptions; track item) {
+                <button mat-menu-item [ngClass]="{ 'bg-hover': selectedOption === item }" (click)="onTypeChange(item)">
+                    {{ item + '.unassigned' | translate }}
+                </button>
+            }
+        </mat-menu>
+
+        <!-- search -->
+        <invian-search-option-menu
+            [type]="'field'"
+            [value]="search"
+            (search)="getSearch($event)"
+        ></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        class="flex-1"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [serviceParams]="serviceParams"
+        [search]="search"
+        [sort]="sort"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+</div>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.type_element + '.label' | translate }}
+        </p>
+    }
+
+    @if (column === 'add') {
+        <div [matTooltip]="(disabledRow(row) ? 'licence.disabled.task' : 'add') | translate">
+            <button
+                mat-icon-button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                [disabled]="disabledRow(row) || loading.get(row.id)"
+                (click)="add.emit(row)"
+            >
+                @if (!loading.get(row.id)) {
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                } @else {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        </div>
+    }
+</ng-template>

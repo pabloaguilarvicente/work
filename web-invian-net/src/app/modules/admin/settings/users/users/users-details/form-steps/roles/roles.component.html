@@ -1,0 +1,77 @@
+<form [formGroup]="formGroup!">
+    <div class="flex flex-col">
+        <!-- Roles -->
+        <mat-radio-group
+            [formControlName]="'roleId'"
+            name="roles"
+            [color]="'accent'"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+        >
+            @if (personRole?.locked) {
+                <fuse-alert class="col-span-full pb-5" [type]="'warning'" [appearance]="'outline'">
+                    <p>{{ 'user_administrator.not_editable' | translate }}</p>
+                </fuse-alert>
+            }
+
+            <div class="col-span-full mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <mat-label class="font-medium leading-6">{{ 'roles.select' | translate }}</mat-label>
+                    <div class="text-secondary pb-5 text-md">
+                        {{ 'select_role' | translate }}
+                    </div>
+                </div>
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+            </div>
+
+            @for (role of filteredRoles; track role.id) {
+                <div class="flex items-center justify-start">
+                    <mat-radio-button
+                        class="pointer-events-auto my-2 flex"
+                        [color]="'primary'"
+                        [value]="role.id"
+                        [matTooltip]="role.locked ? ('role_administrator.not_selectable' | translate) : ''"
+                        [disabled]="role.locked"
+                    >
+                        {{ role.name }}
+                    </mat-radio-button>
+                </div>
+            }
+        </mat-radio-group>
+
+        <!-- disable -->
+        <div class="mt-5 flex items-center justify-between">
+            <mat-slide-toggle [formControlName]="'disabled'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'disable.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'disable_role' | translate }}
+                </div>
+            </div>
+        </div>
+
+        <!-- action buttons -->
+        <div class="mt-8 flex items-center justify-end gap-4">
+            <!-- cancel -->
+            <button mat-stroked-button type="button" [disabled]="loading || !formGroup!.dirty" (click)="cancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <!-- submit -->
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                [disabled]="loading || !formGroup!.dirty || formGroup!.invalid"
+                (click)="submit()"
+            >
+                @if (!formGroup.disabled) {
+                    <p>{{ 'save.label' | translate }}</p>
+                } @else {
+                    <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                }
+            </button>
+        </div>
+    </div>
+</form>

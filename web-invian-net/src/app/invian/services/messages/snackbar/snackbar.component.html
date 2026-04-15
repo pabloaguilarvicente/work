@@ -1,0 +1,31 @@
+<div class="flex flex-row items-center justify-between gap-x-3 rounded p-3" [ngClass]="data.classe">
+    <div class="flex flex-row items-center gap-x-3">
+        <!-- icon -->
+        <mat-icon class="invian-snackbar-icon" [svgIcon]="data.icon"></mat-icon>
+
+        <div class="flex flex-col">
+            <!-- title -->
+            <div class="invian-snackbar-title font-medium">
+                <span [innerHTML]="data.title || '' | translate"></span>
+            </div>
+
+            <!-- subtitle -->
+            <div class="invian-snackbar-subtitle">
+                <span [innerHTML]="data.subtitle || '' | translate"></span>
+            </div>
+
+            <!-- message and value -->
+            <div
+                class="invian-snackbar-message"
+                [innerHTML]="data.message | translate: { value: data.value ?? '' }"
+            ></div>
+        </div>
+    </div>
+
+    <!-- action -->
+    @if (data.action) {
+        <button class="invian-snackbar-action cursor-pointer font-medium" (click)="dismiss()">
+            {{ data.action | translate }}
+        </button>
+    }
+</div>

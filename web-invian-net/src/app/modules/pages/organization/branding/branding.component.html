@@ -1,0 +1,312 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'branding.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <div class="grid gap-x-6 gap-y-3 sm:grid-cols-4">
+                <div [formGroupName]="'platform_colors'" class="sm:col-span-2">
+                    <!-- Section -->
+                    <div class="w-full">
+                        <div class="text-xl">{{ 'platform.label' | translate }}</div>
+                        <div class="text-secondary">{{ 'branding.plataform' | translate }}</div>
+                    </div>
+
+                    <!-- Primary color -->
+                    <mat-form-field class="fuse-mat-rounded fuse-mat-bold mt-6 w-full">
+                        <div
+                            matPrefix
+                            class="mr-1 h-3 w-3 flex-0 rounded-full"
+                            [style.background]="formGroup.get('platform_colors.primary')?.value"
+                        ></div>
+                        <input
+                            matInput
+                            [formControlName]="'primary'"
+                            [value]="formGroup.get('platform_colors.primary')?.value"
+                        />
+                        <input
+                            #primaryColorInput
+                            [formControlName]="'primary'"
+                            [value]="formGroup.get('platform_colors.primary')?.value"
+                            [type]="'color'"
+                            class="invisible"
+                        />
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            [disabled]="formGroup.disabled"
+                            (click)="primaryColorInput.click()"
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:colorize'"></mat-icon>
+                        </button>
+                        @if (formGroup.get('platform_colors.primary')?.hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <div [formGroupName]="'report_colors'" class="sm:col-span-2">
+                    <!-- Section -->
+                    <div class="w-full">
+                        <div class="text-xl">{{ 'reports.label' | translate }}</div>
+                        <div class="text-secondary">{{ 'branding.reports' | translate }}</div>
+                    </div>
+
+                    <mat-form-field class="fuse-mat-rounded fuse-mat-bold mt-6 w-full">
+                        <div
+                            matPrefix
+                            class="mr-1 h-3 w-3 flex-0 rounded-full"
+                            [style.background]="formGroup.get('report_colors.primary')?.value"
+                        ></div>
+                        <input
+                            matInput
+                            [formControlName]="'primary'"
+                            [value]="formGroup.get('report_colors.primary')?.value"
+                        />
+                        <input
+                            #reportColorInput
+                            [formControlName]="'primary'"
+                            [value]="formGroup.get('report_colors.primary')?.value"
+                            [type]="'color'"
+                            class="invisible"
+                        />
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            [disabled]="formGroup.disabled"
+                            (click)="reportColorInput.click()"
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:colorize'"></mat-icon>
+                        </button>
+                        @if (formGroup.get('report_colors.primary')?.hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- website -->
+            <mat-form-field class="w-full">
+                <mat-label>{{ 'website.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'website'" [name]="'website'" />
+                @if (formControls['website'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Section -->
+            <div class="mt-10 flex w-full flex-col gap-4">
+                <div class="text-3xl font-bold leading-none tracking-tight">
+                    {{ 'social_medias.label' | translate }}
+                </div>
+                <div class="text-secondary">{{ 'social_media.description' | translate }}</div>
+            </div>
+
+            <!-- Social media -->
+            <div [formGroup]="socialMediaFormGroup" class="mt-8 flex gap-3">
+                <!-- Socia Media  -->
+                <div class="flex-1">
+                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                        <mat-label>{{ 'social_media.label' | translate }}</mat-label>
+                        <mat-select
+                            [formControlName]="'social_media'"
+                            [placeholder]="'social_media.select' | translate"
+                        >
+                            @for (element of socialMediasList; track $index) {
+                                <mat-option
+                                    [value]="element"
+                                    [disabled]="['id', socialMedias, element.id] | callback: validateExistence"
+                                >
+                                    {{ element.name }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Url -->
+                <div class="flex-1">
+                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                        <mat-label>{{ 'url.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'url'"
+                            [name]="'url'"
+                            [placeholder]="'url.placeholder' | translate"
+                            invianTrim
+                        />
+                        <mat-error>
+                            @if (socialMediaControls['url'].hasError('minlength')) {
+                                <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                            }
+                            @if (socialMediaControls['url'].hasError('invalidUrl')) {
+                                <span>{{ 'url.invalid' | translate }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- button -->
+                <div class="my-auto w-10 flex-initial pt-2">
+                    <button
+                        mat-icon-button
+                        type="button"
+                        [disabled]="!socialMediaControls['social_media'].value || !socialMediaControls['url'].value"
+                        [matTooltip]="'add' | translate"
+                        (click)="addSocialMedia()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- table -->
+            <div class="my-auto w-full flex-initial pt-2">
+                <invian-table
+                    [columns]="columns"
+                    [dataSource]="socialMedias"
+                    [showPaginator]="false"
+                    [selectable]="false"
+                    (deleteChange)="deleteSocialMedia($event)"
+                ></invian-table>
+            </div>
+
+            <!-- Section -->
+            <div class="mt-10 flex w-full flex-col gap-4">
+                <div class="text-3xl font-bold leading-none tracking-tight">{{ 'resources.label' | translate }}</div>
+                <div class="text-secondary">{{ 'branding.resources' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-3">
+                <!-- Upload logo -->
+                <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+                    <div class="flex h-26 w-full flex-col justify-center">
+                        <invian-media-file class="h-26 object-contain" [path]="logoUrl"></invian-media-file>
+                    </div>
+
+                    <div class="text-hint text-md">
+                        {{ 'logo.suggestion' | translate }}
+                    </div>
+
+                    <invian-upload
+                        [accept]="allowedTypes.logo"
+                        [disabled]="resourcesFormGroup.disabled"
+                        [label]="'logo.upload'"
+                        [type]="'button'"
+                        (fileChange)="onFileChange($event, 'logo')"
+                    ></invian-upload>
+                </div>
+
+                <!-- Upload icon -->
+                <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+                    <div class="flex h-26 w-full flex-col justify-center">
+                        <invian-media-file class="h-26 object-contain" [path]="iconUrl"></invian-media-file>
+                    </div>
+
+                    <div class="text-hint text-md">
+                        {{ 'icon.suggestion' | translate }}
+                    </div>
+
+                    <invian-upload
+                        [accept]="allowedTypes.icon"
+                        [disabled]="resourcesFormGroup.disabled"
+                        [label]="'icon.upload'"
+                        [type]="'button'"
+                        (fileChange)="onFileChange($event, 'icon')"
+                    ></invian-upload>
+                </div>
+
+                <!-- Upload background -->
+                <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+                    <div class="flex h-26 w-full flex-col justify-center">
+                        <invian-media-file class="h-26 object-contain" [path]="backgroundUrl"></invian-media-file>
+                    </div>
+
+                    <div class="text-hint text-md">
+                        {{ 'background.suggestion' | translate }}
+                    </div>
+
+                    <invian-upload
+                        [accept]="allowedTypes.background"
+                        [disabled]="resourcesFormGroup.disabled"
+                        [label]="'background.upload'"
+                        [type]="'button'"
+                        (fileChange)="onFileChange($event, 'background')"
+                    ></invian-upload>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mb-10 mt-6 flex items-center justify-end">
+                @switch (pageView) {
+                    @case ('reader') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            (click)="
+                                pageView = 'editor';
+                                formGroup.enable();
+                                socialMediaFormGroup.enable();
+                                resourcesFormGroup.enable()
+                            "
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            <p class="ml-2">{{ 'edit.label' | translate }}</p>
+                        </button>
+                    }
+                    @case ('editor') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="formGroup.disabled || resourcesFormGroup.disabled"
+                            (click)="
+                                pageView = 'reader';
+                                formGroup.disable();
+                                formGroup.dirty ? [getBrands(), formGroup.markAsPristine()] : null;
+                                socialMediaFormGroup.reset();
+                                socialMediaFormGroup.disable();
+                                resourcesFormGroup.reset();
+                                resourcesFormGroup.disable()
+                            "
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <button
+                            mat-flat-button
+                            type="button"
+                            [color]="'primary'"
+                            class="ml-4"
+                            [disabled]="disableSubmitButton"
+                            (click)="submit()"
+                        >
+                            @if (!formGroup.disabled && !resourcesFormGroup.disabled) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>

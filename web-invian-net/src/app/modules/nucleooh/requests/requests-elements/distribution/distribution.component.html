@@ -1,0 +1,336 @@
+<div class="flex flex-auto flex-col">
+    <!-- Useful data to take desicion in the distribution -->
+    <form [formGroup]="formGroup" class="flex flex-col justify-center gap-2">
+        <div class="flex flex-row flex-wrap items-end justify-between gap-2">
+            <mat-form-field class="min-w-50 max-w-100 flex-1" [subscriptSizing]="'dynamic'">
+                @if (timeInDays.length > 0) {
+                    <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                        ({{ timeInDays }})
+                    </p>
+                }
+                <mat-label> {{ 'range_dates.label' | translate }}</mat-label>
+                <input matInput readonly [formControlName]="'range_dates'" />
+            </mat-form-field>
+            <!-- <mat-form-field class="flex-1 min-w-50" [subscriptSizing]="'dynamic'">
+                <mat-label> {{ 'arts.sequential' | translate }}</mat-label>
+                <input matInput readonly [formControlName]="'secuencial_arts'" />
+            </mat-form-field>
+
+            <button
+                [disabled]="
+                    filteredDataSource.length === 0 ||
+                    !requestSettings.editable.distribution ||
+                    loading
+                "
+                mat-flat-button
+                [color]="'primary'"
+                class="gap-1 flex flex-row"
+                type="button"
+                (click)="onDistributionCriteriaSelected()"
+            >
+                <mat-icon [svgIcon]="'mat_outline:repeat'"></mat-icon>
+                {{ 'quick_arts_assignment.label' | translate }}
+            </button> -->
+        </div>
+        <div class="flex flex-row items-center justify-end">
+            <!-- TODO: Active grouped distribution when ready -->
+            <!-- <mat-form-field class="flex-1 min-w-56 max-w-80">
+                <mat-label> {{ 'grouping_type.label' | translate }}</mat-label>
+                <mat-select
+                    (selectionChange)="onDistributionTypeSelected($event)"
+                    [formControlName]="'distribution_type'"
+                >
+                    <mat-option *ngFor="let distributionType of groupingTypes" [value]="distributionType.value">
+                        {{ distributionType.label | translate }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field> -->
+
+            <!-- View Mode -->
+
+            <div class="flex flex-wrap items-center justify-end">
+                <div class="hidden sm:visible sm:flex sm:gap-1">
+                    <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+                    <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                            [svgIcon]="'heroicons_outline:squares-2x2'"
+                        ></mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                            [svgIcon]="'heroicons_outline:list-bullet'"
+                        ></mat-icon>
+                    </button>
+                    <button
+                        mat-icon-button
+                        [matTooltip]="'preview.label' | translate"
+                        (click)="viewMode = 'preview'; loadPreviewArray()"
+                    >
+                        <mat-icon
+                            class="text-hint"
+                            [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'preview' }"
+                            [svgIcon]="'heroicons_outline:eye'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Grid view mode -->
+    @if (viewMode === 'grid' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumnsGrid"
+            [sort]="sort"
+            [dataSource]="filteredDataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- List view mode -->
+    @if (viewMode === 'list' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumnsList"
+            [sort]="sort"
+            [dataSource]="filteredDataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- Preview view mode -->
+    @if (viewMode === 'preview' && currentDistributionType === 'faces') {
+        @if (!loading) {
+            <div class="flex flex-row flex-wrap justify-start gap-2">
+                <!-- Real data -->
+                @for (preview of previewArts; track $index) {
+                    <invian-preview-art-in-face
+                        [artName]="preview.artName"
+                        [imgUrl]="preview.imgUrl"
+                        [title]="preview.title"
+                        [measure]="preview.measure"
+                    >
+                    </invian-preview-art-in-face>
+                }
+                <!-- No data message -->
+                <ng-template *ngTemplateOutlet="noData; context: { $implicit: previewArts.length }"></ng-template>
+            </div>
+        }
+        <!-- Skeleton loader -->
+        @else {
+            @for (i of [0, 1, 2, 3, 4, 5, 6]; track $index) {
+                <article class="h-[350px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+            }
+        }
+    }
+
+    <!-- List  or grid view mode for distribution types diferentes to faces -->
+    <!-- <ng-container *ngIf="(viewMode === 'list' || viewMode === 'grid') && currentDistributionType !== 'faces'">
+        <distribution-types
+            *ngIf="campaign?.id"
+            [type]="currentDistributionType"
+            [campaignId]="campaign?.id!"
+            [arts]="arts"
+            [editable]="editable"
+            [viewMode]="viewMode"
+        ></distribution-types>
+    </ng-container> -->
+
+    <mat-paginator
+        class="bg-card w-full"
+        [ngClass]="{ hidden: filteredDataSource.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="dataSource.length"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+</div>
+
+<!-- Custom columns for invian table -->
+<ng-template #customColumnsGrid let-column="column" let-row="row">
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    @if (column === 'arts') {
+        <div class="flex flex-row-reverse flex-wrap-reverse items-center justify-end">
+            @for (art of row.arts; track $index) {
+                <div class="relative w-max">
+                    <invian-preview-art-in-face
+                        [artName]="art.request_art.name"
+                        [imgUrl]="art.request_art.path"
+                        [measure]="row.face.measure"
+                        [measureBase]="100"
+                    >
+                    </invian-preview-art-in-face>
+                    @if (requestSettings.editable.distribution) {
+                        <button
+                            class="absolute right-0 top-0"
+                            mat-icon-button
+                            [color]="'primary'"
+                            [matTooltip]="('delete.label' | translate) + ' ' + art.request_art.name"
+                            [attr.aria-label]="('delete.label' | translate) + ' ' + art.request_art.name"
+                            (click)="removeArtFromFace(row, art)"
+                        >
+                            <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                        </button>
+                    }
+                </div>
+            }
+            <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+        </div>
+    }
+</ng-template>
+
+<ng-template #customColumnsList let-column="column" let-row="row">
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    @if (column === 'arts') {
+        <div class="flex items-center justify-start">
+            <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+            <mat-chip-listbox class="reverse" [selectable]="false">
+                @for (art of row.arts; track art.id) {
+                    <mat-chip
+                        [disabled]="artsBeingDeleted.has(art.id)"
+                        [removable]="requestSettings.editable.distribution"
+                        (removed)="removeArtFromFace(row, art)"
+                    >
+                        <p
+                            class="max-w-[16ch] truncate text-ellipsis"
+                            [matTooltip]="art.request_art.name?.length > 16 ? art.request_art.name : ''"
+                        >
+                            {{ art.request_art.name }}
+                        </p>
+                        @if (requestSettings.editable.distribution) {
+                            <button
+                                [matTooltip]="('delete.label' | translate) + ' ' + art.request_art.name"
+                                matChipRemove
+                                [attr.aria-label]="('delete.label' | translate) + ' ' + art.request_art.name"
+                            >
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                        }
+                    </mat-chip>
+                }
+            </mat-chip-listbox>
+        </div>
+    }
+</ng-template>
+
+<!-- Action buttons -->
+<div class="flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (requestSettings.mode === 'create') {
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            matStepperPrevious
+            [disabled]="loading"
+            (click)="stepperService.back('distribution')"
+        >
+            {{ 'back.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            [disabled]="loading"
+            (click)="stepperService.next('distribution')"
+        >
+            @if (!loading) {
+                <span> {{ 'finish.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    }
+</div>
+
+<!-- Add art button -->
+<ng-template #btnAddArts let-row>
+    @if (requestSettings.editable.distribution) {
+        <invian-previewer-selector
+            [optionBody]="optionBody"
+            [type]="'button'"
+            [label]="'arts.select'"
+            [previewConfig]="previewConfig"
+            [dataSource]="missingArtsFromFaceMap().get(row.face.id)?.arts ?? []"
+            [lazy]="true"
+            [multiple]="row.face.type_element !== 'static'"
+            [disabled]="disableAddButton(row)"
+            [showSelected]="true"
+            [maxHeight]="400"
+            [measure]="row.face.measure"
+            [matTooltip]="
+                {
+                    editable: requestSettings.editable.distribution,
+                    row: row,
+                    dataSource: missingArtsFromFaceMap().get(row.face.id)?.arts,
+                }
+                    | callback: getAddTooltip
+                    | translate
+            "
+            (selectedChange)="onSelectedChange($event, row.id)"
+        >
+        </invian-previewer-selector>
+    }
+
+    <!-- body template -->
+    <ng-template #optionBody let-option="option">
+        <div class="flex w-1/2 flex-col justify-start pl-2">
+            <h4 class="break-all text-base font-semibold">{{ option.name }}</h4>
+            @if (option.media_id) {
+                <p class="text-base font-light">{{ option.media_id }}</p>
+            }
+            <div class="flex flex-wrap gap-2">
+                <!-- type -->
+                @if (option.type) {
+                    <div [matTooltip]="option.type + '.label' | translate" class="flex items-center justify-center">
+                        <mat-icon [svgIcon]="option.type | fileDecoration: 'icon'"></mat-icon>
+
+                        <!-- size -->
+                        @if (option.size) {
+                            <div class="flex items-center justify-center">
+                                <span class="text-secondary ml-1 text-sm">{{ option.size | fileSizes }}</span>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- duration -->
+                @if (option.duration) {
+                    <div [matTooltip]="'duration.label' | translate" class="flex items-center justify-center">
+                        <span class="text-secondary ml-1 text-sm">{{ option.duration | duration }}</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </ng-template>
+</ng-template>
+
+<!-- No data message -->
+<ng-template #noData let-length>
+    @if (length === 0 && !loading) {
+        <div class="flex h-full w-full flex-row items-start justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+</ng-template>

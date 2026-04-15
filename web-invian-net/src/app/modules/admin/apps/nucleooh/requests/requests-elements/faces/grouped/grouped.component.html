@@ -1,0 +1,87 @@
+@if (!hidden) {
+    <invian-table
+        [selectable]="false"
+        [columns]="columns"
+        [sort]="sort"
+        [loading]="loading"
+        [customColumns]="customColumns"
+        [dataSource]="groupedFaces"
+        (sortChange)="getSort($event)"
+        [showPaginator]="false"
+    ></invian-table>
+}
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'name') {
+        <p>{{ row.name + '.label' | translate }}</p>
+    }
+
+    @if (column === 'availability') {
+        @if ((availabilityType === 'total' ? row.availables : row.partially_availables) === 0) {
+            <div
+                [matTooltip]="
+                    ('available.label' | translate) +
+                    ': ' +
+                    (availabilityType === 'total' ? row.availables : row.partially_availables)
+                "
+                class="mt-1 w-24 cursor-pointer rounded-full bg-error-50 px-2 text-center text-sm font-bold dark:bg-error-950"
+            >
+                <span class="text-error-600 dark:text-error-500">0 / </span>
+                <span class="text-slate-600 dark:text-slate-500">{{ row.total }}</span>
+            </div>
+        }
+        @if ((availabilityType === 'total' ? row.availables : row.partially_availables) > 0) {
+            <div
+                [matTooltip]="
+                    ('available.label' | translate) +
+                    ': ' +
+                    (availabilityType === 'total' ? row.availables : row.partially_availables)
+                "
+                class="mt-1 w-24 cursor-pointer rounded-full bg-success-50 px-2 text-center text-sm font-bold dark:bg-success-950"
+            >
+                <span class="text-success-600 dark:text-success-500"
+                    >{{ availabilityType === 'total' ? row.availables : row.partially_availables }} /
+                </span>
+                <span class="text-slate-600 dark:text-slate-500">{{ row.total }}</span>
+            </div>
+        }
+    }
+
+    @if (column === 'add') {
+        <form [formGroup]="formGroup" class="flex flex-row gap-2">
+            <mat-form-field class="relative py-1">
+                <input
+                    matInput
+                    [matTooltip]="formGroup.get(row.id + '')?.disabled ? ('faces.no_availables' | translate) : ''"
+                    class="hide-arrows-input text-center"
+                    type="text"
+                    onlyNumbers
+                    [formControlName]="row.id + ''"
+                />
+                @if (formGroup.get(row.id + '')?.hasError('min')) {
+                    <mat-error class="min-w-50">
+                        {{
+                            'min_value.value'
+                                | translate
+                                    : {
+                                          value: 0,
+                                      }
+                        }}
+                    </mat-error>
+                }
+                @if (formGroup.get(row.id + '')?.hasError('max')) {
+                    <mat-error class="min-w-50">
+                        {{
+                            'max_value.value'
+                                | translate
+                                    : {
+                                          value:
+                                              availabilityType === 'total' ? row.availables : row.partially_availables,
+                                      }
+                        }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </form>
+    }
+</ng-template>

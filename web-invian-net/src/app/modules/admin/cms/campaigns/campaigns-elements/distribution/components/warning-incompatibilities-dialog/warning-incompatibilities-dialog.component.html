@@ -1,0 +1,41 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute -right-5 -top-5">
+        <button mat-icon-button [matDialogClose]="undefined">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center sm:flex-row sm:items-start">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-warn-100 text-warn-600 dark:bg-warn-600 dark:text-warn-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left">
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'distribution.incompatibilities.title' | translate }}
+            </div>
+
+            <!-- Message -->
+            <div class="text-secondary">
+                {{ 'distribution.incompatibilities.message' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- action buttons -->
+    <div mat-dialog-actions class="mt-2 flex flex-row justify-end">
+        <button mat-stroked-button type="button" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button mat-flat-button type="submit" [color]="'primary'" (click)="save()">
+            {{ 'continue.label' | translate }}
+        </button>
+    </div>
+</div>

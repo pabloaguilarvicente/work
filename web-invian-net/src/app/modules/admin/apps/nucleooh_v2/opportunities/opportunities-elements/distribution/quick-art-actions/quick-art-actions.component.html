@@ -1,0 +1,560 @@
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 mr-1 mt-1">
+    <button mat-icon-button [disabled]="loading" (click)="closeDialog()">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+@if (!showErrors) {
+    <form [formGroup]="formGroup">
+        <h1 class="mb-4 text-xl font-bold">{{ 'quick_arts_actions.label' | translate }}</h1>
+        <div class="flex flex-row flex-wrap items-center justify-start gap-2">
+            <!-- Want -->
+            <p class="text-secondary font-semibold">{{ 'want.label' | translate }}</p>
+            <mat-form-field class="min-w-50 flex-1" [subscriptSizing]="'dynamic'">
+                <mat-select [formControlName]="'type'">
+                    <mat-select-trigger>
+                        @if (formGroup.controls['type'].value !== 'schedule') {
+                            {{ formGroup.controls['type'].value + '.label' | translate }}
+                        } @else {
+                            {{ 'schedule.schedule' | translate }}
+                        }
+                    </mat-select-trigger>
+                    @for (type of typeSelectorConfig.dataSource; track $index) {
+                        <mat-option [disabled]="type.disabled" [value]="type.key">
+                            {{ type.name | translate }}
+
+                            @if (type.disabled) {
+                                <p class="text-hint leading-5">
+                                    {{ type.tooltip | translate }}
+                                </p>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <p class="text-secondary font-semibold">{{ 'arts.the' | translate }}</p>
+            <!-- Arts Selector -->
+            @if (formGroup.controls['type'].value === 'assign') {
+                <art-selector
+                    class="min-w-50 flex-1"
+                    [formControlName]="'arts'"
+                    [placeholder]="'arts.label'"
+                    [cleanable]="true"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="artsSelectorConfig.fieldConfig"
+                    [dataSource]="data.arts"
+                    [multiple]="true"
+                    (selectionChange)="setSelectedLabels($event, 'art')"
+                ></art-selector>
+            } @else {
+                <art-selector
+                    class="min-w-50 flex-1"
+                    [formControlName]="'arts'"
+                    [placeholder]="'arts.label'"
+                    [cleanable]="true"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="artsSelectorConfig.fieldConfig"
+                    [dataSource]="data.arts"
+                    [multiple]="false"
+                    (selectionChange)="setSelectedLabels($event, 'art')"
+                ></art-selector>
+            }
+
+            @if (formGroup.controls['type'].value === 'replace') {
+                <p class="text-secondary font-semibold">{{ 'arts.replace_with' | translate }}</p>
+                <!-- Arts Selector -->
+                <invian-form-select-field
+                    class="min-w-50 flex-1"
+                    [selectControl]="formGroup.controls['certain_art']"
+                    [placeholder]="'arts.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="artsSelectorConfig.fieldConfig"
+                    [dataSource]="artsToReplaceWith"
+                    (selectionChange)="setSelectedLabels($event, 'artToReplace')"
+                ></invian-form-select-field>
+            }
+        </div>
+
+        <!-- Schedule for arts -->
+        @if (formGroup.controls['type'].value === 'schedule' && formGroup.controls['arts'].value) {
+            <div class="flex flex-row items-center justify-start gap-2">
+                <p class="text-secondary font-semibold">{{ 'schedule.schedule_art.on' | translate }}</p>
+                <invian-day-selector
+                    [selectControl]="formGroup.controls['schedule_days']"
+                    (daysSelected)="setSelectedLabels($event, 'schedule_days')"
+                >
+                </invian-day-selector>
+
+                <p class="text-secondary font-semibold">{{ 'schedule.schedule_art.at' | translate }}</p>
+            </div>
+        }
+
+        <!-- When Selector -->
+        @if (whenFiltersShowed && formGroup.controls['type'].value !== 'replace') {
+            <div class="mt-4 flex flex-row items-center justify-start gap-2">
+                <!-- When -->
+                <p class="text-secondary font-semibold">{{ 'when.label' | translate }}</p>
+                <invian-form-select-field
+                    class="min-w-50 flex-1"
+                    [selectControl]="formGroup.controls['attribute']"
+                    [placeholder]="'attribute.label'"
+                    [cleanable]="true"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="attributeSelectorConfig.fieldConfig"
+                    [dataSource]="attributeSelectorConfig.dataSource"
+                ></invian-form-select-field>
+
+                <!-- Is -->
+                <p class="text-secondary font-semibold">{{ 'is.label' | translate }}</p>
+                <invian-form-select-field
+                    class="min-w-50 flex-1"
+                    [selectControl]="formGroup.controls['attribute_value']"
+                    [placeholder]="'attribute.value'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="attributeValueSelectorConfig.fieldConfig"
+                    [dataSource]="attributeValueSelectorConfig.dataSource"
+                    (selectionChange)="setSelectedLabels($event?.name, 'attributeValue')"
+                ></invian-form-select-field>
+
+                <!-- Delete button -->
+                <button
+                    class="flex flex-row items-center gap-2 hover:text-error-500"
+                    mat-icon-button
+                    [color]="'primary'"
+                    (click)="toggleShowWhenFilter()"
+                >
+                    <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                </button>
+            </div>
+        }
+
+        <!-- Until x faces input -->
+        <div class="mt-4 flex flex-row items-center justify-start gap-2">
+            <p class="text-secondary font-semibold">{{ 'in.label' | translate | lowercase }}</p>
+
+            <mat-form-field [subscriptSizing]="'dynamic'">
+                <input
+                    matInput
+                    type="number"
+                    [formControlName]="'until'"
+                    [placeholder]="'faces.label' | translate"
+                    [max]="data.size"
+                />
+                <mat-error>
+                    @if (formGroup.controls['until'].hasError('max') && formGroup.controls['until'].touched) {
+                        {{
+                            'max_value.value'
+                                | translate
+                                    : {
+                                          value: data.size,
+                                      }
+                        }}
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <p class="text-secondary font-semibold">{{ 'faces.label' | translate | lowercase }}</p>
+        </div>
+
+        <!-- When Selector Button -->
+        @if (!whenFiltersShowed && formGroup.controls['type'].value !== 'replace') {
+            <button
+                class="mt-4 flex flex-row items-center gap-2"
+                mat-flat-button
+                [color]="'primary'"
+                [disabled]="loading"
+                (click)="toggleShowWhenFilter()"
+            >
+                <mat-icon svgIcon="heroicons_outline:plus"></mat-icon>
+                <span>{{ 'when.label' | translate }}</span>
+            </button>
+        }
+
+        <!-- Sale type Button -->
+        @if (
+            formGroup.controls['sale_value'].disabled &&
+            (formGroup.controls['type'].value === 'replace' || formGroup.controls['type'].value === 'assign')
+        ) {
+            <button
+                class="mt-4 flex flex-row items-center gap-2"
+                mat-flat-button
+                [color]="'primary'"
+                [disabled]="loading"
+                (click)="toggleSellValueField()"
+            >
+                <mat-icon svgIcon="heroicons_outline:plus"></mat-icon>
+                <span>{{ data.sale_type + '.label' | translate }}</span>
+            </button>
+        }
+
+        <!-- Sale type Selector -->
+        @if (
+            formGroup.controls['sale_value'].enabled &&
+            (formGroup.controls['type'].value === 'replace' || formGroup.controls['type'].value === 'assign')
+        ) {
+            <div class="mt-4 flex flex-row items-center justify-start gap-2" [formGroup]="formGroup">
+                <p class="text-secondary font-semibold">{{ 'with.label' | translate }}</p>
+                <mat-form-field class="flex-1" [floatLabel]="'always'" [subscriptSizing]="'dynamic'">
+                    <input
+                        matInput
+                        [type]="'number'"
+                        [formControlName]="'sale_value'"
+                        [placeholder]="'reproductions.label' | translate"
+                    />
+                    <mat-error>
+                        @if (formGroup.controls['sale_value'].hasError('required')) {
+                            {{ 'required_field' | translate }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                @if (data.sale_type === 'percentage') {
+                    <p class="text-secondary font-semibold">{{ '%' + ('of_screen.label' | translate) }}</p>
+                } @else {
+                    <p class="text-secondary font-semibold">{{ data.sale_type + '.label' | translate }}</p>
+                }
+
+                <!-- Delete button -->
+                <button
+                    class="flex flex-row items-center gap-2 hover:text-error-500"
+                    mat-icon-button
+                    [color]="'primary'"
+                    (click)="formGroup.controls['sale_value'].disable()"
+                >
+                    <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                </button>
+            </div>
+        }
+    </form>
+} @else {
+    @if (filterErrors['no_arts_minimum_duration'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{ 'arts_minimum_duration.not_defined' | translate }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['no_arts_minimum_duration']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['art_duration_lower_than_minimum'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{
+                    'arts_minimum_duration.is_lower'
+                        | translate
+                            : {
+                                  value: '',
+                              }
+                }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['art_duration_lower_than_minimum']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['no_advertisers'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{ 'advertisers.equal_to_zero' | translate }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['no_advertisers']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['has_one_art_already'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{ 'campaigns.is_static' | translate }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['has_one_art_already']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['not_available'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{ 'availability.without_some_days' | translate }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['not_available']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['art_is_not_an_image'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{ 'campaigns.invalid_art' | translate }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['art_is_not_an_image']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+
+    @if (filterErrors['low_sale_value'].length > 0) {
+        <div class="flex flex-col gap-2">
+            <h2
+                class="border-b border-solid border-b-slate-300 p-2 font-semibold text-error-500 dark:border-b-slate-700"
+            >
+                {{
+                    'distribution.low_sale_value'
+                        | translate
+                            : {
+                                  type: data.sale_type.toString() + '.label' | translate,
+                                  type_per_day: data.sale_type.toString() + '.per_day' | translate,
+                              }
+                }}
+            </h2>
+            <ol class="text-secondary pl-4">
+                @for (face of filterErrors['low_sale_value']; track $index) {
+                    <li>{{ face }}</li>
+                }
+            </ol>
+        </div>
+    }
+}
+
+<fuse-alert class="mt-4" [type]="'success'" [appearance]="'border'">
+    <span fuseAlertTitle>{{ 'message.label' | translate }}</span>
+
+    <p class="text-start">
+        <span class="text-secondary font-semibold dark:text-white">{{ 'want.label' | translate }}</span>
+
+        @if (formGroup.controls['type'].value) {
+            <!-- Action message -->
+            <span class="font-semibold">
+                @if (formGroup.controls['type'].value !== 'schedule') {
+                    {{ formGroup.controls['type'].value + '.label' | translate }}
+                } @else {
+                    {{ 'schedule.schedule' | translate }}
+                }
+            </span>
+
+            <!-- Art message -->
+            <span class="text-secondary font-semibold dark:text-white">{{ 'arts.the' | translate }}</span>
+            @if (formGroup.controls['arts'].value) {
+                <span
+                    class="max-w-[16ch] truncate text-ellipsis font-semibold"
+                    [matTooltip]="selectedLabels.art.length > 16 ? selectedLabels.art : ''"
+                >
+                    {{ selectedLabels.art }}
+                </span>
+            }
+
+            <!-- Replace message -->
+            @if (formGroup.controls['type'].value === 'replace' && formGroup.controls['certain_art'].value) {
+                <span class="text-secondary font-semibold dark:text-white">
+                    {{ 'arts.replace_with' | translate }}
+                </span>
+                @if (formGroup.controls['certain_art'].value) {
+                    <span
+                        class="max-w-[16ch] truncate text-ellipsis font-semibold"
+                        [matTooltip]="selectedLabels.artToReplace.length > 16 ? selectedLabels.artToReplace : ''"
+                    >
+                        {{ selectedLabels.artToReplace }}
+                    </span>
+                }
+            }
+
+            <!-- Schedule message -->
+            @if (formGroup.controls['type'].value === 'schedule') {
+                @if (formGroup.controls['schedule_days'].value) {
+                    <span class="text-secondary font-semibold dark:text-white">
+                        {{ 'schedule.schedule_art.on' | translate }}
+                    </span>
+
+                    <span class="font-semibold">
+                        {{ selectedLabels.schedule_days }}
+                    </span>
+                }
+
+                @if (formGroup.controls['schedule_hours'].value) {
+                    <span class="text-secondary font-semibold dark:text-white">
+                        {{ 'schedule.schedule_art.at' | translate }}
+                    </span>
+
+                    <span class="font-semibold">
+                        {{ selectedLabels.schedule_hours }}
+                    </span>
+                }
+            }
+
+            <!-- When filter message -->
+            @if (
+                formGroup.controls['type'].value !== 'replace' &&
+                whenFiltersShowed &&
+                formGroup.controls['attribute'].value
+            ) {
+                <span class="text-secondary font-semibold dark:text-white">
+                    {{ 'when.label' | translate | lowercase }}
+                </span>
+
+                @switch (formGroup.controls['attribute'].value) {
+                    @case ('cities_id') {
+                        <span class="font-semibold">
+                            {{ 'city.label' | translate }}
+                        </span>
+                    }
+                    @case ('face_element_type') {
+                        <span class="font-semibold">
+                            {{ 'element_type.label' | translate }}
+                        </span>
+                    }
+                    @case ('units_types_id') {
+                        <span class="font-semibold">
+                            {{ 'unit_type.label' | translate }}
+                        </span>
+                    }
+                    @case ('faces_types_id') {
+                        <span class="font-semibold">
+                            {{ 'face_type.label' | translate }}
+                        </span>
+                    }
+                }
+
+                @if (formGroup.controls['attribute_value'].value) {
+                    <span class="text-secondary font-semibold dark:text-white">{{ 'is.label' | translate }}</span>
+                    <span class="font-semibold">
+                        {{ selectedLabels.attributeValue | translate }}
+                    </span>
+                }
+            }
+
+            <!-- Until x faces message -->
+            @if (formGroup.controls['until'].value && formGroup.controls['until'].value > 0) {
+                <span class="text-secondary font-semibold dark:text-white">
+                    &nbsp;{{ 'in.label' | translate | lowercase }}
+                </span>
+                <span class="font-semibold">&nbsp;{{ formGroup.controls['until'].value }}&nbsp;</span>
+                <span class="text-secondary font-semibold dark:text-white">
+                    {{ 'faces.label' | translate }}
+                </span>
+            }
+
+            <!-- Sale value message -->
+            @if (formGroup.controls['sale_value'].value && formGroup.controls['sale_value'].value > 0) {
+                <span class="text-secondary font-semibold dark:text-white">
+                    &nbsp;{{ 'with.label' | translate | lowercase }}
+                </span>
+                <span class="font-semibold">&nbsp;{{ formGroup.controls['sale_value'].value }}&nbsp;</span>
+
+                @if (data.sale_type === 'percentage') {
+                    <span class="text-secondary font-semibold dark:text-white">
+                        {{ '%' + ('of_screen.label' | translate) }}
+                    </span>
+                } @else {
+                    <span class="text-secondary font-semibold dark:text-white">
+                        {{ data.sale_type + '.label' | translate }}
+                    </span>
+                }
+            }
+        }
+    </p>
+</fuse-alert>
+
+<div class="mt-4 flex w-full flex-row items-center justify-between">
+    <div class="flex flex-row items-center justify-start">
+        @if (currentProcessMessage) {
+            <div class="mt-2 justify-start text-start font-medium text-error-700 dark:text-error-300">
+                <span>
+                    {{
+                        currentProcessMessage.label
+                            | translate
+                                : {
+                                      value: currentProcessMessage.value,
+                                  }
+                    }}
+                </span>
+
+                <!-- Show error button -->
+                @if (
+                    !isFilterErrorsEmpty &&
+                    (currentProcessMessage.label === 'quick_arts_actions.no_arts_to_assign' ||
+                        currentProcessMessage.label === 'quick_arts_actions.no_arts_to_replace')
+                ) {
+                    @if (!showErrors) {
+                        <button mat-button [color]="'error'" (click)="showErrors = true">
+                            {{ 'show.error' | translate }}
+                        </button>
+                    } @else {
+                        <button mat-button [color]="'error'" (click)="showErrors = false">
+                            {{ 'hide.error' | translate }}
+                        </button>
+                    }
+                }
+            </div>
+        }
+
+        @if (excesiveTimeAlert) {
+            <span class="mt-2 justify-start text-start font-medium text-error-700 dark:text-error-300">
+                &nbsp;{{ 'slow_process.seconds' | translate }}
+            </span>
+        }
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex flex-row items-center gap-4">
+        <!-- Cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!formGroup.dirty || loading || formGroup.disabled"
+            (click)="closeDialog()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- Save -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || loading || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

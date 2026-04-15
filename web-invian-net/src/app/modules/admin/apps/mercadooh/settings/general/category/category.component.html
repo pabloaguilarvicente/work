@@ -1,0 +1,15 @@
+<form [formGroup]="categoryForm!">
+    <!-- Inputs -->
+    <div class="flex flex-col gap-3 w-full mt-8">
+        <!-- Category  -->
+        <invian-form-select-field
+            class="w-full"
+            [selectControl]="formControls!['category']"
+            [label]="'category.label'"
+            [placeholder]="'categories.select'"
+            [fieldConfig]="categoryTypes.fieldConfig"
+            [serviceParams]="categoryTypes.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+</form>

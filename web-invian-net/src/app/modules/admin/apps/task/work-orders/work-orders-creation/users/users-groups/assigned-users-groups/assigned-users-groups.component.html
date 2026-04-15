@@ -1,0 +1,10 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [sort]="sort"
+    [dataSource]="filteredDataSource"
+    [selectable]="false"
+    (totalChange)="resultsLength = $event"
+    (sortChange)="getSort($event)"
+    (deleteChange)="unassign($event)"
+></invian-table>

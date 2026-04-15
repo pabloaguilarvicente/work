@@ -1,0 +1,15 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="dataSource"
+    [selectable]="false"
+    [skeletonRows]="3"
+></invian-table>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'hour') {
+        {{ [row.hour] | callback: getHourLabel }}:00:00
+    }
+</ng-template>

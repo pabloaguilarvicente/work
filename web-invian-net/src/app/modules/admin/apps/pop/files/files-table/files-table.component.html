@@ -1,0 +1,247 @@
+<div class="flex w-full flex-col overflow-y-auto">
+    <table
+        mat-table
+        matSort
+        multiTemplateDataRows
+        class="w-full border-b border-solid border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+        [matSortActive]="'unit.face.id'"
+        [matSortDirection]="'desc'"
+        [dataSource]="dataSource"
+    >
+        <!-- select -->
+        <ng-container matColumnDef="select">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                *matHeaderCellDef
+            >
+                <mat-checkbox
+                    #selectall
+                    [checked]="isAllPageSelected"
+                    [disabled]="false"
+                    (click)="$event.stopPropagation()"
+                    (change)="onSelectAll($event)"
+                >
+                </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let row">
+                <mat-checkbox
+                    [checked]="row.selected"
+                    [disabled]="row.expanded"
+                    (click)="$event.stopPropagation()"
+                    (change)="row.expanded || onManageLicence(row, $event.checked)"
+                >
+                </mat-checkbox>
+            </td>
+        </ng-container>
+
+        <!-- unit name -->
+        <ng-container matColumnDef="unit.name">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'unit.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.name }}
+            </td>
+        </ng-container>
+
+        <!-- unit face -->
+        <ng-container matColumnDef="unit.face.type.name">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'face_type.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.face.type.name }}
+            </td>
+        </ng-container>
+
+        <!-- unit type -->
+        <ng-container matColumnDef="unit.type.name">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'unit_type.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.type.name }}
+            </td>
+        </ng-container>
+
+        <!-- element type -->
+        <ng-container matColumnDef="unit.face.type_element">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'element_type.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.face.type_element + '.label' | translate }}
+            </td>
+        </ng-container>
+
+        <!-- measure -->
+        <ng-container matColumnDef="unit.face.measure">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'measure.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.face.measure.width }} x {{ row.unit.face.measure.height }} {{ row.unit.face.measure.unit }}
+            </td>
+        </ng-container>
+
+        <!-- city -->
+        <ng-container matColumnDef="unit.city.name">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'city.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.city.name }}
+            </td>
+        </ng-container>
+
+        <!-- address -->
+        <ng-container matColumnDef="unit.address">
+            <th
+                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                mat-header-cell
+                mat-sort-header
+                *matHeaderCellDef
+            >
+                {{ 'address.label' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+                {{ row.unit.address }}
+            </td>
+        </ng-container>
+
+        <!-- dynamic columns -->
+        @for (column of dynamicColumns; track column.key) {
+            <ng-container matColumnDef="{{ column.key }}">
+                <th
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                    mat-header-cell
+                    *matHeaderCellDef
+                >
+                    <div class="flex justify-center">{{ column.value }}</div>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                    <div class="flex items-center justify-center">
+                        <invian-media-file
+                            class="h-10 w-10 bg-gray-200 dark:bg-card"
+                            [path]="row.files[column.key].path"
+                            [type]="row.files[column.key].type"
+                            [size]="'xs'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                            [matTooltip]="row.files[column.key].captured_at | dates: 'DATETIME_06'"
+                        >
+                        </invian-media-file>
+
+                        <!-- type -->
+                        @if (row.files[column.key].type) {
+                            <div
+                                class="ml-2 flex h-fit w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+                                [ngClass]="row.files[column.key].type | fileDecoration: 'tag'"
+                            >
+                                <span>
+                                    {{ row.files[column.key].type + '.label' | translate }}
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </td>
+            </ng-container>
+        }
+
+        <!-- expanded detail -->
+        <ng-container matColumnDef="expandedDetail">
+            <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
+                <div class="flex overflow-hidden" [@detailExpand]="element.expanded ? 'expanded' : 'collapsed'">
+                    <files-history
+                        class="w-full"
+                        [expanded]="element.expanded"
+                        [licence]="element"
+                        [filters]="filters"
+                        [instructions]="instructions"
+                        [selectedLicencesFiles]="selectedHistory"
+                        (allSelected)="element.all_selected = $event"
+                        (selectedFiles)="element.selected_files = $event; onManageLicenceSomeFiles(element, $event)"
+                    ></files-history>
+                </div>
+            </td>
+        </ng-container>
+
+        <!-- no data -->
+        <ng-container matColumnDef="noData">
+            <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                <div class="flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            </th>
+        </ng-container>
+
+        <!-- loading -->
+        <ng-container matColumnDef="loading">
+            <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                <div class="timeline-wrapper w-full">
+                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                        <div class="timeline-item border-b border-slate-200 px-2">
+                            <div class="animated-background"></div>
+                        </div>
+                    }
+                </div>
+            </th>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+        <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="cursor-pointer"
+            [class.hidden]="loading"
+            (click)="$event.stopPropagation(); onOpenHistory(row)"
+        ></tr>
+
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="h-0"></tr>
+
+        <tr mat-footer-row *matFooterRowDef="['noData']" [hidden]="resultsLength > 0 || loading"></tr>
+
+        <tr mat-footer-row *matFooterRowDef="['loading']" [hidden]="!loading"></tr>
+    </table>
+
+    <mat-paginator
+        [length]="resultsLength"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        showFirstLastButtons
+    >
+    </mat-paginator>
+</div>

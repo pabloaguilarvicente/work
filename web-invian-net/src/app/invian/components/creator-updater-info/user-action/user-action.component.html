@@ -1,0 +1,35 @@
+<div class="flex w-full flex-row items-center gap-4">
+    <!-- Avatar -->
+    <invian-media-file
+        class="flex h-10 w-10 overflow-hidden rounded-full"
+        [path]="data().avatar_url!"
+        [maximizable]="true"
+        [type]="'image'"
+        [size]="'xs'"
+        [mode]="'avatar'"
+    >
+    </invian-media-file>
+
+    <div class="flex min-w-0 flex-col">
+        <!-- Person -->
+        <p class="break-words font-medium leading-tight lg:truncate">
+            {{ action() }}
+
+            @if (data().id !== -1) {
+                <span class="max-w-max" [matTooltip]="fullName">
+                    {{ fullName }}
+                </span>
+            } @else {
+                <span>{{ 'user.deleted' | translate }}</span>
+            }
+        </p>
+
+        <!-- Date -->
+        <p
+            class="text-secondary max-w-max break-words leading-5 lg:truncate"
+            [matTooltip]="data().date! | dates: 'DATETIME_06'"
+        >
+            {{ data().date! | timeAgo }}
+        </p>
+    </div>
+</div>

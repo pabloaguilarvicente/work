@@ -1,0 +1,281 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="transactionsMaterialsDetail?.transaction?.code ?? ''"
+        [returnLink]="[
+            campaign_id
+                ? '/settings/warehouses/materials-reception/details/' + campaign_id
+                : '/settings/warehouses/materials-reception',
+        ]"
+        [returnLabel]="'materials_reception.label'"
+    >
+        <!-- Custom subheader -->
+        @if (transactionsMaterialsDetail?.transaction) {
+            <ng-template #subHeader>
+                <span class="text-hint">
+                    {{
+                        (transactionsMaterialsDetail?.transaction?.transactions_type === 'in'
+                            ? 'inbound.label'
+                            : 'outbound.label'
+                        ) | translate
+                    }}
+                    |
+                    {{ transactionsMaterialsDetail?.transaction?.category?.name }}
+                </span>
+            </ng-template>
+        }
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Transaction -->
+        <div class="bg-card flex flex-col gap-x-2 gap-y-4 rounded-2xl p-8 shadow">
+            @if (!loading.transaction) {
+                <div class="flex flex-col">
+                    <p class="mb-4 border-b py-2 text-xl">{{ 'transaction.label' | translate }}</p>
+                </div>
+
+                @if (transaction) {
+                    <form [formGroup]="transactionFormGroup" class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                        <!-- transaction type -->
+                        <invian-form-select-field
+                            [selectControl]="transactionFormGroup.controls['transactions_type']"
+                            [label]="'transaction_type.label'"
+                            [placeholder]="'transaction_type.select'"
+                            [fieldConfig]="transactionTypesSelectorConfig.fieldConfig"
+                            [dataSource]="transactionTypesSelectorConfig.dataSource"
+                        ></invian-form-select-field>
+
+                        <!-- transaction category -->
+                        <invian-form-select-field
+                            [selectControl]="transactionFormGroup.controls['categories_id']"
+                            [label]="'transaction_category.label'"
+                            [placeholder]="'transaction_categories.select'"
+                            [searchable]="true"
+                            [fieldConfig]="transactionCategoriesSelectorConfig.fieldConfig"
+                            [serviceParams]="transactionCategoriesSelectorConfig.serviceParams"
+                            [dataSource]="transactionCategoriesSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- series -->
+                        <invian-form-select-field
+                            [selectControl]="transactionFormGroup.controls['series_id']"
+                            [label]="'workshop_serie.label'"
+                            [placeholder]="'workshops_series.select'"
+                            [hint]="'requires_contacting_support_change'"
+                            [searchable]="true"
+                            [fieldConfig]="seriesSelectorConfig.fieldConfig"
+                            [serviceParams]="seriesSelectorConfig.serviceParams"
+                            [dataSource]="seriesSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- warehouse  -->
+                        <invian-form-select-field
+                            [selectControl]="transactionFormGroup.controls['warehouses_id']"
+                            [label]="'warehouse.label'"
+                            [placeholder]="'warehouse.select'"
+                            [searchable]="true"
+                            [fieldConfig]="warehousesSelectorConfig.fieldConfig"
+                            [serviceParams]="warehousesSelectorConfig.serviceParams"
+                            [dataSource]="warehousesSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- Usuario  -->
+                        <invian-form-select-field
+                            class="col-span-2"
+                            [selectControl]="transactionFormGroup.controls['users_id']"
+                            [label]="'user.label' | translate"
+                            [placeholder]="'users.select'"
+                            [searchable]="true"
+                            [fieldConfig]="userSelectorConfig.fieldConfig"
+                            [serviceParams]="userSelectorConfig.serviceParams"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- description -->
+                        <mat-form-field class="col-span-2">
+                            <mat-label>{{ 'description.label' | translate }}</mat-label>
+                            <textarea
+                                matInput
+                                [formControlName]="'description'"
+                                [rows]="2"
+                                cdkTextareaAutosize
+                            ></textarea>
+                            <mat-hint class="font-semibold text-slate-400">
+                                {{ transactionFormGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                            </mat-hint>
+                            <mat-error>
+                                @if (transactionFormGroup.controls['description'].hasError('minlength')) {
+                                    <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                                }
+                                @if (transactionFormGroup.controls['description'].hasError('maxlength')) {
+                                    <span>{{ 'max_length.characters' | translate: { value: 250 } }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+                    </form>
+                } @else {
+                    <div class="flex w-full flex-1 flex-row items-start justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                <div class="grid grid-cols-4 gap-x-4 gap-y-14">
+                    <div class="col-span-4 h-10 max-w-50 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    @for (i of [0, 1, 2, 3]; track $index) {
+                        <div class="col-span-2 h-10 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                    <div class="col-span-4 h-10 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    <div class="col-span-4 h-20 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                </div>
+            }
+        </div>
+
+        <div class="bg-card flex flex-col gap-x-2 gap-y-4 rounded-2xl p-8 shadow">
+            @if (!loading.transactionsMaterialsDetail) {
+                @if (transaction && transactionsMaterialsDetail) {
+                    <div class="flex flex-col">
+                        <p class="mb-4 border-b py-2 text-xl">
+                            @let transactionType = transactionFormGroup.controls['transactions_type'].value;
+                            {{
+                                'material.input_output'
+                                    | translate: { value: (transactionType + 'bound.label' | translate) }
+                            }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-x-4 gap-y-2 sm:flex-row">
+                        <!-- materials  -->
+                        <invian-form-select-field
+                            class="w-full"
+                            [selectControl]="materialFormControl"
+                            [label]="'material.label'"
+                            [placeholder]="'material.select'"
+                            [searchable]="true"
+                            [fieldConfig]="materialsSelectorConfig.fieldConfig"
+                            [serviceParams]="materialsSelectorConfig.serviceParams"
+                            [dataSource]="materialsSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- arts  -->
+                        <invian-form-select-field
+                            class="w-full"
+                            [selectControl]="artFormControl"
+                            [label]="'art.label'"
+                            [placeholder]="'art.select'"
+                            [hint]="'requires_contacting_support_change'"
+                            [searchable]="true"
+                            [fieldConfig]="artsSelectorConfig.fieldConfig"
+                            [serviceParams]="artsSelectorConfig.serviceParams"
+                            [dataSource]="artsSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- measures  -->
+                        <invian-form-select-field
+                            class="w-full"
+                            [selectControl]="measureFormControl"
+                            [label]="'measure.label'"
+                            [placeholder]="'measure.select'"
+                            [hint]="'requires_contacting_support_change'"
+                            [searchable]="true"
+                            [fieldConfig]="measuresSelectorConfig.fieldConfig"
+                            [serviceParams]="measuresSelectorConfig.serviceParams"
+                            [dataSource]="measuresSelectorConfig.dataSource"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+                    </div>
+
+                    <!-- Total -->
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'total.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControl]="totalFormControl"
+                            [placeholder]="'quantity.label' | translate"
+                            type="number"
+                            class="hide-arrows-input"
+                        />
+                        <mat-error>
+                            @if (totalFormControl.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (totalFormControl.hasError('min')) {
+                                <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                } @else {
+                    <div class="flex flex-col">
+                        <p class="mb-4 border-b py-2 text-xl">{{ 'materials.label' | translate }}</p>
+                    </div>
+                    <div class="flex w-full flex-1 flex-row items-start justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                <div class="grid grid-cols-3 gap-x-4 gap-y-14">
+                    <div class="col-span-3 h-10 max-w-50 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    @for (i of [0, 1, 2]; track $index) {
+                        <div class="h-10 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                    <div class="col-span-3 h-10 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                </div>
+            }
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-8 flex items-center justify-end gap-4">
+            <!-- cancel -->
+            <button
+                mat-stroked-button
+                type="button"
+                [disabled]="
+                    loading.submit ||
+                    (!transactionFormGroup.dirty &&
+                        !materialFormControl.dirty &&
+                        !artFormControl.dirty &&
+                        !measureFormControl.dirty &&
+                        !totalFormControl.dirty)
+                "
+                (click)="cancel()"
+            >
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <!-- submit -->
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                [disabled]="
+                    loading.submit ||
+                    (!transactionFormGroup.dirty &&
+                        !materialFormControl.dirty &&
+                        !artFormControl.dirty &&
+                        !measureFormControl.dirty &&
+                        !totalFormControl.dirty) ||
+                    transactionFormGroup.invalid ||
+                    materialFormControl.invalid ||
+                    artFormControl.invalid ||
+                    measureFormControl.invalid ||
+                    totalFormControl.invalid
+                "
+                (click)="submit()"
+            >
+                @if (!loading.submit) {
+                    <p>{{ 'save.label' | translate }}</p>
+                } @else {
+                    <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                }
+            </button>
+        </div>
+    </div>
+</div>

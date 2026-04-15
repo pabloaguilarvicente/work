@@ -1,0 +1,19 @@
+@if (newVersion) {
+    <div class="flex h-20 w-full flex-row items-center justify-between bg-success-100 px-6">
+        <div class="flex justify-items-center gap-3 cursor-pointer" aria-hidden="true" (click)="reload()">
+            <mat-icon [svgIcon]="'mat_outline:refresh'" class="text-success-500"></mat-icon>
+            <div>
+                <p class="text-xl font-semibold leading-none tracking-tight text-success-500">
+                    {{ 'update_available.label' | translate }}
+                </p>
+                <button class="text-lg dark:text-black">
+                    {{ 'update_available.action' | translate }}
+                </button>
+            </div>
+        </div>
+
+        <button mat-icon-button (click)="close()">
+            <mat-icon [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+        </button>
+    </div>
+}

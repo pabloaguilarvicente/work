@@ -1,0 +1,35 @@
+<div class="flex flex-col bg-transparent">
+    <invian-table
+        [loading]="isLoading"
+        [columns]="columns"
+        [sort]="sort"
+        [customColumns]="customColumns"
+        [showPaginator]="true"
+        [dataSource]="dataSource"
+        (totalChange)="resultsLength = $event"
+        (deleteChange)="onDeleteRow($event)"
+    ></invian-table>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'image') {
+        @if (row?.response) {
+            <invian-media-file
+                class="ml-4 block h-10 w-10"
+                [path]="row?.response"
+                [type]="'image'"
+                [maximizable]="true"
+                [mode]="'contain'"
+            >
+            </invian-media-file>
+        }
+
+        @if (row.command.response_type === 'string') {
+            {{ row.response }}
+        }
+    }
+
+    @if (column === 'capture_date') {
+        <p class="text-sm">{{ row?.captured?.at | dates: 'DATETIME_06' }}</p>
+    }
+</ng-template>

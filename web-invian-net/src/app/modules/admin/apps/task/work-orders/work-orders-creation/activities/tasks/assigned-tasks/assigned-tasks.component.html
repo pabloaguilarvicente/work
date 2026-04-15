@@ -1,0 +1,20 @@
+<!-- table -->
+<invian-table
+    [loading]="loading"
+    [selectable]="false"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="filteredDataSource"
+    (totalChange)="resultsLength = $event"
+    (sortChange)="getSort($event)"
+    (deleteChange)="onDeleteRow($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- activities -->
+    @if (column === 'activities') {
+        <p>{{ row.activities.length }}</p>
+    }
+</ng-template>

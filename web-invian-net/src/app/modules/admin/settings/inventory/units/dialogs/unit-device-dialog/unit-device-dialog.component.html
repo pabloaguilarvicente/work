@@ -1,0 +1,274 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ data.name }}
+</h1>
+
+<p class="text-hint mb-3">{{ data.type_unit?.name + ' - ' + (data.type_element + '.label' | translate) }}</p>
+
+<!-- content -->
+<div class="flex flex-col gap-2">
+    @if (!loading.general) {
+        @if (unitDevice) {
+            <div class="flex flex-row items-center justify-between gap-1">
+                <!-- serial -->
+                <div>
+                    <p class="font-medium text-slate-800 dark:text-slate-200">{{ 'serial.label' | translate }}</p>
+                    <p>{{ unitDevice.serial }}</p>
+                </div>
+
+                <!-- copy -->
+                <button
+                    mat-icon-button
+                    [matTooltip]="'copy_to_clipboard.label' | translate"
+                    (click)="copyToClipboard()"
+                >
+                    <mat-icon [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                </button>
+            </div>
+
+            <div class="flex flex-col items-start justify-between gap-x-4 gap-y-4 sm:flex-row sm:items-center">
+                <div class="flex flex-row items-center gap-4">
+                    <!-- version -->
+                    <div>
+                        <p class="font-medium text-slate-800 dark:text-slate-200">{{ 'version.label' | translate }}</p>
+                        <p>{{ unitDevice.current_version || '-' }}</p>
+                    </div>
+
+                    <!-- status -->
+                    <div>
+                        <p class="font-medium text-slate-800 dark:text-slate-200">{{ 'status.label' | translate }}</p>
+                        @switch (unitDevice.status) {
+                            @case ('ok') {
+                                <span
+                                    class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-800 dark:text-success-500"
+                                >
+                                    Ok
+                                </span>
+                            }
+                            @case ('not_installed') {
+                                <span
+                                    class="rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                                >
+                                    {{ 'not_installed.label' | translate }}
+                                </span>
+                            }
+                            @default {
+                                <span
+                                    class="rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                                >
+                                    {{ unitDevice.status }}
+                                </span>
+                            }
+                        }
+                    </div>
+
+                    <div>
+                        <p class="font-medium text-slate-800 dark:text-slate-200">
+                            {{ 'last_installation.label' | translate }}
+                        </p>
+                        <p>
+                            {{
+                                unitDevice.last_installed_at
+                                    ? (unitDevice.last_installed_at | dates: 'DATETIME_06')
+                                    : '-'
+                            }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="font-medium text-slate-800 dark:text-slate-200">
+                            {{ 'last_update.label' | translate }}
+                        </p>
+                        <p>
+                            {{
+                                unitDevice.version_updated_at
+                                    ? (unitDevice.version_updated_at | dates: 'DATETIME_06')
+                                    : '-'
+                            }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- reinstall -->
+                <button
+                    mat-flat-button
+                    class="disabled:pointer-events-auto"
+                    [color]="'primary'"
+                    [matTooltip]="
+                        (incidences.length > 0
+                            ? 'device.with_incidences'
+                            : unitDevice && unitDevice.reinstall
+                              ? 'device.with_reinstall'
+                              : unitDevice && unitDevice.status !== 'ok'
+                                ? 'device.not_installed'
+                                : ''
+                        ) | translate
+                    "
+                    [disabled]="
+                        loading.general ||
+                        loading.incidences ||
+                        loading.submit ||
+                        upgradeableFormControl.disabled ||
+                        incidences.length > 0 ||
+                        (unitDevice && unitDevice.reinstall) ||
+                        (unitDevice && unitDevice.status !== 'ok')
+                    "
+                    (click)="reinstallDevice()"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:arrow-path'"></mat-icon>
+                    <span class="ml-1">{{ 'reinstall.label' | translate }}</span>
+                </button>
+            </div>
+
+            <!-- upgradeable -->
+            <div class="mb-4 mt-4 flex flex-row items-center justify-between gap-4">
+                <div class="flex flex-row items-center justify-start gap-4">
+                    <mat-slide-toggle [formControl]="upgradeableFormControl" [color]="'primary'"> </mat-slide-toggle>
+                    <div>
+                        <div class="font-medium leading-6">
+                            {{ 'upgradeable.label' | translate }}
+                        </div>
+                        <div class="text-secondary text-md">
+                            {{ 'upgradeable.description' | translate }}
+                        </div>
+                    </div>
+                </div>
+
+                @if (incidences.length > 0) {
+                    <button
+                        mat-flat-button
+                        class="disabled:pointer-events-auto"
+                        [color]="'primary'"
+                        [disabled]="
+                            loading.general || loading.incidences || loading.submit || upgradeableFormControl.disabled
+                        "
+                        (click)="closeAllIncidences()"
+                    >
+                        <span class="ml-1">{{ 'incidences.close_all' | translate }}</span>
+                    </button>
+                }
+            </div>
+
+            <!-- incidences -->
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [dataSource]="incidences"
+                [loading]="loading.incidences"
+                [skeletonRows]="3"
+            ></invian-table>
+
+            <ng-template #customColumns let-column="column" let-row="row">
+                <!-- type -->
+                @if (column === 'type') {
+                    <div class="flex w-fit flex-row rounded bg-slate-100 px-2 py-1 dark:bg-slate-700">
+                        <mat-icon class="mr-1" [svgIcon]="incidencesTypeData[row.type].icon"></mat-icon>
+                        <p>{{ row.type + '.label' | translate }}</p>
+                    </div>
+                }
+
+                <!-- image_url -->
+                @if (column === 'image_url') {
+                    <invian-media-file
+                        class="block h-10 w-10"
+                        [path]="row?.image_url || 'viia-manager/service/vsc/flaticon_incidencias/' + row.type + '.svg'"
+                        [type]="'image'"
+                        [size]="row.image_url ? 'xs' : undefined"
+                        [maximizable]="row.image_url ? true : false"
+                        [matTooltip]="row?.type + '.label' | translate"
+                    >
+                    </invian-media-file>
+                }
+
+                <!-- captured_at -->
+                @if (column === 'captured.at') {
+                    <p class="text-sm">{{ row?.captured?.at | dates: 'DATETIME_06' }}</p>
+                }
+
+                <!-- options -->
+                @if (column === 'options') {
+                    <button
+                        class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                        mat-icon-button
+                        [matMenuTriggerFor]="menu"
+                        aria-label="options"
+                        [disabled]="incidencesLoading.has(row.id)"
+                        (click)="$event.stopPropagation()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                    </button>
+
+                    <mat-menu #menu="matMenu">
+                        <!-- resolved -->
+                        <button mat-menu-item (click)="markAsResolved(row)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:clipboard-check'"></mat-icon>
+                            <span>{{ 'mark_as_resolved.label' | translate }}</span>
+                        </button>
+
+                        <!-- view details -->
+                        <button mat-menu-item (click)="onSelectRow(row)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                            <span>{{ 'view_details.label' | translate }}</span>
+                        </button>
+                    </mat-menu>
+                }
+            </ng-template>
+        } @else {
+            <!-- no data available -->
+            <div class="flex h-full w-full flex-row items-start justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        <div class="grid grid-cols-3 gap-4">
+            <div class="col-span-2 h-10 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+            <div class="flex flex-row justify-end">
+                <div class="h-10 w-10 animate-pulse rounded-full bg-slate-300 dark:bg-slate-700"></div>
+            </div>
+            <div class="col-span-2 flex flex-row gap-4">
+                @for (i of [0, 1, 2, 3]; track $index) {
+                    <div class="h-10 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                }
+            </div>
+            <div class="flex flex-row justify-end">
+                <div class="h-10 grow animate-pulse rounded-3xl bg-slate-300 dark:bg-slate-700"></div>
+            </div>
+            <div class="col-span-2 h-10 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+            <div class="col-span-3 h-26 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+    }
+</div>
+
+<!-- Action buttons -->
+<div mat-dialog-actions class="mt-4 flex flex-row justify-end">
+    <button
+        mat-stroked-button
+        type="button"
+        mat-dialog-close
+        [disabled]="loading.general || loading.incidences || loading.submit || upgradeableFormControl.disabled"
+    >
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <button
+        mat-flat-button
+        class="disabled:pointer-events-auto"
+        type="submit"
+        [color]="'primary'"
+        [disabled]="
+            loading.general ||
+            loading.incidences ||
+            loading.submit ||
+            upgradeableFormControl.disabled ||
+            !upgradeableFormControl.dirty
+        "
+        (click)="submit()"
+    >
+        @if (!loading.submit) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

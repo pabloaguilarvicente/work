@@ -1,0 +1,391 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['Apps', 'services.nucleooh']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'opportunities.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'opportunities.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-end gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button
+                mat-flat-button
+                [routerLink]="'/apps/nucleooh_v2/opportunities/details'"
+                [color]="'primary'"
+                class="min-w-32 px-7 disabled:pointer-events-auto"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Export -->
+            <div
+                [matTooltip]="
+                    (!filtersSelected.ranges ? 'range_dates.select' : resultsLength > 1000 ? 'max_length.items' : '')
+                        | translate
+                "
+            >
+                <button
+                    mat-flat-button
+                    class="flex flex-row items-center justify-center gap-2"
+                    [ngClass]="{
+                        'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300':
+                            filtersSelected.ranges && resultsLength <= 1000 && !loading.export,
+                    }"
+                    [disabled]="!filtersSelected.ranges || resultsLength > 1000 || loading.export"
+                    (click)="onExportDialog('opportunities')"
+                >
+                    @if (!loading.export) {
+                        <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    }
+                    @if (!loading.export) {
+                        <span>{{ 'export.label' | translate }}</span>
+                    }
+                    @if (loading.export) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <div class="flex flex-col flex-wrap items-center justify-between gap-4 px-6 py-4 sm:flex-row">
+            <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+                @if (!loading.chart) {
+                    @for (data of chartData; track $index) {
+                        <div
+                            class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                            [ngClass]="[data.status] | callback: getBackgroundColorStatus"
+                        >
+                            <p class="font-bold">{{ data.total | numbers }}</p>
+                            <p>{{ data.status + '.label' | translate }}</p>
+                        </div>
+                    }
+                } @else {
+                    <!-- skeletonChart -->
+                    @for (i of [0, 1, 2, 3, 4]; track $index) {
+                        <div
+                            class="flex h-9 w-26 animate-pulse flex-row items-center justify-center gap-2 rounded bg-slate-300 px-3 py-2 dark:bg-slate-600"
+                        ></div>
+                    }
+                }
+            </div>
+
+            <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+                <div>
+                    <!-- Flows that need to convert to campaign -->
+                    <button
+                        mat-icon-button
+                        class="custom-badge-accent disabled:pointer-events-auto"
+                        [color]="available_conversions.selected ? 'primary' : ''"
+                        [disabled]="available_conversions.length === 0 || loading.available_conversions"
+                        [matBadge]="available_conversions.length || null"
+                        [matBadgeColor]="available_conversions.selected ? 'primary' : 'accent'"
+                        [matTooltip]="'convert.to' | translate"
+                        (click)="onGetOpportunitiesToApproveDebounce()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:paper-airplane'"></mat-icon>
+                    </button>
+
+                    <!-- Flows that require aproval -->
+                    <button
+                        mat-icon-button
+                        class="custom-badge-accent disabled:pointer-events-auto"
+                        [color]="available_flows_approval.selected ? 'primary' : ''"
+                        [disabled]="available_flows_approval.length === 0 || loading.to_approve"
+                        [matBadge]="available_flows_approval.length || null"
+                        [matBadgeColor]="available_flows_approval.selected ? 'primary' : 'accent'"
+                        [matTooltip]="'approve.to' | translate"
+                        (click)="onGetFlowsToApproveDebounce()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:check-circle'"></mat-icon>
+                    </button>
+
+                    <!-- created by me -->
+                    <button
+                        mat-icon-button
+                        [color]="createdByMe ? 'primary' : ''"
+                        [matTooltip]="'opportunities.my' | translate"
+                        (click)="onGetOpportunitiesToCreatedMyDebounce()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:user-circle'"></mat-icon>
+                    </button>
+
+                    <!-- about to expire -->
+                    <button
+                        mat-icon-button
+                        [color]="aboutToExpire ? 'primary' : ''"
+                        [matTooltip]="'expiring.to' | translate"
+                        (click)="onGetOpportunitiesToExpiringDebounce()"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:clock'"></mat-icon>
+                    </button>
+                </div>
+
+                <!-- range column -->
+                <invian-filter-simple-menus
+                    [selectControl]="rangeColumnControl"
+                    [label]="'filter_by'"
+                    [fieldConfig]="rangeColumnConfig.fieldConfig"
+                    [dataSource]="rangeColumnConfig.dataSource"
+                    [restoreParams]="true"
+                    (selectionChange)="onRangeColumnChange($event)"
+                ></invian-filter-simple-menus>
+
+                <!-- Date filter -->
+                <invian-filter-date
+                    [title]="rangeColumnTitle[rangeColumnValue]"
+                    [clearable]="true"
+                    [showPeriods]="true"
+                    [maxDate]="undefined"
+                    [restoreParams]="true"
+                    (rangeDatesChange)="onRangeDatesChange($event.range)"
+                ></invian-filter-date>
+
+                <!-- Filter Option Menus -->
+                <invian-filter-option-menus
+                    [columns]="filterColumns"
+                    [lazy]="true"
+                    [restoreParams]="true"
+                    (selectionChange)="getSelection($event)"
+                ></invian-filter-option-menus>
+
+                <!-- order -->
+                <!-- <invian-order-option-menu
+                    [columns]="columns"
+                    [sort]="sort"
+                    [restoreParams]="true"
+                    (sortChange)="getSort($event)"
+                ></invian-order-option-menu> -->
+
+                <!-- Hide columns -->
+                <invian-hide-option-menu
+                    [columns]="columns"
+                    [restoreParams]="true"
+                    (columnsChange)="getColumns($event)"
+                ></invian-hide-option-menu>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="dataSource"
+            [loading]="loading.table"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event.id)"
+            [showPaginator]="false"
+        ></invian-table>
+
+        <!-- Paginator -->
+        <mat-paginator
+            showFirstLastButtons
+            class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+            [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': loading.table }"
+            [disabled]="loading.table"
+            [length]="resultsLength"
+            [pageSize]="pageSizeService.getPageSize() | async"
+            [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+            (page)="onPageChange($event)"
+        ></mat-paginator>
+    </div>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.status) {
+            @case ('pending') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'pending.label' | translate"
+                ></span>
+            }
+            @case ('approved') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></span>
+            }
+            @case ('rejected') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                    [matTooltip]="'rejected.label' | translate"
+                ></span>
+            }
+            @case ('observed') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                    [matTooltip]="'observed.label' | translate"
+                ></span>
+            }
+            @case ('expired') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-slate-700 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'expired.label' | translate"
+                ></span>
+            }
+        }
+    }
+
+    <!-- progress-date -->
+    @if (column === 'start_date') {
+        <div class="max-w-[250px]">
+            <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+        </div>
+    }
+
+    <!-- type -->
+    @if (column === 'type.name') {
+        <p
+            class="flex w-max items-center justify-start rounded-3xl px-1.5 py-0.5 text-start text-sm font-bold leading-4"
+            [matTooltip]="row.type.name"
+            [style.background-color]="row.type.color"
+            [style.color]="row.type.color | contrastColor"
+        >
+            <span class="max-w-12 truncate sm:max-w-26 md:max-w-40">
+                {{ row.type.name }}
+            </span>
+        </p>
+    }
+
+    <!-- converted.at -->
+    @if (column === 'converted.at' && row.converted?.at) {
+        <span class="text-sm" [matTooltip]="row.converted.at | dates: 'DATE_03'">{{ row.converted.at | timeAgo }}</span>
+    }
+
+    <!-- campaigns_id_ref -->
+    @if (column === 'campaigns_id_ref' && row.campaigns_id_ref) {
+        <span
+            [matTooltip]="'requests.conversion.campaigns' | translate"
+            class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+        >
+            {{ 'campaign.label' | translate }}
+        </span>
+    }
+
+    <!-- total faces -->
+    @if (column === 'total.faces') {
+        <p
+            [matTooltip]="
+                (row.total.faces_digital > 0 ? row.total.faces_digital + ' ' + ('digital.label' | translate) : '') +
+                (row.total.faces_digital > 0 && row.total.faces_static > 0 ? ' - ' : '') +
+                (row.total.faces_static > 0 ? row.total.faces_static + ' ' + ('static.label' | translate) : '')
+            "
+        >
+            {{ row.total.faces_digital + row.total.faces_static | numbers }}
+        </p>
+    }
+
+    <!-- flows -->
+    @if (column === 'flows') {
+        <invian-draw-flow-thumbnail [data]="opportunityFlows.get(row.id)!"></invian-draw-flow-thumbnail>
+    }
+
+    <!-- expired_at -->
+    @if (column === 'expired_at' && row.expired_at) {
+        <span class="text-sm" [matTooltip]="row.expired_at | dates: 'DATE_03'">{{ row.expired_at | timeAgo }}</span>
+    }
+
+    <!-- notifications -->
+    @if (column === 'notifications' && notifications.has(row.id)) {
+        <div class="h-6 w-6">
+            <mat-icon
+                aria-hidden="false"
+                [svgIcon]="'heroicons_outline:bell'"
+                [matBadge]="notifications.get(row.id)! > 0 ? notifications.get(row.id) : null"
+                [matBadgeColor]="'accent'"
+            ></mat-icon>
+        </div>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            [disabled]="loading.opportunity.has(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            @if (!loading.opportunity.has(row.id)) {
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+        <mat-menu #menu="matMenu">
+            <!-- convert to campaign -->
+            @if (!row.campaigns_id_ref) {
+                <!-- TODO: ADD IS EXPIRE -->
+                <button
+                    mat-menu-item
+                    class="disabled:pointer-events-auto"
+                    [disabled]="row.status !== 'approved'"
+                    [matTooltip]="row.status === 'approved' ? '' : ('requests.requires_approval' | translate)"
+                    (click)="onConvertToCampaign(row)"
+                >
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:paper-airplane'"></mat-icon>
+                    <span>{{ 'requests.convert_to_campaign' | translate }}</span>
+                </button>
+            }
+
+            <!-- go campaign -->
+            @if (row.campaigns_id_ref) {
+                <button mat-menu-item (click)="goToCampaign(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:arrow-right'"></mat-icon>
+                    <span>{{ 'go_to' | translate: { value: ('campaign.label' | translate | lowercase) } }}</span>
+                </button>
+            }
+
+            <!-- download -->
+            <button mat-menu-item (click)="onExportDialog('opportunity', row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+                <span>{{ 'download_report.label' | translate }}</span>
+            </button>
+
+            <!-- duplicate -->
+            <button mat-menu-item (click)="duplicate(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:document-duplicate'"></mat-icon>
+                <span>{{ 'opportunity.duplicate' | translate }}</span>
+            </button>
+
+            <!-- copy -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            <button mat-menu-item (click)="openDialogToDelete(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                {{ 'delete.label' | translate }}
+            </button>
+        </mat-menu>
+    }
+</ng-template>

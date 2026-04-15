@@ -1,0 +1,120 @@
+<div class="mb-2 flex w-full justify-end">
+    <!-- preview -->
+    <button
+        [disabled]="
+            (!advertiser?.icon_url && !advertiser?.logo_url) ||
+            formGroup.get('logo_url')?.dirty ||
+            formGroup.get('icon_url')?.dirty
+        "
+        class="flex justify-end"
+        mat-flat-button
+        [color]="'primary'"
+        (click)="openPreview()"
+    >
+        {{ 'preview.label' | translate }}
+    </button>
+</div>
+
+<form [formGroup]="formGroup" class="flex flex-row flex-wrap gap-x-6 gap-y-3">
+    <!-- Primary color -->
+    <mat-form-field class="fuse-mat-rounded fuse-mat-bold min-w-60 flex-1">
+        <mat-label> {{ 'color_mode.primary' | translate }}</mat-label>
+        <div
+            matPrefix
+            class="mr-1 h-3 w-3 flex-0 rounded-full"
+            [style.background]="formGroup.get('primaryColor')?.value"
+        ></div>
+        <input matInput [formControlName]="'primaryColor'" [value]="formGroup.get('primaryColor')?.value" />
+        <input
+            #primaryColorInput
+            [formControlName]="'primaryColor'"
+            [value]="formGroup.get('primaryColor')?.value"
+            [type]="'color'"
+            class="invisible"
+        />
+        <button mat-icon-button matSuffix [disabled]="formGroup.disabled" (click)="primaryColorInput.click()">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:colorize'"></mat-icon>
+        </button>
+        @if (formGroup.get('primaryColor')?.hasError('required')) {
+            <mat-error>{{ 'required_field' | translate }}</mat-error>
+        }
+    </mat-form-field>
+
+    <!-- Secondary color -->
+    <mat-form-field class="fuse-mat-rounded fuse-mat-bold min-w-60 flex-1">
+        <mat-label>{{ 'color_mode.secondary' | translate }}</mat-label>
+        <div
+            matPrefix
+            class="mr-1 h-3 w-3 flex-0 rounded-full"
+            [style.background]="formGroup.get('secondaryColor')?.value"
+        ></div>
+        <input matInput [formControlName]="'secondaryColor'" [value]="formGroup.get('secondaryColor')?.value" />
+        <input
+            #reportColorInput
+            [formControlName]="'secondaryColor'"
+            [value]="formGroup.get('secondaryColor')?.value"
+            [type]="'color'"
+            class="invisible"
+        />
+        <button mat-icon-button matSuffix [disabled]="formGroup.disabled" (click)="reportColorInput.click()">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:colorize'"></mat-icon>
+        </button>
+        @if (formGroup.get('secondaryColor')?.hasError('required')) {
+            <mat-error>{{ 'required_field' | translate }}</mat-error>
+        }
+    </mat-form-field>
+</form>
+
+<div class="flex w-full flex-row flex-wrap justify-around gap-x-8">
+    <!-- logo -->
+    <div class="flex min-w-60 flex-col sm:min-w-80">
+        <h3 class="mb-2 text-xl font-semibold">{{ 'logo.upload' | translate }}</h3>
+        <invian-upload
+            class="h-64 w-64"
+            [accept]="allowedTypes"
+            [clearable]="true"
+            [disabled]="loading || formGroup.disabled"
+            [defaultImages]="formGroup.get('logo_url')?.value"
+            (fileChange)="onFileChange($event, 'logo')"
+            (deleteChange)="onFileDelete('logo')"
+        ></invian-upload>
+    </div>
+
+    <!-- icon -->
+    <div class="flex min-w-60 flex-col sm:min-w-80">
+        <h3 class="mb-2 text-xl font-semibold">{{ 'icon.upload' | translate }}</h3>
+        <invian-upload
+            class="h-64 w-64"
+            [accept]="allowedTypes"
+            [clearable]="true"
+            [disabled]="loading || formGroup.disabled"
+            [defaultImages]="formGroup.get('icon_url')?.value"
+            (fileChange)="onFileChange($event, 'icon')"
+            (deleteChange)="onFileDelete('icon')"
+        ></invian-upload>
+    </div>
+</div>
+
+<!-- action buttons -->
+<div class="flex w-full flex-row items-center justify-end gap-4">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="!formGroup.dirty || loading">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        class="flex min-w-24 items-center"
+        (click)="onSave()"
+        [disabled]="formGroup.invalid || !formGroup.dirty || loading"
+        [color]="'primary'"
+    >
+        @if (!loading) {
+            <span> {{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

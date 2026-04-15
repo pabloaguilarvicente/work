@@ -1,0 +1,503 @@
+@if (!hidden) {
+    <form [formGroup]="formGroup" class="mb-4 flex w-full flex-row flex-wrap items-start justify-start gap-2">
+        <!-- Grouping Types Selector -->
+        @if (viewMode !== 'map') {
+            <invian-form-select-field
+                class="w-50"
+                [label]="'grouping_type.label' | translate"
+                [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+                [selectControl]="formGroup.controls['grouping_type']"
+                [subscriptSizing]="'dynamic'"
+                [placeholder]="'grouping_type.select'"
+                [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+                [dataSource]="groupingTypesSelectorConfig.dataSource"
+            ></invian-form-select-field>
+        }
+
+        <div class="flex flex-row gap-2">
+            <mat-form-field
+                class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense invian-mat-rounded-l min-w-50 max-w-80 flex-1"
+                [subscriptSizing]="'dynamic'"
+            >
+                <mat-label> {{ 'visualize.label' | translate }}</mat-label>
+                <mat-select class="rounded-l-full" [formControlName]="'sale_type'">
+                    <mat-option [value]="'impacts'">{{ 'impacts.per_day' | translate }}</mat-option>
+                    <mat-option [value]="'reproductions'">{{ 'reproductions.per_day' | translate }}</mat-option>
+                    <mat-option [value]="'price'">{{ 'price.per_day' | translate }} ({{ currency }}) </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Availability Type Selector -->
+            <mat-form-field
+                [subscriptSizing]="'dynamic'"
+                [floatLabel]="'always'"
+                class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense w-50"
+            >
+                <mat-label>{{ 'availability_type.label' | translate }}</mat-label>
+                <mat-select [formControlName]="'availability_type'" [multiple]="false">
+                    <mat-select-trigger>
+                        @if (formGroup.controls['availability_type'].value.toString() === 'total') {
+                            <p class="truncate leading-5">
+                                {{ 'total.label' | translate }}
+                            </p>
+                        }
+
+                        @if (formGroup.controls['availability_type'].value.toString() === 'partially') {
+                            <p class="truncate leading-5">
+                                {{ 'partial.label' | translate }}
+                            </p>
+                        }
+                    </mat-select-trigger>
+                    @for (item of availabilityDataSource; track item.id) {
+                        <mat-option [value]="item.id">
+                            <div class="my-2 flex flex-row items-center gap-4">
+                                <div class="flex w-full flex-col overflow-hidden">
+                                    <p class="leading-5">
+                                        {{ item.name | translate }}
+                                    </p>
+                                    <p class="text-hint leading-5">
+                                        {{ item.description | translate }}
+                                    </p>
+                                </div>
+                            </div>
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        @if (viewMode !== 'map') {
+            <div class="mt-6 flex flex-row items-center justify-start gap-2">
+                <!-- filter range price -->
+                @if (limitsForRanges['price'].min !== limitsForRanges['price'].max) {
+                    <invian-filter-range
+                        [matTooltip]="
+                            formGroup.get('grouping_type')?.value === 'faces'
+                                ? ''
+                                : ('different_than_faces_grouping' | translate)
+                        "
+                        [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                        [label]="'price.range' | translate"
+                        [unit]="currency"
+                        [type]="'range'"
+                        [restoreKey]="'prices_range'"
+                        [cleanable]="true"
+                        [min]="limitsForRanges['price'].min"
+                        [max]="limitsForRanges['price'].max"
+                        (selectionChange)="onRangeSelected($event)"
+                    >
+                    </invian-filter-range>
+                }
+
+                <!-- filter range impression -->
+                @if (limitsForRanges['impacts'].min !== limitsForRanges['impacts'].max) {
+                    <invian-filter-range
+                        [matTooltip]="
+                            formGroup.get('grouping_type')?.value === 'faces'
+                                ? ''
+                                : ('different_than_faces_grouping' | translate)
+                        "
+                        [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                        [label]="'impression.range' | translate"
+                        [unitLabel]="'impression.label' | translate"
+                        [unit]="'K'"
+                        [type]="'range'"
+                        [min]="limitsForRanges['impacts'].min"
+                        [max]="limitsForRanges['impacts'].max"
+                        [restoreKey]="'impacts_range'"
+                        [cleanable]="true"
+                        (selectionChange)="onRangeSelected($event)"
+                    />
+                }
+
+                <!-- filter range reproduction -->
+                @if (limitsForRanges['reproductions'].min !== limitsForRanges['reproductions'].max) {
+                    <invian-filter-range
+                        [matTooltip]="
+                            formGroup.get('grouping_type')?.value === 'faces'
+                                ? ''
+                                : ('different_than_faces_grouping' | translate)
+                        "
+                        [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                        [cleanable]="true"
+                        [label]="'reproductions.range' | translate"
+                        [unitLabel]="'reproductions.label' | translate"
+                        [type]="'range'"
+                        [min]="limitsForRanges['reproductions'].min"
+                        [max]="limitsForRanges['reproductions'].max"
+                        [restoreKey]="'reproductions_range'"
+                        (selectionChange)="onRangeSelected($event)"
+                    />
+                }
+            </div>
+        }
+        <!-- Grouping Types Selector -->
+        <div class="ml-auto mt-6 flex flex-row justify-end gap-2">
+            @if (opportunitySettings.mode === 'create') {
+                <invian-filter-simple-menus
+                    [selectControl]="formGroup.get('client')"
+                    [label]="'media_owner.label'"
+                    [cleanable]="true"
+                    [fieldConfig]="clientsFilter.fieldConfig"
+                    [dataSource]="clientsFilter.dataSource"
+                    (selectionChange)="onMediaOwnerChange($event)"
+                ></invian-filter-simple-menus>
+            }
+            <!-- advanced filters -->
+            @if (filterColumns.length > 0 && formGroup.get('grouping_type')?.value === 'faces') {
+                <invian-filter-option-menus
+                    [lazy]="true"
+                    [columns]="filterColumns"
+                    (selectionChange)="onFilterSelected($event)"
+                />
+            }
+        </div>
+    </form>
+
+    @switch (viewMode) {
+        <!-- Grid -->
+        @case ('grid') {
+            <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 xl:gap-x-8">
+                @if (showTooLargeRangeError) {
+                    <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+                        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                        {{
+                            'max_date_range.label'
+                                | translate
+                                    : {
+                                          value: 12 + ' ' + ('time_system.months' | translate | lowercase),
+                                      }
+                        }}
+                    </fuse-alert>
+                }
+
+                @if (loading) {
+                    @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+                        <article class="h-[384px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+                    }
+                }
+                @if (!loading && unitFaces.length > 0) {
+                    <!-- Card -->
+                    @for (row of unitFaces; track row.id) {
+                        <article
+                            class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                        >
+                            <!-- Media -->
+                            <invian-media-file
+                                class="block h-60 w-full bg-gray-200 dark:bg-card"
+                                [path]="row.image_url || ''"
+                                [type]="'image'"
+                                [size]="'m'"
+                                [maximizable]="true"
+                                [cacheable]="true"
+                                [mode]="'cover'"
+                            >
+                            </invian-media-file>
+
+                            <!-- Content -->
+                            <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                                <div class="flex w-full flex-row items-center justify-between">
+                                    <div class="flex flex-col">
+                                        <div class="flex flex-row items-center">
+                                            <h2 class="flex-shrink-1 text-2xl font-bold leading-7">
+                                                {{ row.unit?.name }}
+                                            </h2>
+                                            @if (row.illuminated) {
+                                                <mat-icon
+                                                    [matTooltip]="'illuminated.on' | translate"
+                                                    class="mx-1 flex-1 text-yellow-400"
+                                                    [svgIcon]="'heroicons_outline:light-bulb'"
+                                                ></mat-icon>
+                                            } @else {
+                                                <mat-icon
+                                                    [matTooltip]="'illuminated.off' | translate"
+                                                    class="mx-1 flex-1"
+                                                    [svgIcon]="'mat_outline:lightbulb'"
+                                                ></mat-icon>
+                                            }
+                                        </div>
+                                        <p class="text-secondary text-base">
+                                            <span> {{ row.type_face?.name }}</span>
+                                        </p>
+                                    </div>
+
+                                    <ng-container
+                                        *ngTemplateOutlet="addBtn; context: { $implicit: row }"
+                                    ></ng-container>
+                                </div>
+
+                                <div class="text-secondary inline-flex w-full flex-row text-left">
+                                    <h3 class="text-lg font-semibold">
+                                        {{ ('unit_type.label' | translate) + ': ' }}&nbsp;
+                                    </h3>
+                                    <p>
+                                        {{ row.type_unit?.name }}
+                                    </p>
+                                </div>
+                                <div class="text-secondary inline-flex w-full flex-row text-left">
+                                    <h3 class="text-lg font-semibold">
+                                        {{ ('element_type.label' | translate) + ': ' }}&nbsp;
+                                    </h3>
+                                    <p>
+                                        {{ row.type_element + '.label' | translate }}
+                                    </p>
+                                </div>
+
+                                <div class="flex w-full flex-row items-center justify-between gap-2">
+                                    <div class="flex w-full flex-row items-center justify-start gap-1">
+                                        <mat-icon
+                                            [matTooltip]="'city.label' | translate"
+                                            [svgIcon]="'heroicons_outline:globe-alt'"
+                                        ></mat-icon>
+                                        <p class="text-secondary truncate text-md">
+                                            {{ row.city?.name }}
+                                        </p>
+                                    </div>
+                                    <ng-container *ngTemplateOutlet="lock; context: { $implicit: row }"></ng-container>
+                                    <ng-container
+                                        *ngTemplateOutlet="availability; context: { $implicit: row }"
+                                    ></ng-container>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+                @if (!loading && unitFaces.length === 0) {
+                    <div class="col-span-full flex h-full flex-row items-start justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- List -->
+        @case ('list') {
+            <div class="flex w-full flex-row flex-wrap gap-2">
+                <div class="bg-card flex flex-1 flex-col">
+                    <invian-table
+                        [selectable]="false"
+                        [columns]="columnsUnassigned"
+                        [sort]="sort"
+                        [loading]="loading"
+                        [customColumns]="customColumns"
+                        [dataSource]="unitFaces"
+                        (sortChange)="getSort($event)"
+                        [showPaginator]="false"
+                    ></invian-table>
+                </div>
+            </div>
+        }
+
+        <!-- Map -->
+        @case ('map') {
+            <div class="h-120 w-full">
+                @if (loading) {
+                    <div class="block h-120 w-full animate-pulse bg-slate-300 dark:bg-slate-600"></div>
+                } @else {
+                    <invian-units-map
+                        [selectableFaces]="formGroup.get('selectable_faces')?.value"
+                        [availabilityType]="formGroup.get('availability_type')?.value"
+                        [reload]="cleanMap"
+                        [infoWindowsSettings]="infoWindowsSettings"
+                        [serviceParams]="serviceParamsMap"
+                        (selectFaces)="onAssignFace($event, true)"
+                        (resultLength)="loadData.emit($event)"
+                    >
+                    </invian-units-map>
+                }
+            </div>
+        }
+    }
+}
+
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{
+        hidden: unitFaces.length === 0 || viewMode === 'map' || hidden || viewMode === 'grouped',
+        'animate-pulse': loading,
+    }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="facesLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<!-- Back & Next | Cancel & Save -->
+@if (!hidden && opportunitySettings && viewMode !== 'grouped') {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        @if (viewMode === 'map') {
+            <div class="flex flex-1 flex-row items-center justify-start gap-2">
+                <p>{{ 'faces.selectable' | translate }}</p>
+                <mat-form-field [formGroup]="formGroup" [appearance]="'fill'" [subscriptSizing]="'dynamic'">
+                    <mat-select formControlName="selectable_faces">
+                        <mat-option value="1">1</mat-option>
+                        <mat-option value="Infinity">{{ 'all.label' | translate }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        }
+
+        <!-- Creation Mode -->
+        @if (opportunitySettings.mode === 'create') {
+            @if (!hasChanges()) {
+                <button
+                    mat-stroked-button
+                    [color]="'primary'"
+                    matStepperPrevious
+                    [disabled]="loading"
+                    (click)="stepperService.back('faces')"
+                >
+                    {{ 'back.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    matStepperNext
+                    [disabled]="loading"
+                    (click)="stepperService.next('faces')"
+                >
+                    @if (!loading) {
+                        <span> {{ 'next.label' | translate }}</span>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            } @else {
+                <button mat-stroked-button [color]="'primary'" [disabled]="loading" (click)="onCancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+                <button mat-flat-button [color]="'primary'" [disabled]="loading" (click)="onSave()">
+                    <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+                </button>
+            }
+        }
+
+        <!-- Update Mode -->
+        @if (opportunitySettings.mode === 'update') {
+            <button mat-stroked-button [color]="'primary'" [disabled]="!hasChanges() || loading" (click)="onCancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+            <button mat-flat-button [color]="'primary'" [disabled]="!hasChanges() || loading" (click)="onSave()">
+                <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+            </button>
+        }
+    </div>
+}
+
+<!-- Save button -->
+<ng-template #saveBtn>
+    @if (!loading) {
+        <span>
+            {{ 'save.label' | translate }}
+
+            @if (rowsBeingAdded.size) {
+                ({{ rowsBeingAdded!.size! }})
+            }
+        </span>
+    } @else {
+        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+    }
+</ng-template>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @switch (column) {
+        @case ('add') {
+            <ng-container *ngTemplateOutlet="addBtn; context: { $implicit: row }"></ng-container>
+        }
+
+        @case ('type_element') {
+            <p>{{ row.type_element + '.label' | translate }}</p>
+        }
+
+        @case ('locked') {
+            <ng-container *ngTemplateOutlet="lock; context: { $implicit: row }"></ng-container>
+        }
+
+        @case ('availability_time') {
+            <ng-container *ngTemplateOutlet="availability; context: { $implicit: row }"></ng-container>
+        }
+
+        @case ('setting.' + visualizationDictionary[formGroup.get('sale_type')?.value ?? '']) {
+            @if (formGroup.get('sale_type')?.value === 'price') {
+                <p class="max-w-max" [matTooltip]="'face.price' | translate">
+                    {{ row.setting.price | currencies: true }}
+                </p>
+            }
+
+            @if (formGroup.get('sale_type')?.value === 'impacts') {
+                <p
+                    class="max-w-max"
+                    [matTooltip]="
+                        'impacts.description' | translate: ([row, opportunity] | callback: getImpactsInfoTranslation)
+                    "
+                >
+                    {{ row.setting.impacts_per_day | numbers }}
+                </p>
+            }
+
+            @if (row.type_element !== 'static' && formGroup.get('sale_type')?.value === 'reproductions') {
+                <p
+                    class="max-w-max"
+                    [matTooltip]="
+                        'guaranteed_reproductions_per_day.description'
+                            | translate: ([row, opportunity] | callback: getReproductionsInfoTranslation)
+                    "
+                >
+                    {{ row.setting.guaranteed_reproductions | numbers }}
+                </p>
+            }
+        }
+    }
+</ng-template>
+
+<!-- Availability tag -->
+<ng-template #availability let-row>
+    @if (unitFacesAvailable.get(row.id) && opportunity) {
+        <invian-availability-progress
+            [availability]="unitFacesAvailable.get(row.id)!.availability"
+            [availabilityType]="formGroup.get('availability_type')?.value"
+            [face]="row"
+            [startDate]="opportunity.start_date"
+            [endDate]="opportunity.finish_date"
+            [tag]="'unassigned.label' | translate"
+            [module]="'advertiser'"
+            [faceSaleType]="formGroup.get('sale_type')?.value"
+            [displayMode]="'withoutPercentage'"
+        />
+    } @else {
+        <div class="mt-1 h-6 w-24 animate-pulse cursor-pointer rounded-full bg-slate-300 px-2 dark:bg-slate-700"></div>
+    }
+</ng-template>
+
+<!-- Add button -->
+<ng-template #addBtn let-row>
+    @if (!rowsBeingAdded.has(row.id)) {
+        <div class="w-13" [matTooltip]="getMatTooltip(row) | translate">
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                (click)="onAssignFace([row])"
+                [disabled]="isAddBtnDisabled(row)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        </div>
+    } @else {
+        <mat-checkbox [checked]="true" (change)="rowsBeingAdded.delete(row.id)"></mat-checkbox>
+    }
+</ng-template>
+
+<!-- Lock icon -->
+<ng-template #lock let-row>
+    @if (row.type_element === 'static') {
+        <invian-lock-info
+            [opportunity]="opportunity"
+            [typeService]="'advertiser'"
+            [faceLocked]="unitFacesBlocked.get(row.id)"
+        ></invian-lock-info>
+    }
+</ng-template>

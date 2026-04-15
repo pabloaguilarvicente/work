@@ -1,0 +1,18 @@
+<div style="position: relative">
+    <div #streetView class="bg-card h-[400px] w-[652px]"></div>
+</div>
+
+<div class="flex items-center justify-around space-x-3 pt-4">
+    <!-- address -->
+    <div class="mt-4 flex h-full w-full flex-row items-center justify-start">
+        <div class="flex w-full flex-row items-center">
+            <mat-icon class="icon-size-6" color="primary" [svgIcon]="'mat_solid:location_on'"></mat-icon>
+            <h2 class="truncate font-semibold">&nbsp; {{ marker.item.address }}</h2>
+        </div>
+    </div>
+
+    <!-- cancel -->
+    <button class="mx-1" mat-flat-button [color]="'primary'" cdkFocusInitial (click)="closeDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+</div>

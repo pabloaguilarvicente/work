@@ -1,0 +1,269 @@
+<form [formGroup]="formGroup">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                {{ 'general.label' | translate }}
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ 'general_board_settings.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- exclude_availability -->
+    <div class="mt-8 flex w-full flex-col gap-x-6 gap-y-3">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'operation.label' | translate }}</div>
+            <div class="text-secondary">{{ 'board.omitted_operation_types' | translate }}</div>
+        </div>
+
+        <div class="grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- Notifications Schedules -->
+            <invian-form-select-field
+                class="w-full"
+                [selectControl]="formGroup.get('exclude_availability')"
+                [label]="'operation.select'"
+                [placeholder]="'operation.select'"
+                [fieldConfig]="operationTypeSelector.fieldConfig"
+                [serviceParams]="operationTypeSelector.serviceParams"
+                [lazy]="true"
+                [multiple]="true"
+            ></invian-form-select-field>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <form [formGroupName]="'targets_executives_sales'" class="flex w-full flex-col">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'targets_executives_sales.label' | translate }}</div>
+            <div class="text-secondary">{{ 'targets_executives_sales.description' | translate }}</div>
+        </div>
+
+        <!-- mobile -->
+        <div class="mt-8 flex w-full flex-col gap-x-3">
+            <!-- Limit Amount -->
+            <mat-form-field class="col-span-4 flex items-center justify-between" floatLabel="always">
+                <mat-label>{{ 'general_board_settings.limit_amount_label' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [formControlName]="'limit_amount'"
+                    [placeholder]="
+                        ('general_board_settings.limit_amount_label' | translate) +
+                        ' (ej. ' +
+                        currencyCode +
+                        ' 50,000.00)'
+                    "
+                />
+                <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+                @if (formGroup.get('targets_executives_sales.limit_amount')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Name -->
+            <mat-form-field class="col-span-4 flex items-center justify-between" floatLabel="always">
+                <mat-label>{{ 'name.placeholder' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'name'"
+                    type="text"
+                    class="hide-arrows-input"
+                    [placeholder]="('name.placeholder' | translate) + ' (ej. Carlos Cano)'"
+                />
+                @if (formGroup.get('targets_executives_sales.name')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Description -->
+            <mat-form-field class="col-span-4 flex items-center justify-between" floatLabel="always">
+                <mat-label>{{ 'description.label' | translate }}</mat-label>
+                <textarea
+                    matInput
+                    [formControlName]="'description'"
+                    [rows]="2"
+                    cdkTextareaAutosize
+                    [placeholder]="'description.input' | translate"
+                ></textarea>
+            </mat-form-field>
+        </div>
+    </form>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <!-- Percentage  -->
+    <form [formGroupName]="'targets_units_types'" class="flex flex-col">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'target_units_types.label' | translate }}</div>
+        </div>
+
+        <div class="mt-4">
+            <div class="flex justify-between pr-6">
+                <div class="flex gap-1">
+                    <mat-label>{{ 'target_units_types.description' | translate }}</mat-label>
+                    @if (isFieldRequired('targets_units_types.value')) {
+                        <span>*</span>
+                    }
+                </div>
+                <p class="ml-2 font-semibold">{{ formGroup.get('targets_units_types.value')?.value }}%</p>
+            </div>
+
+            <mat-slider
+                class="w-[95%]"
+                [color]="'primary'"
+                discrete
+                thumbLabel
+                min="0"
+                max="100"
+                [displayWith]="formatLabel"
+            >
+                <input [formControlName]="'value'" matSliderThumb />
+            </mat-slider>
+        </div>
+    </form>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <div class="flex flex-col items-start justify-between gap-2">
+        <p class="text-xl">{{ 'verified.label' | translate }}</p>
+        <div class="flex flex-row gap-2">
+            <mat-slide-toggle [formControlName]="'is_verified'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+            <div class="text-secondary text-md">
+                {{ 'verified.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <div class="flex flex-col items-start justify-between gap-2">
+        <p class="text-xl">{{ 'capture_date.label' | translate }}</p>
+        <div class="flex flex-row gap-2">
+            <mat-slide-toggle
+                [formControlName]="'show_image_timestamp'"
+                [color]="'primary'"
+                class="mr-4"
+            ></mat-slide-toggle>
+            <p class="text-secondary text-md">
+                {{ 'capture_date.description' | translate }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <div [formGroupName]="'quality'" class="flex w-full flex-col">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'quality.label' | translate }}</div>
+            <div class="text-secondary">{{ 'quality.description' | translate }}</div>
+        </div>
+
+        <!-- mobile -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'mobile.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'mobile'" class="flex flex-row flex-wrap justify-between gap-6">
+                <!-- image  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.mobile.image')"
+                    [label]="'quality.image'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+
+        <!-- web -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'web.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'web'" class="flex flex-row flex-wrap justify-between gap-6">
+                <!-- image  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.web.image')"
+                    [label]="'quality.image'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+
+        <!-- web -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'desktop.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'desktop'" class="flex flex-row flex-wrap justify-between gap-6">
+                <!-- image  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.desktop.image')"
+                    [label]="'quality.image'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="formGroup.disabled"
+            (click)="formGroup.dirty ? [getSettings(), formGroup.markAsPristine()] : null"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

@@ -1,0 +1,127 @@
+<h2 class="text-secondary text-xl font-semibold">{{ 'file.upload' | translate }}</h2>
+
+<div class="mt-4 flex flex-auto flex-col items-center justify-center">
+    <!-- Upload files -->
+    <input #fileInput type="file" hidden [disabled]="loading" (change)="uploadOnClick($event)" />
+
+    <div
+        aria-hidden="true"
+        invianDragDrop
+        class="text-secondary bg-card relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-4 border-dashed border-slate-400 p-4 text-center font-medium leading-5 shadow"
+        [ngClass]="{
+            'cursor-pointer hover:border-primary-500 hover:opacity-70': !loading,
+            'cursor-not-allowed border-slate-300 dark:border-slate-500': loading,
+        }"
+        (onFileDropped)="uploadOnDrop($event)"
+        (click)="fileInput.click()"
+    >
+        <label
+            class="text-center"
+            [ngClass]="{
+                'cursor-pointer': !loading,
+                'cursor-not-allowed': loading,
+            }"
+            for="upload-media"
+        >
+            <span class="block">
+                {{ 'drop_or_click_here.file' | translate }}
+            </span>
+            <span class="mt-4 block">
+                {{ 'upload_limit.image_video_zip_2gb' | translate }}
+            </span>
+        </label>
+    </div>
+
+    <!-- Cards -->
+    @if (file) {
+        <div class="mt-4 flex max-h-120 w-full flex-col gap-2 overflow-y-auto">
+            <div class="group relative flex flex-1 flex-row items-center justify-center rounded-md">
+                <!-- Media -->
+                <invian-media-file
+                    class="block h-60 flex-1 overflow-hidden rounded-l-md bg-slate-200 dark:bg-slate-700"
+                    [path]="''"
+                    [type]="file.type | fileType"
+                >
+                </invian-media-file>
+
+                <!-- Content -->
+                <div class="mx-2 my-1 flex flex-1 flex-col justify-between">
+                    <div class="flex flex-col">
+                        <mat-form-field class="w-full">
+                            <mat-label>{{ 'name.label' | translate }}</mat-label>
+                            <input matInput [formControl]="formControlName" />
+                            @if (formControlName.hasError('required')) {
+                                <mat-error class="h-4">
+                                    {{ 'required_field' | translate }}
+                                </mat-error>
+                            }
+                            @if (formControlName.hasError('minlength')) {
+                                <mat-error class="h-4">
+                                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                                </mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-start gap-x-4">
+                        <!-- type -->
+                        @if (file.type | fileType) {
+                            <div
+                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                [ngClass]="file.type | fileType | fileDecoration: 'tag'"
+                            >
+                                <mat-icon
+                                    class="text-inherit"
+                                    [svgIcon]="file.type | fileType | fileDecoration: 'icon'"
+                                ></mat-icon>
+                                <span>
+                                    {{ file.type | fileType }}
+                                </span>
+                            </div>
+                        }
+
+                        <!-- size -->
+                        <div class="flex items-center justify-center">
+                            <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                            <span class="text-secondary ml-1.5 text-md">
+                                {{ file.size | fileSizes }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="items-end justify-end sm:mt-8">
+                        <button
+                            class="mat-button-wrapper px-3"
+                            mat-button
+                            [color]="'error'"
+                            [disabled]="loading"
+                            (click)="delete()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- action buttons -->
+    <div class="mt-4 flex items-center justify-end gap-2">
+        <button mat-stroked-button [type]="'button'" [color]="'primary'" [disabled]="loading" (click)="cancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            (click)="submit()"
+            [disabled]="!file || formControlName.invalid || loading"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

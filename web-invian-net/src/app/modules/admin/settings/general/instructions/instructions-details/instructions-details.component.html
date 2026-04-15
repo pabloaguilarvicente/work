@@ -1,0 +1,111 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'instruction.label' : formGroup.get('name')?.value"
+        [returnLink]="['/settings/general/instructions']"
+        [returnLabel]="'instructions.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Form -->
+        <form [formGroup]="formGroup" class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+            <div class="flex flex-col">
+                <!-- name -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'name.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'name'" />
+                    @if (formControls['name'].errors; as errors) {
+                        <mat-error>{{ errors | validationError }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- type -->
+                <mat-form-field class="mb-2 w-full">
+                    <mat-label>{{ 'type.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'type'">
+                        <mat-select-trigger>
+                            @if (typeFormControls) {
+                                <div class="flex items-center">
+                                    <mat-icon
+                                        [svgIcon]="typeFormControls.icon"
+                                        class="icon-size-5"
+                                        [ngClass]="typeFormControls.color"
+                                    ></mat-icon>
+
+                                    <span class="ml-2">{{ typeFormControls.name | translate }}</span>
+                                </div>
+                            }
+                        </mat-select-trigger>
+
+                        @for (element of typeElementsData; track $index) {
+                            <mat-option [value]="element.key">
+                                <ng-container class="flex items-center justify-start">
+                                    <div class="flex items-center">
+                                        <mat-icon
+                                            [svgIcon]="element.icon"
+                                            class="icon-size-5"
+                                            [ngClass]="element.color"
+                                        ></mat-icon>
+                                        <span class="ml-2">{{ element.name | translate }}</span>
+                                    </div>
+                                </ng-container>
+                            </mat-option>
+                        }
+                    </mat-select>
+                    @if (id) {
+                        <mat-hint class="text-hint text-md font-normal">
+                            {{ 'requires_contacting_support_change' | translate }}
+                        </mat-hint>
+                    }
+                    <mat-error>
+                        @if (formControls['type'].errors; as errors) {
+                            {{ errors | validationError }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- description -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'description.label' | translate }}</mat-label>
+                    <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+                    <mat-hint class="font-semibold text-slate-400">
+                        {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                    </mat-hint>
+                    @if (formControls['description'].errors; as errors) {
+                        <mat-error>{{ errors | validationError }}</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex items-center justify-end gap-4">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="!formGroup.dirty || formGroup.disabled"
+                    (click)="cancel()"
+                >
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                    (click)="submit()"
+                >
+                    @if (!formGroup.disabled) {
+                        <p>{{ 'save.label' | translate }}</p>
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

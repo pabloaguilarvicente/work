@@ -1,0 +1,72 @@
+<div class="relative flex h-full w-full flex-row items-center justify-center gap-3">
+    @if (!loading) {
+        <!-- Go to previous art button -->
+        <button
+            class="absolute left-0 top-1/2 z-10 ml-1 flex -translate-y-1/2 scale-75 items-center justify-center rounded-full bg-slate-200 hover:bg-slate-300"
+            mat-icon-button
+            [disabled]="currentArtIndex === 0"
+            (click)="previousArt(); $event.stopPropagation()"
+        >
+            <mat-icon class="text-gray-900/50 icon-size-5" svgIcon="heroicons_outline:chevron-left"></mat-icon>
+        </button>
+
+        <!-- Art visualizer -->
+        @if (childrenArts.length > 0) {
+            <div>
+                @for (artItem of childrenArts; track artItem.art.id || $index; let index = $index) {
+                    @if (index === currentArtIndex) {
+                        @switch (artItem.art.type) {
+                            <!-- image -->
+                            @case (fileTypes.image) {
+                                <img [src]="artItem.art.path" alt="image" class="h-full w-full object-contain" />
+                            }
+
+                            <!-- video -->
+                            @case (fileTypes.video) {
+                                <video class="h-full w-full" controls autoplay [muted]="true" loop alt="video">
+                                    <source [src]="artItem.art.path" type="video/mp4" />
+                                </video>
+                            }
+
+                            <!-- html -->
+                            @case (fileTypes.html) {
+                                <iframe
+                                    class="h-full w-full"
+                                    [src]="artItem.art.path"
+                                    frameborder="0"
+                                    alt="html"
+                                ></iframe>
+                            }
+                        }
+                    }
+                }
+            </div>
+        }
+        <!-- Go to next art button -->
+        <button
+            class="absolute right-0 top-1/2 z-10 mr-1 flex -translate-y-1/2 scale-75 items-center justify-center rounded-full bg-slate-200 hover:bg-slate-300"
+            mat-icon-button
+            [disabled]="currentArtIndex === childrenArts.length - 1"
+            (click)="nextArt(); $event.stopPropagation()"
+        >
+            <mat-icon class="text-gray-900/50 icon-size-5" svgIcon="heroicons_outline:chevron-right"></mat-icon>
+        </button>
+
+        <!-- Art index selector -->
+        <div class="absolute bottom-0 right-1/2 mb-1 flex translate-x-1/2 flex-row gap-1">
+            @for (art of childrenArts; track $index; let index = $index) {
+                <button
+                    class="h-2 w-2 rounded-full border border-slate-400 dark:border-slate-300"
+                    [ngClass]="{
+                        'bg-gray-900/50': index === currentArtIndex,
+                        'bg-white': index !== currentArtIndex,
+                    }"
+                    aria-hidden="true"
+                    (click)="selectArt(index)"
+                ></button>
+            }
+        </div>
+    } @else {
+        <mat-spinner mode="indeterminate" diameter="20"></mat-spinner>
+    }
+</div>

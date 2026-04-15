@@ -1,0 +1,65 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 pr-4 pt-4">
+        <button mat-icon-button matDialogClose [disabled]="loading.general">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-col p-8 pb-2">
+        <h1 class="mb-3 text-xl font-medium leading-6">
+            {{ 'report.generate' | translate }}
+        </h1>
+
+        <div class="flex flex-col sm:min-w-100">
+            <invian-form-select-field
+                [selectControl]="templateFormControl"
+                [label]="'templates.label'"
+                [placeholder]="'templates.select'"
+                [fieldConfig]="templateSelectorConfig.fieldConfig"
+                [dataSource]="templateSelectorConfig.dataSource"
+                [loading]="loading.templates"
+                (selectionChange)="selectionChange($event)"
+            ></invian-form-select-field>
+
+            @if (selectedTemplate) {
+                <app-fields
+                    [formGroup]="reportForm"
+                    [template]="selectedTemplate"
+                    [data]="fieldsData"
+                    (errorsChange)="errors = $event.length"
+                ></app-fields>
+            }
+        </div>
+    </div>
+
+    <!-- actions button -->
+    <div mat-dialog-actions class="flex flex-row justify-end px-6 pb-4">
+        <!-- cancel -->
+        <button mat-stroked-button matDialogClose type="button" [disabled]="loading.general">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="button"
+            [color]="'primary'"
+            [disabled]="
+                !templateFormControl.dirty ||
+                templateFormControl.invalid ||
+                reportForm.invalid ||
+                errors > 0 ||
+                loading.general
+            "
+            (click)="submit()"
+        >
+            @if (!loading.general) {
+                <span>{{ 'generate.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="20"></mat-spinner>
+            }
+        </button>
+    </div>
+</div>

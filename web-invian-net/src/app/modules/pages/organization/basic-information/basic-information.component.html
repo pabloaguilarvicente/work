@@ -1,0 +1,160 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'basic_information.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'organization_information.label' | translate }}</div>
+                <div class="text-secondary">{{ 'organization_information.description' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+                <!-- Name -->
+                <div class="sm:col-span-2">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" [name]="'name'" class="capitalize" />
+                        <mat-error>
+                            @if (formControls['name'].hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formControls['name'].hasError('minlength')) {
+                                <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Business Name -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'business_name.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'business_name'" [name]="'business_name'" class="capitalize" />
+                    <mat-error>
+                        @if (formControls['business_name'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formControls['business_name'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Nuit -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'nuit.label' | translate }} </mat-label>
+                    <input matInput [formControlName]="'nuit'" [name]="'nuit'" />
+                    <mat-error>
+                        @if (formControls['nuit'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formControls['nuit'].hasError('pattern')) {
+                            <span>{{ 'only_number' | translate }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Countries -->
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'country.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'countries_id'" [placeholder]="'country.select' | translate">
+                        @for (contry of countries; track $index) {
+                            <mat-option [value]="contry.id">
+                                {{ contry.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    @if (formControls['countries_id'].hasError('required')) {
+                        <mat-error>
+                            {{ 'required_field' | translate }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- Phone -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'phone.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'phone'" [name]="'phone'" />
+                    @if (formGroup.get('phone')?.hasError('invalidPhonenumber')) {
+                        <mat-error>
+                            {{ 'phone.invalid' | translate }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- Address -->
+                <div class="sm:col-span-2">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'address.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'address'" [name]="'address'" class="capitalize" />
+                        <mat-error>
+                            @if (formControls['address'].hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formControls['address'].hasError('minlength')) {
+                                <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="mb-10 mt-11 border-t"></div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end">
+                @switch (pageView) {
+                    @case ('reader') {
+                        <button mat-stroked-button type="button" (click)="pageView = 'editor'; formGroup.enable()">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            <p class="ml-2">{{ 'edit.label' | translate }}</p>
+                        </button>
+                    }
+                    @case ('editor') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="formGroup.disabled"
+                            (click)="
+                                pageView = 'reader';
+                                formGroup.disable();
+                                formGroup.dirty ? [getOrganization(), formGroup.markAsPristine()] : null
+                            "
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <button
+                            mat-flat-button
+                            type="button"
+                            [color]="'primary'"
+                            class="ml-4"
+                            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                            (click)="submit()"
+                        >
+                            @if (!formGroup.disabled) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 pr-2 pt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center p-8 pb-2 sm:flex-row sm:items-start">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-success-100 text-success-600 dark:bg-success-600 dark:text-success-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'mat_outline:thumb_up_alt'"></mat-icon>
+        </div>
+
+        <form class="mt-4 flex w-full flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:text-left">
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'approve.label' | translate }}
+            </div>
+
+            <!-- Description -->
+            <div class="text-secondary pb-2">
+                {{
+                    'flows.approve_message'
+                        | translate
+                            : {
+                                  value: data.flow.flow.name,
+                              }
+                }}
+            </div>
+            @if (!data.finishedForms) {
+                <p class="font-semibold">
+                    {{ 'flows.no_all_forms_filled' | translate }}
+                </p>
+            }
+        </form>
+    </div>
+
+    <!-- action buttons -->
+    <div mat-dialog-actions class="flex flex-row justify-end px-8 pb-4">
+        <!-- cancel -->
+        <button mat-stroked-button matDialogClose type="button">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button mat-flat-button type="button" [color]="'primary'" (click)="approve()">
+            {{ 'approve.label' | translate }}
+        </button>
+    </div>
+</div>

@@ -1,0 +1,266 @@
+<div
+    class="mb-2 flex w-full flex-col gap-4 border-b border-dashed border-b-slate-300 pb-4 dark:border-b-slate-700 md:flex-row md:items-center md:justify-between"
+>
+    <div class="flex flex-col items-center justify-center gap-2 text-center md:flex-row md:justify-start md:gap-4">
+        <div class="px-4 py-2">
+            <h1 class="text-2xl font-bold text-primary">
+                {{ (campaign.amount ? campaign.amount : 0) | currencies: true }}
+            </h1>
+            <p class="text-md font-normal text-primary">
+                {{ 'negotiated_price.label' | translate }}
+            </p>
+        </div>
+
+        @if (campaign.total.impacts) {
+            <div class="px-4 py-2">
+                <h1 class="text-secondary text-2xl font-bold">
+                    {{ campaign.total.impacts | numbers }}
+                </h1>
+                <p class="text-secondary text-md font-normal">
+                    {{ 'impacts.total' | translate }}
+                </p>
+            </div>
+        }
+
+        @if (campaign.total.guaranteed_reproductions) {
+            <div class="px-4 py-2">
+                <h1 class="text-secondary text-2xl font-bold">
+                    {{ campaign.total.guaranteed_reproductions | numbers }}
+                </h1>
+                <p class="text-secondary text-md font-normal">
+                    {{ 'reproductions.total' | translate }}
+                </p>
+            </div>
+        }
+
+        <div class="px-4 py-2">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ labelledDays }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'duration.label' | translate }}
+            </p>
+        </div>
+    </div>
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        @if (campaign.total.faces_static_collisions + campaign.total.faces_digital_collisions > 0) {
+            <button mat-flat-button [color]="'primary'" (click)="onViewCollision()">
+                {{ 'collision.view' | translate }}
+            </button>
+        }
+
+        <button mat-flat-button [color]="'primary'" (click)="onCopy()">
+            {{ 'copy_to_clipboard.label' | translate }}
+        </button>
+    </div>
+</div>
+
+<div class="flex w-full flex-1 flex-col items-start justify-between gap-4">
+    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-3 md:gap-4">
+        <!-- faces without arts -->
+        <div
+            class="flex-1 rounded-md px-4 py-2"
+            [ngClass]="{
+                'bg-warn-50 text-warn-700 dark:bg-warn-600 dark:text-warn-100':
+                    (campaign.total.faces_digital_without_arts || 0) + (campaign.total.faces_static_without_arts || 0) >
+                    0,
+                'text-secondary bg-slate-100 dark:bg-slate-600':
+                    (campaign.total.faces_digital_without_arts || 0) +
+                        (campaign.total.faces_static_without_arts || 0) ===
+                    0,
+            }"
+        >
+            <h1
+                [matTooltip]="
+                    (campaign.total.faces_digital_without_arts || 0) +
+                    ' ' +
+                    ('digital.label' | translate) +
+                    ' - ' +
+                    (campaign.total.faces_static_without_arts || 0) +
+                    ' ' +
+                    ('static.label' | translate)
+                "
+                class="max-w-max text-2xl font-bold"
+            >
+                {{ (campaign.total.faces_digital_without_arts || 0) + (campaign.total.faces_static_without_arts || 0) }}
+            </h1>
+            <p class="text-md font-normal">
+                {{ 'faces.without_arts' | translate }}
+            </p>
+        </div>
+
+        <!-- arts without faces -->
+        <div
+            class="flex-1 rounded-md px-4 py-2"
+            [ngClass]="{
+                'bg-warn-50 text-warn-700 dark:bg-warn-600 dark:text-warn-100':
+                    campaign.total.arts_without_faces && campaign.total.arts_without_faces > 0,
+                'text-secondary bg-slate-100 dark:bg-slate-600':
+                    !campaign.total.arts_without_faces || campaign.total.arts_without_faces === 0,
+            }"
+        >
+            <h1 class="text-2xl font-bold">
+                {{ campaign.total.arts_without_faces | numbers }}
+            </h1>
+            <p class="text-md font-normal">
+                {{ 'arts.without_face' | translate }}
+            </p>
+        </div>
+
+        <!-- faces with collision -->
+        <div
+            class="col-span-1 rounded-md px-4 py-2"
+            [ngClass]="{
+                'bg-warn-50 text-warn-700 dark:bg-warn-600 dark:text-warn-100':
+                    (campaign.total.faces_digital_collisions || 0) + (campaign.total.faces_static_collisions || 0) > 0,
+                'text-secondary bg-slate-100 dark:bg-slate-600':
+                    (campaign.total.faces_digital_collisions || 0) + (campaign.total.faces_static_collisions || 0) ===
+                    0,
+            }"
+        >
+            <h1
+                [matTooltip]="
+                    (campaign.total.faces_digital_collisions || 0) +
+                    ' ' +
+                    ('digital.label' | translate) +
+                    ' - ' +
+                    (campaign.total.faces_static_collisions || 0) +
+                    ' ' +
+                    ('static.label' | translate)
+                "
+                class="max-w-max text-2xl font-bold"
+            >
+                {{ campaign.total.faces_static_collisions + campaign.total.faces_digital_collisions | numbers }}
+            </h1>
+            <p class="text-md font-normal">
+                {{ 'faces.with_collision' | translate }}
+            </p>
+        </div>
+    </div>
+
+    <div class="grid w-full grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
+        <!-- digital faces -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ campaign.total.faces_digital | numbers }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'faces.label' | translate }} {{ 'digital.label' | translate | lowercase }}
+            </p>
+        </div>
+
+        <!-- static faces -->
+        <div
+            class="col-span-1 flex flex-row items-center justify-between rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600"
+        >
+            <div>
+                <h1 class="text-secondary text-2xl font-bold">
+                    {{ campaign.total.faces_static | numbers }}
+                </h1>
+                <p class="text-secondary text-md font-normal">
+                    {{ 'faces.label' | translate }} {{ 'static.label' | translate | lowercase }}
+
+                    @if (campaign.total.faces_static > 0 && campaignInBoard) {
+                        <span> - {{ 'replicate_to_board.synchronized' | translate }}</span>
+                    }
+                </p>
+            </div>
+
+            <!-- synchronizing campaign-->
+            @if (haveBoard && campaign.total.faces_static > 0) {
+                <button
+                    mat-icon-button
+                    class="hover:bg-slate-200 disabled:pointer-events-auto hover:dark:bg-slate-700"
+                    aria-label="synchronizing campaign"
+                    [disabled]="synchronizingCampaign || campaign.total.faces_digital > 0"
+                    [matTooltip]="
+                        (campaign.total.faces_digital === 0
+                            ? 'replicate_to_board.label'
+                            : 'replicate_to_board.with_digital_faces'
+                        ) | translate
+                    "
+                    (click)="boardCampaignsSynchronize()"
+                >
+                    @if (!synchronizingCampaign) {
+                        <mat-icon [svgIcon]="'heroicons_outline:arrow-path'"></mat-icon>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            }
+        </div>
+
+        <!-- arts -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ campaign.total.arts | numbers }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'arts.label' | translate }}
+            </p>
+        </div>
+
+        <!-- reports -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ campaign.total.reports | numbers }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'reports.label' | translate }}
+            </p>
+        </div>
+    </div>
+
+    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-3 md:gap-4">
+        <!-- price -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ (campaign.total.price ? campaign.total.price : 0) | currencies: true }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'price.faces' | translate }}
+            </p>
+        </div>
+
+        <!-- cost -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ (campaign.total.cost ? campaign.total.cost : 0) | currencies: true }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'cost_per_day.faces' | translate }}
+            </p>
+        </div>
+
+        <!-- balance -->
+        <div class="col-span-1 rounded-md bg-slate-100 px-4 py-2 dark:bg-slate-600">
+            <h1 class="text-secondary text-2xl font-bold">
+                {{ campaign.total.price - campaign.total.cost | currencies: true }}
+            </h1>
+            <p class="text-secondary text-md font-normal">
+                {{ 'balance.per_day' | translate }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (campaignSettings.mode === 'create') {
+        <!-- back -->
+        <button mat-stroked-button [color]="'primary'" matStepperPrevious [disabled]="loading">
+            {{ 'back.label' | translate }}
+        </button>
+
+        <!-- finish -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            (click)="stepperService.next('summary')"
+            [disabled]="loading"
+        >
+            {{ 'finish.label' | translate }}
+        </button>
+    }
+</div>

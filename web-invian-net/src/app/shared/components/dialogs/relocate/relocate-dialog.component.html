@@ -1,0 +1,45 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'position.new' | translate }}
+</h1>
+
+<!-- content -->
+<div class="flex w-full flex-col justify-between gap-2 sm:flex-row">
+    <!-- position -->
+    <mat-form-field [floatLabel]="'always'" class="w-full">
+        <input
+            matInput
+            class="hide-arrows-input"
+            [formControl]="positionForm"
+            name="position"
+            type="number"
+            [placeholder]="'position.enter' | translate"
+        />
+        <mat-error>
+            @if (positionForm.hasError('max')) {
+                <span>{{ 'max_value.value' | translate: { value: data.total } }}</span>
+            }
+            @if (positionForm.hasError('samePosition')) {
+                <span>{{ 'position.same' | translate }}</span>
+            }
+        </mat-error>
+    </mat-form-field>
+</div>
+
+<!-- actions button -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button mat-dialog-close class="mx-1">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- accept -->
+    <button
+        mat-flat-button
+        class="mx-1"
+        [disabled]="!positionForm.dirty || positionForm.invalid"
+        [color]="'primary'"
+        [mat-dialog-close]="positionForm.value"
+    >
+        {{ 'accept.label' | translate }}
+    </button>
+</div>

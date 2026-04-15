@@ -1,0 +1,220 @@
+<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <!-- Flow name and status -->
+    <div class="flex min-w-0 flex-1 flex-col items-start justify-center gap-1">
+        <h2
+            class="flex w-full flex-row flex-wrap items-center justify-start gap-2 text-xl font-semibold sm:text-2xl"
+            [ngClass]="{
+                'text-success-500': flow()!.status === ProcessStatus.APPROVED,
+                'text-primary dark:text-primary-500': flow()!.status === ProcessStatus.PENDING,
+                'text-warning dark:text-warning-500': flow()!.status === ProcessStatus.OBSERVED,
+                'text-error dark:text-error-500': flow()!.status === ProcessStatus.REJECTED,
+            }"
+        >
+            <!-- Flow name -->
+            <span class="break-words">{{ flow()!.flow.name }}</span>
+
+            @if (stateIsChanging()) {
+                <mat-spinner class="ml-2" [diameter]="15" [color]="'primary'"></mat-spinner>
+            } @else {
+                <!-- Flow status -->
+                @switch (flow()!.status) {
+                    @case (ProcessStatus.PENDING) {
+                        <span
+                            class="block shrink-0 rounded-md border border-solid border-gray-500 bg-gray-100 px-1 py-0.5 text-sm font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-300"
+                            [matTooltip]="'pending.label' | translate"
+                        >
+                            {{ 'pending.label' | translate }}
+                        </span>
+                    }
+                    @case (ProcessStatus.APPROVED) {
+                        <span
+                            class="block shrink-0 rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                            [matTooltip]="'approved.label' | translate"
+                        >
+                            {{ 'approved.label' | translate }}
+                        </span>
+                    }
+                    @case (ProcessStatus.OBSERVED) {
+                        <span
+                            class="block shrink-0 rounded-md border border-solid border-warning-500 bg-warning-100 px-1 py-0.5 text-sm font-normal text-warning-500 dark:bg-warning-800 dark:text-warning-300"
+                            [matTooltip]="'observed.label' | translate"
+                        >
+                            {{ 'observed.label' | translate }}
+                        </span>
+                    }
+                }
+            }
+        </h2>
+
+        <!-- description -->
+        <h3 class="text-secondary w-full break-words text-sm sm:text-base">
+            {{ flow()!.flow.description }}
+        </h3>
+
+        <!-- observation -->
+        @if (flow()!.status !== ProcessStatus.PENDING && flow()!.closure_category?.name) {
+            <div class="flex w-full flex-col items-start justify-start gap-2">
+                <p class="text-secondary w-full break-words text-sm">
+                    <span class="font-semibold">{{ 'reason.label' | translate }}:</span>
+                    {{ flow()!.closure_category?.name }}
+                </p>
+                @if (flow()!.status === ProcessStatus.OBSERVED && observation && observation.length > 0) {
+                    <p class="text-secondary w-full break-words text-sm">
+                        <span class="font-semibold">{{ 'observation.label' | translate }}:</span>
+                        {{ observation }}
+                    </p>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Template that contains action buttons to control the forms -->
+    @if (flow()!.status === ProcessStatus.PENDING) {
+        @if (!disabledReason()) {
+            <div
+                [matTooltip]="actionsDisabledReason()"
+                class="flex w-full shrink-0 flex-wrap justify-start gap-2 sm:justify-end lg:w-auto"
+            >
+                @if (needControls) {
+                    <!-- Approve button -->
+                    <button
+                        mat-button
+                        class="dark:disabled-bg-slate-400 min-w-0 flex-1 border border-solid border-success-600 bg-success-100/50 text-success-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-success-300 dark:bg-success-400/50 dark:text-success-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800 sm:flex-none"
+                        [matTooltip]="actionsDisabledReason().length === 0 ? approvalDisabledReason() : ''"
+                        [disabled]="
+                            actionsDisabledReason().length > 0 ||
+                            stateIsChanging() ||
+                            approvalDisabledReason().length > 0
+                        "
+                        (click)="changeFlowStatus(ProcessStatus.APPROVED)"
+                    >
+                        @if (loading().approve) {
+                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                        } @else {
+                            <span class="break-words text-sm sm:text-base"> {{ 'approve.label' | translate }}</span>
+                        }
+                    </button>
+                }
+
+                <!-- Observe button -->
+                <button
+                    mat-button
+                    class="min-w-0 flex-1 border border-solid border-warning-600 bg-warning-100/50 text-warning-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-warning-300 dark:bg-warning-400/50 dark:text-warning-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800 sm:flex-none"
+                    [disabled]="actionsDisabledReason().length > 0 || stateIsChanging()"
+                    (click)="changeFlowStatus(ProcessStatus.OBSERVED)"
+                >
+                    @if (loading().observe) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    } @else {
+                        <span class="break-words text-sm sm:text-base"> {{ 'observe.label' | translate }}</span>
+                    }
+                </button>
+
+                <!-- Reject button -->
+                <!-- <button
+                    [disabled]="actionsDisabledReason().length > 0 || stateIsChanging()"
+                    class="border border-solid border-error-600 bg-error-100/50 text-error-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-error-300 dark:bg-error-400/50 dark:text-error-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800"
+                    mat-button
+                    (click)="changeFlowStatus(ProcessStatus.REJECTED)"
+                >
+                    @if (loading().reject) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    } @else {
+                        <span> {{ 'reject.label' | translate }}</span>
+                    }
+                </button> -->
+            </div>
+        } @else {
+            <div class="flex w-full flex-wrap justify-start text-balance sm:justify-end lg:max-w-md">
+                <p class="text-secondary w-full break-words text-start text-sm sm:text-end">
+                    {{ 'flows.is_not_pending' | translate }}
+                </p>
+            </div>
+        }
+    } @else {
+        @if (flow()!.verified) {
+            <div class="flex w-full shrink-0 flex-row items-center gap-4 py-4 lg:w-auto lg:min-w-max">
+                <!-- Avatar -->
+                <invian-media-file
+                    class="flex size-8 shrink-0 overflow-hidden rounded-full"
+                    [path]="flow()!.verified.avatar_url!"
+                    [maximizable]="true"
+                    [type]="'image'"
+                    [size]="'xs'"
+                    [mode]="'cover'"
+                >
+                </invian-media-file>
+
+                <div class="flex min-w-0 flex-1 flex-col">
+                    <!-- Person -->
+                    <p class="w-full break-words text-sm font-medium leading-tight sm:text-base">
+                        @if (flow()!.status === ProcessStatus.APPROVED) {
+                            <span>
+                                {{ 'approved_by' | translate }}
+                            </span>
+                        }
+                        @if (flow()!.status === ProcessStatus.REJECTED) {
+                            <span>
+                                {{ 'rejected_by' | translate }}
+                            </span>
+                        }
+                        @if (flow()!.status === ProcessStatus.OBSERVED) {
+                            <span>
+                                {{ 'observed_by' | translate }}
+                            </span>
+                        }
+                        <span [matTooltip]="flow()!.verified.name + ' ' + flow()!.verified.lastname">
+                            {{ flow()!.verified.name + ' ' + flow()!.verified.lastname }}</span
+                        >
+                    </p>
+
+                    <!-- Date -->
+                    <p
+                        [matTooltip]="flow()!.verified.at | dates: 'DATETIME_06'"
+                        class="text-secondary w-full break-words text-xs leading-5 sm:text-sm"
+                    >
+                        {{ flow()!.verified.at | timeAgo }}
+                    </p>
+                </div>
+            </div>
+        }
+
+        <!-- Observed -->
+        @if (flow()!.verified && flow()!.status === ProcessStatus.OBSERVED && isCreator) {
+            <div class="flex w-full shrink-0 flex-row items-center gap-2 py-4 sm:gap-4 lg:w-auto lg:min-w-max">
+                <!-- Mark as resolved -->
+                <button
+                    mat-button
+                    class="min-w-0 flex-1 border border-solid border-warning-600 bg-warning-100/50 text-warning-600 disabled:pointer-events-auto disabled:opacity-50 dark:border-warning-300 dark:bg-warning-400/50 dark:text-warning-300 sm:flex-none"
+                    [disabled]="loading().approve || disabledReason()"
+                    [matTooltip]="disabledReason() ? disabledReason() : ('mark_as_resolved.label' | translate)"
+                    (click)="changeFlowStatus(ProcessStatus.PENDING)"
+                >
+                    @if (loading().observe) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    } @else {
+                        <span class="break-words text-sm sm:text-base">
+                            {{ 'mark_as_resolved.label' | translate }}
+                        </span>
+                    }
+                </button>
+
+                <!-- <button
+                    [disabled]="actionsDisabledReason().length > 0 || stateIsChanging()"
+                    class="border border-solid border-error-600 bg-error-100/50 text-error-600 disabled:pointer-events-auto disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-300 dark:border-error-300 dark:bg-error-400/50 dark:text-error-300 dark:disabled:border-slate-800 dark:disabled:bg-slate-400/50 dark:disabled:text-slate-800"
+                    mat-button
+                    [matTooltip]="
+                        actionsDisabledReason().length > 0 ? actionsDisabledReason() : ('reject.label' | translate)
+                    "
+                    (click)="changeFlowStatus(ProcessStatus.REJECTED)"
+                >
+                    @if (loading().reject) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    } @else {
+                        <span> {{ 'reject.label' | translate }}</span>
+                    }
+                </button> -->
+            </div>
+        }
+    }
+</div>

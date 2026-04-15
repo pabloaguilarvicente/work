@@ -1,0 +1,21 @@
+<div [matTooltip]="tooltip | translate">
+    <button
+        mat-flat-button
+        class="flex flex-row items-center justify-center gap-2"
+        [ngClass]="{
+            'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300': tooltip.length === 0 && !loading,
+        }"
+        [disabled]="tooltip.length > 0 || loading"
+        (click)="export()"
+    >
+        @if (!loading) {
+            <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+        }
+        @if (!loading) {
+            <span>{{ 'export.label' | translate }}</span>
+        }
+        @if (loading) {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

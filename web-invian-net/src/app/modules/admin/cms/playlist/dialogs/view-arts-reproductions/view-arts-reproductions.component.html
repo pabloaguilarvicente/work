@@ -1,0 +1,150 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header + Search -->
+    <div class="mb-4 flex flex-col flex-wrap gap-4">
+        <div class="flex flex-col">
+            <h2 class="text-2xl font-semibold tracking-tight">
+                {{ 'reproductions.label' | translate }}
+            </h2>
+            <p class="text-hint">{{ data.unit?.name }} | {{ data.unit?.face.type.name }} | {{ data.date }}</p>
+        </div>
+
+        <div class="flex flex-row flex-wrap items-center gap-4">
+            <!-- search -->
+            <invian-search-option-menu
+                class="w-full md:w-auto"
+                [searchControl]="searchControl"
+                [type]="'field'"
+            ></invian-search-option-menu>
+
+            <!-- grouped type -->
+            <invian-filter-simple-menus
+                [label]="'grouping.label'"
+                [selectControl]="groupedTypeFormControl"
+                [fieldConfig]="groupedTypeSelectorConfig.fieldConfig"
+                [dataSource]="groupedTypeSelectorConfig.dataSource"
+                [restoreParams]="true"
+                [restoreKey]="'grouped_type'"
+                (selectionChange)="onGroupedTypeChange()"
+            ></invian-filter-simple-menus>
+
+            <!-- allow zeros -->
+            <mat-slide-toggle [formControl]="showZeroRowsControl" [color]="'primary'" (change)="seeZeroSelected()">
+                <div class="ml-4 flex flex-col leading-tight">
+                    <div class="font-medium">{{ 'allow.zeros' | translate }}</div>
+                    <div class="text-hint text-sm">{{ 'allow.zeros_description' | translate }}</div>
+                </div>
+            </mat-slide-toggle>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <invian-table
+        [columns]="displayedColumns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="dataSource"
+        [selectable]="false"
+        [skeletonRows]="3"
+        [search]="searchControl.value"
+    ></invian-table>
+</div>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'reproductions') {
+        <p
+            class="inline text-sm font-semibold"
+            [matTooltip]="('playlog.label' | translate) + ' / ' + ('playlist.label' | translate)"
+            [ngClass]="{
+                'text-secondary': row.total.playlist === 0 || row.total.playlog === 0,
+                'text-warning-500': row.total.playlog !== row.total.playlist,
+                'text-success-500':
+                    row.total.playlist > 0 && row.total.playlog > 0 && row.total.playlog === row.total.playlist,
+            }"
+        >
+            {{ (row.total.playlog | numbers) + ' / ' + (row.total.playlist | numbers) }}
+        </p>
+    }
+
+    <!-- path -->
+    @if (column === 'art.path' && row.art) {
+        <div class="flex flex-row items-center gap-2">
+            <invian-media-file
+                class="block h-10 w-10 bg-gray-200 dark:bg-card"
+                [path]="row.art.path ?? null"
+                [type]="row.art.type"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'contain'"
+            >
+            </invian-media-file>
+
+            @if (row.is_default_art) {
+                <mat-icon
+                    svgIcon="heroicons_solid:star"
+                    class="text-warning-500"
+                    [matTooltip]="'house_ads.label' | translate"
+                ></mat-icon>
+            }
+        </div>
+    }
+
+    <!-- art_media_id -->
+    @if (column === 'art.media_id') {
+        {{ row.art?.media_id }}
+    }
+
+    <!-- art_name -->
+    @if (column === 'art.name') {
+        {{ row.art?.name }}
+    }
+
+    <!-- origin -->
+    @if (column === 'origin') {
+        {{ row.art ? ('integrations.' + row.art.origin | translate) : '' }}
+    }
+
+    <!-- distribution_type -->
+    @if (column === 'distribution_type' && row.distribution_type) {
+        {{ 'distribution_types.' + row.distribution_type | translate }}
+    }
+
+    <!-- campaign name -->
+    @if (column === 'campaign.name' && row.campaign) {
+        <a
+            class="text-primary-500 hover:underline"
+            [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+            [routerLink]="['/cms/campaigns/details', row.campaign_id]"
+            (click)="matDialogRef.close()"
+        >
+            {{ row.campaign.name }}
+        </a>
+    }
+
+    @for (hour of hours; track $index) {
+        @if (column === hour) {
+            @let counts$ = [hour, row.counts.playlist, row.counts.playlog] | callback: getArtCounts;
+            <p
+                class="flex flex-row gap-1 text-sm font-semibold"
+                [matTooltip]="('playlog.label' | translate) + ' / ' + ('playlist.label' | translate)"
+                [ngClass]="{
+                    'text-secondary': counts$.playlist === 0 || counts$.playlog === 0,
+                    'text-warning-500': counts$.playlog !== counts$.playlist,
+                    'text-success-500':
+                        counts$.playlist > 0 && counts$.playlog > 0 && counts$.playlog === counts$.playlist,
+                }"
+            >
+                <span>{{ counts$.playlog }}</span>
+                /
+                <span>{{ counts$.playlist }}</span>
+            </p>
+        }
+    }
+</ng-template>

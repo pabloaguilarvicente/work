@@ -1,0 +1,60 @@
+<!-- body -->
+<div class="flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'faces.assigned' | translate }}
+        </h2>
+
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="loading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [serviceParams]="serviceParams"
+        (totalChange)="resultsLength.emit($event)"
+        (deleteChange)="onDeleteRow($event)"
+    ></invian-table>
+</div>
+
+<!-- Action buttons -->
+@if (!isEditionMode) {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        <!-- back -->
+        <button mat-stroked-button matStepperPrevious type="button">
+            {{ 'back.label' | translate }}
+        </button>
+
+        <!-- next -->
+        <button mat-flat-button matStepperNext type="submit" (click)="navigateBack()" [color]="'primary'">
+            {{ 'finish.label' | translate }}
+        </button>
+    </div>
+}
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- element type -->
+    @if (column === 'unit_face.type_element') {
+        <div class="flex flex-col">
+            <p>{{ row.unit_face.type_element + '.label' | translate }}</p>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'unit_face.type_measure') {
+        <div class="flex flex-col">
+            <p>{{ row.unit_face.type_measure.area }} {{ row.unit_face.type_measure.unit }}<sup>2</sup></p>
+            <p class="text-hint text-sm leading-3">
+                {{ row.unit_face.type_measure.aspect_ratio }} | {{ row.unit_face.type_measure.width }} x
+                {{ row.unit_face.type_measure.height }}
+                {{ row.unit_face.type_measure.unit }}
+            </p>
+        </div>
+    }
+</ng-template>

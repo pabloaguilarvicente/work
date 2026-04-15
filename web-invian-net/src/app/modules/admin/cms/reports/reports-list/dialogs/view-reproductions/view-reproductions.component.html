@@ -1,0 +1,63 @@
+<div class="relative flex h-full max-h-[83vh] w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4 flex flex-col border-b pb-4">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'reproductions.label' | translate }}</h1>
+        <p class="text-hint">{{ data.campaignFace.unit.name }} | {{ data.campaignFace.face.type.name }}</p>
+
+        <invian-form-select-field
+            [selectControl]="viewTypeFormControl"
+            [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+            class="w-1/2"
+            [label]="'view_by.label' | translate"
+            [subscriptSizing]="'dynamic'"
+            [placeholder]="'grouping_type.select'"
+            [fieldConfig]="viewTypesSelectorConfig.fieldConfig"
+            [dataSource]="viewTypesSelectorConfig.dataSource"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- Body -->
+    <div class="flex flex-col gap-4 overflow-x-scroll">
+        @for (art of arts; track art.id) {
+            <div class="flex flex-row gap-4">
+                <invian-media-file
+                    class="block h-10 w-10 bg-gray-200 dark:bg-card"
+                    [path]="art.path ?? null"
+                    [type]="art.type"
+                    [size]="'xs'"
+                    [maximizable]="true"
+                    [mode]="'contain'"
+                >
+                </invian-media-file>
+
+                <div class="flex flex-col">
+                    <!-- name -->
+                    <p class="break-all font-semibold leading-tight">{{ art.name }}</p>
+
+                    <!-- media_id -->
+                    <p class="text-secondary text-sm">
+                        <strong>{{ 'code.label' | translate }}:</strong> {{ art.media_id }}
+                    </p>
+                    <p class="text-secondary text-sm">
+                        <strong>{{ 'total.label' | translate }}:</strong> {{ artIdsReproductions.get(art.id) }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- table -->
+            <app-view-reproductions-table
+                [artId]="art.id"
+                [viewType]="viewTypeFormControl.value!"
+                [reproductions]="reproductions"
+                (totalReproductions)="artIdsReproductions.set(art.id, $event)"
+            ></app-view-reproductions-table>
+        }
+    </div>
+</div>

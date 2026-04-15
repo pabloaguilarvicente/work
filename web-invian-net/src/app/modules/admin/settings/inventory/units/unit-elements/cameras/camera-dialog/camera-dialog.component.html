@@ -1,0 +1,205 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'camera.label' | translate }}
+</h1>
+
+<form class="flex flex-col pt-3" [formGroup]="formGroup">
+    <div class="flex flex-row gap-2">
+        <!-- brand -->
+        <mat-form-field floatLabel="always" class="flex-1">
+            <mat-label> {{ 'brand.label' | translate }}</mat-label>
+            <mat-select
+                [formControlName]="'brand'"
+                [placeholder]="'brand.select' | translate"
+                (selectionChange)="formGroup.controls['cameras_id'].reset(); getModels()"
+            >
+                @for (brand of brands; track brand.id) {
+                    <mat-option [value]="brand.id">
+                        {{ brand.name }}
+                    </mat-option>
+                }
+            </mat-select>
+            @if (loading.brands) {
+                <mat-spinner matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+            }
+
+            <mat-error>
+                @if (formGroup.controls['brand'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- model -->
+        <mat-form-field floatLabel="always" class="flex-1">
+            <mat-label> {{ 'model.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'cameras_id'" [placeholder]="'model.select' | translate">
+                @for (model of models; track model.id) {
+                    <mat-option [value]="model.id">
+                        {{ model.model }} {{ ' (' + model.resolution[0] + ' x ' + model.resolution[1] + ') ' }}
+                    </mat-option>
+                }
+            </mat-select>
+            @if (loading.models) {
+                <mat-spinner matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+            }
+            <mat-error>
+                @if (formGroup.controls['cameras_id'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <div class="flex flex-row gap-2">
+        <!-- type -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'type.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'type'" [placeholder]="'type.select' | translate">
+                @for (type of types; track type.id) {
+                    <mat-option [value]="type.id">
+                        {{ type.name | translate }}
+                    </mat-option>
+                }
+            </mat-select>
+            <mat-error>
+                @if (formGroup.controls['type'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- frames -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'frames.label' | translate }}</mat-label>
+            <input
+                matInput
+                type="number"
+                formControlName="frames"
+                class="hide-arrows-input"
+                [placeholder]="'frames.label' | translate"
+            />
+
+            <mat-error>
+                @if (formGroup.controls['frames'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-5 border-t"></div>
+
+    <!-- rtsp -->
+    <mat-form-field class="w-full" floatLabel="always">
+        <mat-label> {{ 'RTSP' }}</mat-label>
+        <input matInput type="text" formControlName="rtsp_url" [placeholder]="'rtsp://'" (input)="updateValidators()" />
+        <mat-error>
+            @if (formGroup.controls['rtsp_url'].hasError('required')) {
+                {{ 'required_field' | translate }}
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Divider -->
+    <div class="my-5 border-t"></div>
+
+    <div class="flex flex-row gap-2">
+        <!-- ip -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'ip.label' | translate }}</mat-label>
+            <input
+                matInput
+                type="text"
+                formControlName="ip"
+                [placeholder]="'ip.label' | translate"
+                (input)="updateValidators()"
+            />
+            <mat-error>
+                @if (formGroup.controls['ip'].hasError('required')) {
+                    <span>
+                        {{ 'required_field' | translate }}
+                    </span>
+                }
+                @if (formGroup.controls['ip'].hasError('pattern')) {
+                    <span>
+                        {{ 'internet_protocol.invalid' | translate }}
+                    </span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- port -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'port.label' | translate }}</mat-label>
+            <input
+                matInput
+                type="number"
+                formControlName="port"
+                class="hide-arrows-input"
+                [placeholder]="'port.label' | translate"
+            />
+            <mat-error>
+                @if (formGroup.controls['port'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <div class="flex flex-row gap-2">
+        <!-- user -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'user.label' | translate }}</mat-label>
+            <input matInput type="text" formControlName="user" [placeholder]="'user.label' | translate" />
+        </mat-form-field>
+
+        <!-- password -->
+        <mat-form-field class="flex-1" floatLabel="always">
+            <mat-label> {{ 'password.label' | translate }}</mat-label>
+            <input matInput type="text" formControlName="password" [placeholder]="'password.label' | translate" />
+        </mat-form-field>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-5 border-t"></div>
+
+    <!-- observation -->
+    <mat-form-field class="w-full">
+        <mat-label> {{ 'observation.label' | translate }}</mat-label>
+        <textarea matInput [formControlName]="'observation'" [rows]="2" cdkTextareaAutosize></textarea>
+        <mat-hint class="font-semibold text-slate-400">
+            {{ formGroup.controls['observation'].value?.length || 0 }} / {{ 250 }}
+        </mat-hint>
+        <mat-error>
+            @if (formGroup.controls['observation'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+</form>
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end gap-2">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading.general" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <div [matTooltip]="!unitDeviceId ? ('unit.without_device' | translate) : ''">
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="formGroup.invalid || !formGroup.dirty || loading.general || !unitDeviceId"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

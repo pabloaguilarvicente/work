@@ -1,0 +1,55 @@
+<div class="mx-4">
+    <div class="flex flex-wrap items-center justify-end px-2 py-2 sm:px-4 sm:py-4 lg:px-6">
+        <div class="flex flex-wrap gap-8">
+            <!-- date -->
+            <invian-filter-date
+                [fastDateDefault]="'time_system.last_month'"
+                [maxDate]="undefined"
+                (rangeDatesChange)="onRangeDatesChange($event.range!)"
+            ></invian-filter-date>
+
+            <!-- times -->
+            <invian-filter-simple-menus
+                [selectControl]="filterGroupControl.controls['filter_by_time']"
+                [label]="'times.label'"
+                [fieldConfig]="timesFilter.fieldConfig"
+                [dataSource]="timesFilter.dataSource"
+                (selectionChange)="onTimesSelectionChange()"
+            ></invian-filter-simple-menus>
+        </div>
+
+        <div class="flex w-full flex-auto overflow-x-auto py-2">
+            @if (loading || !resultLength) {
+                <div
+                    class="bg-card min-h-[345px] w-full overflow-hidden rounded-2xl p-4"
+                    [style.height]="'calc(100vh - 365px)'"
+                >
+                    <div class="flex h-full w-full flex-row items-center justify-center">
+                        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+                            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                            <p>{{ 'no_data_available' | translate }}</p>
+                        </fuse-alert>
+                    </div>
+                </div>
+            } @else {
+                @if (chartOptions && chartOptions.series) {
+                    <apx-chart
+                        #chart
+                        class="bg-card min-h-[345px] w-full overflow-hidden rounded-2xl p-4"
+                        [style.height]="'calc(100vh - 365px)'"
+                        [series]="chartOptions.series!"
+                        [legend]="chartOptions.legend!"
+                        [chart]="chartOptions.chart!"
+                        [plotOptions]="chartOptions.plotOptions!"
+                        [xaxis]="chartOptions.xaxis!"
+                        [yaxis]="chartOptions.yaxis!"
+                        [tooltip]="chartOptions.tooltip!"
+                        [theme]="chartOptions.theme!"
+                        [grid]="chartOptions.grid!"
+                        [dataLabels]="chartOptions.dataLabels!"
+                    ></apx-chart>
+                }
+            }
+        </div>
+    </div>
+</div>

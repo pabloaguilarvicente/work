@@ -1,0 +1,187 @@
+<!-- filters -->
+<div class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 pb-2 dark:bg-slate-900 sm:pb-3">
+    <!-- Templates Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.controls['templates']"
+        [label]="'templates.label'"
+        [multiple]="false"
+        [searchable]="true"
+        [restoreParams]="false"
+        [restoreKey]="'simpleFilterTemplates'"
+        [fieldConfig]="templateSelector.fieldConfig"
+        [serviceParams]="templateSelector.serviceParams"
+        (selectionChange)="templateChange.emit($event.id)"
+    ></invian-filter-simple-menus>
+
+    <!-- Advertiser Filter -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.controls['advertiser']"
+        [label]="'advertiser.label'"
+        [cleanable]="true"
+        [searchable]="true"
+        [lazy]="true"
+        [restoreParams]="false"
+        [togglePosition]="'after'"
+        [restoreKey]="'simpleFilterAdvertiser'"
+        [fieldConfig]="advertiserSelectorConfig.fieldConfig"
+        [serviceParams]="advertiserSelectorConfig.serviceParams"
+        (selectionChange)="onAdvertiserChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- Campaign Filter -->
+    <invian-filter-simple-menus
+        [matTooltip]="(!formGroup.controls['advertiser'].value ? 'advertiser.select' : '') | translate"
+        [selectControl]="formGroup.controls['campaign_id']"
+        [label]="'campaigns.label'"
+        [disabled]="!formGroup.controls['advertiser'].value"
+        [cleanable]="true"
+        [searchable]="true"
+        [lazy]="true"
+        [restoreParams]="false"
+        [togglePosition]="'after'"
+        [restoreKey]="'simpleFilterCampaign'"
+        [fieldConfig]="campaignSelectorConfig.fieldConfig"
+        [serviceParams]="campaignSelectorConfig.serviceParams"
+        (selectionChange)="onCampaignChange($event)"
+    ></invian-filter-simple-menus>
+
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.controls['arts']"
+        [label]="'arts.label'"
+        [cleanable]="true"
+        [multiple]="true"
+        [searchable]="true"
+        [restoreParams]="false"
+        [restoreKey]="'simpleFilterArts'"
+        [disabled]="!formGroup.controls['campaign_id'].value"
+        [fieldConfig]="artsSelectorConfig.fieldConfig"
+        [serviceParams]="artsSelectorConfig.serviceParams"
+        [matTooltip]="(!formGroup.controls['campaign_id'].value ? 'campaign.select' : '') | translate"
+        (selectionChange)="onArtChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- body template -->
+    <ng-template #optionBody let-option="option">
+        <div class="flex w-1/2 flex-col justify-start pl-2">
+            <h4 class="break-all text-base font-semibold">{{ option.art.name }}</h4>
+
+            @if (option.art.media_id) {
+                <p class="text-base font-light">{{ option.art.media_id }}</p>
+            }
+
+            <div class="flex flex-wrap gap-2">
+                <!-- type -->
+                @if (option.art.type) {
+                    <div [matTooltip]="option.art.type + '.label' | translate" class="flex items-center justify-center">
+                        <mat-icon [svgIcon]="option.art.type | fileDecoration: 'icon'"></mat-icon>
+                        <p>
+                            {{ option.art.type + '.label' | translate }}
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+    </ng-template>
+
+    <invian-filter-date
+        [title]="'range_dates.label'"
+        [rangeDateDefault]="params['ranges']"
+        [showPeriods]="false"
+        [clearable]="false"
+        [maxDate]="undefined"
+        [restoreParams]="true"
+        (rangeDatesChange)="onRangeDatesChange($event.range)"
+    ></invian-filter-date>
+</div>
+
+<div class="flex flex-col items-center justify-center">
+    <mat-accordion class="w-full">
+        @for (data of dataSource; track $index) {
+            <mat-expansion-panel class="mx-6 w-full" (opened)="getImages(data)">
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        <span> {{ data.unit.name }} </span> &nbsp;
+                        <span class="text-secondary"> {{ data.face.type_face?.name }} </span></mat-panel-title
+                    >
+                    <mat-panel-description>
+                        <span> {{ data.images }} {{ 'images.label' | translate }} </span>
+                    </mat-panel-description>
+                </mat-expansion-panel-header>
+
+                @if (activeLicence && activeLicence.id === data.id) {
+                    @if (!imagesLoading) {
+                        <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+                            @for (image of images; track $index) {
+                                <mat-card
+                                    class="relative min-w-60 max-w-80 border border-solid hover:cursor-pointer hover:border-success-500"
+                                    [ngClass]="{
+                                        'border-success-500': selectedImages.has(image.id),
+                                    }"
+                                    (click)="selectImage(image)"
+                                >
+                                    @if (selectedImages.has(image.id)) {
+                                        <mat-icon
+                                            class="absolute left-1 top-1 text-success-500 icon-size-6"
+                                            svgIcon="heroicons_solid:check-circle"
+                                        ></mat-icon>
+                                    }
+
+                                    <mat-card-header class="max-w-100">
+                                        <mat-card-title>{{ image.unit.name }}</mat-card-title>
+                                        <mat-card-subtitle>{{ image.unit.face.type.name }} </mat-card-subtitle>
+                                    </mat-card-header>
+
+                                    <img mat-card-image [src]="image.path | baseUrl" [alt]="'image'" />
+
+                                    <mat-card-content>
+                                        <p>
+                                            <span class="font-semibold"> {{ 'captured.label' | translate }}: </span>
+                                            <span
+                                                class="text-secondary"
+                                                [matTooltip]="image.captured_at | dates: 'DATETIME_01'"
+                                            >
+                                                {{
+                                                    image.captured_at
+                                                        | timeAgo
+                                                            : {
+                                                                  checkTimezone: true,
+                                                              }
+                                                }}
+                                            </span>
+                                        </p>
+                                        <p>
+                                            <span class="font-semibold"> {{ 'city.label' | translate }}: </span>
+                                            <span class="text-secondary"> {{ image.city.name }} </span>
+                                        </p>
+                                    </mat-card-content>
+                                </mat-card>
+                            } @empty {
+                                <div class="col-span-full my-4 flex w-full flex-row items-center justify-center">
+                                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                    <p class="ml-1 text-sm font-bold text-slate-400">
+                                        {{ 'no_data_available' | translate }}
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        <div #scrollTrigger></div>
+                    } @else {
+                        <div class="flex flex-row flex-wrap justify-between gap-4">
+                            @for (i of [0, 1, 2]; track $index) {
+                                <div
+                                    class="size-80 flex-1 animate-pulse rounded-md bg-slate-300 dark:bg-slate-700"
+                                ></div>
+                            }
+                        </div>
+                    }
+                }
+            </mat-expansion-panel>
+        } @empty {
+            <div class="my-4 flex w-full flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    </mat-accordion>
+</div>

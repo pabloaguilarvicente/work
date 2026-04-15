@@ -1,0 +1,335 @@
+<!-- custom-calendar.component.html -->
+<div class="w-full">
+    <!-- Panel -->
+    <div class="mb-2 mt-2 flex w-full flex-wrap gap-3 pt-2">
+        <form
+            [formGroup]="addingForm"
+            class="mx-1 mt-2 flex w-full flex-wrap items-center justify-start gap-2 border-b border-slate-300 px-4 pb-4 pt-2 dark:border-slate-700"
+        >
+            <span class="text-secondary whitespace-nowrap text-sm font-normal"> {{ 'add' | translate }} </span>
+
+            <!-- Meta -->
+            <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense min-w-40 max-w-max">
+                <mat-select
+                    [multiple]="true"
+                    [formControlName]="'meta'"
+                    (selectionChange)="onSelectionChange($event, 'meta')"
+                >
+                    <mat-option [value]="'SELECT_ALL_VALUE'" [disabled]="selectorsDatasource().days.length === 0">
+                        {{ (isAllSelected('meta') ? 'clear.all' : 'select.all') | translate }}
+                    </mat-option>
+                    @for (opt of segmentData(); track opt.id) {
+                        <mat-option [value]="opt"> {{ opt.name }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <span class="text-secondary whitespace-nowrap text-sm font-normal">
+                {{ 'in_days.label' | translate }}
+            </span>
+
+            <!-- Days -->
+            <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense min-w-40 max-w-max">
+                <mat-select
+                    [formControlName]="'days'"
+                    [multiple]="true"
+                    (selectionChange)="onSelectionChange($event, 'days')"
+                >
+                    <mat-option [value]="'SELECT_ALL_VALUE'" [disabled]="selectorsDatasource().days.length === 0">
+                        {{ (isAllSelected('days') ? 'clear.all' : 'select.all') | translate }}
+                    </mat-option>
+                    @for (opt of selectorsDatasource().days; track opt.value) {
+                        <mat-option [value]="opt.value"> {{ opt.label | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <span class="text-secondary whitespace-nowrap text-sm font-normal">
+                {{ 'in_times.label' | translate }}
+            </span>
+
+            <!-- Times -->
+            <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense min-w-20 max-w-max">
+                <mat-select
+                    [formControlName]="'times'"
+                    [multiple]="true"
+                    (selectionChange)="onSelectionChange($event, 'times')"
+                >
+                    <mat-option [value]="'SELECT_ALL_VALUE'" [disabled]="selectorsDatasource().days.length === 0">
+                        {{ (isAllSelected('times') ? 'clear.all' : 'select.all') | translate }}
+                    </mat-option>
+                    @for (opt of selectorsDatasource().times; track opt.value) {
+                        <mat-option [value]="opt.value"> {{ opt.label }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Add -->
+            <button
+                mat-icon-button
+                type="button"
+                [color]="'primary'"
+                class="flex items-center"
+                [disabled]="addingForm.invalid || !addingForm.dirty || disabled()"
+                (click)="onAddEvent()"
+            >
+                <mat-icon svgIcon="heroicons_outline:plus"></mat-icon>
+            </button>
+        </form>
+
+        <div class="flex w-full items-center justify-center gap-2">
+            @for (obj of segmentData(); track obj.id) {
+                <button
+                    class="flex items-center gap-2 py-1"
+                    (mouseenter)="onLegendItemOver(obj.id)"
+                    (mouseleave)="onLegendItemLeave()"
+                >
+                    <span class="size-3 border-0" [style.background-color]="colorMap().get(obj.id)"></span>
+                    <span class="text-secondary max-w-30 truncate text-sm font-normal">{{ obj.name }}</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="max-h-[calc(100vh-362px)] min-h-26 overflow-y-auto">
+        <!-- Calendar View -->
+        <mwl-calendar-week-view
+            class="w-full"
+            [viewDate]="viewDate"
+            [events]="events()"
+            [eventTemplate]="eventTemplate"
+            [refresh]="refresh"
+            [hourSegmentHeight]="calendarOptions().hourSegmentHeight"
+            [hourSegments]="calendarOptions().hourSegments"
+            [excludeDays]="calendarOptions().excludeDays"
+            [dayStartHour]="calendarOptions().dayStartHour"
+            [weekStartsOn]="calendarOptions().weekStartsOn"
+            [headerTemplate]="customHeader"
+            [currentTimeMarkerTemplate]="currentTimeMarkerTemplate"
+            [dayEndHour]="calendarOptions().dayEndHour"
+            [hourSegmentTemplate]="hourSegmentTemplate"
+            (eventTimesChanged)="onEventTimesChanged($event)"
+        >
+        </mwl-calendar-week-view>
+    </div>
+
+    <!-- Calendar Footer -->
+    <div class="mt-4 flex w-full items-center justify-between gap-2">
+        <div class="flex flex-1 flex-row flex-wrap items-center justify-start gap-0 @container">
+            <!-- Copy -->
+            <button
+                class="gap-2"
+                mat-button
+                [matTooltip]="'copy.label' | translate"
+                [color]="'primary'"
+                (click)="disabled() || copyData()"
+            >
+                <mat-icon class="icon-size-5 @xl:icon-size-4" svgIcon="mat_outline:content_copy"></mat-icon>
+                <span class="hidden @xl:inline-flex">
+                    {{ 'copy.label' | translate }}
+                </span>
+            </button>
+
+            <!-- Paste -->
+            <button
+                class="gap-2"
+                mat-button
+                [matTooltip]="'paste.label' | translate"
+                [color]="'primary'"
+                (click)="disabled() || pasteData()"
+            >
+                <mat-icon class="icon-size-5 @xl:icon-size-4" svgIcon="mat_outline:content_paste"></mat-icon>
+                <span class="hidden @xl:inline-flex">
+                    {{ 'paste.label' | translate }}
+                </span>
+            </button>
+
+            <!-- Undo -->
+            <button
+                class="gap-2"
+                mat-button
+                [matTooltip]="'undo.label' | translate"
+                [color]="'primary'"
+                [disabled]="disabled() || eventStack().length === 0"
+                (click)="undo()"
+            >
+                <mat-icon class="icon-size-5 @xl:icon-size-4" svgIcon="mat_outline:undo"></mat-icon>
+                <span class="hidden @xl:inline-flex">
+                    {{ 'undo.label' | translate }}
+                </span>
+            </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+            <!-- Clear -->
+            <button mat-stroked-button type="button" [disabled]="disabled()" (click)="onClearAll()">
+                {{ 'clear.all' | translate }}
+            </button>
+
+            <!-- Cancel -->
+            <button mat-stroked-button type="button" [disabled]="disabled() || !hasChanges()" (click)="onCancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <!-- Save -->
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                class="flex min-w-24 items-center disabled:pointer-events-auto"
+                [matTooltip]="error() | translate"
+                [disabled]="disabled() || !hasChanges() || error().length > 0"
+                (click)="onSave()"
+            >
+                <span> {{ 'apply.changes' | translate }}</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Current Time Marker Template -->
+<ng-template #currentTimeMarkerTemplate></ng-template>
+
+<!-- Custom Header -->
+<ng-template #customHeader let-days="days">
+    <div class="cal-day-headers">
+        @for (day of days; track day) {
+            @if (day && day.date) {
+                <div class="cal-header">
+                    {{ 'time_system.weekdays.' + (day.date | date: 'EEEE' | lowercase)! | translate }}
+                </div>
+            }
+        }
+    </div>
+</ng-template>
+
+<!-- Week Event -->
+<ng-template
+    #eventTemplate
+    let-weekEvent="weekEvent"
+    let-tooltipPlacement="tooltipPlacement"
+    let-eventClicked="eventClicked"
+    let-tooltipTemplate="tooltipTemplate"
+    let-tooltipAppendToBody="tooltipAppendToBody"
+    let-tooltipDisabled="tooltipDisabled"
+    let-tooltipDelay="tooltipDelay"
+    let-column="column"
+    let-daysInWeek="daysInWeek"
+>
+    <div
+        class="w-[calc(100% - 2px)] flex-column m-[1px] flex h-[calc(100%-2px)] cursor-pointer items-center justify-center rounded-b border py-1 leading-6 transition-opacity"
+        [ngStyle]="{
+            color: weekEvent.event.color?.secondaryText,
+            backgroundColor: weekEvent.event.color?.secondary,
+            borderColor: weekEvent.event.color?.primary,
+        }"
+        [style.opacity]="!weekEvent.event.meta || !legendOver || weekEvent.event.meta.id === legendOver ? '1' : '0.2'"
+        [mwlCalendarTooltip]="
+            !tooltipDisabled
+                ? (weekEvent.event.title
+                  | calendarEventTitle
+                      : (daysInWeek === 1 ? 'dayTooltip' : 'weekTooltip')
+                      : weekEvent.tempEvent || weekEvent.event)
+                : ''
+        "
+        [tooltipPlacement]="tooltipPlacement"
+        [tooltipEvent]="weekEvent.tempEvent || weekEvent.event"
+        [tooltipTemplate]="tooltipTemplate"
+        [tooltipAppendToBody]="tooltipAppendToBody"
+        [tooltipDelay]="tooltipDelay"
+        (mwlClick)="eventClicked.emit({ sourceEvent: $event })"
+        (mwlKeydownEnter)="eventClicked.emit({ sourceEvent: $event })"
+        tabindex="0"
+        role="application"
+        [attr.aria-label]="{ event: weekEvent.tempEvent || weekEvent.event } | calendarA11y: 'eventDescription'"
+        (mouseenter)="onMouseOverEvent(weekEvent)"
+        (mouseleave)="onMouseLeaveEvent()"
+    >
+        <mwl-calendar-event-actions
+            [event]="weekEvent.tempEvent || weekEvent.event"
+            [customTemplate]="eventActionsTemplate"
+        >
+        </mwl-calendar-event-actions>
+        &ngsp;
+        @if (
+            mouseOver &&
+            weekEvent.event.meta?.id &&
+            mouseOver.start === (weekEvent.event.start | dates: 'DATETIME_01') &&
+            weekEvent.event.meta?.id === mouseOver.id
+        ) {
+            <button
+                matRipple
+                class="mx-2 flex aspect-square h-auto max-h-10 w-full max-w-10 items-center justify-center rounded-full bg-error-100 @container dark:bg-error-800"
+                (click)="deleteProgrammaticTime()"
+                [disabled]="disabled()"
+            >
+                <mat-icon
+                    class="text-error-500"
+                    class="icon-size-5 @[36px]:icon-size-4"
+                    svgIcon="heroicons_outline:trash"
+                ></mat-icon>
+            </button>
+        } @else {
+            @if (!weekEvent.event.meta) {
+                <mat-icon class="icon-size-4" svgIcon="mat_outline:block"></mat-icon>
+            }
+        }
+    </div>
+</ng-template>
+
+<!-- Event Actions Template -->
+<ng-template #eventActionsTemplate let-event="event" let-trackByActionId="trackByActionId">
+    @if (event.actions) {
+        <span class="cal-event-actions">
+            @for (action of event.actions; track $index) {
+                <a
+                    class="cal-event-action"
+                    href="javascript:;"
+                    (mwlClick)="action.onClick({ event: event, sourceEvent: $event })"
+                    (mwlKeydownEnter)="action.onClick({ event: event, sourceEvent: $event })"
+                    [ngClass]="action.cssClass"
+                    [innerHtml]="action.label"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="{ action: action } | calendarA11y: 'actionButtonLabel'"
+                >
+                </a>
+            }
+        </span>
+    }
+</ng-template>
+
+<!-- Event Title Template -->
+<ng-template #eventTitleTemplate let-event="event" let-view="view">
+    <span
+        class="cal-event-title"
+        [innerHTML]="event.title | calendarEventTitle: view : event"
+        [attr.aria-hidden]="{} | calendarA11y: 'hideEventTitle'"
+    >
+    </span>
+</ng-template>
+
+<!-- Hour Segment Template -->
+<ng-template
+    #hourSegmentTemplate
+    let-segment="segment"
+    let-locale="locale"
+    let-segmentHeight="segmentHeight"
+    let-isTimeLabel="isTimeLabel"
+    let-daysInWeek="daysInWeek"
+>
+    <div
+        [attr.aria-hidden]="{} | calendarA11y: (daysInWeek === 1 ? 'hideDayHourSegment' : 'hideWeekHourSegment')"
+        class="cal-hour-segment"
+        [style.height.px]="segmentHeight"
+        [class.cal-hour-start]="segment.isStart"
+        [class.cal-after-hour-start]="!segment.isStart"
+        [ngClass]="segment.cssClass"
+    >
+        @if (isTimeLabel) {
+            <div class="cal-time">
+                {{ segment.displayDate | date: 'HH:mm' }}
+            </div>
+        }
+    </div>
+</ng-template>

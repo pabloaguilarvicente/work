@@ -1,0 +1,196 @@
+@if (viewMode === 'list') {
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="dataSource"
+        (sortChange)="getSort($event)"
+        [loading]="loading"
+        [showPaginator]="false"
+        [loading]="loading"
+    ></invian-table>
+}
+
+@if (viewMode === 'grid') {
+    <div class="grid grid-cols-1 flex-wrap gap-2 md:grid-cols-2">
+        @for (distribution of dataSource; track $index) {
+            <article
+                class="bg-card flex flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-500"
+                [ngClass]="{ 'h-full': expanded.has(distribution.id!.toString()) }"
+            >
+                <span
+                    class="mb-2 inline-flex flex-row items-center justify-start gap-2 border-b border-b-slate-300 pb-2 dark:border-b-slate-600"
+                >
+                    @if (type === 'element_types') {
+                        <h2 class="text-2xl font-bold">
+                            {{ distribution.name + '.label' | translate }}
+                        </h2>
+                    } @else {
+                        <h2 class="text-2xl font-bold">
+                            {{ distribution.name }}
+                        </h2>
+                    }
+                    @if (distribution.total > 0) {
+                        <span
+                            class="rounded-full bg-primary-100 px-3 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                        >
+                            {{ distribution.total | numbers }} {{ 'faces.label' | translate }}
+                        </span>
+                    }
+                </span>
+                <div class="flex w-full flex-1 flex-col">
+                    <span class="inline-flex flex-row items-center justify-start gap-2">
+                        <h3 class="text-xl font-semibold">
+                            {{ 'arts.label' | translate }}
+                        </h3>
+                        @if (distribution.arts && distribution.arts.length > 0) {
+                            <span
+                                class="h-6 w-6 rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ distribution.arts.length | numbers }}
+                            </span>
+                        }
+                        <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: distribution }"></ng-template>
+                    </span>
+                    <div class="flex h-36 w-full max-w-3/4 flex-row items-center justify-start gap-1 overflow-hidden">
+                        @if (!distribution.arts || distribution.arts.length === 0) {
+                            <div class="flex w-full flex-row items-center justify-center">
+                                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                <p class="ml-1 text-sm font-bold text-slate-400">
+                                    {{ 'no_data_available' | translate }}
+                                </p>
+                            </div>
+                        } @else {
+                            @for (art of distribution.arts; track $index) {
+                                <div class="w-auto" [matTooltip]="art.art.name">
+                                    <p class="text-secondary w-20 overflow-hidden truncate text-sm font-light">
+                                        {{ art.art.name }}
+                                    </p>
+                                    <invian-media-file
+                                        class="block h-20 w-20"
+                                        [path]="art.art.path!"
+                                        [type]="'image'"
+                                        [size]="'s'"
+                                        [maximizable]="true"
+                                        [mode]="'cover'"
+                                    >
+                                    </invian-media-file>
+                                    <input
+                                        [max]="distribution.total"
+                                        class="w-20 border-b border-slate-300 text-center dark:border-slate-600"
+                                        placeholder="#"
+                                        onlyNumbers
+                                        [value]="artsAmountPerRow.get(distribution.id.toString())?.[$index] ?? ''"
+                                        (input)="onChangeArtAmount($event, distribution, $index)"
+                                        type="text"
+                                    />
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'name') {
+        @if (type && type === 'element_types') {
+            <span>
+                {{ row.name + '.label' | translate }}
+            </span>
+        }
+        @if (type && type !== 'element_types' && type !== 'measure_types') {
+            <span>
+                {{ row.name }}
+            </span>
+        }
+        @if (type && type === 'measure_types') {
+            <invian-preview-art-in-face
+                class="my-2 block"
+                [measure]="[row.name] | callback: getMeasure"
+                [staticMeasure]="true"
+                [measureBase]="200"
+            />
+        }
+    }
+    @if (column === 'arts') {
+        <mat-chip-listbox [selectable]="false">
+            @for (art of row.arts; track art.id) {
+                <mat-chip
+                    [disabled]="artsBeingDeleted.has(art.id)"
+                    [removable]="editable"
+                    (removed)="removeArt(art, row)"
+                >
+                    {{ art.art.name }}
+                    @if (editable) {
+                        <button
+                            [matTooltip]="('delete.label' | translate) + ' ' + art.art.name"
+                            matChipRemove
+                            [attr.aria-label]="('delete.label' | translate) + ' ' + art.art.name"
+                        >
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    }
+                </mat-chip>
+            }
+        </mat-chip-listbox>
+
+        <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row }"></ng-template>
+    }
+</ng-template>
+
+<ng-template #btnAddArts let-row>
+    @if (editable) {
+        <invian-previewer-selector
+            [optionBody]="optionBody"
+            [type]="'button'"
+            [label]="'arts.select'"
+            [previewConfig]="previewConfig"
+            [dataSource]="rowlessArts.get(row.id.toString()) ?? []"
+            [lazy]="true"
+            [multiple]="true"
+            [showSelected]="true"
+            [maxHeight]="400"
+            (selectedChange)="addArt($event, row)"
+            (click)="selectedFace = row.id"
+        >
+        </invian-previewer-selector>
+    }
+
+    <!-- body template -->
+    <ng-template #optionBody let-option="option">
+        <div class="flex w-1/2 flex-col justify-start pl-2">
+            <h4 class="break-all text-base font-semibold">{{ option.art.name }}</h4>
+            @if (option.art.media_id) {
+                <p class="text-base font-light">{{ option.art.media_id }}</p>
+            }
+            <div class="flex flex-wrap gap-2">
+                <!-- type -->
+                @if (option.art.type) {
+                    <div [matTooltip]="option.art.type + '.label' | translate" class="flex items-center justify-center">
+                        <mat-icon [svgIcon]="option.art.type | fileDecoration: 'icon'"></mat-icon>
+
+                        <!-- size -->
+                        @if (option.art.size) {
+                            <div class="flex items-center justify-center">
+                                <span class="text-secondary ml-1 text-sm">{{ option.art.size | fileSizes }}</span>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- duration -->
+                @if (
+                    option.art.duration &&
+                    (option.art.type === 'video' || option.art.type === 'carousel' || option.art.type === 'sequence')
+                ) {
+                    <div [matTooltip]="'duration.label' | translate" class="flex items-center justify-center">
+                        <span class="text-secondary ml-1 text-sm">{{ option.art.duration | duration }}</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </ng-template>
+</ng-template>

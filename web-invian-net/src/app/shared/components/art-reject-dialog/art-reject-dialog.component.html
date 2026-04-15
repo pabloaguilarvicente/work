@@ -1,0 +1,70 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center pb-2 sm:flex-row sm:items-start">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-warning-100 text-warning-600 dark:bg-warning-600 dark:text-warning-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+        </div>
+
+        <form
+            [formGroup]="formGroup"
+            class="mt-4 flex w-full flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left"
+        >
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'ensure_action.label' | translate }}
+            </div>
+
+            <!-- Description -->
+            <div class="text-secondary pb-2">{{ 'art.reject.information' | translate }}</div>
+
+            <!-- description -->
+            <mat-form-field class="mt-4 w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'observe_reason.label' | translate }}</mat-label>
+                <textarea
+                    matInput
+                    [formControlName]="'observation'"
+                    [placeholder]="'observe_reason.label' | translate"
+                    cdkAutosizeMinRows="2"
+                    cdkTextareaAutosize
+                ></textarea>
+                <mat-hint class="font-semibold text-slate-400">
+                    {{ formGroup!.get('observation')?.value?.length || 0 }} / {{ 250 }}
+                </mat-hint>
+                <mat-error>
+                    @if (formGroup!.get('observation')?.errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        </form>
+    </div>
+
+    <!-- action buttons -->
+    <div mat-dialog-actions class="flex flex-row justify-end px-6 pb-4">
+        <!-- cancel -->
+        <button mat-stroked-button matDialogClose type="button">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup!.dirty || formGroup!.invalid"
+            (click)="submit()"
+        >
+            {{ 'reject.label' | translate }}
+        </button>
+    </div>
+</div>

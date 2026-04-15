@@ -1,0 +1,43 @@
+<h1 class="mb-3 text-xl font-medium leading-6">{{ 'add' | translate }} {{ 'timer.label' | translate | lowercase }}</h1>
+<p>{{ 'timer.details' | translate }}</p>
+
+@if (!data.showAlert) {
+    <form [formGroup]="formGroup" class="mt-2">
+        <mat-selection-list [formControlName]="'time'" [multiple]="false" class="max-h-60 overflow-y-auto">
+            @for (item of options; track item.value) {
+                <mat-list-option [color]="'primary'" [togglePosition]="'before'" [value]="item.value">
+                    {{ item.label }}
+                </mat-list-option>
+            }
+        </mat-selection-list>
+    </form>
+} @else {
+    <fuse-alert class="my-4" [type]="'warning'" [appearance]="'soft'">
+        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+        {{ 'timer.alert' | translate }}
+    </fuse-alert>
+}
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- delete -->
+    @if (data.time && data.time > 0) {
+        <button [color]="'warn'" mat-flat-button type="button" (click)="deleteTimer()">
+            {{ 'delete.label' | translate }}
+        </button>
+    }
+
+    <!-- cancel -->
+    <button mat-stroked-button type="button" (click)="close()">{{ 'cancel.label' | translate }}</button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formGroup.dirty || formGroup.invalid"
+        (click)="save()"
+    >
+        {{ 'save.label' | translate }}
+    </button>
+</div>

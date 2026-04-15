@@ -1,0 +1,65 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="'import.label' | translate"
+        [returnLink]="['/cms/campaigns']"
+        [returnLabel]="'campaigns.label'"
+    >
+        <button mat-flat-button [color]="'primary'" [matMenuTriggerFor]="menu">
+            <mat-icon svgIcon="heroicons_outline:cloud-arrow-down"></mat-icon>
+            @if (!loading) {
+                <span class="ml-2">{{ 'template.download' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- campaigns -->
+            <button mat-menu-item (click)="onDownloadTemplate('campaigns')">
+                <span>{{ 'basic_information.label' | translate }}</span>
+            </button>
+
+            <!-- campaigns_arts -->
+            <button mat-menu-item (click)="onDownloadTemplate('campaigns_arts')">
+                <span>{{ 'basic_information.and_arts' | translate }}</span>
+            </button>
+
+            <!-- campaigns_faces -->
+            <button mat-menu-item (click)="onDownloadTemplate('campaigns_faces')">
+                <span>{{ 'basic_information.and_faces' | translate }}</span>
+            </button>
+
+            <!-- campaigns_arts_faces -->
+            <button mat-menu-item (click)="onDownloadTemplate('campaigns_arts_faces')">
+                <span>{{ 'basic_information.and_distribution' | translate }}</span>
+            </button>
+        </mat-menu>
+    </invian-header-details>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col bg-slate-100 pb-6 dark:bg-slate-900">
+        <mat-tab-group #tabGroup mat-stretch-tabs="false" mat-align-tabs="start" class="mt-4 w-full">
+            <mat-tab [label]="'import.new' | translate">
+                <campaign-new-import></campaign-new-import>
+            </mat-tab>
+
+            <!-- <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'import.history' | translate }}</span>
+                        <span
+                            *ngIf="resultLength > 0"
+                            class="px-2 py-1 text-sm rounded-full bg-primary-100 text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                        >
+                            {{ resultLength }}
+                        </span>
+                    </span>
+                </ng-template>
+
+                <campaign-import-history></campaign-import-history>
+            </mat-tab> -->
+        </mat-tab-group>
+    </main>
+</div>

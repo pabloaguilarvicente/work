@@ -1,0 +1,74 @@
+.invian-snackbar {
+    .mat-mdc-snack-bar-label {
+        padding: 0;
+    }
+
+    .mdc-snackbar__surface {
+        @apply bg-transparent #{'!important'};
+        padding-right: 0;
+    }
+
+    /* Info */
+    .invian-snackbar-info {
+        @apply bg-info-50;
+
+        .invian-snackbar-icon,
+        .invian-snackbar-action,
+        .invian-snackbar-subtitle,
+        .invian-snackbar-message {
+            @apply text-info-500;
+        }
+
+        .invian-snackbar-title {
+            @apply text-info-700;
+        }
+    }
+
+    /* Success */
+    .invian-snackbar-success {
+        @apply bg-success-50;
+
+        .invian-snackbar-icon,
+        .invian-snackbar-action,
+        .invian-snackbar-subtitle,
+        .invian-snackbar-message {
+            @apply text-success-500;
+        }
+
+        .invian-snackbar-title {
+            @apply text-success-700;
+        }
+    }
+
+    /* Warning */
+    .invian-snackbar-warning {
+        @apply bg-warning-50;
+
+        .invian-snackbar-icon,
+        .invian-snackbar-action,
+        .invian-snackbar-subtitle,
+        .invian-snackbar-message {
+            @apply text-warning-500;
+        }
+
+        .invian-snackbar-title {
+            @apply text-warning-700;
+        }
+    }
+
+    /* Error */
+    .invian-snackbar-error {
+        @apply bg-error-50;
+
+        .invian-snackbar-icon,
+        .invian-snackbar-action,
+        .invian-snackbar-subtitle,
+        .invian-snackbar-message {
+            @apply text-error-500;
+        }
+
+        .invian-snackbar-title {
+            @apply text-error-700;
+        }
+    }
+}

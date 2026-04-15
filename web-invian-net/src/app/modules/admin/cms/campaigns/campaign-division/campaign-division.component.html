@@ -1,0 +1,208 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="campaign ? ('campaign.divide' | translate) + ': ' + campaign.name : ''"
+        [returnLink]="['/cms/campaigns']"
+        [returnLabel]="'campaigns.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Campaign details -->
+        <div class="bg-card flex flex-col gap-4 rounded-2xl p-8 shadow">
+            @if (!loading.campaign) {
+                @if (campaign) {
+                    <div class="flex flex-col">
+                        <p class="mb-4 border-b py-2 text-xl">{{ 'campaign.details' | translate }}</p>
+
+                        <div class="col-span-4 flex flex-row flex-wrap gap-y-4">
+                            <!-- date range  -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'range_dates.label' | translate }}
+                                </p>
+                                <div class="flex flex-row gap-2">
+                                    <p>
+                                        {{ campaign.start_date | dates: 'DATE_03' }} -
+                                        {{ campaign.finish_date | dates: 'DATE_03' }}
+                                    </p>
+
+                                    <p>({{ [campaign.start_date, campaign.finish_date] | callback: getTimeInDays }})</p>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'price.label' | translate }}
+                                </p>
+                                <p>{{ campaign.amount || 0 | currencies: true }}</p>
+                            </div>
+
+                            <!-- arts -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'arts.label' | translate }}
+                                </p>
+                                <p>{{ campaign.total.arts | numbers }}</p>
+                            </div>
+
+                            <!-- faces -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'faces.label' | translate }}
+                                </p>
+                                <p>
+                                    {{ campaign.total.faces_digital | numbers }} {{ 'digitals.label' | translate }} -
+                                    {{ campaign.total.faces_static | numbers }} {{ 'statics.label' | translate }}
+                                </p>
+                            </div>
+
+                            <!-- advertiser -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'advertiser.label' | translate }}
+                                </p>
+                                <div class="flex flex-row items-center gap-4">
+                                    <div
+                                        [matTooltip]="
+                                            (campaign.advertiser.is_agency ? 'agency.label' : 'advertiser.label')
+                                                | translate
+                                        "
+                                    >
+                                        @if (campaign.advertiser.icon_url) {
+                                            <invian-media-file
+                                                class="block h-7 w-7"
+                                                [path]="campaign.advertiser.icon_url"
+                                                [size]="'xs'"
+                                                [mode]="'cover'"
+                                            />
+                                        } @else {
+                                            @if (campaign.advertiser.is_agency) {
+                                                <mat-icon [svgIcon]="'heroicons_outline:building-office'"></mat-icon>
+                                            } @else {
+                                                <mat-icon [svgIcon]="'heroicons_outline:user'"></mat-icon>
+                                            }
+                                        }
+                                    </div>
+                                    <p>{{ campaign.advertiser.name }}</p>
+                                </div>
+                            </div>
+
+                            <!-- sales executive -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'sales_executive.label' | translate }}
+                                </p>
+                                <div class="flex flex-row items-center gap-4">
+                                    <!-- Avatar -->
+                                    <invian-user
+                                        class="h-10 w-10 overflow-hidden rounded-full"
+                                        [id]="campaign.responsable.id"
+                                        [name]="campaign.responsable.name"
+                                        [lastname]="campaign.responsable.lastname"
+                                        [path]="
+                                            campaign.responsable.avatar_url === 'invian-sources/images/profile.png'
+                                                ? undefined
+                                                : campaign.responsable.avatar_url
+                                        "
+                                        [size]="'xs'"
+                                        [maximizable]="true"
+                                    ></invian-user>
+
+                                    <p>{{ campaign.responsable.name }} {{ campaign.responsable.lastname }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            } @else {
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="h-10 max-w-50 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    <div class="col-span-3"></div>
+                    <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    @for (i of [0, 1]; track $index) {
+                        <div class="h-10 max-w-12 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                    @for (i of [0, 1, 2]; track $index) {
+                        <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Divisions -->
+        @if (!loading.campaign && !loading.arts && !loading.faces && !loading.distribution) {
+            @if (campaign && !loading.submit) {
+                <app-campaign-division-table />
+
+                <!-- Action buttons -->
+                <div class="flex items-center justify-end gap-4">
+                    <!-- cancel -->
+                    <button mat-stroked-button type="button" (click)="cancel()">
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!-- submit -->
+                    <!-- <button
+                        mat-flat-button
+                        class="disabled:pointer-events-auto"
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="campaignDivisions().length < 2"
+                        [matTooltip]="campaignDivisions().length < 2 ? ('division.add_required' | translate) : ''"
+                        (click)="submit()"
+                    >
+                        {{ 'save.label' | translate }}
+
+                        @if (campaignDivisions().length > 0) {
+                            <span>({{ campaignDivisions().length }})</span>
+                        }
+                    </button> -->
+
+                    <!-- submit and notify -->
+                    <button
+                        mat-flat-button
+                        class="disabled:pointer-events-auto"
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="divisionFormGroupStatus() === 'INVALID' || campaignDivisions().length < 2"
+                        [matTooltip]="
+                            (divisionFormGroupStatus() === 'INVALID'
+                                ? 'forms.incomplete_fields'
+                                : campaignDivisions().length < 2
+                                  ? 'division.add_required'
+                                  : ''
+                            ) | translate
+                        "
+                        (click)="submit(true)"
+                    >
+                        {{ 'save.and_notify' | translate }}
+
+                        @if (campaignDivisions().length > 0) {
+                            <span>({{ campaignDivisions().length }})</span>
+                        }
+                    </button>
+                </div>
+            }
+
+            <app-campaign-division-processor />
+        } @else {
+            <div class="bg-card flex flex-col gap-4 rounded-2xl p-8 shadow">
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="h-10 max-w-50 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    <div class="col-span-3"></div>
+                    <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    @for (i of [0, 1]; track $index) {
+                        <div class="h-10 max-w-12 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                    @for (i of [0, 1, 2]; track $index) {
+                        <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

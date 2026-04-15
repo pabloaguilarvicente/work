@@ -1,0 +1,49 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-3 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'toolbar.download_history' | translate }}</h1>
+        <p class="text-hint">{{ data.unit.name }} | {{ data.unit.face.type.name }}</p>
+    </div>
+
+    <!-- table -->
+    @if (data.unit.id) {
+        <invian-table
+            [selectable]="false"
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [skeletonRows]="3"
+            [serviceParams]="serviceParams"
+            (sortChange)="getSort($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    }
+
+    <!-- customColumns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- url -->
+        @if (column === 'url') {
+            <a
+                mat-icon-button
+                [matTooltip]="('toolbar.download' | translate) + ' ' + (row.type | uppercase)"
+                [href]="row.url | baseUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:cloud-arrow-down'"></mat-icon>
+            </a>
+        }
+
+        <!-- size -->
+        @if (column === 'size') {
+            <p>{{ row.size | fileSizes }}</p>
+        }
+    </ng-template>
+</div>

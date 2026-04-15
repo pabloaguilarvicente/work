@@ -1,0 +1,37 @@
+<button mat-stroked-button [color]="'primary'" #menuTrigger="matMenuTrigger" [matMenuTriggerFor]="hideMenu">
+    <mat-icon [svgIcon]="'heroicons_outline:eye-slash'" class="icon-size-5"></mat-icon>
+    <p class="ml-2">{{ 'hide.label' | translate }}</p>
+</button>
+
+<mat-menu #hideMenu="matMenu" class="min-w-100 rounded-2xl">
+    <div class="flex flex-col gap-3 px-8 pb-3 pt-6" aria-hidden="true" (click)="$event.stopPropagation()">
+        <!-- title -->
+        <div class="flex flex-row items-center justify-between">
+            <p class="text-xl font-medium">{{ 'hide.detail' | translate }}</p>
+            <button mat-icon-button (click)="cancel()">
+                <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+            </button>
+        </div>
+
+        <!-- options -->
+        <form [formGroup]="formGroup">
+            <mat-selection-list [formControlName]="'column'" [multiple]="true" class="max-h-60 overflow-y-auto">
+                @for (column of columns; track $index) {
+                    @if (column.hide && column.hide.hideable !== false) {
+                        <mat-list-option [color]="'primary'" [value]="column.header.key">
+                            {{ column.hide!.label | translate }}
+                        </mat-list-option>
+                    }
+                }
+            </mat-selection-list>
+        </form>
+
+        <!-- actions button -->
+        <div class="flex flex-row items-center justify-end gap-3">
+            <button mat-stroked-button (click)="cancel()">{{ 'cancel.label' | translate }}</button>
+            <button mat-flat-button [color]="'primary'" [disabled]="!formGroup.dirty" (click)="accept()">
+                {{ 'accept.label' | translate }}
+            </button>
+        </div>
+    </div>
+</mat-menu>

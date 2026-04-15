@@ -1,0 +1,103 @@
+<div class="flex flex-col overflow-hidden">
+    <div class="flex flex-row flex-wrap items-center justify-between gap-1 px-4 pt-4">
+        <!-- filters -->
+        <invian-filter-option-menus [columns]="filterColumns" (selectionChange)="getSelection($event)" [lazy]="true">
+        </invian-filter-option-menus>
+        <div class="flex w-36 items-center justify-center gap-1">
+            <!-- faces select -->
+            <button
+                mat-icon-button
+                [color]="selectable ? 'primary' : ''"
+                [matTooltip]="'faces.select' | translate"
+                (click)="toggleSelectable()"
+                [disabled]="loadingFaces"
+                [matBadge]="selectedFaces && selectedFaces.size"
+                [matBadgeHidden]="!selectedFaces || selectedFaces.size === 0"
+                [matBadgePosition]="'after'"
+                [matBadgeColor]="'primary'"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:cursor-arrow-rays'"></mat-icon>
+            </button>
+
+            <!-- timer -->
+            <button
+                mat-icon-button
+                class="relative flex items-center justify-center"
+                [disabled]="selectable || loadingFaces"
+                [color]="actualTimer > 0 && !selectable ? 'primary' : ''"
+                [matTooltip]="'timer.label' | translate"
+                (click)="openDialogToSetTimer()"
+            >
+                @if (actualTimer > 0 && !selectable) {
+                    <mat-spinner
+                        class="icon-size-10"
+                        [color]="'primary'"
+                        [mode]="'determinate'"
+                        [value]="100 - (timerLabel / actualTimer) * 100"
+                        [diameter]="40"
+                    ></mat-spinner>
+                }
+
+                <mat-icon class="absolute" [svgIcon]="'mat_outline:timer'"></mat-icon>
+            </button>
+
+            <!-- fullscreen -->
+            <button
+                mat-icon-button
+                [color]="isFullscreen ? 'primary' : ''"
+                [disabled]="loadingFaces"
+                [matTooltip]="'fullscreen' | translate"
+                (click)="toggleFullscreen()"
+            >
+                @if (!isFullscreen) {
+                    <mat-icon [svgIcon]="'mat_outline:fullscreen'"></mat-icon>
+                } @else {
+                    <mat-icon [svgIcon]="'mat_outline:fullscreen_exit'"></mat-icon>
+                }
+            </button>
+        </div>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+
+        <!-- licences -->
+        <div class="text-secondary ml-0.5 font-medium">
+            {{ resultsLength }} {{ 'licences.label' | translate | lowercase }}
+        </div>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        class="overflow-auto"
+        [columns]="columns"
+        [dataSource]="liveFaces"
+        [showPaginator]="false"
+        [sort]="sort"
+        [customColumns]="customColumns"
+    ></invian-table>
+
+    <!-- paginator -->
+    <mat-paginator
+        class="bg-card w-full border-t border-t-slate-200 dark:border-t-slate-900"
+        [disabled]="loadingFaces"
+        [ngClass]="{ hidden: liveFaces.length === 0 || selectedFaces, 'animate-pulse': loadingFaces }"
+        showFirstLastButtons
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="getLicencesPerPage(true)"
+    ></mat-paginator>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- select -->
+    @if (column === 'select') {
+        <mat-checkbox
+            (click)="$event.stopPropagation()"
+            (change)="onChangeSelectedFace(row)"
+            [checked]="selectedFaces?.has(row.id)"
+            [color]="'primary'"
+        >
+        </mat-checkbox>
+    }
+</ng-template>

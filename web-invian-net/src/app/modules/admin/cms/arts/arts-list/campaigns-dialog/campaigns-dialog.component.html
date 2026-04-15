@@ -1,0 +1,44 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <div class="mb-4 flex flex-col">
+        <h2 class="text-2xl font-semibold tracking-tight">{{ 'campaigns.label' | translate }}</h2>
+        <p class="text-hint">{{ data.title }}</p>
+    </div>
+
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [serviceParams]="serviceParams"
+        [selectable]="false"
+        [skeletonRows]="3"
+    ></invian-table>
+
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- campaign name -->
+        @if (column === 'campaign.name') {
+            <a
+                matDialogClose
+                class="text-primary-500 hover:underline"
+                [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+                [routerLink]="['/cms/campaigns/details', row.campaign.id]"
+            >
+                {{ row.campaign.name }}
+            </a>
+        }
+
+        <!-- campaign start_date -->
+        @if (column === 'campaign.start_date') {
+            <invian-progress-date
+                [startDate]="row.campaign.start_date"
+                [finishDate]="row.campaign.finish_date"
+            ></invian-progress-date>
+        }
+    </ng-template>
+</div>

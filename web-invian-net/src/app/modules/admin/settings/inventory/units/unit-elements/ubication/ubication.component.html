@@ -1,0 +1,59 @@
+<form [formGroup]="formGroup" class="flex w-full flex-col sm:items-center sm:justify-between">
+    <div class="flex w-full flex-col">
+        <p class="mb-2 text-base">{{ 'maps.unit_details' | translate }}</p>
+
+        <mat-form-field class="mr-1 flex-1">
+            <mat-label> {{ 'location.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'location'" (change)="onChangeUbication($event)" />
+            <mat-error>
+                @if (formGroup.controls['location'].hasError('required')) {
+                    <span>{{ 'required_field' | translate }}</span>
+                }
+                @if (formGroup.controls['location'].hasError('invalidGoogleLocation')) {
+                    <span>{{ formGroup.controls['location'].errors?.['invalidGoogleLocation'] | translate }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    @if (!isLoading && latitude && longitude) {
+        <invian-google-map
+            class="my-3 h-100 w-full"
+            [zoom]="18"
+            [latitude]="latitude"
+            [longitude]="longitude"
+            [mapOptions]="mapOptions"
+            [countryCode]="mode === 'update' ? undefined : countryCode"
+            (mapClick)="onSetUbication($event)"
+        ></invian-google-map>
+    }
+
+    <!-- action buttons-->
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            type="button"
+            mat-stroked-button
+            [color]="'primary'"
+            (click)="onCancelOrGoBack()"
+            [disabled]="formGroup.invalid || !formGroup.dirty || isLoading"
+        >
+            <span> {{ mode === 'update' ? ('cancel.label' | translate) : ('back.label' | translate) }}</span>
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            (click)="onSaveOrGoForward()"
+            [disabled]="formGroup.invalid || !formGroup.dirty || isLoading"
+        >
+            @if (!isLoading) {
+                <span>{{ mode === 'update' ? ('save.label' | translate) : ('next.label' | translate) }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    </div>
+</form>

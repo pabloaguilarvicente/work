@@ -1,0 +1,25 @@
+@if (campaignId) {
+    <!-- Arts -->
+    <pop-wo-arts-list
+        [campaignId]="campaignId"
+        [disabled]="loading"
+        (selected)="onArtsSelected($event)"
+    ></pop-wo-arts-list>
+
+    <!-- NAV buttons: Back / Next -->
+    <div class="mt-8 flex flex-row justify-end gap-2">
+        <button mat-stroked-button [color]="'primary'" (click)="onBack()">
+            {{ 'back.label' | translate }}
+        </button>
+
+        @let selectedArts$ = selectedArts?.length ?? 0;
+        <button mat-flat-button [color]="'primary'" (click)="onNext()">
+            {{ 'next.label' | translate }}
+            @if (selectedArts$ > 0) {
+                {{ '(' + selectedArts$ + ')' }}
+            }
+        </button>
+    </div>
+
+    <div class="mb-8 mt-8 border-t"></div>
+}

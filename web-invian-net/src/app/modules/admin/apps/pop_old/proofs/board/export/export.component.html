@@ -1,0 +1,115 @@
+<!-- report -->
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'report.generate' | translate }} ({{ data.selected.length }} {{ 'faces.label' | translate }})
+</h1>
+
+<form [formGroup]="reportFormGroup" class="flex h-full w-full flex-col">
+    <div class="flex w-full flex-row gap-2">
+        <!-- Campaign -->
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'campaign.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'campaign'" />
+            @if (reportFormGroup.controls['campaign'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- Advertiser  -->
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'advertiser.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'advertiser'" />
+            @if (reportFormGroup.controls['advertiser'].hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <!-- Segment  -->
+    @if (data.segment) {
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'segment.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'segment'" />
+        </mat-form-field>
+    }
+
+    <!-- Date Range -->
+    <mat-form-field>
+        <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+        <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate [formControlName]="'start_date'" [placeholder]="'start_date.label' | translate" />
+            <input matEndDate [formControlName]="'finish_date'" [placeholder]="'end_date.label' | translate" />
+        </mat-date-range-input>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-date-range-picker #picker></mat-date-range-picker>
+    </mat-form-field>
+
+    <div class="flex-start flex w-full flex-row">
+        <!-- Email -->
+        <div class="mb-2 flex items-center justify-start gap-4">
+            <mat-slide-toggle (change)="toggleEmail($event)" class="mt-8 sm:ml-auto sm:mt-0" [color]="'primary'">
+                {{ 'send_email.label' | translate }}
+            </mat-slide-toggle>
+        </div>
+    </div>
+</form>
+
+<!-- send_email -->
+@if (enableEmail) {
+    <div @expandCollapse>
+        <form [formGroup]="emailFormGroup" class="flex h-full w-full flex-col">
+            <!-- Subject -->
+            <mat-form-field class="w-full">
+                <mat-label> {{ 'subject.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'subject'" placeholder="{{ 'subject.label' | translate }}" />
+            </mat-form-field>
+
+            <!-- To  -->
+            <mat-form-field [floatLabel]="'always'" class="flex-1">
+                <mat-label>{{ 'to.email' | translate }}*</mat-label>
+                <mat-chip-grid #chipGrid aria-label="Enter emails">
+                    @for (e of emailFormGroup.get('to')!.value; track $index) {
+                        <mat-chip-row
+                            (removed)="removeEmail(e)"
+                            [editable]="true"
+                            (edited)="editEmail(e, $event)"
+                            [aria-description]="'press enter to edit ' + e"
+                        >
+                            {{ e }}
+                            <button matChipRemove [attr.aria-label]="'remove ' + e">
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                        </mat-chip-row>
+                    }
+                    <input
+                        [placeholder]="'email.label' | translate"
+                        [matChipInputFor]="chipGrid"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                        [matChipInputAddOnBlur]="true"
+                        (matChipInputTokenEnd)="addEmail($event)"
+                    />
+                </mat-chip-grid>
+            </mat-form-field>
+        </form>
+    </div>
+}
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <button mat-stroked-button type="button" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="reportFormGroup.invalid || (enableEmail && emailFormGroup.invalid) || loading"
+        (click)="onSave()"
+    >
+        @if (!loading) {
+            <span>{{ 'generate.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

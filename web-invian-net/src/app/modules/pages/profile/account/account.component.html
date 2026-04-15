@@ -1,0 +1,215 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'account.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'personal_information' | translate }}</div>
+            <div class="text-secondary">{{ 'account.personal_information' | translate }}</div>
+        </div>
+
+        <!-- Profile photo -->
+        @if (role === 'media_owner') {
+            <div class="group relative mx-auto mt-8 flex h-40 w-40 flex-0 rounded-full">
+                <input
+                    id="profile-file-input"
+                    #profileFileInput
+                    type="file"
+                    [multiple]="false"
+                    [accept]="allowedTypes.join(',')"
+                    class="pointer-events-none invisible absolute h-0 w-0 opacity-0"
+                    (change)="onUploadFile(profileFileInput.files)"
+                />
+                <label
+                    for="profile-file-input"
+                    class="absolute inset-0 cursor-pointer flex-col items-center justify-center rounded-full bg-gray-800 bg-opacity-80 backdrop-blur backdrop-filter group-hover:flex"
+                    [ngClass]="{ hidden: !loadingImage, flex: loadingImage }"
+                >
+                    @if (!loadingImage) {
+                        <mat-icon class="text-white" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+
+                        <div class="mx-6 mt-2 text-center font-medium text-white">
+                            {{ 'profile.change_photo' | translate }}
+                        </div>
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </label>
+                <img
+                    class="h-full w-full rounded-full object-cover"
+                    [src]="(person?.avatar_url || '' | images: 'm') || 'images/profile/profile.svg'"
+                    (error)="person!.avatar_url = ''"
+                    alt="profile avatar"
+                />
+            </div>
+        }
+
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+                <!-- Name -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'name.label' | translate }}</mat-label>
+                    <mat-icon matPrefix class="icon-size-5" [svgIcon]="'heroicons_solid:user'"></mat-icon>
+                    <input matInput [formControlName]="'name'" [name]="'name'" class="capitalize" />
+                    <mat-error>
+                        @if (formControls['name'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formControls['name'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Lastname -->
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'lastname.label' | translate }}</mat-label>
+                    <mat-icon matPrefix class="icon-size-5" [svgIcon]="'heroicons_solid:user'"></mat-icon>
+                    <input matInput [formControlName]="'lastname'" [name]="'lastname'" class="capitalize" />
+                    <mat-error>
+                        @if (formControls['lastname'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formControls['lastname'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- birthdate -->
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'birthdate.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'birthdate'"
+                        [placeholder]="'birthdate.placeholder' | translate"
+                        [matDatepicker]="birthdate"
+                        [max]="maxDate"
+                        [min]="minDate"
+                    />
+                    <mat-datepicker-toggle matSuffix [for]="birthdate"></mat-datepicker-toggle>
+                    <mat-datepicker #birthdate startView="multi-year"></mat-datepicker>
+                    @if (formControls['birthdate'].hasError('required')) {
+                        <mat-error>
+                            {{ 'required_field' | translate }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- Gender -->
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'gender.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'gender'" [placeholder]="'genders.select' | translate">
+                        @for (gender of genders; track $index) {
+                            <mat-option [value]="gender.key">
+                                {{ gender.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    @if (formControls['gender'].hasError('required')) {
+                        <mat-error>
+                            {{ 'required_field' | translate }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'contact_information' | translate }}</div>
+                <div class="text-secondary">{{ 'account.contact_information' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                <!-- Email -->
+                <div class="sm:col-span-2">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'email.label' | translate }}</mat-label>
+                        <mat-icon matPrefix class="icon-size-5" [svgIcon]="'heroicons_outline:envelope'"></mat-icon>
+                        <input matInput [formControlName]="'email'" [name]="'email'" />
+                        <mat-error>
+                            @if (formControls['email'].hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formControls['email'].hasError('email')) {
+                                <span>{{ 'email.invalid' | translate }}</span>
+                            }
+                        </mat-error>
+                        <mat-hint class="text-hint text-md font-normal">
+                            {{ 'requires_contacting_support_change' | translate }}
+                        </mat-hint>
+                    </mat-form-field>
+                </div>
+
+                <!-- Phone -->
+                <div class="sm:col-span-2">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'phone.label' | translate }}</mat-label>
+                        <mat-icon matPrefix class="icon-size-5" [svgIcon]="'heroicons_solid:phone'"></mat-icon>
+                        <input matInput [formControlName]="'phone'" [name]="'phone'" />
+                        @if (formGroup.get('phone')?.hasError('invalidPhonenumber')) {
+                            <mat-error>
+                                {{ 'phone.invalid' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+        </form>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Action buttons -->
+        <div class="flex items-center justify-end">
+            @switch (pageView) {
+                @case ('reader') {
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="pageView = 'editor'; formGroup.enable(); formControls['email'].disable()"
+                    >
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:pencil-square'"></mat-icon>
+                        <p class="ml-2">{{ 'edit.label' | translate }}</p>
+                    </button>
+                }
+                @case ('editor') {
+                    <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="cancel()">
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <button
+                        mat-flat-button
+                        type="button"
+                        [color]="'primary'"
+                        class="ml-4"
+                        [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                        (click)="submit()"
+                    >
+                        @if (!formGroup.disabled) {
+                            <p>{{ 'save.label' | translate }}</p>
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                }
+            }
+        </div>
+    </div>
+</div>

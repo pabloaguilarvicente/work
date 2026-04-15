@@ -1,0 +1,85 @@
+<div class="scroll-toggle absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'campaign.label'"
+        [returnLink]="['/cms/campaigns']"
+        [returnLabel]="'campaigns.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-horizontal-stepper
+            (selectionChange)="onChange($event)"
+            [linear]="true"
+            #stepper
+            class="bg-card rounded-2xl p-4 shadow"
+        >
+            <!-- basic information -->
+            <mat-step [completed]="completed['basicInformation']" [label]="'basic_information.label' | translate">
+                <campaigns-basic-information #basicInformation />
+            </mat-step>
+
+            <!-- arts -->
+            <mat-step [completed]="completed['arts']">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'arts.label' | translate }}</span>
+                        @if (campaignSettings.fullfilled.arts && campaignSettings.fullfilled.arts > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ campaignSettings.fullfilled.arts }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <campaigns-arts />
+                </ng-template>
+            </mat-step>
+
+            <!-- faces -->
+            <mat-step [completed]="completed['faces']" [label]="'faces.label' | translate">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'faces.label' | translate }}</span>
+                        @if (campaignSettings.fullfilled.faces && campaignSettings.fullfilled.faces > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ campaignSettings.fullfilled.faces }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <campaigns-faces />
+                </ng-template>
+            </mat-step>
+
+            <!-- distribution -->
+            <mat-step [completed]="completed['distribution']" [label]="'distribution.label' | translate">
+                <ng-template matStepContent>
+                    <campaigns-distribution />
+                </ng-template>
+            </mat-step>
+
+            <!-- summary -->
+            <mat-step [completed]="completed['summary']" [label]="'summary.label' | translate">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'summary.label' | translate }}</span>
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <campaigns-summary />
+                </ng-template>
+            </mat-step>
+        </mat-horizontal-stepper>
+    </div>
+</div>

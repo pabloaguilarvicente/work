@@ -1,0 +1,166 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'setting.label' : settingName"
+        [returnLink]="['/apps/screen/settings/settings']"
+        [returnLabel]="'settings.label'"
+        [reload]="isLoading"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <form [formGroup]="formGroup" class="bg-card w-full overflow-hidden rounded-2xl p-8">
+            <div class="flex flex-col">
+                <!-- name -->
+                <mat-form-field class="w-full">
+                    <mat-label> {{ 'name.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'name'" />
+                    <mat-error>
+                        @if (formGroup.controls['name'].hasError('required')) {
+                            <span>{{ 'required_field' | translate }} </span>
+                        }
+                        @if (formGroup.controls['name'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }} </span>
+                        }
+                        @if (formGroup.controls['name'].hasError('maxlength')) {
+                            <span>{{ 'max_length.characters' | translate: { value: 150 } }} </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="flex-1 flex-col">
+                    <mat-label> {{ 'time_between_alarms.label' | translate }}</mat-label>
+                    <div
+                        class="mt-2 rounded-md border border-[#CBD5E1] bg-white px-2 py-4 dark:border-[#64748B] dark:bg-[#1C2738]"
+                    >
+                        <input
+                            class="max-w-8 text-center"
+                            [formControlName]="'minutes_tba'"
+                            type="text"
+                            [maxLength]="2"
+                            (change)="parseTime($event, 'minutes_tba')"
+                            (keyup)="verifyTime($event, 'minutes_tba')"
+                            placeholder="mm"
+                        />
+                        :
+                        <input
+                            class="max-w-8 text-center"
+                            [formControlName]="'seconds_tba'"
+                            type="text"
+                            [maxLength]="2"
+                            (change)="parseTime($event, 'seconds_tba')"
+                            (keyup)="verifyTime($event, 'seconds_tba')"
+                            placeholder="ss"
+                        />
+                    </div>
+                    <mat-error>
+                        @if (
+                            formGroup.controls['seconds_tba'].dirty && formGroup.controls['seconds_tba'].hasError('min')
+                        ) {
+                            {{ 'min_value.value' | translate: { value: 10 } }}
+                        }
+                    </mat-error>
+                    <p class="mt-2 px-1 text-sm font-light text-slate-500">
+                        {{ formGroup.get('minutes_tba')?.value }} {{ 'm' }} : {{ formGroup.get('seconds_tba')?.value }}
+                        {{ 's' }}
+                    </p>
+                </div>
+
+                <div class="mt-4">
+                    <p class="mx-1">
+                        {{ 'alarm_percentage.label' | translate }}: {{ formGroup.get('alarm_percentage')?.value }} %
+                    </p>
+                    <mat-slider class="ml-2 min-w-50 flex-1" [color]="'primary'" thumbLabel>
+                        <input matSliderThumb [formControlName]="'alarm_percentage'" />
+                    </mat-slider>
+                </div>
+
+                <div class="flex-1 flex-col">
+                    <mat-label> {{ 'alarm_time.label' | translate }}</mat-label>
+                    <div
+                        class="mt-2 rounded-md border border-[#CBD5E1] bg-white px-2 py-4 dark:border-[#64748B] dark:bg-[#1C2738]"
+                    >
+                        <input
+                            class="max-w-8 text-center"
+                            [formControlName]="'minutes_at'"
+                            type="text"
+                            (change)="parseTime($event, 'minutes_at')"
+                            (keyup)="verifyTime($event, 'minutes_at')"
+                            placeholder="mm"
+                        />
+                        :
+                        <input
+                            class="max-w-8 text-center"
+                            [formControlName]="'seconds_at'"
+                            type="text"
+                            (change)="parseTime($event, 'seconds_at')"
+                            (keyup)="verifyTime($event, 'seconds_at')"
+                            placeholder="ss"
+                        />
+                    </div>
+                    <mat-error>
+                        @if (
+                            formGroup.controls['seconds_at'].dirty && formGroup.controls['seconds_at'].hasError('min')
+                        ) {
+                            {{ 'min_value.value' | translate: { value: 10 } }}
+                        }
+                    </mat-error>
+                    <p class="mt-2 px-1 text-sm font-light text-slate-500">
+                        {{ formGroup.get('minutes_at')?.value }} {{ 'm' }} : {{ formGroup.get('seconds_at')?.value }}
+                        {{ 's' }}
+                    </p>
+                </div>
+
+                <div class="mt-4">
+                    <p class="mx-1">
+                        {{ 'alarm_sensitivity.label' | translate }}: {{ formGroup.get('alarm_sensitivity')?.value }}
+                    </p>
+                    <mat-slider class="ml-2 min-w-50 flex-1" [color]="'primary'" thumbLabel>
+                        <input matSliderThumb [formControlName]="'alarm_sensitivity'" />
+                    </mat-slider>
+                </div>
+
+                <!-- allowed -->
+                <div class="flex items-center justify-between px-1 py-2 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="mr-4">
+                    </mat-slide-toggle>
+                    <div class="flex-auto">
+                        <div class="font-medium leading-6">
+                            {{ 'enabled.label' | translate }}
+                        </div>
+                        <div class="text-secondary text-md">
+                            {{ 'enabled.screen' | translate }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex items-center justify-end gap-4">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || isLoading"
+                    (click)="cancel()"
+                >
+                    {{ 'cancel.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid || isLoading"
+                    (click)="save()"
+                >
+                    @if (!isLoading) {
+                        <p>{{ 'save.label' | translate }}</p>
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

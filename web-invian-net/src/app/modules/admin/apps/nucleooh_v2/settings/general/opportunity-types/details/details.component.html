@@ -1,0 +1,99 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!currentData"
+        [title]="!currentData ? 'opportunity_types.label' : currentData.name"
+        [returnLink]="['/apps/nucleooh_v2/settings/general']"
+        [fragment]="'opportunity_types'"
+        [returnLabel]="'opportunity_types.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <mat-tab-group
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                [(selectedIndex)]="selectedTab"
+                (selectedTabChange)="onSelectedTabChange($event)"
+            >
+                <!-- Basic Information-->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <app-opportunity-types-basic-information
+                        [opportunityTypeId]="currentData?.id"
+                        (currentDataChanges)="onCurrentDataChanges($event)"
+                        (hasChanges)="hasChanges = $event"
+                        (isCreated)="selectedTab = 1"
+                    ></app-opportunity-types-basic-information>
+                </mat-tab>
+
+                <!-- Flows -->
+                <mat-tab [disabled]="!currentData?.id" [label]="'flows.label' | translate">
+                    <ng-template mat-tab-label>
+                        <p class="inline-flex items-center space-x-2">
+                            <span>{{ 'flows.label' | translate }}</span>
+                            @if (resultsLength.flows > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsLength.flows }}
+                                </span>
+                            }
+                        </p>
+                    </ng-template>
+
+                    <app-opportunity-types-flows
+                        [opportunityTypeId]="currentData?.id"
+                        (resultsLength)="resultsLength.flows = $event"
+                        (hasChanges)="hasChanges = $event"
+                        (opportunityTypesFlow)="opportunityTypesFlow.set($event)"
+                        (isCreated)="selectedTab = 2"
+                    />
+                </mat-tab>
+
+                <mat-tab [disabled]="!currentData?.id || resultsLength.flows === 0">
+                    <ng-template mat-tab-label>
+                        <span
+                            [class.disabled-tab-label]="!currentData?.id || resultsLength.flows === 0"
+                            [matTooltip]="'flow_rules.tooltip_disabled' | translate"
+                            [matTooltipDisabled]="!(!currentData?.id || resultsLength.flows === 0)"
+                            matTooltipShowDelay="0"
+                        >
+                            {{ 'rules.label' | translate }}
+                        </span>
+                    </ng-template>
+
+                    <app-flow-rules
+                        [opportunityTypesFlow]="opportunityTypesFlow()"
+                        [currentData]="currentData"
+                    ></app-flow-rules>
+                </mat-tab>
+
+                <!-- TODO: It is commented until further notice -->
+                <!-- Unit Types -->
+                <!-- <mat-tab [disabled]="!currentData">
+                    <ng-template mat-tab-label>
+                        <p class="inline-flex items-center space-x-2">
+                            <span>{{ 'unit_types.label' | translate }}</span>
+                            @if (resultsLength.unitTypes > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsLength.unitTypes }}
+                                </span>
+                            }
+                        </p>
+                    </ng-template>
+
+                    @if (currentData) {
+                        <nucleooh-settings-unit-types
+                            [id]="currentData.id"
+                            (resultsLength)="resultsLength.unitTypes = $event"
+                        />
+                    }
+                </mat-tab> -->
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

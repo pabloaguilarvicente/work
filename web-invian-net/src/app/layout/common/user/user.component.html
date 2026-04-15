@@ -1,0 +1,49 @@
+<!-- Button -->
+<button mat-icon-button [matMenuTriggerFor]="userActions">
+    @if (person) {
+        <span class="relative">
+            <!-- with avatar -->
+            @if (showAvatar && person.avatar_url) {
+                <img
+                    class="min-h-7 w-7 rounded-full object-cover"
+                    [src]="person.avatar_url | images: 'xs'"
+                    alt="avatar image"
+                />
+            }
+
+            <!-- without avatar -->
+            @if (!showAvatar || !person.avatar_url) {
+                <mat-icon [svgIcon]="'heroicons_outline:user-circle'"></mat-icon>
+            }
+        </span>
+    }
+</button>
+
+<mat-menu [xPosition]="'before'" #userActions="matMenu">
+    <div class="px-4 py-2">
+        @if (person) {
+            <p class="flex flex-col leading-none">
+                <span class="font-semibold tracking-tight">
+                    {{ 'hello.person' | translate: { value: person.name } }}
+                </span>
+                <span class="mt-1.5 text-md font-medium">{{ person.email }}</span>
+            </p>
+        }
+    </div>
+    <mat-divider class="my-2"></mat-divider>
+    <button mat-menu-item [routerLink]="'/profile'">
+        <mat-icon [svgIcon]="'heroicons_outline:user-circle'"></mat-icon>
+        <span>{{ 'my_profile.label' | translate }}</span>
+    </button>
+    @if (role === 'media_owner') {
+        <button mat-menu-item [routerLink]="'/organization'">
+            <mat-icon [svgIcon]="'mat_outline:business'"></mat-icon>
+            <span>{{ 'organization.label' | translate }}</span>
+        </button>
+    }
+    <mat-divider class="my-2"></mat-divider>
+    <button mat-menu-item [routerLink]="'/sign-out'">
+        <mat-icon [svgIcon]="'mat_outline:exit_to_app'"></mat-icon>
+        <span>{{ 'sign_out.label' | translate }}</span>
+    </button>
+</mat-menu>

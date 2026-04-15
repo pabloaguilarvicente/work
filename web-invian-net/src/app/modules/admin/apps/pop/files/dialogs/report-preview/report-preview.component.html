@@ -1,0 +1,68 @@
+<mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+    <!-- report -->
+    <mat-tab class="p-0" [label]="'report.label' | translate">
+        <app-fields [formGroup]="reportForm" [template]="filesService.template" [data]="fieldsData"></app-fields>
+
+        <div class="flex w-full flex-col">
+            <!-- Email -->
+            <div class="flex items-center justify-start gap-4">
+                <mat-slide-toggle
+                    class="mt-8 sm:ml-auto sm:mt-0"
+                    [formControl]="sendEmailControl"
+                    [color]="'primary'"
+                    (change)="onEnableEmail()"
+                >
+                    {{ 'send_email.label' | translate }}
+                </mat-slide-toggle>
+            </div>
+        </div>
+    </mat-tab>
+
+    <!-- send_email -->
+    <mat-tab [disabled]="!sendEmailControl.value" class="p-0" [label]="'send_email.label' | translate">
+        <form [formGroup]="emailForm" class="flex h-full w-full flex-col">
+            <!-- Emails -->
+            <invian-chips-autocomplete
+                [formControlName]="'emails'"
+                [label]="'emails.label'"
+                [placeholder]="'emails.placeholder'"
+                [fieldConfig]="emailsSelectorConfig.fieldConfig"
+                [serviceParams]="emailsSelectorConfig.serviceParams"
+            ></invian-chips-autocomplete>
+
+            <!-- Subject -->
+            <mat-form-field class="w-full">
+                <mat-label>{{ 'subject.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'subject'" [placeholder]="'subject.placeholder' | translate" />
+                <mat-error>
+                    @if (emailForm.controls['subject'].errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        </form>
+    </mat-tab>
+</mat-tab-group>
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="reportForm.invalid || emailForm.invalid || loading"
+        (click)="generateReport()"
+    >
+        @if (!loading) {
+            <span>{{ 'generate.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="20"></mat-spinner>
+        }
+    </button>
+</div>

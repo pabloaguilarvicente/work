@@ -1,0 +1,61 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 pr-4 pt-4">
+        <button mat-icon-button [matDialogClose]="undefined">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center p-8 pb-6 sm:flex-row sm:items-start sm:pb-8">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-primary-100 text-primary-600 dark:bg-primary-600 dark:text-primary-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:bell-alert'"></mat-icon>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left">
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6" [innerHTML]="'environment.change' | translate"></div>
+
+            <!-- Template -->
+            <p>
+                <span>{{ 'environment.select' | translate }} </span>
+                <br />
+                <strong>{{ 'environment.change_description' | translate }} </strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Environment buttons -->
+    <div class="flex flex-auto flex-col items-center justify-center gap-4 px-8 pb-6 sm:flex-row sm:items-start sm:pb-8">
+        @for (item of enviroments; track $index) {
+            <div [matTooltip]="currentEnviroment === item.name ? ('environment.current' | translate) : ''">
+                <button
+                    mat-flat-button
+                    [color]="enviromentSelected === item.name ? 'primary' : ''"
+                    (click)="enviromentSelected = item.name"
+                    [disabled]="currentEnviroment === item.name"
+                >
+                    {{ 'environment.' + item.name | translate }}
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Actions -->
+    <div
+        class="flex items-center justify-center space-x-3 bg-gray-50 px-6 py-4 dark:bg-black dark:bg-opacity-10 sm:justify-end"
+    >
+        <!-- Cancel -->
+        <button mat-stroked-button matDialogClose>
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- Confirm -->
+        <button mat-flat-button [disabled]="!enviromentSelected" [color]="'primary'" (click)="onClose()">
+            {{ 'change.label' | translate }}
+        </button>
+    </div>
+</div>

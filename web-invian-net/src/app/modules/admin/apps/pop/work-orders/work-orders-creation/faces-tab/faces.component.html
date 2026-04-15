@@ -1,0 +1,136 @@
+@if (campaignId) {
+    <div class="flex flex-col">
+        <!-- Filters -->
+        <div class="flex flex-col gap-4 px-4 py-2 sm:flex-row sm:px-8 sm:py-4">
+            <!-- Grouping Types Selector -->
+            <invian-form-select-field
+                class="w-full max-w-72"
+                [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+                [label]="'grouping_type.label' | translate"
+                [selectControl]="groupingTypeControl"
+                [subscriptSizing]="'dynamic'"
+                [placeholder]="'grouping_type.select'"
+                [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+                [dataSource]="groupingTypesSelectorConfig.dataSource"
+                (selectionChange)="onGroupingTypeChange($event)"
+            ></invian-form-select-field>
+
+            <!-- start type -->
+            <invian-form-select-field
+                class="w-full max-w-72"
+                [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+                [label]="'start_type.label' | translate"
+                [selectControl]="startTypeFormControl"
+                [subscriptSizing]="'dynamic'"
+                [placeholder]="'start_type.select'"
+                [fieldConfig]="startTypesSelectorConfig.fieldConfig"
+                [dataSource]="startTypesSelectorConfig.dataSource"
+                (selectionChange)="startTypeChange($event)"
+            ></invian-form-select-field>
+
+            <!-- start date -->
+            @if (startTypeFormControl.value === 'user_specified_date') {
+                <mat-form-field class="fuse-mat-rounded fuse-mat-dense" [subscriptSizing]="'dynamic'">
+                    <mat-label>{{ 'date.label' | translate }}</mat-label>
+                    <input matInput [min]="today" [formControl]="startDateFormControl" [matDatepicker]="picker" />
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                    @if (startDateFormControl.hasError('required')) {
+                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                    }
+                </mat-form-field>
+            }
+
+            <!-- Search and Advanced filters container -->
+            <div class="ml-auto flex items-end gap-2">
+                <!-- Search -->
+                @if (groupingTypeControl.value === 'faces') {
+                    <invian-search-option-menu [type]="'field'" [value]="searchValue" (search)="getSearch($event)">
+                    </invian-search-option-menu>
+                }
+
+                <!-- Advanced filters -->
+                @if (filterColumns.length > 0) {
+                    <invian-filter-option-menus
+                        [lazy]="true"
+                        [columns]="filterColumns"
+                        (selectionChange)="onFilterSelected($event)"
+                    />
+                }
+            </div>
+        </div>
+
+        <!-- faces -->
+        @if (groupingTypeControl.value === 'faces') {
+            <pop-wo-faces-list
+                class="overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                [campaignId]="campaignId"
+                [disabled]="loading"
+                [filters]="filters"
+                (selected)="onFacesSelected($event)"
+            ></pop-wo-faces-list>
+        }
+
+        <!-- tags -->
+        @if (groupingTypeControl.value === 'tags') {
+            <pop-wo-tags-list
+                class="overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                [campaignId]="campaignId"
+                [disabled]="loading"
+                [filters]="filters"
+                (selected)="onTagsSelected($event)"
+            ></pop-wo-tags-list>
+        }
+
+        <!-- grouped -->
+        @if (
+            groupingTypeControl.value !== 'faces' &&
+            groupingTypeControl.value !== 'routes' &&
+            groupingTypeControl.value !== 'tags'
+        ) {
+            <pop-wo-grouped-list
+                class="overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                [campaignId]="campaignId"
+                [groupBy]="groupingTypeControl.value"
+                [disabled]="loading"
+                [filters]="filters"
+                (selected)="onGroupedSelected($event)"
+            ></pop-wo-grouped-list>
+        }
+
+        <!-- routes -->
+        @if (groupingTypeControl.value === 'routes') {
+            <pop-wo-routes-list
+                class="overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                [campaignId]="campaignId"
+                [disabled]="loading"
+                [filters]="filters"
+                (selected)="onRoutesSelected($event)"
+            ></pop-wo-routes-list>
+        }
+    </div>
+
+    <div class="mt-8 flex flex-row justify-end gap-2">
+        <!-- cancel -->
+        <button mat-stroked-button [color]="'primary'" (click)="onBack()">
+            {{ 'back.label' | translate }}
+        </button>
+
+        <!-- next -->
+        @let selectedFacesCount$ = [faces] | callback: getFacesCount;
+        <button
+            class="disabled:pointer-events-auto"
+            mat-flat-button
+            [color]="'primary'"
+            [disabled]="selectedFacesCount$ === 0"
+            [matTooltip]="selectedFacesCount$ === 0 ? ('faces.select' | translate) : ''"
+            (click)="onNext()"
+        >
+            {{ 'next.label' | translate }}
+
+            @if (selectedFacesCount$ > 0) {
+                {{ '(' + selectedFacesCount$ + ')' }}
+            }
+        </button>
+    </div>
+}

@@ -1,0 +1,268 @@
+<!-- header -->
+<div class="flex flex-col items-start gap-4 pb-6 md:flex-row md:items-center md:justify-between">
+    <p class="text-4xl font-extrabold tracking-tight">{{ 'notifications.label' | translate }}</p>
+
+    <div class="flex flex-row gap-4">
+        <!-- Solve affected faces -->
+        <button
+            mat-flat-button
+            class="disabled:pointer-events-auto"
+            [color]="'primary'"
+            [matTooltip]="
+                (disabledSolver
+                    ? 'affected_faces.nothing'
+                    : !campaignSettings.editable.notifications
+                      ? ''
+                      : 'affected_faces.solve'
+                ) | translate
+            "
+            [disabled]="disabledSolver || loading || !campaignSettings.editable.notifications"
+            (click)="openAffectedFacesSolver()"
+        >
+            <mat-icon class="text-hint" svgIcon="mat_outline:auto_fix_high"></mat-icon>
+            <p class="invisible md:visible md:ml-2">
+                {{ 'affected_faces.solve' | translate }}
+            </p>
+        </button>
+
+        <!-- mark as read -->
+        @if (([dataSource.data] | callback: getUnreadNotifications) > 0) {
+            <button
+                mat-icon-button
+                [matTooltip]="'notifications.mark_all_as_read' | translate"
+                [disabled]="loading"
+                (click)="markAsRead()"
+            >
+                <mat-icon
+                    class="text-hint hover:text-primary hover:dark:text-primary-500"
+                    [svgIcon]="'mat_outline:checklist'"
+                ></mat-icon>
+            </button>
+        }
+    </div>
+</div>
+
+<!-- content -->
+<div class="flex flex-col gap-4">
+    @for (item of dataSourceObservable | async; track item) {
+        <div
+            class="flex w-full flex-col items-start justify-between gap-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-600"
+        >
+            <div class="flex w-full flex-row items-center justify-between gap-4">
+                <div class="flex flex-row items-center gap-4">
+                    @let person$ = item.notification.created_by ? persons.get(item.notification.created_by) : undefined;
+
+                    <!-- avatar -->
+                    @if (person$) {
+                        <invian-media-file
+                            class="flex h-10 w-10 shrink-0 overflow-hidden"
+                            [path]="person$.avatar_url"
+                            [maximizable]="true"
+                            [type]="'image'"
+                            [size]="'xs'"
+                            [rounded]="true"
+                            [mode]="'avatar'"
+                        >
+                        </invian-media-file>
+                    }
+
+                    <!-- text -->
+                    <div class="flex flex-col items-start gap-1">
+                        @switch (item.notification.type) {
+                            @case (notificationTypes.AFFECTED_CAMPAIGN) {
+                                <p
+                                    class="flex flex-row flex-wrap items-center justify-start gap-1 break-words leading-relaxed"
+                                >
+                                    <!-- solved -->
+                                    @if (notificationsSolved.get(item.id)?.totallyFixed) {
+                                        <span
+                                            class="mr-1 block rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                                            [matTooltip]="'solved.label' | translate"
+                                        >
+                                            {{ 'solved.label' | translate }}
+                                        </span>
+                                    }
+
+                                    <!-- user -->
+                                    @if (person$) {
+                                        <span class="font-semibold">
+                                            {{ person$.name + ' ' + person$.lastname }}
+                                        </span>
+                                    }
+
+                                    <span>{{ 'notifications.opportunities.has_a' | translate }}</span>
+
+                                    <button
+                                        class="align-middle font-semibold text-primary-500 hover:underline"
+                                        [matTooltip]="'go_to' | translate: { value: ('campaign.label' | translate) }"
+                                        (click)="goToCampaign(item)"
+                                    >
+                                        {{ 'campaign.label' | translate | lowercase }}
+                                    </button>
+
+                                    <span>{{ 'notifications.opportunities.approved' | translate }},</span>
+
+                                    <span>{{ 'notifications.opportunities.affecting' | translate }}</span>
+
+                                    <!-- faces -->
+                                    @if (
+                                        item.notification.data.affected_units_faces_ids &&
+                                        item.notification.data.affected_units_faces_ids.length > 0 &&
+                                        notificationsSolved.has(item.id)
+                                    ) {
+                                        @if (notificationsSolved.get(item.id)!.fixedFacesIds.length > 0) {
+                                            <span class="text-slate-300 line-through dark:text-slate-600">
+                                                {{ item.notification.data.affected_units_faces_ids.length }}
+                                                {{ 'faces.label' | translate | lowercase }}
+                                            </span>
+                                        }
+
+                                        <button
+                                            class="font-semibold text-primary-500 hover:underline"
+                                            [matTooltip]="
+                                                !notificationsSolved.get(item.id)!.totallyFixed
+                                                    ? ('requests.see_affected_faces' | translate)
+                                                    : ''
+                                            "
+                                            (click)="seeAffectedFaces(item)"
+                                        >
+                                            {{
+                                                notificationsSolved.get(item.id)!.totalFacesIds.length -
+                                                    notificationsSolved.get(item.id)!.fixedFacesIds.length
+                                            }}
+                                            {{ 'faces.label' | translate | lowercase }}
+                                        </button>
+                                    }
+
+                                    <span>{{ 'notifications.campaigns.of_your_campaign' | translate }}.</span>
+                                </p>
+                            }
+
+                            @case (notificationTypes.CAMPAIGN_DETAIL) {
+                                <p
+                                    class="flex flex-row flex-wrap items-center justify-start gap-1 break-words leading-relaxed"
+                                >
+                                    <!-- user -->
+                                    @if (person$) {
+                                        <span class="font-semibold">
+                                            {{ person$.name + ' ' + person$.lastname }}
+                                        </span>
+                                    }
+
+                                    <span>{{ 'notifications.campaigns.sending_details' | translate }}</span>
+                                    <span class="font-medium">{{ item.notification.data?.data?.name }}.</span>
+                                </p>
+
+                                @if (item.notification.data?.subject || item.notification.data?.message) {
+                                    <div
+                                        class="text-secondary min-w-full rounded-lg bg-gray-100 px-4 py-2 dark:bg-white dark:bg-opacity-5 lg:min-w-2/3"
+                                    >
+                                        <div class="font-semibold">{{ item.notification.data?.subject }}</div>
+                                        <div class="text-sm">{{ item.notification.data?.message }}</div>
+                                    </div>
+                                }
+                            }
+
+                            @case (notificationTypes.CAMPAIGN_DIVISIONS) {
+                                <p
+                                    class="flex flex-row flex-wrap items-center justify-start gap-1 break-words leading-relaxed"
+                                >
+                                    <!-- user -->
+                                    @if (person$) {
+                                        <span class="font-semibold">
+                                            {{ person$.name + ' ' + person$.lastname }}
+                                        </span>
+                                    }
+
+                                    <span>{{ 'notifications.campaigns.division' | translate }}</span>
+                                    <span class="font-medium">{{ item.notification.data?.data[0].name }}</span>
+                                    <span>{{ 'in.label' | translate | lowercase }}</span>
+                                    <span class="font-medium">
+                                        {{ item.notification.data?.data.length }}
+                                        {{ 'campaigns.label' | translate | lowercase }}.
+                                    </span>
+                                </p>
+
+                                @if (item.notification.data?.subject || item.notification.data?.message) {
+                                    <div
+                                        class="text-secondary min-w-full rounded-lg bg-gray-100 px-4 py-2 dark:bg-white dark:bg-opacity-5 lg:min-w-2/3"
+                                    >
+                                        <div class="font-semibold">{{ item.notification.data?.subject }}</div>
+                                        <div class="text-sm">{{ item.notification.data?.message }}</div>
+                                    </div>
+                                }
+                            }
+
+                            @case (notificationTypes.AFFECTED_CAMPAIGNS_SUMMARY) {
+                                <p
+                                    class="flex flex-row flex-wrap items-center justify-start gap-1 break-words leading-relaxed"
+                                >
+                                    <!-- user -->
+                                    @if (person$) {
+                                        <span class="font-semibold">
+                                            {{ person$.name + ' ' + person$.lastname }}
+                                        </span>
+                                    }
+
+                                    <span>{{ 'notifications.campaigns.sending_details' | translate }} </span>
+                                    <span class="font-medium">{{ item.notification.data?.data[0].name }} </span>
+                                    <span>{{ 'notifications.campaigns.affected_by_campaign' | translate }}.</span>
+                                </p>
+
+                                @if (item.notification.data?.subject || item.notification.data?.message) {
+                                    <div
+                                        class="text-secondary min-w-full rounded-lg bg-gray-100 px-4 py-2 dark:bg-white dark:bg-opacity-5 lg:min-w-2/3"
+                                    >
+                                        <div class="font-semibold">{{ item.notification.data?.subject }}</div>
+                                        <div class="text-sm">{{ item.notification.data?.message }}</div>
+                                    </div>
+                                }
+                            }
+                        }
+
+                        <!-- generated at -->
+                        <p class="text-secondary" [matTooltip]="item.notification.generated_at | dates: 'DATETIME_06'">
+                            {{ item.notification.generated_at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- mark as read -->
+                <div class="flex place-items-center gap-4">
+                    @if (!item.read_at) {
+                        <div class="block h-3 w-3 rounded-full bg-primary-500"></div>
+                    }
+
+                    <button
+                        mat-icon-button
+                        [matTooltip]="
+                            (item.read_at ? 'notifications.mark_as_unread' : 'notifications.mark_as_read') | translate
+                        "
+                        [disabled]="loading"
+                        (click)="markAsRead(item)"
+                    >
+                        <mat-icon
+                            class="text-hint hover:text-primary hover:dark:text-primary-500"
+                            [svgIcon]="item.read_at ? 'heroicons_outline:bell-slash' : 'heroicons_outline:bell'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- no data -->
+    @if (!loading && dataSource.data.length === 0) {
+        <div class="flex w-full flex-row items-center justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+
+    <mat-paginator
+        showFirstLastButtons
+        [length]="dataSource.data.length"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    ></mat-paginator>
+</div>

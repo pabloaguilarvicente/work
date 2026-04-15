@@ -1,0 +1,163 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <div class="mb-4 flex flex-row flex-wrap gap-4 md:items-center">
+        <div class="flex flex-col">
+            <h2 class="text-2xl font-semibold tracking-tight">
+                {{ 'arts.label' | translate }} {{ data.type + '.label' | translate | lowercase }}
+            </h2>
+            <p class="text-hint">{{ data.unit?.name }} | {{ data.unit?.face.type.name }} | {{ data.date }}</p>
+        </div>
+        <invian-search-option-menu
+            class="w-full md:w-auto"
+            [searchControl]="searchControl"
+            [type]="'field'"
+        ></invian-search-option-menu>
+    </div>
+
+    <!-- listado -->
+    <div class="max-h-[75vh] overflow-auto">
+        <div class="flex flex-col gap-4">
+            @for (item of filteredArtsDuration; track $index) {
+                @let art$ = data.arts.get(item.art_id);
+
+                <div
+                    class="flex flex-row items-center justify-between overflow-auto rounded-2xl border border-slate-300 dark:border-slate-700"
+                >
+                    <div class="flex flex-row items-center gap-4 self-stretch">
+                        <!-- media -->
+                        <invian-media-file
+                            class="block h-26 w-26 bg-gray-200 dark:bg-card"
+                            [path]="art$?.path ?? null"
+                            [type]="art$?.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-2 py-2">
+                            <div class="flex flex-col">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- name -->
+                                    <p class="max-w-72 break-all text-2xl font-semibold leading-tight">
+                                        {{ art$?.name }}
+                                    </p>
+
+                                    @if (item.is_default_art) {
+                                        <mat-icon
+                                            svgIcon="heroicons_solid:star"
+                                            class="text-warning-500"
+                                            [matTooltip]="'house_ads.label' | translate"
+                                        ></mat-icon>
+                                    }
+                                </div>
+
+                                <!-- media_id -->
+                                <p class="text-secondary text-sm font-light">
+                                    {{ 'code.label' | translate }}: {{ art$?.media_id }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- type -->
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="art$?.type | fileDecoration: 'tag'"
+                                        [matTooltip]="
+                                            ('file.label' | translate) + ' ' + (art$?.path | fileFormat | uppercase)
+                                        "
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="art$?.type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <p>{{ art$?.type + '.label' | translate }}</p>
+                                    </div>
+
+                                    <!-- size -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ art$?.size | fileSizes }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- duration -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ art$?.duration | duration }}
+                                        </p>
+                                    </div>
+
+                                    <!-- origin -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'origin.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ 'integrations.' + art$?.origin | translate }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1">
+                        <!-- total duration -->
+                        <p
+                            class="text-secondary px-4 text-md leading-tight"
+                            [matTooltip]="item.totalDuration + ' ' + ('time_system.seconds' | translate | lowercase)"
+                        >
+                            {{ item.totalDuration | duration }}
+                        </p>
+
+                        <!-- total reproductions -->
+                        <p class="text-secondary px-4 text-md leading-tight">
+                            {{ item.totalReproductions | numbers }} {{ 'reproductions.label' | translate | lowercase }}
+                        </p>
+
+                        <!-- distribution type -->
+                        <p
+                            class="text-secondary px-4 text-md leading-tight"
+                            [matTooltip]="'distribution_type.label' | translate"
+                        >
+                            {{ 'distribution_types.' + item.distribution_type | translate }}
+                        </p>
+
+                        <!-- campaign -->
+                        @if (item.campaign_id) {
+                            @let campaign$ = data.campaigns.get(item.campaign_id);
+                            <a
+                                class="px-4 text-end text-md leading-tight text-primary-500 hover:underline"
+                                [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+                                [routerLink]="['/cms/campaigns/details', item.campaign_id]"
+                                (click)="matDialogRef.close()"
+                            >
+                                {{ campaign$?.name }}
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

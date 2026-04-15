@@ -1,0 +1,47 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!editionMode"
+        [title]="!editionMode ? 'user_group.label' : taskName"
+        [returnLink]="['/apps/task/settings/general']"
+        [fragment]="'users_groups'"
+        [returnLabel]="'user_groups.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+        >
+            <!-- basic_information -->
+            <mat-tab [label]="'basic_information.label' | translate">
+                <vta-users-groups-basic-information (completed)="onCompleteBasicInformation()" />
+            </mat-tab>
+
+            <!-- users -->
+            <mat-tab [disabled]="!steps.basic_information.completed">
+                <ng-template mat-tab-label>
+                    <p class="inline-flex items-center space-x-2">
+                        <span>{{ 'users.label' | translate }}</span>
+                        @if (resultsData > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData }}
+                            </span>
+                        }
+                    </p>
+                </ng-template>
+
+                <div class="flex flex-1 flex-col justify-center gap-4 p-4 @6xl:flex-row lg:flex-row">
+                    <vta-users-groups-unassigned-users class="flex-1" />
+                    <vta-users-groups-assigned-users class="flex-1" (loadData)="onLoadUsers($event)" />
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

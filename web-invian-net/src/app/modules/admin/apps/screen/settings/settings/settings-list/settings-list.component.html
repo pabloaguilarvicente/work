@@ -1,0 +1,82 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_screen', 'settings.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'settings.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'settings.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button
+                mat-flat-button
+                [color]="'primary'"
+                class="min-w-32 px-7"
+                [routerLink]="['/apps/screen/settings/settings/details']"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [serviceParams]="serviceParams"
+            [restoreParams]="true"
+            (totalChange)="resultsLength = $event"
+            (selecteChange)="onSelectRow($event)"
+            (deleteChange)="onDeleteRow($event)"
+        ></invian-table>
+    </div>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- time_between_alarms -->
+    @if (column === 'time_between_alarms') {
+        <p>{{ row.time_between_alarms | duration }}</p>
+    }
+
+    <!-- alarm_percentage -->
+    @if (column === 'alarm_percentage') {
+        <invian-progress-bar
+            [color]="'warning'"
+            [progress]="row.alarm_percentage"
+            [animated]="false"
+        ></invian-progress-bar>
+    }
+
+    <!-- alarm_time -->
+    @if (column === 'alarm_time') {
+        <p>{{ row.alarm_time | duration }}</p>
+    }
+
+    <!-- alarm_sensitivity -->
+    @if (column === 'alarm_sensitivity') {
+        <p>{{ row.alarm_sensitivity | numbers }} / 100</p>
+    }
+</ng-template>

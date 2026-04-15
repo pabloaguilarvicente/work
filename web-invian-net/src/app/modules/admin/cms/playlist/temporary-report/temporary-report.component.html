@@ -1,0 +1,39 @@
+@if (!loading) {
+    <div class="p-6">
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-start">Fecha</th>
+                    <th class="text-start">Licencia</th>
+                    <th class="text-start">Arte</th>
+                    <th class="text-start">Reproducciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (item of report; track $index) {
+                    @let licence$ = licences.get(item.licence);
+
+                    @for (art of item.arts; track $index) {
+                        @let artId$ = art.art_id ? artsId.get(art.art_id) : null;
+                        @let artMediaId$ = artsMediaId.get(art.media_id);
+
+                        @if (artId$ || artMediaId$) {
+                            <tr>
+                                <td class="border px-2">{{ item.date }}</td>
+                                <td class="border px-2">
+                                    {{ licence$?.unit?.name }} | {{ licence$?.face?.type?.name }} |
+                                    {{ licence$?.city?.name }}
+                                </td>
+                                <td class="border px-2">{{ artId$ ? artId$?.art?.name : artMediaId$?.art?.name }}</td>
+                                <td class="border px-2">{{ art.reproductions | numbers }}</td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+} @else {
+    <div class="p-6">Cargando...</div>
+}

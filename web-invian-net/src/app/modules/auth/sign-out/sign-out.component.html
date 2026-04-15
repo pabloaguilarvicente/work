@@ -1,0 +1,38 @@
+<div class="flex min-w-0 flex-auto flex-col items-center sm:justify-center">
+    <div class="w-full px-4 py-8 sm:bg-card sm:w-auto sm:rounded-2xl sm:p-12 sm:shadow">
+        <div class="mx-auto w-full max-w-80 sm:mx-0 sm:w-80">
+            <!-- Logo -->
+            <div class="flex justify-center">
+                <!-- Light version -->
+                <img [src]="'invian/logos/logo.svg'" class="h-14 w-80 dark:hidden" alt="logo" />
+                <!-- Dark version -->
+                <img [src]="'invian/logos/logo_white.svg'" class="hidden h-14 w-80 dark:flex" alt="dark logo" />
+            </div>
+
+            <!-- Title -->
+            <div class="mt-8 text-center text-4xl font-extrabold leading-tight tracking-tight">
+                {{ 'sign_out.message' | translate }}
+            </div>
+
+            <div class="mt-0.5 flex justify-center font-medium">
+                <!-- Redirect countdown -->
+                @if (countdown > 0) {
+                    {{ 'redirecting.label' | translate: { value: (countdown | i18nPlural: countdownMapping) } }}
+                }
+
+                <!-- Redirect message -->
+                @if (countdown === 0) {
+                    {{ 'redirecting.action' | translate }}
+                }
+            </div>
+
+            <!-- Form footer -->
+            <div class="text-secondary mt-8 text-center text-md font-medium">
+                <span>{{ 'go_to' | translate: { value: '' } }}</span>
+                <a class="ml-1 text-primary-500 hover:underline" [routerLink]="['/sign-in']">
+                    {{ 'sign_in.label' | translate }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

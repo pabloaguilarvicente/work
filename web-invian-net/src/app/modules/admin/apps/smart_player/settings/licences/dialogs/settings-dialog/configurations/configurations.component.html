@@ -1,0 +1,341 @@
+<!-- fast position -->
+<div class="font-medium">{{ 'position.label' | translate }}{{ fastPositionPlayerControlRequired ? '*' : '' }}</div>
+<div class="text-hint mb-2 text-md">{{ 'position.player' | translate }}</div>
+
+<div class="mb-2 flex flex-row justify-between gap-2">
+    <!-- upper left -->
+    <button [type]="'button'" [disabled]="fastPositionPlayerControl.disabled" (click)="setFastPosition('upper_left')">
+        <div
+            class="relative h-15 w-26 border-2 bg-gray-100"
+            [ngClass]="{
+                'border-primary': fastPositionPlayerControl.value === 'upper_left',
+                'border-slate-100 bg-slate-50': fastPositionPlayerControl.disabled,
+            }"
+        >
+            <div
+                class="absolute h-7 w-13 bg-gray-300"
+                [ngClass]="{ 'bg-slate-200': fastPositionPlayerControl.disabled }"
+            ></div>
+        </div>
+
+        <p
+            class="text-secondary mt-2 text-center text-md font-medium"
+            [ngClass]="{
+                'text-primary': fastPositionPlayerControl.value === 'upper_left',
+                'text-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        >
+            {{ 'position_desk.upper_left' | translate }}
+        </p>
+    </button>
+
+    <!-- lower left -->
+    <button [type]="'button'" [disabled]="fastPositionPlayerControl.disabled" (click)="setFastPosition('lower_left')">
+        <div
+            class="relative h-15 w-26 border-2 bg-gray-100"
+            [ngClass]="{
+                'border-primary': fastPositionPlayerControl.value === 'lower_left',
+                'border-slate-100 bg-slate-50': fastPositionPlayerControl.disabled,
+            }"
+        >
+            <div
+                class="absolute bottom-0 h-7 w-13 bg-gray-300"
+                [ngClass]="{ 'bg-slate-200': fastPositionPlayerControl.disabled }"
+            ></div>
+        </div>
+
+        <p
+            class="text-secondary mt-2 text-center text-md font-medium"
+            [ngClass]="{
+                'text-primary': fastPositionPlayerControl.value === 'lower_left',
+                'text-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        >
+            {{ 'position_desk.lower_left' | translate }}
+        </p>
+    </button>
+
+    <!-- upper right -->
+    <button [type]="'button'" [disabled]="fastPositionPlayerControl.disabled" (click)="setFastPosition('upper_right')">
+        <div
+            class="relative h-15 w-26 border-2 bg-gray-100"
+            [ngClass]="{
+                'border-primary': fastPositionPlayerControl.value === 'upper_right',
+                'border-slate-100 bg-slate-50': fastPositionPlayerControl.disabled,
+            }"
+        >
+            <div
+                class="absolute right-0 h-7 w-13 bg-gray-300"
+                [ngClass]="{ 'bg-slate-200': fastPositionPlayerControl.disabled }"
+            ></div>
+        </div>
+
+        <p
+            class="text-secondary mt-2 text-center text-md font-medium"
+            [ngClass]="{
+                'text-primary': fastPositionPlayerControl.value === 'upper_right',
+                'text-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        >
+            {{ 'position_desk.upper_right' | translate }}
+        </p>
+    </button>
+
+    <!-- lower right -->
+    <button [type]="'button'" [disabled]="fastPositionPlayerControl.disabled" (click)="setFastPosition('lower_right')">
+        <div
+            class="relative h-15 w-26 border-2 bg-gray-100"
+            [ngClass]="{
+                'border-primary': fastPositionPlayerControl.value === 'lower_right',
+                'border-slate-100 bg-slate-50': fastPositionPlayerControl.disabled,
+            }"
+        >
+            <div
+                class="absolute bottom-0 right-0 h-7 w-13 bg-gray-300"
+                [ngClass]="{ 'bg-slate-200': fastPositionPlayerControl.disabled }"
+            ></div>
+        </div>
+
+        <p
+            class="text-secondary mt-2 text-center text-md font-medium"
+            [ngClass]="{
+                'text-primary': fastPositionPlayerControl.value === 'lower_right',
+                'text-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        >
+            {{ 'position_desk.lower_right' | translate }}
+        </p>
+    </button>
+
+    <!-- fullscreen -->
+    <button [type]="'button'" [disabled]="fastPositionPlayerControl.disabled" (click)="setFastPosition('fullscreen')">
+        <div
+            class="h-15 w-26 border-2 bg-gray-300"
+            [ngClass]="{
+                'border-primary': fastPositionPlayerControl.value === 'fullscreen',
+                'border-slate-100 bg-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        ></div>
+
+        <p
+            class="text-secondary mt-2 text-center text-md font-medium"
+            [ngClass]="{
+                'text-primary': fastPositionPlayerControl.value === 'fullscreen',
+                'text-slate-200': fastPositionPlayerControl.disabled,
+            }"
+        >
+            {{ 'fullscreen' | translate }}
+        </p>
+    </button>
+</div>
+
+<!-- configuration -->
+<div class="flex flex-row gap-4">
+    <div [formGroup]="configurationFormGroup" class="flex flex-col items-end">
+        <!-- dimension -->
+        <div [formGroupName]="'dimension'" class="flex place-items-center gap-4">
+            <div class="font-medium leading-6">
+                {{ 'dimensions.label' | translate }}
+            </div>
+
+            <!-- width -->
+            <mat-form-field>
+                <mat-label>{{ 'width.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [formControlName]="'width'"
+                    [max]="selectedDisplay ? selectedDisplay.width : null"
+                    (change)="onPlayerDimensionsChange()"
+                />
+                <span matSuffix>px</span>
+                <mat-error>
+                    @if (configurationFormGroup.get('dimension.width')?.hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (configurationFormGroup.get('dimension.width')?.hasError('min')) {
+                        <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                    }
+                    @if (configurationFormGroup.get('dimension.width')?.hasError('max')) {
+                        <span>
+                            {{
+                                'max_value.value' | translate: { value: selectedDisplay ? selectedDisplay.width : null }
+                            }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- height -->
+            <mat-form-field>
+                <mat-label>{{ 'height.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [formControlName]="'height'"
+                    [max]="selectedDisplay ? selectedDisplay.height : null"
+                    (change)="onPlayerDimensionsChange()"
+                />
+                <span matSuffix>px</span>
+                <mat-error>
+                    @if (configurationFormGroup.get('dimension.height')?.hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (configurationFormGroup.get('dimension.height')?.hasError('min')) {
+                        <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                    }
+                    @if (configurationFormGroup.get('dimension.height')?.hasError('max')) {
+                        <span>
+                            {{
+                                'max_value.value'
+                                    | translate: { value: selectedDisplay ? selectedDisplay.height : null }
+                            }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- screen position -->
+        <div [formGroupName]="'screen_position'" class="flex flex-row gap-4">
+            <div class="flex place-items-center gap-4">
+                <mat-slide-toggle
+                    [formControl]="personalizeScreenPositionControl"
+                    [color]="'primary'"
+                    (click)="onPersonalizeSelectChange()"
+                >
+                </mat-slide-toggle>
+
+                <div class="flex-auto">
+                    <div class="font-medium leading-6">
+                        {{ 'personalize.label' | translate }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- axis_x -->
+            <mat-form-field>
+                <mat-label>{{ 'axis_x.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [max]="selectedDisplay ? maxPlayerPosition.x : null"
+                    [formControlName]="'x'"
+                />
+                <span matSuffix>px</span>
+                <mat-error>
+                    @if (configurationFormGroup.get('screen_position.x')?.hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (configurationFormGroup.get('screen_position.x')?.hasError('min')) {
+                        <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                    }
+                    @if (configurationFormGroup.get('screen_position.x')?.hasError('max')) {
+                        <span>
+                            {{ 'max_value.value' | translate: { value: selectedDisplay ? maxPlayerPosition.x : null } }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- axis_y -->
+            <mat-form-field>
+                <mat-label>{{ 'axis_y.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [max]="selectedDisplay ? maxPlayerPosition.y : null"
+                    [formControlName]="'y'"
+                />
+                <span matSuffix>px</span>
+                <mat-error>
+                    @if (configurationFormGroup.get('screen_position.y')?.hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                    @if (configurationFormGroup.get('screen_position.y')?.hasError('min')) {
+                        <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                    }
+                    @if (configurationFormGroup.get('screen_position.y')?.hasError('max')) {
+                        <span>
+                            {{ 'max_value.value' | translate: { value: selectedDisplay ? maxPlayerPosition.y : null } }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <!-- preview -->
+    @if (
+        selectedDisplay &&
+        configurationFormGroup.get('dimension.width')?.value &&
+        configurationFormGroup.get('dimension.height')?.value
+    ) {
+        <div class="flex place-items-center">
+            <div class="flex flex-col items-center">
+                <div class="inline-block border-2">
+                    <div
+                        class="relative bg-success-100"
+                        [ngStyle]="{
+                            width: screenDimensions.width + 'px',
+                            height: screenDimensions.height + 'px',
+                        }"
+                        [ngClass]="{
+                            'bg-error-100':
+                                configurationFormGroup.get('dimension.width')?.invalid ||
+                                configurationFormGroup.get('dimension.height')?.invalid ||
+                                screenPositionIsInvalid,
+                        }"
+                    >
+                        <div
+                            class="absolute bg-success-300"
+                            [ngStyle]="{
+                                width: playerDimensions.width + 'px',
+                                height: playerDimensions.height + 'px',
+                                left: playerPosition.x + 'px',
+                                top: playerPosition.y + 'px',
+                            }"
+                            [ngClass]="{
+                                'bg-error-300':
+                                    configurationFormGroup.get('dimension.width')?.invalid ||
+                                    configurationFormGroup.get('dimension.height')?.invalid ||
+                                    screenPositionIsInvalid,
+                            }"
+                        ></div>
+                    </div>
+                </div>
+
+                <p class="text-secondary mt-2 max-w-24 text-center text-md font-medium">
+                    {{ 'preview.display' | translate }}
+                </p>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- arts and schedule -->
+<div class="flex flex-row gap-4">
+    <!-- art default -->
+    <invian-form-select-field
+        class="w-full"
+        [label]="'house_ads.label'"
+        [placeholder]="'art.select'"
+        [selectControl]="configurationFormGroup.get('default_art_id')"
+        [searchable]="true"
+        [fieldConfig]="artsSelectorConfig.fieldConfig"
+        [serviceParams]="artsSelectorConfig.serviceParams"
+        [dataSource]="artsSelectorConfig.dataSource"
+        [lazy]="true"
+    >
+    </invian-form-select-field>
+
+    <!-- schedule -->
+    <mat-form-field class="w-full">
+        <mat-label>{{ 'schedule.label' | translate }}</mat-label>
+        <input matInput readonly [disabled]="true" [value]="schedule.name" />
+    </mat-form-field>
+</div>

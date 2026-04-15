@@ -1,0 +1,58 @@
+<div class="flex flex-row items-center justify-end gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+    <!-- Action button -->
+    <invian-upload
+        [accept]="allowedTypes"
+        [label]="'file.upload'"
+        [type]="'button'"
+        [multiple]="true"
+        (fileChange)="onFileChange($event)"
+    ></invian-upload>
+</div>
+
+@let dataSource$ = (matTableDataSource.connect() | async) || [];
+
+<invian-table
+    class="block max-h-180 overflow-hidden overflow-y-auto rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="dataSource$"
+    [showPaginator]="false"
+    [selectable]="false"
+    (sortChange)="getSort($event)"
+    (deleteChange)="onDeleteRow($event)"
+></invian-table>
+
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange($event)"
+></mat-paginator>
+
+<!-- Custom Columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'type' && row.type) {
+        <div [matTooltip]="('file.label' | translate) + ' ' + ((row.type | fileType) ?? '').toUpperCase()">
+            <!-- Icons -->
+            <div class="relative">
+                <mat-icon class="text-hint opacity-50 icon-size-8" [svgIcon]="'heroicons_solid:document'"></mat-icon>
+                <div
+                    class="absolute bottom-0 left-0 rounded px-0.5 text-xs font-bold leading-3 text-white"
+                    [ngClass]="row.type | fileType | fileDecoration: 'bg'"
+                >
+                    {{ ((row.type | fileType) ?? '').toUpperCase() }}
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- size -->
+    @if (column === 'size' && row.size !== null && row.size !== undefined) {
+        <p class="text-sm">
+            {{ row.size | fileSizes }}
+        </p>
+    }
+</ng-template>

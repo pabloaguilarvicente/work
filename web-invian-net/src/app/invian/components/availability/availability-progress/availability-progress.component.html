@@ -1,0 +1,108 @@
+@if (face?.type_element === 'digital' && displayMode === 'percentage') {
+    @if (
+        (availabilityType === 'total' && availablePercentage < 100) ||
+        (availabilityType === 'partially' && availablePercentage <= 0)
+    ) {
+        <button
+            class="mt-1 w-24 cursor-pointer rounded-full bg-error-50 px-2 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+            [matTooltip]="
+                ('available.label' | translate) +
+                ': ' +
+                availablePercentage +
+                '% - ' +
+                ('occupied.label' | translate) +
+                ': ' +
+                (100 - availablePercentage) +
+                '%'
+            "
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ availablePercentage + '%' }}
+        </button>
+    }
+
+    @if (availablePercentage === 100) {
+        <button
+            class="mt-1 w-24 cursor-pointer rounded-full bg-success-50 px-2 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+            [matTooltip]="
+                ('available.label' | translate) +
+                ': ' +
+                availablePercentage +
+                '% - ' +
+                ('occupied.label' | translate) +
+                ': ' +
+                (100 - availablePercentage) +
+                '%'
+            "
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ availablePercentage + '%' }}
+        </button>
+    }
+
+    @if (availabilityType === 'partially' && availablePercentage > 0 && availablePercentage < 100) {
+        <button
+            class="mt-1 w-24 cursor-pointer rounded-full bg-warning-50 px-2 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+            [matTooltip]="
+                ('available.label' | translate) +
+                ': ' +
+                availablePercentage +
+                '% - ' +
+                ('occupied.label' | translate) +
+                ': ' +
+                (100 - availablePercentage) +
+                '%'
+            "
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ availablePercentage + '%' }}
+        </button>
+    }
+}
+
+@if (face?.type_element === 'static' || displayMode === 'withoutPercentage') {
+    @if (
+        (availabilityType === 'total' && availablePercentage < 100) ||
+        (availabilityType === 'partially' && availablePercentage <= 0)
+    ) {
+        <button
+            class="mt-1 w-24 rounded-full bg-error-50 px-2 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+            [ngClass]="{
+                'cursor-pointer': displayMode !== 'withoutPercentage',
+                'cursor-default': displayMode === 'withoutPercentage',
+            }"
+            [matTooltip]="'occupied.label' | translate"
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ 'no.label' | translate }}
+        </button>
+    }
+
+    @if (availablePercentage === 100) {
+        <button
+            class="mt-1 w-24 rounded-full bg-success-50 px-2 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+            [ngClass]="{
+                'cursor-pointer': displayMode !== 'withoutPercentage',
+                'cursor-default': displayMode === 'withoutPercentage',
+            }"
+            [matTooltip]="'available.label' | translate"
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ 'yes.label' | translate }}
+        </button>
+    }
+
+    @if (availabilityType === 'partially' && availablePercentage > 0 && availablePercentage < 100) {
+        <button
+            class="mt-1 w-24 rounded-full bg-warning-50 px-2 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+            [ngClass]="{
+                'cursor-pointer': displayMode !== 'withoutPercentage',
+                'cursor-default': displayMode === 'withoutPercentage',
+            }"
+            [matTooltip]="'available.label' | translate"
+            (click)="openDialogToSeeFaceAvailability()"
+        >
+            {{ 'partial.label' | translate }}
+        </button>
+    }
+}

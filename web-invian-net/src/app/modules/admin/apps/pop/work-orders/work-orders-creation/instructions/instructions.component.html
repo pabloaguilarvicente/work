@@ -1,0 +1,70 @@
+<div class="flex flex-col items-start gap-4 py-4 lg:flex-row">
+    <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+        <!-- unassigned -->
+        <div class="flex-1">
+            <div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+                <!-- header -->
+                <div
+                    class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+                >
+                    <button mat-button class="bg-hover" [matMenuTriggerFor]="menu">
+                        {{ selectedOption + '.unassigned' | translate }}
+                    </button>
+
+                    <!-- menu -->
+                    <mat-menu #menu="matMenu">
+                        @for (item of selectionOptions; track item.value) {
+                            <button
+                                mat-menu-item
+                                [ngClass]="{ 'bg-hover': selectedOption === item.value }"
+                                (click)="selectOption(item.value)"
+                            >
+                                {{ item.label | translate }}
+                            </button>
+                        }
+                    </mat-menu>
+
+                    <!-- search -->
+                    <invian-search-option-menu [type]="'field'" (search)="getSearch($event, 'unassigned')" />
+                </div>
+
+                <!-- table -->
+                @switch (selectedOption) {
+                    @case ('instructions') {
+                        <app-instructions-unassigned [search]="search.unassigned"></app-instructions-unassigned>
+                    }
+                    @case ('templates') {
+                        <app-templates-unassigned [search]="search.unassigned" />
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- assigned -->
+        <div class="flex-1">
+            <div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+                <!-- header -->
+                <div
+                    class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+                >
+                    <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+                        {{ selectedOption + '.assigned' | translate }}
+                    </h2>
+
+                    <!-- search -->
+                    <invian-search-option-menu [type]="'field'" (search)="getSearch($event, 'assigned')" />
+                </div>
+
+                <!-- table -->
+                @switch (selectedOption) {
+                    @case ('instructions') {
+                        <app-instructions-assigned [search]="search.assigned"></app-instructions-assigned>
+                    }
+                    @case ('templates') {
+                        <app-templates-assigned [search]="search.assigned" />
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!editionMode"
+        [title]="!editionMode ? 'forms.label' : formsName"
+        [returnLink]="['/apps/nucleooh_v2/settings/general']"
+        [fragment]="'forms'"
+        [returnLabel]="'forms.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [(selectedIndex)]="selectedTab">
+                <!-- Basic Information-->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+                    <nucleooh-settings-forms-basic-information
+                        [id]="formsId"
+                        (save)="onCompleteBasicInformation($event)"
+                    ></nucleooh-settings-forms-basic-information>
+                </mat-tab>
+
+                <mat-tab [label]="'form_inputs.label' | translate" [disabled]="!formsId">
+                    @if (formsId) {
+                        <nucleooh-settings-forms-inputs [formId]="formsId!" class="flex-1">
+                        </nucleooh-settings-forms-inputs>
+                    }
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+        <ng-template #showSkeleton>
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        </ng-template>
+    </div>
+</div>

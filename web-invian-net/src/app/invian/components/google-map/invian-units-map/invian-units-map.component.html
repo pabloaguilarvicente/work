@@ -1,0 +1,73 @@
+<div class="relative h-120 w-full">
+    <div id="map" class="h-full w-full"></div>
+
+    <div #infoWindowTemplate></div>
+
+    @if (!infoWindowsSettings?.readonly && selectedFaces.length > 0) {
+        <button
+            mat-icon-button
+            class="absolute left-2 top-2 bg-white"
+            [matMenuTriggerFor]="menu"
+            [matBadge]="selectedFaces.length"
+            [matBadgeHidden]="selectedFaces.length === 0"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:folder'"></mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" class="max-h-100 overflow-y-auto">
+            @if (selectedFaces.length > 0) {
+                <button
+                    mat-menu-item
+                    class="flex flex-row items-center justify-start"
+                    [matTooltip]="'delete.all' | translate"
+                    [matTooltipPosition]="'right'"
+                    (click)="$event.stopPropagation(); unselectAll()"
+                >
+                    <span class="w-full text-center"> - {{ 'delete.all' | translate }} - </span>
+                </button>
+            }
+
+            @for (face of selectedFaces; track $index) {
+                <div
+                    mat-menu-item
+                    class="flex flex-1 flex-row items-center justify-start"
+                    aria-hidden="true"
+                    (click)="$event.stopPropagation()"
+                >
+                    @if (face.unit && face.unit.name) {
+                        <span
+                            class="mr-2 w-30 truncate"
+                            [matTooltip]="face.unit.name.length >= 17 ? face.unit.name : ''"
+                        >
+                            {{ face.unit.name }}
+                        </span>
+                    }
+
+                    @if (face.type_face && face.type_face.name) {
+                        <span
+                            class="text-secondary mr-2 w-20 truncate"
+                            [matTooltip]="face.type_face.name.length >= 10 ? face.type_face.name : ''"
+                        >
+                            {{ face.type_face.name }}
+                        </span>
+                    }
+
+                    <button
+                        mat-icon-buton
+                        class="grid place-items-center"
+                        [matTooltip]="'delete.label' | translate"
+                        [matTooltipPosition]="'right'"
+                        (click)="$event.stopPropagation(); unselect(face)"
+                    >
+                        <mat-icon class="hover:text-error-500" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    </button>
+                </div>
+            }
+        </mat-menu>
+    }
+
+    @if (!loading && markers && markers.length === 0) {
+        <p class="absolute bottom-0 left-0 right-0 top-0 grid place-items-center text-xl font-bold">
+            {{ 'no_data_available' | translate }}
+        </p>
+    }
+</div>

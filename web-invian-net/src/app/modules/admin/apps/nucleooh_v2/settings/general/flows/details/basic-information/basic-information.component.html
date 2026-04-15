@@ -1,0 +1,126 @@
+<form [formGroup]="formGroup">
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- name -->
+        <mat-form-field class="flex min-w-50 flex-1">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" />
+            <mat-error>
+                @if (formGroup.controls['name'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- approval_type -->
+        <invian-form-select-field
+            class="min-w-50 flex-1"
+            [label]="'approval_type.label' | translate"
+            [selectControl]="formGroup.controls['approval_type']"
+            [placeholder]="'approval_type.select'"
+            [searchable]="false"
+            [fieldConfig]="typeSelectorConfig.fieldConfig"
+            [dataSource]="typeSelectorConfig.dataSource"
+            [cleanable]="true"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- user_category  -->
+        <invian-form-select-field
+            class="flex min-w-50 flex-1"
+            [selectControl]="formGroup.controls['user_category_id']"
+            [label]="'approve.category'"
+            [placeholder]="'user_category.select'"
+            [fieldConfig]="categories.fieldConfig"
+            [dataSource]="categories.dataSource"
+            [lazy]="true"
+            [cleanable]="true"
+        ></invian-form-select-field>
+
+        <!-- Notify the creator  -->
+        <div [formGroupName]="'options'" class="mt-5 flex h-max flex-1 items-center justify-between">
+            <mat-slide-toggle
+                [formControlName]="'approve_by_creator'"
+                [color]="'primary'"
+                class="mr-4 pl-1.5"
+            ></mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'approve_by_creator.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'approve_by_creator.description' | translate }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- notifications_categories  -->
+        <invian-form-select-field
+            class="min-w-50 flex-1"
+            [selectControl]="formGroup.get('options.notifications_categories')"
+            [label]="'notify_state_change.label'"
+            [placeholder]="'user_category.select'"
+            [fieldConfig]="categories.fieldConfig"
+            [dataSource]="categories.dataSource"
+            [cleanable]="true"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Notify the creator  -->
+        <div [formGroupName]="'options'" class="ml-1 mt-5 flex h-max flex-1 items-center justify-between">
+            <mat-slide-toggle
+                [formControlName]="'notify_creator'"
+                [color]="'primary'"
+                class="mr-4 pl-1.5"
+            ></mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'notify_creator.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'notify_creator.description' | translate }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- description -->
+    <mat-form-field class="w-full">
+        <mat-label> {{ 'description.label' | translate }}</mat-label>
+        <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+        <mat-hint class="font-semibold text-slate-400">
+            {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+        </mat-hint>
+        <mat-error>
+            @if (formGroup.controls['description'].errors; as errors) {
+                <span>{{ errors | validationError }}</span>
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Actions -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button mat-stroked-button type="button" [disabled]="!formGroup.dirty || formGroup.disabled" (click)="cancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

@@ -1,0 +1,122 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['settings.label', 'users.label']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'actions_log.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Export -->
+            <button
+                mat-flat-button
+                class="flex flex-row items-center justify-center gap-2"
+                [ngClass]="{
+                    'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300': !loading,
+                }"
+                [disabled]="loading"
+                (click)="exportDialog()"
+            >
+                @if (!loading) {
+                    <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                }
+                @if (!loading) {
+                    <span class="mb-4">{{ 'export.label' | translate }}</span>
+                }
+                @if (loading) {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col bg-slate-100 pb-6 dark:bg-slate-900">
+        <div class="flex flex-row items-center justify-end gap-4 px-6 py-4">
+            <!-- users -->
+            <invian-filter-simple-menus
+                [label]="'users.label' | translate"
+                [cleanable]="true"
+                [multiple]="true"
+                [restoreParams]="true"
+                [searchable]="true"
+                [restoreKey]="'simpleFilterUsers'"
+                [fieldConfig]="usersFilterConfig.fieldConfig"
+                [serviceParams]="usersFilterConfig.serviceParams"
+                (selectionChange)="onUsersSelection($event)"
+            ></invian-filter-simple-menus>
+
+            <!-- methods -->
+            <invian-filter-simple-menus
+                [label]="'methods.label' | translate"
+                [cleanable]="true"
+                [multiple]="true"
+                [restoreParams]="true"
+                [restoreKey]="'simpleFilterMethods'"
+                [fieldConfig]="methodsFilterConfig.fieldConfig"
+                [dataSource]="methodsFilterConfig.dataSource"
+                (selectionChange)="onMethodsSelection($event)"
+            ></invian-filter-simple-menus>
+
+            <!-- codes -->
+            @if (selectedTabIndex === 2) {
+                <invian-filter-simple-menus
+                    [label]="'response_code.label' | translate"
+                    [cleanable]="true"
+                    [multiple]="true"
+                    [restoreParams]="true"
+                    [searchable]="true"
+                    [restoreKey]="'simpleFilter_codes'"
+                    [fieldConfig]="responseCodeFilterConfig.fieldConfig"
+                    [serviceParams]="responseCodeFilterConfig.serviceParams"
+                    (selectionChange)="onCodesSelection($event)"
+                ></invian-filter-simple-menus>
+            }
+
+            <!-- date -->
+            <invian-filter-date
+                [fastDateDefault]="'time_system.today'"
+                [restoreParams]="true"
+                [fastDateRangesMap]="fastDateRanges"
+                (rangeDatesChange)="onRangeDatesChange($event.range)"
+            ></invian-filter-date>
+        </div>
+
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="flex flex-auto flex-col"
+            (selectedIndexChange)="onTabChange($event)"
+        >
+            <mat-tab [label]="'overview.label' | translate">
+                <ng-template matTabContent>
+                    <action-logs-overview />
+                </ng-template>
+            </mat-tab>
+
+            <mat-tab [label]="'petition.user' | translate">
+                <ng-template matTabContent>
+                    <action-logs-request-per-user />
+                </ng-template>
+            </mat-tab>
+
+            <mat-tab [label]="'petition.api' | translate">
+                <ng-template matTabContent>
+                    <action-logs-request-list />
+                </ng-template>
+            </mat-tab>
+        </mat-tab-group>
+    </main>
+</div>

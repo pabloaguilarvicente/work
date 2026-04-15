@@ -1,0 +1,78 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose [disabled]="loading.general">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col">
+        <h1 class="text-xl font-medium leading-6">
+            {{ data.campaign ? data.campaign.name : ('report.generate' | translate) }}
+        </h1>
+
+        @if (data.campaign) {
+            <p class="text-secondary">{{ 'report.generate' | translate }}</p>
+        }
+    </div>
+
+    <!-- body -->
+    <div class="flex flex-col gap-2 pb-4 pt-3">
+        <!-- templates -->
+        <invian-form-select-field
+            [selectControl]="templateFormControl"
+            [label]="'templates.label'"
+            [placeholder]="'templates.select'"
+            [fieldConfig]="templateSelectorConfig.fieldConfig"
+            [dataSource]="templateSelectorConfig.dataSource"
+            [loading]="loading.templates"
+            (selectionChange)="templateSelectionChange($event)"
+        ></invian-form-select-field>
+
+        <!-- Type -->
+        @if (selectedTemplate?.reference === 'base.campaigns_details.xlsx') {
+            <invian-form-select-field
+                [selectControl]="typeFormControl"
+                [label]="'type.label'"
+                [placeholder]="'type.select'"
+                [fieldConfig]="typeSelectorConfig.fieldConfig"
+                [dataSource]="typeSelectorConfig.dataSource"
+            ></invian-form-select-field>
+        }
+
+        @if (selectedTemplate) {
+            <app-fields
+                [formGroup]="reportForm"
+                [template]="selectedTemplate"
+                [data]="fieldsData"
+                (errorsChange)="errors = $event.length"
+            ></app-fields>
+        }
+    </div>
+
+    <!-- action buttons -->
+    <div class="mt-2 flex w-full flex-row items-end justify-end gap-2">
+        <!-- cancel -->
+        <button mat-stroked-button matDialogClose type="button" [disabled]="loading.general">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="
+                !templateFormControl.dirty ||
+                templateFormControl.invalid ||
+                reportForm.invalid ||
+                errors > 0 ||
+                loading.general
+            "
+            (click)="submit()"
+        >
+            {{ 'generate.label' | translate }}
+        </button>
+    </div>
+</div>

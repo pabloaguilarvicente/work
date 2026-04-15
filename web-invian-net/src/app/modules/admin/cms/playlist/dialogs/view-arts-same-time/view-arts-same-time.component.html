@@ -1,0 +1,357 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <div class="mb-4 flex flex-col">
+        <h2 class="text-2xl font-semibold tracking-tight">
+            {{ 'arts.label' | translate }}
+            {{ (data.type === 'playlist' ? 'playlog' : 'playlist') + '.label' | translate | lowercase }}
+        </h2>
+        <p class="text-hint">
+            {{ data.art.name }}
+        </p>
+    </div>
+
+    <!-- listado -->
+    @if (playlistAnalysisData) {
+        <div class="flex flex-col gap-4">
+            <!-- art before -->
+            @if (playlistAnalysisData.artBefore) {
+                @let artBefore$ =
+                    playlistAnalysisData.artBefore.art_id ? data.arts.get(playlistAnalysisData.artBefore.art_id) : null;
+                <div
+                    class="flex flex-row items-center justify-between overflow-auto rounded-2xl border border-slate-300 dark:border-slate-700"
+                >
+                    <div class="flex flex-row items-center gap-4 self-stretch">
+                        <!-- media -->
+                        <invian-media-file
+                            class="block h-26 w-26 bg-gray-200 dark:bg-card"
+                            [path]="artBefore$?.path ?? null"
+                            [type]="artBefore$?.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-2 py-2">
+                            <div class="flex flex-col">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- name -->
+                                    <p class="max-w-72 break-all text-2xl font-semibold leading-tight">
+                                        {{ artBefore$?.name }}
+                                    </p>
+
+                                    @if (playlistAnalysisData.artBefore.is_default_art) {
+                                        <mat-icon
+                                            svgIcon="heroicons_solid:star"
+                                            class="text-warning-500"
+                                            [matTooltip]="'house_ads.label' | translate"
+                                        ></mat-icon>
+                                    }
+                                </div>
+
+                                <!-- media_id -->
+                                <p class="text-secondary text-sm font-light">
+                                    {{ 'code.label' | translate }}: {{ playlistAnalysisData.artBefore.media_id }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- type -->
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="playlistAnalysisData.artBefore.art_type | fileDecoration: 'tag'"
+                                        [matTooltip]="
+                                            ('file.label' | translate) +
+                                            ' ' +
+                                            (artBefore$?.path | fileFormat | uppercase)
+                                        "
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="playlistAnalysisData.artBefore.art_type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <p>{{ playlistAnalysisData.artBefore.art_type + '.label' | translate }}</p>
+                                    </div>
+
+                                    <!-- size -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ artBefore$?.size | fileSizes }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- duration -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ playlistAnalysisData.artBefore.duration | duration }}
+                                        </p>
+                                    </div>
+
+                                    <!-- origin -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'origin.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ 'integrations.' + playlistAnalysisData.artBefore.origin | translate }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- start_time -->
+                    <div class="text-secondary flex flex-row items-center px-4 text-xl leading-tight">
+                        {{ playlistAnalysisData.artBefore.start_time }}
+                    </div>
+                </div>
+            }
+
+            <!-- art at same time -->
+            @if (playlistAnalysisData.artAtSameTime) {
+                @let artAtSameTime$ =
+                    playlistAnalysisData.artAtSameTime.art_id
+                        ? data.arts.get(playlistAnalysisData.artAtSameTime.art_id)
+                        : null;
+                <div
+                    class="flex flex-row items-center justify-between overflow-auto rounded-2xl border-2"
+                    [ngClass]="{
+                        'border-success-500 dark:border-success-700': playlistAnalysisData.isSameArt,
+                        'border-error-500 dark:border-error-700': !playlistAnalysisData.isSameArt,
+                    }"
+                >
+                    <div class="flex flex-row items-center gap-4 self-stretch">
+                        <!-- media -->
+                        <invian-media-file
+                            class="block h-26 w-26 bg-gray-200 dark:bg-card"
+                            [path]="artAtSameTime$?.path ?? null"
+                            [type]="artAtSameTime$?.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-2 py-2">
+                            <div class="flex flex-col">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- name -->
+                                    <p class="max-w-72 break-all text-2xl font-semibold leading-tight">
+                                        {{ artAtSameTime$?.name }}
+                                    </p>
+
+                                    @if (playlistAnalysisData.artAtSameTime.is_default_art) {
+                                        <mat-icon
+                                            svgIcon="heroicons_solid:star"
+                                            class="text-warning-500"
+                                            [matTooltip]="'house_ads.label' | translate"
+                                        ></mat-icon>
+                                    }
+                                </div>
+
+                                <!-- media_id -->
+                                <p class="text-secondary text-sm font-light">
+                                    {{ 'code.label' | translate }}: {{ playlistAnalysisData.artAtSameTime.media_id }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- type -->
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="playlistAnalysisData.artAtSameTime.art_type | fileDecoration: 'tag'"
+                                        [matTooltip]="
+                                            ('file.label' | translate) +
+                                            ' ' +
+                                            (artAtSameTime$?.path | fileFormat | uppercase)
+                                        "
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="
+                                                playlistAnalysisData.artAtSameTime.art_type | fileDecoration: 'icon'
+                                            "
+                                        ></mat-icon>
+                                        <p>{{ playlistAnalysisData.artAtSameTime.art_type + '.label' | translate }}</p>
+                                    </div>
+
+                                    <!-- size -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ artAtSameTime$?.size | fileSizes }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- duration -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ playlistAnalysisData.artAtSameTime.duration | duration }}
+                                        </p>
+                                    </div>
+
+                                    <!-- origin -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'origin.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{
+                                                'integrations.' + playlistAnalysisData.artAtSameTime.origin | translate
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- start_time -->
+                    <div class="text-secondary flex flex-row items-center px-4 text-xl leading-tight">
+                        {{ playlistAnalysisData.artAtSameTime.start_time }}
+                    </div>
+                </div>
+            }
+
+            <!-- art after -->
+            @if (playlistAnalysisData.artAfter) {
+                @let artAfter$ =
+                    playlistAnalysisData.artAfter.art_id ? data.arts.get(playlistAnalysisData.artAfter.art_id) : null;
+                <div
+                    class="flex flex-row items-center justify-between overflow-auto rounded-2xl border border-slate-300 dark:border-slate-700"
+                >
+                    <div class="flex flex-row items-center gap-4 self-stretch">
+                        <!-- media -->
+                        <invian-media-file
+                            class="block h-26 w-26 bg-gray-200 dark:bg-card"
+                            [path]="artAfter$?.path ?? null"
+                            [type]="artAfter$?.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-2 py-2">
+                            <div class="flex flex-col">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- name -->
+                                    <p class="max-w-72 break-all text-2xl font-semibold leading-tight">
+                                        {{ artAfter$?.name }}
+                                    </p>
+
+                                    @if (playlistAnalysisData.artAfter.is_default_art) {
+                                        <mat-icon
+                                            svgIcon="heroicons_solid:star"
+                                            class="text-warning-500"
+                                            [matTooltip]="'house_ads.label' | translate"
+                                        ></mat-icon>
+                                    }
+                                </div>
+
+                                <!-- media_id -->
+                                <p class="text-secondary text-sm font-light">
+                                    {{ 'code.label' | translate }}: {{ playlistAnalysisData.artAfter.media_id }}
+                                </p>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- type -->
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="playlistAnalysisData.artAfter.art_type | fileDecoration: 'tag'"
+                                        [matTooltip]="
+                                            ('file.label' | translate) +
+                                            ' ' +
+                                            (artAfter$?.path | fileFormat | uppercase)
+                                        "
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="playlistAnalysisData.artAfter.art_type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <p>{{ playlistAnalysisData.artAfter.art_type + '.label' | translate }}</p>
+                                    </div>
+
+                                    <!-- size -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ artAfter$?.size | fileSizes }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-row items-center gap-2">
+                                    <!-- duration -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ playlistAnalysisData.artAfter.duration | duration }}
+                                        </p>
+                                    </div>
+
+                                    <!-- origin -->
+                                    <div
+                                        class="flex flex-row items-center gap-1"
+                                        [matTooltip]="'origin.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+                                        <p class="text-secondary text-md">
+                                            {{ 'integrations.' + playlistAnalysisData.artAfter.origin | translate }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- start_time -->
+                    <div class="text-secondary flex flex-row items-center px-4 text-xl leading-tight">
+                        {{ playlistAnalysisData.artAfter.start_time }}
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

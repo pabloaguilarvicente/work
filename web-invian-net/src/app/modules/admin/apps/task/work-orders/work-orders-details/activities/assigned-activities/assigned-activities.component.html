@@ -1,0 +1,61 @@
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'activities.assigned' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="filteredDataSource"
+        [selectable]="false"
+        [loading]="loading"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- activity.name -->
+        @if (column === 'activity.name') {
+            <div class="flex items-center justify-start">
+                @if (row.activity?.required) {
+                    <mat-icon
+                        [matTooltip]="'required.label' | translate"
+                        [svgIcon]="'mat_outline:priority_high'"
+                        class="mr-1 text-xs"
+                    ></mat-icon>
+                }
+                <span [matTooltip]="row.activity?.description">{{ row.activity?.name }}</span>
+            </div>
+        }
+
+        <!-- type -->
+        @if (column === 'activity.type') {
+            <div class="flex items-center justify-start">
+                <div class="flex flex-row items-center justify-start">
+                    <mat-icon
+                        class="pt-1 mr-2 ml-2 h-5 w-5  {{ row?.activity?.type?.color! }}"
+                        [svgIcon]="row?.activity?.type?.icon!"
+                    ></mat-icon>
+                    <div>{{ row.activity?.type?.translate | translate }}</div>
+                </div>
+            </div>
+        }
+    </ng-template>
+</div>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <button mat-flat-button [disabled]="!resultsLength" type="submit" [color]="'primary'" (click)="goForward()">
+        {{ 'next.label' | translate }}
+    </button>
+</div>

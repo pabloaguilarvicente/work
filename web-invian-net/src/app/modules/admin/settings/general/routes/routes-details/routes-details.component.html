@@ -1,0 +1,36 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!routeId"
+        [title]="!routeId ? 'route.label' : (route?.name ?? '')"
+        [returnLink]="['/settings/general/routes']"
+        [returnLabel]="'routes.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="bg-card mx-6 mb-12 mt-9 flex flex-auto flex-col rounded-2xl p-4 shadow md:m-8 md:mb-12 lg:m-12">
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" #tabGroup>
+            <!-- basic information -->
+            <mat-tab [label]="'basic_information.label' | translate">
+                <routes-basic-information
+                    class="h-full w-full"
+                    [route]="route!"
+                    (completed)="onBasicInformationFullfilled($event)"
+                ></routes-basic-information>
+            </mat-tab>
+
+            <!-- assign units faces -->
+            <mat-tab [disabled]="!completedStep1" [label]="secondTabName | translate">
+                <ng-template matTabContent>
+                    @if (route) {
+                        <routes-assignment-faces
+                            class="flex w-full flex-auto overflow-hidden rounded-2xl border-2"
+                            [route]="route!"
+                        ></routes-assignment-faces>
+                    }
+                </ng-template>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+<div class="flex items-center gap-4 pb-4 justify-end flex-wrap">
+    <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+</div>
+
+<invian-table
+    class="rounded-2xl overflow-hidden"
+    [loading]="isLoading"
+    [columns]="columns"
+    [sort]="sort"
+    [showPaginator]="false"
+    [dataSource]="dataSource"
+></invian-table>
+
+<mat-paginator
+    [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': isLoading }"
+    [disabled]="isLoading"
+    class="w-full border-y bg-gray-50 dark:bg-transparent"
+    [length]="resultsLength"
+    showFirstLastButtons
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="setPageSize($event.pageSize)"
+>
+</mat-paginator>

@@ -1,0 +1,87 @@
+<button
+    class="absolute left-0 top-1/2 z-10 -translate-y-1/2 transform rounded-none rounded-r-lg bg-slate-200 dark:bg-slate-700"
+    mat-icon-button
+    (click)="toggleDrawer()"
+>
+    @if (mode === 'side') {
+        <mat-icon
+            [svgIcon]="drawerOpen ? 'heroicons_outline:x-mark' : 'heroicons_outline:arrow-right-circle'"
+        ></mat-icon>
+    } @else {
+        <mat-icon [svgIcon]="'heroicons_outline:arrow-right-circle'"></mat-icon>
+    }
+</button>
+
+<main
+    class="relative mx-10 my-4 box-border h-[calc(100%_-_32px)] overflow-hidden bg-slate-100 dark:bg-slate-900"
+    #camerasContainer
+    invianResizeObserver
+    (resizeComponent)="onResize($event)"
+>
+    @if (loadingFaces) {
+        <div class="flex h-full w-full flex-row flex-wrap gap-1">
+            @for (i of skeletonFaces; track i) {
+                <article
+                    class="h-54 flex w-80 animate-pulse flex-col rounded-2xl bg-slate-300 shadow hover:shadow-lg dark:bg-slate-700"
+                ></article>
+            }
+        </div>
+    }
+
+    @if (!loadingFaces && liveFaces.length === 0 && selectionMode) {
+        <div class="flex h-full w-full items-center justify-center gap-2">
+            <mat-icon [svgIcon]="'heroicons_outline:arrow-long-left'"></mat-icon>
+            <h2 class="prose">{{ 'face.select_sidebar' | translate }}</h2>
+        </div>
+    }
+
+    @if (!loadingFaces && liveFaces.length === 0 && !selectionMode) {
+        <div class="flex h-full w-full items-center justify-center gap-2">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+
+    @if (!loadingFaces && liveFaces.length > 0 && positions.length > 0) {
+        @for (face of liveFaces; track $index) {
+            <article
+                class="bg-card absolute flex flex-col items-center justify-center overflow-hidden rounded-2xl shadow"
+                [matTooltip]="face.unit.name + ' - ' + face.unit.face.type.name + '(' + face.unit.address + ')'"
+                [matTooltipPosition]="'above'"
+                [style.width]="cardWidth + 'px'"
+                [style.height]="cardHeight + 'px'"
+                [style.top]="positions[$index].top + 'px'"
+                [style.left]="positions[$index].left + 'px'"
+            >
+                <invian-hls
+                    class="h-full w-full"
+                    [id]="face.id"
+                    [takeScreenshot]="takeScreenshot"
+                    [licence]="face"
+                    (screenshot)="openDialogToGenerateIncidence($event, face)"
+                    [maxHeight]="cardHeight * 0.85"
+                ></invian-hls>
+                <div class="bg-card flex w-full flex-row items-start justify-between px-3 py-2 @container">
+                    <div class="flex w-3/4 flex-wrap items-center">
+                        <h3 class="w-auto truncate text-base font-semibold @sm:text-xl">{{ face.unit.name }}</h3>
+                        <p class="truncate px-2 text-xs text-gray-500 @sm:text-sm">{{ face.unit.face.type.name }}</p>
+                        <p class="truncate text-xs @md:text-sm">{{ face.unit.address }}</p>
+                    </div>
+                    <button mat-icon-button [matMenuTriggerFor]="menu">
+                        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                        <button mat-menu-item (click)="takeScreenshot.next(face.id)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:bolt'"></mat-icon>
+                            {{ 'incidences.generate' | translate }}
+                        </button>
+                        <button mat-menu-item (click)="openDialogToSeeCameraStatus(face)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                            {{ 'camera.show_state' | translate }}
+                        </button>
+                    </mat-menu>
+                </div>
+            </article>
+        }
+    }
+</main>

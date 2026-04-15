@@ -1,0 +1,124 @@
+<!-- body -->
+<div class="w-full flex-1 flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-900">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold">
+            {{ title | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu
+            [type]="'field'"
+            [value]="search"
+            (search)="getSearch($event)"
+        ></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        class="flex-1"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [serviceParams]="serviceParams"
+        [search]="search"
+        [sort]="sort"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+</div>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div
+            aria-label="Button that displays a tooltip in various positions"
+            class="flex w-full max-w-90 flex-row items-center"
+        >
+            <!-- hidden -->
+            @if (!row?.visible) {
+                <mat-icon
+                    [matTooltip]="'hidden.label' | translate"
+                    [svgIcon]="'heroicons_outline:eye-slash'"
+                    class="mr-1 text-xs"
+                ></mat-icon>
+            }
+
+            <!-- disabled -->
+            @if (!row?.enabled) {
+                <mat-icon
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                    class="mr-1 text-xs"
+                ></mat-icon>
+            }
+
+            <!-- name -->
+            <p class="overflow-hidden text-ellipsis">
+                {{ row?.unit?.name }}
+            </p>
+        </div>
+    }
+
+    <!-- unit element type -->
+    @if (column === 'unit.type_element') {
+        @if (row.unit?.type_element) {
+            <p class="overflow-hidden text-ellipsis">
+                {{ row.unit.type_element + '.label' | translate }}
+            </p>
+        }
+    }
+
+    <!-- face element type -->
+    @if (column === 'face.type_element') {
+        @if (row.face?.type_element) {
+            <p class="overflow-hidden text-ellipsis">
+                {{ row.face.type_element + '.label' | translate }}
+            </p>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+            [disabled]="loading.get(row.id)"
+        >
+            @if (!loading.get(row.id)) {
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- hide -->
+            <button mat-menu-item (click)="toggleVisibility.emit(row)">
+                <mat-icon
+                    class="icon-size-5"
+                    [svgIcon]="row?.visible ? 'heroicons_outline:eye-slash' : 'heroicons_outline:eye'"
+                ></mat-icon>
+                <span>{{ (row?.visible ? 'hide.label' : 'show.label') | translate }}</span>
+            </button>
+
+            <!-- disable -->
+            <button mat-menu-item (click)="toggleDisponibility.emit(row)">
+                <mat-icon
+                    class="icon-size-5"
+                    [svgIcon]="row?.enabled ? 'heroicons_outline:no-symbol' : 'mat_outline:circle'"
+                ></mat-icon>
+                <span>{{ (row?.enabled ? 'disable.label' : 'enable.label') | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            <button mat-menu-item (click)="unassign.emit(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                <span>{{ 'delete.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

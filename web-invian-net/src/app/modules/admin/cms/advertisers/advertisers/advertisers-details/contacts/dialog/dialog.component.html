@@ -1,0 +1,135 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{
+        data.contact
+            ? ('contact.label' | translate) + ' ' + data.contact.name + ' ' + data.contact.lastname
+            : ('add' | translate) + ' ' + ('contact.label' | translate)
+    }}
+</h1>
+
+<form [formGroup]="formGroup" class="pt-3">
+    <!-- Profile photo -->
+    <!-- <div class="group relative mx-auto mb-4 mt-8 flex h-40 w-40 flex-0 rounded-full">
+        <input
+            id="profile-file-input"
+            #profileFileInput
+            type="file"
+            [multiple]="false"
+            [accept]="allowedTypes.join(',')"
+            class="pointer-events-none invisible absolute h-0 w-0 opacity-0"
+            (change)="uploadImage(profileFileInput.files)"
+        />
+        <label
+            for="profile-file-input"
+            class="absolute inset-0 cursor-pointer flex-col items-center justify-center rounded-full bg-gray-800 bg-opacity-80 backdrop-blur backdrop-filter group-hover:flex"
+            [ngClass]="{ hidden: !loading.image, flex: loading.image }"
+        >
+            @if (!loading.image) {
+                <mat-icon class="text-white" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+
+                <div class="mx-6 mt-2 text-center font-medium text-white">
+                    {{ 'profile.change_photo' | translate }}
+                </div>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </label>
+        <img
+            class="h-full w-full rounded-full object-cover"
+            [src]="imagePreviewUrl.length !== 0 ? imagePreviewUrl : data.contact?.avatar_url"
+            (error)="onImageError($event)"
+            alt="profile avatar"
+        />
+    </div> -->
+
+    <div class="flex w-full flex-row flex-wrap">
+        <!-- name -->
+        <mat-form-field class="mr-1 min-w-50 flex-1">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" />
+            @if (formGroup.get('name')?.hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- lastname -->
+        <mat-form-field class="ml-1 min-w-50 flex-1">
+            <mat-label> {{ 'lastname.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'lastname'" />
+            @if (formGroup.get('lastname')?.hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap">
+        <!-- gender -->
+        <mat-form-field class="mr-1 min-w-50 flex-1">
+            <mat-label> {{ 'gender.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'gender'">
+                <mat-option value="m">
+                    <mat-icon [svgIcon]="'mat_outline:male'"></mat-icon>
+                    {{ 'genders.male' | translate }}
+                </mat-option>
+                <mat-option value="f">
+                    <mat-icon [svgIcon]="'mat_outline:female'"></mat-icon>
+                    {{ 'genders.female' | translate }}
+                </mat-option>
+            </mat-select>
+            @if (formGroup.get('gender')?.hasError('required')) {
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            }
+        </mat-form-field>
+
+        <!-- email -->
+        <mat-form-field class="ml-1 min-w-50 flex-1">
+            <mat-label> {{ 'email.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'email'" />
+            <mat-error>
+                @if (formGroup.get('email')?.hasError('required')) {
+                    <span>{{ 'required_field' | translate }}</span>
+                }
+                @if (formGroup.get('email')?.hasError('email')) {
+                    <span>{{ 'email.incorrect' | translate }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <!-- phone -->
+    <mat-form-field class="w-full min-w-50 flex-1">
+        <mat-label> {{ 'phone.label' | translate }}</mat-label>
+        <input matInput [formControlName]="'phone'" />
+        <mat-error>
+            @if (formGroup.get('phone')?.hasError('required')) {
+                <span>{{ 'required_field' | translate }}</span>
+            }
+            @if (formGroup.get('phone')?.hasError('invalidPhonenumber')) {
+                <span>{{ 'phone.invalid' | translate }}</span>
+            }
+        </mat-error>
+    </mat-form-field>
+</form>
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="closeDialog(formGroup)">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        class="flex min-w-24 items-center"
+        [color]="'primary'"
+        [disabled]="formGroup.invalid || !formGroup.dirty || loading.save"
+        (click)="onSave()"
+    >
+        @if (!loading.save) {
+            <span> {{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

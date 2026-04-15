@@ -1,0 +1,292 @@
+<div class="flex h-full w-full flex-col justify-start">
+    <div class="mb-3 pl-6">
+        <h1 class="text-xl font-medium leading-6">
+            {{
+                data && data.licence && data.licence.unit.name ? data.licence.unit.name : ('settings.label' | translate)
+            }}
+        </h1>
+
+        @if (data && data.face) {
+            <p class="text-hint">
+                {{ data.face.unit!.name }} | {{ data.face.type_face!.name }} |
+                {{ data.face.unit!.location + '.label' | translate }}
+            </p>
+        }
+
+        @if (data && data.licence) {
+            <p class="text-hint">
+                {{ data.licence.face.type.name }} | {{ data.licence.unit.location + '.label' | translate }}
+            </p>
+        }
+    </div>
+
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+        <mat-tab class="p-0" [label]="'basic_information.label' | translate">
+            <form [formGroup]="formGroup" class="flex flex-col items-center justify-between overflow-hidden">
+                <!-- name -->
+                <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 w-full flex-1">
+                    <mat-label>{{ 'name.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'name'" [name]="'name'" type="text" />
+                    <mat-error>
+                        @if (formGroup.controls['name'].errors; as errors) {
+                            <span>{{ errors | validationError }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- address -->
+                <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 w-full flex-1">
+                    <mat-label>{{ 'address.label' | translate }}</mat-label>
+                    <input matInput [formControlName]="'address'" [name]="'address'" type="text" />
+                    <mat-error>
+                        @if (formGroup.controls['address'].errors; as errors) {
+                            <span>{{ errors | validationError }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="flex w-full flex-row flex-wrap items-center justify-between gap-2">
+                    <!-- unit_type -->
+                    <invian-form-select-field
+                        class="min-w-50 flex-1"
+                        [selectControl]="formGroup!.controls['unit_types_id']"
+                        [label]="'unit_type.label'"
+                        [placeholder]="'unit_types.select'"
+                        [searchable]="true"
+                        [fieldConfig]="selectorUnitTypes.fieldConfig"
+                        [serviceParams]="selectorUnitTypes.serviceParams"
+                        [dataSource]="selectorUnitTypes.dataSource"
+                        [lazy]="true"
+                    />
+
+                    <!-- aspect_ratio -->
+                    <invian-form-select-field
+                        class="min-w-50 flex-1"
+                        [selectControl]="formGroup!.controls['aspect_ratios_id']"
+                        [label]="'aspect_ratio.label'"
+                        [placeholder]="'aspect_ratio.select'"
+                        [fieldConfig]="selectorAspectRatios.fieldConfig"
+                        [serviceParams]="selectorAspectRatios.serviceParams"
+                        [dataSource]="selectorAspectRatios.dataSource"
+                        [lazy]="true"
+                    />
+                </div>
+
+                <!-- options -->
+                <form [formGroupName]="'options'" class="flex w-full flex-col">
+                    <div class="flex w-full flex-row flex-wrap items-center justify-between gap-2">
+                        <!-- total_faces -->
+                        <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 min-w-50 flex-1">
+                            <mat-label>{{ 'faces.total' | translate }}</mat-label>
+                            <input
+                                matInput
+                                [formControlName]="'total_faces'"
+                                [name]="'total_faces'"
+                                type="number"
+                                class="hide-arrows-input"
+                            />
+                            <mat-error>
+                                @if (optionsControls['total_faces'].errors; as errors) {
+                                    <span>{{ errors | validationError }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- guaranteed_reproductions -->
+                        <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 min-w-50 flex-1">
+                            <mat-label>{{ 'guaranteed_reproductions_per_day.label' | translate }}</mat-label>
+                            <input
+                                matInput
+                                [formControlName]="'guaranteed_reproductions'"
+                                [name]="'guaranteed_reproductions'"
+                                type="number"
+                                class="hide-arrows-input"
+                                (keyup)="onCalculateValues('reproductions')"
+                            />
+                            <mat-error>
+                                @if (optionsControls['guaranteed_reproductions'].errors; as errors) {
+                                    <span>{{ errors | validationError }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- duration_in_seconds -->
+                        <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 min-w-50 flex-1">
+                            <mat-label>{{ 'duration_in_seconds.label' | translate }}</mat-label>
+                            <input
+                                matInput
+                                [formControlName]="'duration_in_seconds'"
+                                [name]="'duration_in_seconds'"
+                                type="number"
+                                class="hide-arrows-input"
+                            />
+                            <mat-error>
+                                @if (optionsControls['duration_in_seconds'].errors; as errors) {
+                                    <span>{{ errors | validationError }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex w-full flex-row flex-wrap items-center justify-between gap-2">
+                        <!-- impacts_per_day -->
+                        <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 min-w-50 flex-1">
+                            <mat-label>{{ 'impacts.per_day' | translate }}</mat-label>
+                            <input
+                                matInput
+                                [formControlName]="'impacts_per_day'"
+                                [name]="'impacts_per_day'"
+                                type="number"
+                                class="hide-arrows-input"
+                                (keyup)="onCalculateValues('impacts')"
+                            />
+                            <mat-error>
+                                @if (optionsControls['impacts_per_day'].errors; as errors) {
+                                    <span>{{ errors | validationError }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- minimum_purchase -->
+                        <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 min-w-50 flex-1">
+                            <mat-label>{{ 'minimum_purchase.label' | translate }}</mat-label>
+                            <input
+                                matInput
+                                [formControlName]="'minimum_purchase'"
+                                [name]="'minimum_purchase'"
+                                type="number"
+                                class="hide-arrows-input"
+                            />
+                            <mat-error>
+                                @if (optionsControls['minimum_purchase'].errors; as errors) {
+                                    <span>{{ errors | validationError }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </form>
+
+                <!-- schedules -->
+                <invian-form-select-field
+                    class="w-full min-w-50 flex-1"
+                    [selectControl]="formGroup!.controls['schedules_id']"
+                    [label]="'schedules.label'"
+                    [placeholder]="'schedules.select'"
+                    [fieldConfig]="selectorSchedule.fieldConfig"
+                    [serviceParams]="selectorSchedule.serviceParams"
+                    [dataSource]="selectorSchedule.dataSource"
+                    [searchable]="true"
+                    [lazy]="true"
+                />
+            </form>
+        </mat-tab>
+
+        <mat-tab
+            label="{{ 'prices.label' | translate }} {{
+                clientSettings?.currency?.code ? '(' + clientSettings?.currency?.code + ')' : ''
+            }}"
+            [disabled]="
+                formGroup.get('options.guaranteed_reproductions')?.invalid ||
+                formGroup.get('options.impacts_per_day')?.invalid
+            "
+        >
+            <form [formGroup]="formGroup" class="flex w-full flex-col items-center justify-between overflow-hidden">
+                <!-- costs -->
+                <form [formGroupName]="'costs'" class="flex w-full flex-col">
+                    <!-- per_impressions -->
+                    <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 w-full">
+                        <mat-label>{{ 'cost_per_impressions.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'per_impressions'"
+                            [name]="'per_impressions'"
+                            type="number"
+                            class="hide-arrows-input"
+                            (blur)="onCalculateValues('cpm')"
+                        />
+                        <mat-error>
+                            @if (costControls['per_impressions'].errors; as errors) {
+                                <span>{{ errors | validationError }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- per_day -->
+                    <mat-form-field [subscriptSizing]="'dynamic'" class="mb-4 w-full">
+                        <mat-label>{{ 'cost_per_day.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'per_day'"
+                            [name]="'per_day'"
+                            type="number"
+                            class="hide-arrows-input"
+                            (blur)="onCalculateValues('cpd')"
+                        />
+                        <mat-error>
+                            @if (costControls['per_day'].errors; as errors) {
+                                <span>{{ errors | validationError }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- per_reproductions -->
+                    <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+                        <mat-label>{{ 'cost_per_thousand_reproductions.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'per_reproductions'"
+                            [name]="'per_reproductions'"
+                            type="number"
+                            class="hide-arrows-input"
+                            (blur)="onCalculateValues('cpr')"
+                        />
+                        <mat-error>
+                            @if (costControls['per_reproductions'].errors; as errors) {
+                                <span>{{ errors | validationError }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </form>
+            </form>
+        </mat-tab>
+
+        <mat-tab [label]="'audiences.label' | translate">
+            <form [formGroup]="formGroup" class="flex flex-col items-center justify-between overflow-hidden">
+                <!-- tags -->
+                @if (formGroup.get('tags')) {
+                    <div [formArrayName]="'tags'" class="grid w-full grid-cols-2 gap-x-1 sm:grid-cols-3">
+                        @for (tag of tags; track tag.id) {
+                            <mat-checkbox
+                                [matTooltip]="tag.description || '' | translate"
+                                [color]="'primary'"
+                                [checked]="tag.selected"
+                                (change)="tag.selected = $event.checked; setTagSelected(tag.id, tag.selected!)"
+                            >
+                                {{ tag.name || '' | translate }}
+                            </mat-checkbox>
+                        }
+                    </div>
+                }
+            </form>
+        </mat-tab>
+    </mat-tab-group>
+
+    <!-- options -->
+    <footer class="flex w-full flex-row items-end justify-end gap-2 pr-6">
+        <!-- cancel -->
+        <button mat-stroked-button type="button" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.invalid"
+            (click)="save()"
+        >
+            {{ 'save.label' | translate }}
+        </button>
+    </footer>
+</div>

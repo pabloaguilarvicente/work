@@ -1,0 +1,232 @@
+@if (
+    artSetup() === 'automatic' ||
+    artSetup() === 'days' ||
+    artSetup() === 'dates' ||
+    row().face.type_element === 'static'
+) {
+    <div class="flex items-center justify-start">
+        <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row() }"></ng-template>
+        @if (
+            artList()?.length === 0 && row().face.type_element !== 'static' && row().face.setting.arts_minimum_duration
+        ) {
+            <p class="text-secondary">
+                {{ 'arts_minimum_duration.is' | translate: { value: row()!.face!.setting.arts_minimum_duration } }}
+            </p>
+        }
+        <mat-chip-listbox class="reverse" [selectable]="false">
+            @for (art of artList(); track art.date.id) {
+                <mat-chip [removable]="campaignSettings().editable.distribution" (removed)="onRemoveArt(row(), art)">
+                    <p class="max-w-[16ch] truncate text-ellipsis" [matTooltip]="art.tooltip">
+                        {{ art.art.name }}
+                    </p>
+                    @if (campaignSettings().editable.distribution && !loading()) {
+                        <button
+                            [matTooltip]="('delete.label' | translate) + ' ' + art.art.name"
+                            matChipRemove
+                            [attr.aria-label]="('delete.label' | translate) + ' ' + art.art.name"
+                        >
+                            <mat-icon>cancel</mat-icon>
+                        </button>
+                    }
+                </mat-chip>
+            }
+        </mat-chip-listbox>
+    </div>
+} @else {
+    <div class="flex flex-col-reverse items-start justify-start">
+        <ng-template *ngTemplateOutlet="btnAddArts; context: { $implicit: row() }"></ng-template>
+        @if (
+            (!row().arts || row().arts!.length === 0) &&
+            row().face.type_element !== 'static' &&
+            row().face.setting.arts_minimum_duration
+        ) {
+            <p class="text-secondary">
+                {{ 'arts_minimum_duration.is' | translate: { value: row()!.face!.setting.arts_minimum_duration } }}
+            </p>
+        }
+        @if (
+            row().face.type_element === 'digital' &&
+            row().arts &&
+            row().arts!.length > 0 &&
+            getCmsFormGroup(row().id) !== undefined
+        ) {
+            @for (art of artList(); track art.date.id) {
+                <mat-form-field
+                    [formGroup]="getCmsFormGroup(row().id)!"
+                    [subscriptSizing]="'dynamic'"
+                    [floatLabel]="'auto'"
+                    [hideRequiredMarker]="true"
+                    class="fuse-mat-dense relative my-1 w-full max-w-60"
+                >
+                    <mat-label [matTooltip]="art.tooltip">
+                        {{ art.art.name }}
+                    </mat-label>
+
+                    @if (saleType() !== 'percentage') {
+                        <span class="mr-[1px]" matPrefix> # &nbsp;</span>
+                    } @else {
+                        <span class="mr-[1px]" matPrefix> % &nbsp; </span>
+                    }
+
+                    @if (
+                        (recommendedMessages()[row().id]?.[art.date.id]?.current ?? 0) <
+                        (recommendedMessages()[row().id]?.[art.date.id]?.recommended ?? 0)
+                    ) {
+                        <mat-icon
+                            matPrefix
+                            class="m-0 text-warning-700 icon-size-4 dark:text-warning-500"
+                            svgIcon="heroicons_outline:arrow-down"
+                        ></mat-icon>
+                    }
+
+                    @if (
+                        (recommendedMessages()[row().id]?.[art.date.id]?.current ?? 0) >
+                            (recommendedMessages()[row().id]?.[art.date.id]?.recommended ?? 0) &&
+                        (recommendedMessages()[row().id]?.[art.date.id]?.current ?? 0) <=
+                            (recommendedMessages()[row().id]?.[art.date.id]?.max ?? 0)
+                    ) {
+                        <mat-icon
+                            matPrefix
+                            class="m-0 text-warning-700 icon-size-4 dark:text-warning-500"
+                            svgIcon="heroicons_outline:arrow-up"
+                        ></mat-icon>
+                    }
+
+                    @if (
+                        (recommendedMessages()[row().id]?.[art.date.id]?.current ?? 0) >
+                        (recommendedMessages()[row().id]?.[art.date.id]?.max ?? 0)
+                    ) {
+                        <mat-icon
+                            matPrefix
+                            class="m-0 text-error-700 icon-size-4 dark:text-error-500"
+                            svgIcon="heroicons_outline:arrow-down"
+                        ></mat-icon>
+                    }
+
+                    <input
+                        class="hide-arrows-input min-w-24"
+                        [invianOverlayText]="
+                            ('recommended.label' | translate) +
+                            ': ' +
+                            (recommendedMessages()[row().id]?.[art.date.id]?.recommended ?? '') +
+                            ''
+                        "
+                        [hasLabel]="true"
+                        matInput
+                        [step]="saleType() === 'percentage' || saleType() === 'slots' ? 0.1 : 1"
+                        type="number"
+                        [formControlName]="art.date.id + ''"
+                        [matTooltip]="saleType() + '.insert' | translate"
+                    />
+
+                    @if (campaignSettings().editable.distribution && !loading()) {
+                        <button
+                            matSuffix
+                            [matTooltip]="('delete.label' | translate) + ' ' + art.art.name"
+                            mat-icon-button
+                            (click)="onRemoveArt(row(), art)"
+                        >
+                            <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                        </button>
+                    }
+                </mat-form-field>
+            }
+        }
+    </div>
+}
+
+<!-- Add art button -->
+<ng-template #btnAddArts let-row()>
+    <invian-selector-with-preview
+        [previewConfig]="computePreviewerConfig(row())"
+        [dataSource]="missingArtsFromFaceMap?.get(row().id) ?? []"
+        (selectionChange)="onAddArts($event, row())"
+        [multiple]="row().face.type_element !== 'static'"
+        [lazy]="true"
+        [dimension]="{ width: row().face.measure.width, height: row().face.measure.height }"
+    >
+        @let hasTooltip = getAddTooltip(row());
+        <button
+            invian-selector-trigger
+            [disabled]="hasTooltip !== 'add'"
+            [matTooltip]="hasTooltip | translate"
+            mat-icon-button
+            [color]="'primary'"
+            class="disabled:pointer-events-auto"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        </button>
+        <ng-template #itemTemplate let-option let-disabled="disabled">
+            <div class="flex w-full flex-col justify-start pl-2">
+                <!-- name -->
+                <h4
+                    class="line-clamp-1 break-all text-base font-semibold leading-4 text-slate-800 dark:text-white"
+                    [matTooltip]="option.art.name"
+                >
+                    {{ option.art.name }}
+                </h4>
+
+                <!-- media_id -->
+                @if (option.art.media_id) {
+                    <p class="text-secondary mt-0.5 text-sm leading-3">
+                        <span>{{ 'code.label' | translate }}:</span>
+                        <span class="font-light">
+                            {{ option.art.media_id }}
+                        </span>
+                    </p>
+                }
+
+                <div class="mt-1.5 flex flex-wrap gap-1">
+                    <!-- type -->
+                    @if (option.art.type) {
+                        <div
+                            class="flex items-center justify-center"
+                            [matTooltip]="option.art.type + '.label' | translate"
+                        >
+                            <span
+                                class="rounded-md px-2 py-1 text-sm font-semibold leading-3"
+                                [class]="option.art.type | fileDecoration: 'tag'"
+                            >
+                                {{ option.art.type + '.label' | translate }}
+                            </span>
+                        </div>
+                    }
+
+                    <!-- duration -->
+                    @if (
+                        option.art.duration !== null &&
+                        option.art.duration !== undefined &&
+                        (option.art.type === 'video' ||
+                            option.art.type === 'carousel' ||
+                            option.art.type === 'sequence')
+                    ) {
+                        <div
+                            class="flex items-center justify-center rounded-md bg-slate-700 px-2 py-1 leading-3 dark:bg-slate-400"
+                            [matTooltip]="
+                                ('duration.label' | translate) +
+                                '. ' +
+                                (option.art.duration < (row().face.setting.arts_minimum_duration || 0)
+                                    ? ('arts_minimum_duration.is'
+                                      | translate: { value: row().face.setting.arts_minimum_duration })
+                                    : '')
+                            "
+                        >
+                            @if (
+                                option.art.type === 'video' &&
+                                option.art.duration < (row().face.setting.arts_minimum_duration || 0)
+                            ) {
+                                <span class="text-sm font-semibold text-error-900">{{
+                                    option.art.duration | duration: { format: 'short' }
+                                }}</span>
+                            } @else {
+                                <span class="text-sm font-semibold text-white">{{
+                                    option.art.duration | duration: { format: 'short' }
+                                }}</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </ng-template>
+    </invian-selector-with-preview>
+</ng-template>

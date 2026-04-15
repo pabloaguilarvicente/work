@@ -1,0 +1,225 @@
+<!-- Alert -->
+@if (!hasPlatform()) {
+    <fuse-alert [type]="'warning'" [appearance]="'outline'">
+        <p>{{ 'mercadooh.complete_data' | translate }}</p>
+    </fuse-alert>
+}
+
+<div class="bg-card mb-5 mt-8 flex w-full flex-col overflow-hidden rounded-2xl rounded-t-2xl border shadow">
+    <!-- Upload image -->
+    <div class="flex flex-col items-center gap-y-3 p-6 px-6">
+        <div class="flex w-full flex-row gap-x-3">
+            <!-- tittle -->
+            <div class="flex w-full flex-col">
+                <div class="text-secondary mb-2 text-xl font-semibold">
+                    {{ 'title.label' | translate }}
+                </div>
+
+                <!-- spanish -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.es' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.title![0]!.text"
+                        [(ngModel)]="experienceGroup!.title![0]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+
+                <!-- english -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.en' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.title![1]!.text"
+                        [(ngModel)]="experienceGroup!.title![1]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+
+                <!-- portuguese -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.pt' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.title![2]!.text"
+                        [(ngModel)]="experienceGroup!.title![2]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+            </div>
+            <!-- subtittle -->
+            <div class="flex w-full flex-col">
+                <div class="text-secondary mb-2 text-xl font-semibold">
+                    {{ 'subtitle.label' | translate }}
+                </div>
+                <!-- spanish -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.es' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.subtitle![0]!.text"
+                        [(ngModel)]="experienceGroup!.subtitle![0]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+
+                <!-- english -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.en' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.subtitle![1]!.text"
+                        [(ngModel)]="experienceGroup!.subtitle![1]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+
+                <!-- portuguese -->
+                <mat-form-field class="w-full">
+                    <mat-label>
+                        {{ 'text_in.label' | translate }}
+                        {{ 'languages.pt' | translate }}
+                    </mat-label>
+                    <input
+                        matInput
+                        [disabled]="!hasPlatform()"
+                        [value]="experienceGroup!.subtitle![2]!.text"
+                        [(ngModel)]="experienceGroup!.subtitle![2]!.text"
+                        (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                    />
+                </mat-form-field>
+            </div>
+        </div>
+
+        <invian-upload
+            [accept]="allowedTypes"
+            [disabled]="loading || !hasPlatform()"
+            [label]="'upload_image.label'"
+            [maxSize]="4_194_304"
+            [type]="'button'"
+            (fileChange)="onFileChange($event)"
+        ></invian-upload>
+    </div>
+
+    <!-- experiencies -->
+    <mat-accordion
+        cdkDropList
+        (cdkDropListDropped)="drop($event, experienceGroup?.experiences!)"
+        class="w-full rounded-2xl"
+    >
+        @for (experience of experienceGroup?.experiences!; let i = $index; track experience.id) {
+            <mat-expansion-panel class="m-0 rounded-none border p-0" style="border-radius: 0% !important">
+                <mat-expansion-panel-header cdkDragLockAxis="y" cdkDrag>
+                    <!-- delete -->
+                    <div class="align-content-center flex w-full flex-row justify-between">
+                        <div class="text-secondary my-auto mb-2 text-lg font-semibold">
+                            {{ ('experience.label' | translate) + ' N°' + (i + 1) }}
+                        </div>
+                        <div class="text-hint my-auto">
+                            {{ 'drag_and_drop.item' | translate }}
+                        </div>
+                        <button
+                            [matTooltip]="'delete.label' | translate"
+                            mat-icon-button
+                            class="mr-6"
+                            (click)="$event.stopPropagation(); deleteExperience(experience)"
+                        >
+                            @if (!experience!.eraseLoading) {
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    </div>
+                </mat-expansion-panel-header>
+
+                <div
+                    aria-hidden="true"
+                    (click)="$event.stopPropagation()"
+                    class="bg-card flex flex-col overflow-hidden shadow"
+                >
+                    <!-- image -->
+                    <div class="relative my-3 flex w-full flex-row justify-center">
+                        <!-- image -->
+                        <invian-upload
+                            class="h-64 w-64"
+                            [accept]="allowedTypes"
+                            [disabled]="experience.loading!"
+                            [defaultImages]="experience.image_url && !experience.loading ? [experience.image_url] : []"
+                            [showOverlay]="true"
+                            (fileChange)="onFileChangeExperiences($event, experience)"
+                        ></invian-upload>
+                    </div>
+
+                    <div class="flex flex-col py-4">
+                        <!-- spanish -->
+                        <mat-form-field class="w-full">
+                            <mat-label>
+                                {{ 'text_in.label' | translate }}
+                                {{ 'languages.es' | translate }}
+                            </mat-label>
+                            <input
+                                matInput
+                                [disabled]="experience.loading!"
+                                [value]="experience!.text_translations![0]!.text"
+                                [(ngModel)]="experience!.text_translations![0]!.text"
+                                (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                            />
+                        </mat-form-field>
+
+                        <!-- english -->
+                        <mat-form-field class="w-full">
+                            <mat-label>
+                                {{ 'text_in.label' | translate }}
+                                {{ 'languages.en' | translate }}
+                            </mat-label>
+                            <input
+                                matInput
+                                [disabled]="experience.loading!"
+                                [value]="experience!.text_translations![1]!.text"
+                                [(ngModel)]="experience!.text_translations![1]!.text"
+                                (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                            />
+                        </mat-form-field>
+
+                        <!-- portuguese -->
+                        <mat-form-field class="w-full">
+                            <mat-label>
+                                {{ 'text_in.label' | translate }}
+                                {{ 'languages.pt' | translate }}
+                            </mat-label>
+                            <input
+                                matInput
+                                [disabled]="experience.loading!"
+                                [value]="experience!.text_translations![2]!.text"
+                                [(ngModel)]="experience!.text_translations![2]!.text"
+                                (ngModelChange)="platformSettingsForm?.markAsDirty()"
+                            />
+                        </mat-form-field>
+                    </div>
+                </div>
+            </mat-expansion-panel>
+        }
+    </mat-accordion>
+</div>

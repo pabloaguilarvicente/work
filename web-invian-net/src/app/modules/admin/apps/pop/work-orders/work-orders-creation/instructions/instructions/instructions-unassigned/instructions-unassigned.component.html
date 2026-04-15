@@ -1,0 +1,36 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [dataSource]="filteredDataSource"
+    [selectable]="false"
+    [loading]="loading"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'type') {
+        <div class="flex items-center gap-2">
+            <mat-icon
+                class="icon-size-5"
+                [svgIcon]="([row.type] | callback: instructionTypeDecorator)!.icon"
+                [ngClass]="([row.type] | callback: instructionTypeDecorator)!.color"
+            ></mat-icon>
+            <div>{{ ([row.type] | callback: instructionTypeDecorator).name | translate }}</div>
+        </div>
+    }
+
+    <!-- add -->
+    @if (column === 'add') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matTooltip]="'add' | translate"
+            [disabled]="loadingSubmit"
+            (click)="assign(row)"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        </button>
+    }
+</ng-template>

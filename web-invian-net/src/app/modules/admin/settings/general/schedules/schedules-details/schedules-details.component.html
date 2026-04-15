@@ -1,0 +1,32 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!idSchedule"
+        [title]="!idSchedule ? ('schedule.label' | translate) : (schedule?.name ?? '')"
+        [returnLink]="['/settings/general/schedules']"
+        [returnLabel]="'schedules.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [(selectedIndex)]="selectedTab">
+                <!-- Basic Information-->
+                <mat-tab class="overflow-hidden" [label]="'basic_information.label' | translate">
+                    <schedules-basic-information [idSchedule]="idSchedule"></schedules-basic-information>
+                </mat-tab>
+
+                <!-- Segments -->
+                <mat-tab
+                    [disabled]="!basicInfoCompleted"
+                    class="overflow-hidden"
+                    [label]="'segment.segments' | translate"
+                >
+                    <!-- Calendar -->
+                    <schedules-segments [idSchedule]="idSchedule"> </schedules-segments>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,310 @@
+<div class="bg-card inset-0 flex flex-auto flex-col dark:bg-transparent">
+    <!-- Header -->
+    <div class="flex flex-col gap-4 border-b pb-8 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="text-4xl font-extrabold tracking-tight">{{ 'faces.label' | translate }}</div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'faces.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-4">
+            <!-- Button -->
+            <div class="hidden sm:visible sm:flex sm:gap-1">
+                <p class="flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+                <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+                <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+            </div>
+            <button mat-flat-button [color]="'primary'" class="px-7" (click)="addFace()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    @if (viewMode === 'grid') {
+        <!-- viewModeGrid -->
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 px-6 py-4 xl:gap-x-8">
+            @if (facesAreLoading) {
+                <!--loadingFaces-->
+                @for (i of skeletonLoader; track $index) {
+                    <article class="h-[384px] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-600"></article>
+                }
+            } @else {
+                <!-- facesLoaded -->
+                <!-- Card -->
+                @for (face of unitFaces; track face.id; let index = $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                    >
+                        <invian-media-file
+                            [path]="face.image_url || null"
+                            [type]="'image'"
+                            [size]="'l'"
+                            [maximizable]="true"
+                            [cacheable]="true"
+                            [mode]="'cover'"
+                            class="block h-60 w-full bg-white dark:bg-black"
+                        >
+                        </invian-media-file>
+
+                        <div class="flex w-full flex-1 flex-col p-4">
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="inline-flex flex-row gap-1">
+                                    <!-- face type -->
+                                    <h2 class="text-xl font-bold">{{ face.type_face?.name }}</h2>
+
+                                    @if (!face.enabled) {
+                                        <mat-icon
+                                            [matTooltip]="'disabled.label' | translate"
+                                            [svgIcon]="'heroicons_outline:no-symbol'"
+                                        ></mat-icon>
+                                    }
+
+                                    <!-- iluminated -->
+                                    @if (face.illuminated) {
+                                        <mat-icon
+                                            [matTooltip]="'illuminated.on' | translate"
+                                            class="mx-1 text-yellow-400"
+                                            [svgIcon]="'heroicons_outline:light-bulb'"
+                                        ></mat-icon>
+                                    } @else {
+                                        <mat-icon
+                                            [matTooltip]="'illuminated.off' | translate"
+                                            class="mx-1"
+                                            [svgIcon]="'mat_outline:lightbulb'"
+                                        ></mat-icon>
+                                    }
+                                </div>
+
+                                <!-- Options Menu -->
+                                <ng-container
+                                    *ngTemplateOutlet="optionsMenu; context: { $implicit: face, index: index }"
+                                />
+                            </div>
+
+                            <!-- unit type -->
+                            <div class="text-secondary inline-flex w-full gap-1">
+                                <p class="font-semibold">
+                                    {{ ('unit_type.label' | translate) + ': ' }}
+                                </p>
+                                <p class="truncate">
+                                    {{ face.type_unit?.name }}
+                                </p>
+                            </div>
+
+                            <!-- element type -->
+                            <div class="text-secondary inline-flex w-full gap-1">
+                                <p class="font-semibold">
+                                    {{ ('element_type.label' | translate) + ': ' }}
+                                </p>
+                                <p class="truncate">
+                                    {{ face.type_element + '.label' | translate }}
+                                </p>
+                            </div>
+
+                            @if (face.type_element !== 'static') {
+                                @if (camerasAreLoading.get(face.id)) {
+                                    <!--cameraIsLoading-->
+                                    <div class="mt-2 flex h-6 w-full flex-row items-center">
+                                        <mat-icon
+                                            class="mr-1 animate-pulse"
+                                            [svgIcon]="'heroicons_outline:camera'"
+                                        ></mat-icon>
+                                        <p class="text-secondary animate-pulse">
+                                            {{ 'loading.label' | translate }}
+                                        </p>
+                                    </div>
+                                } @else {
+                                    <!--cameraLoaded-->
+                                    @if (cameras.has(face.id)) {
+                                        <!--withCamera-->
+                                        <div class="mt-2 flex w-full flex-row items-center">
+                                            <mat-icon class="mr-1" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                                            <p class="text-secondary">
+                                                {{
+                                                    (cameras.get(face.id)?.camera)!.brand.name +
+                                                        ' ' +
+                                                        (cameras.get(face.id)?.camera)!.detail.model +
+                                                        ' (' +
+                                                        (cameras.get(face.id)?.camera)!.ip +
+                                                        ')'
+                                                }}
+                                            </p>
+                                        </div>
+                                    } @else {
+                                        <!--notCamera-->
+                                        <div class="mt-2 flex w-full flex-row items-center">
+                                            <mat-icon class="mr-1" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                                            <p class="text-secondary">
+                                                {{ 'camera.not_have' | translate }}
+                                            </p>
+                                        </div>
+                                    }
+                                }
+                            }
+                        </div>
+                    </article>
+                }
+            }
+        </div>
+
+        @if (unitFaces.length === 0 && !facesAreLoading) {
+            <div class="bg-card flex h-full w-full flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        <!-- viewModeList -->
+        <invian-table
+            [selectable]="false"
+            [columns]="columns"
+            [sort]="sort"
+            [customColumns]="customColumns"
+            [dataSource]="unitFaces"
+            (sortChange)="getSort($event)"
+            (deleteChange)="deleteFace($event)"
+            (selecteChange)="onEdit($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    }
+
+    <!-- action buttons -->
+    @if (mode === 'create') {
+        <div class="mt-2 flex w-full flex-row items-center justify-end gap-4">
+            <!-- back -->
+            <button mat-stroked-button [color]="'primary'" (click)="onCancelOrGoBack()">
+                <span> {{ 'back.label' | translate }}</span>
+            </button>
+
+            <!-- next -->
+            <button mat-flat-button [color]="'primary'" (click)="onSaveOrGoForward()">
+                <span> {{ 'next.label' | translate }}</span>
+            </button>
+        </div>
+    }
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- image_url -->
+    @if (column === 'image_url') {
+        <invian-media-file
+            class="block h-10 w-10"
+            [path]="row?.image_url"
+            [type]="'image'"
+            [size]="'xs'"
+            [maximizable]="true"
+        >
+        </invian-media-file>
+    }
+
+    <!-- 'type_face.name -->
+    @if (column === 'type_face.name') {
+        <div class="flex flex-row items-center gap-2">
+            @if (!row.enabled) {
+                <mat-icon
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                ></mat-icon>
+            }
+            {{ row.type_face.name }}
+        </div>
+    }
+
+    <!-- type_element -->
+    @if (column === 'type_element') {
+        <span>{{ row.type_element + '.label' | translate }}</span>
+    }
+
+    <!-- illuminated -->
+    @if (column === 'illuminated') {
+        @if (row.illuminated) {
+            <mat-icon
+                [matTooltip]="'illuminated.on' | translate"
+                class="text-center text-yellow-400"
+                [svgIcon]="'heroicons_outline:light-bulb'"
+            ></mat-icon>
+        } @else {
+            <mat-icon
+                [matTooltip]="'illuminated.off' | translate"
+                class="text-center"
+                [svgIcon]="'mat_outline:lightbulb'"
+            ></mat-icon>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }" />
+    }
+</ng-template>
+
+<!-- optionsMenu -->
+<ng-template #optionsMenu let-row let-index="index">
+    <button
+        class="hover:bg-slate-200 hover:dark:bg-slate-700"
+        mat-icon-button
+        [matMenuTriggerFor]="menu"
+        aria-label="options"
+        [disabled]="camerasAreLoading.get(row.id) || facesAreLoading"
+    >
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+
+    <!-- menu -->
+    <mat-menu #menu="matMenu">
+        <!-- view details -->
+        <button mat-menu-item (click)="onEdit(row, index)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+            {{ 'edit.label' | translate }}
+        </button>
+
+        <!-- view prices -->
+        <button mat-menu-item (click)="onPricesDialog(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:banknotes'"></mat-icon>
+            {{ 'prices.label' | translate }}
+        </button>
+
+        <!-- view costs -->
+        <button mat-menu-item (click)="onCostsDialog(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:currency-dollar'"></mat-icon>
+            {{ 'costs.label' | translate }}
+        </button>
+
+        <!-- view materials -->
+        <button mat-menu-item (click)="onMaterialsDialog(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:clipboard-document-list'"></mat-icon>
+            {{ 'materials.label' | translate }}
+        </button>
+
+        <!-- disable -->
+        <button mat-menu-item (click)="toggleDisponibility(row)">
+            <mat-icon
+                class="icon-size-5"
+                [svgIcon]="row.enabled ? 'heroicons_outline:no-symbol' : 'mat_outline:circle'"
+            ></mat-icon>
+            <span>{{ (row.enabled ? 'disable.label' : 'enable.label') | translate }}</span>
+        </button>
+
+        <!-- delete -->
+        <button mat-menu-item (click)="openDialogToDeleteFace(row.id)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            {{ 'delete.label' | translate }}
+        </button>
+    </mat-menu>
+</ng-template>

@@ -1,0 +1,313 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'files.label'"
+        [returnLink]="['/apps/pop/reports']"
+        [returnLabel]="'reports.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+            <div class="mb-4 flex flex-row items-center justify-start gap-4">
+                <!-- With Campaign Menu -->
+                <button mat-button class="bg-hover" [matMenuTriggerFor]="menu">
+                    {{ 'campaigns.' + selectedOption | translate }}
+                </button>
+                <mat-menu #menu="matMenu">
+                    @for (item of selectionOptions; track item.value) {
+                        <button
+                            mat-menu-item
+                            [ngClass]="{ 'bg-hover': selectedOption === item.value }"
+                            (click)="selectedOption = item.value; onChangeCampaignsOption(selectedOption)"
+                        >
+                            {{ item.label | translate }}
+                        </button>
+                    }
+                </mat-menu>
+
+                <!-- Grouped Menu -->
+                <button mat-button class="bg-hover" [matMenuTriggerFor]="menuCheckingType">
+                    {{ 'proof_grouping_type.' + checkingTypeSelected + '.label' | translate }}
+                </button>
+                <mat-menu #menuCheckingType="matMenu">
+                    @for (item of checkingType; track item.value) {
+                        <button
+                            mat-menu-item
+                            [ngClass]="{ 'bg-hover': checkingTypeSelected === item.value }"
+                            (click)="onChangeCheckingType(item.value)"
+                        >
+                            <div class="flex flex-col">
+                                <p class="leading-5">{{ item.label | translate }}</p>
+                                <p class="text-hint leading-5">
+                                    {{ item.caption | translate }}
+                                </p>
+                            </div>
+                        </button>
+                    }
+                </mat-menu>
+            </div>
+
+            <!-- instructions selector -->
+            <invian-form-select-field
+                [label]="'instruction.label' | translate"
+                [selectControl]="formGroup.controls['instructions']"
+                [placeholder]="'instruction.select'"
+                [searchable]="true"
+                [fieldConfig]="instructionsSelectorConfig.fieldConfig"
+                [serviceParams]="instructionsSelectorConfig.serviceParams"
+                [lazy]="true"
+            >
+            </invian-form-select-field>
+
+            <div [hidden]="checkingTypeSelected === 'detailed'">
+                @if (selectedOption === 'with') {
+                    <div class="flex gap-2">
+                        <!-- Advertiser selector -->
+                        <invian-form-select-field
+                            class="flex-1"
+                            [label]="'advertiser.label' | translate"
+                            [selectControl]="formGroup.controls['advertisers']"
+                            [placeholder]="'advertiser.select'"
+                            [cleanable]="true"
+                            [searchable]="true"
+                            [fieldConfig]="advertisersSelectorConfig.fieldConfig"
+                            [serviceParams]="advertisersSelectorConfig.serviceParams"
+                            (selectionChange)="onAdvertiserChange($event)"
+                            [lazy]="true"
+                        >
+                        </invian-form-select-field>
+
+                        <!-- Campaign selector -->
+                        <invian-form-select-field
+                            class="flex-1"
+                            [label]="'campaign.label' | translate"
+                            [selectControl]="formGroup.controls['campaigns']"
+                            [placeholder]="'campaign.select'"
+                            [searchable]="true"
+                            [fieldConfig]="campaignsSelectorConfig.fieldConfig"
+                            [serviceParams]="campaignsSelectorConfig.serviceParams"
+                            [lazy]="true"
+                            (selectionChange)="onCampaignsChange($event)"
+                        >
+                        </invian-form-select-field>
+                    </div>
+                }
+
+                <div class="flex gap-2">
+                    <!-- licence selector -->
+                    <invian-form-select-field
+                        class="flex-1"
+                        [label]="'licence.label' | translate"
+                        [selectControl]="formGroup.controls['licences']"
+                        [placeholder]="'licence.select'"
+                        [searchable]="true"
+                        [fieldConfig]="licencesSelectorConfig.fieldConfig"
+                        [serviceParams]="licencesSelectorConfig.serviceParams"
+                        [lazy]="true"
+                        (selectionChange)="onLicencesChange($event)"
+                    >
+                    </invian-form-select-field>
+
+                    <!-- art selector -->
+                    <invian-form-select-field
+                        class="flex-1"
+                        [label]="'art.label' | translate"
+                        [selectControl]="formGroup.controls['arts']"
+                        [placeholder]="'art.select'"
+                        [cleanable]="true"
+                        [searchable]="true"
+                        [fieldConfig]="artsSelectorConfig.fieldConfig"
+                        [serviceParams]="artsSelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-auto flex-col items-center justify-center gap-4">
+                <!-- Upload image -->
+                <invian-upload
+                    class="w-full"
+                    [accept]="allowedTypes"
+                    [clearable]="true"
+                    [disabled]="loading"
+                    [label]="'file.upload'"
+                    [maxSize]="4_194_304"
+                    [multiple]="true"
+                    [showPreview]="false"
+                    (fileChange)="onFileChange($event)"
+                ></invian-upload>
+
+                <!-- Cards -->
+                <div
+                    class="flex w-full justify-start gap-4 overflow-x-auto"
+                    [ngClass]="{
+                        'flex-row': checkingTypeSelected === 'grouped',
+                        'flex-col': checkingTypeSelected === 'detailed',
+                    }"
+                >
+                    @for (file of files; track $index) {
+                        <!-- Grouped view mode -->
+                        @if (checkingTypeSelected === 'grouped') {
+                            <div class="relative rounded-md bg-slate-200 dark:bg-slate-700">
+                                <!-- delete button -->
+                                <button
+                                    mat-icon-button
+                                    class="absolute -right-1 -top-1 rounded-full"
+                                    [matTooltip]="'delete.label' | translate"
+                                    [disabled]="loading"
+                                    (click)="delete($index)"
+                                >
+                                    <mat-icon
+                                        class="rounded-full bg-primary-500 p-1 text-white icon-size-7"
+                                        [svgIcon]="'heroicons_outline:trash'"
+                                    ></mat-icon>
+                                </button>
+
+                                <!-- file -->
+                                <invian-media-file
+                                    class="block h-32 w-32 overflow-hidden rounded-md"
+                                    [path]="file.controls['path'].value"
+                                    [type]="file.controls['file'].value.type | fileType"
+                                    [matTooltip]="
+                                        file.controls['file'].value.name +
+                                        ' (' +
+                                        (file.controls['file'].value.type | fileType) +
+                                        ') - ' +
+                                        (file.controls['file'].value.size | fileSizes)
+                                    "
+                                >
+                                </invian-media-file>
+                            </div>
+                        }
+
+                        <!-- Detailed view mode -->
+                        @if (checkingTypeSelected === 'detailed') {
+                            <div
+                                class="relative flex flex-row gap-2 overflow-hidden rounded-md bg-slate-200 p-4 dark:bg-slate-700"
+                            >
+                                <!-- delete button -->
+                                <button
+                                    mat-icon-button
+                                    class="absolute right-1 top-1 z-50 rounded-full"
+                                    [matTooltip]="'delete.label' | translate"
+                                    [disabled]="loading"
+                                    (click)="delete($index)"
+                                >
+                                    <mat-icon
+                                        class="rounded-full bg-primary-500 p-1 text-white icon-size-7"
+                                        [svgIcon]="'heroicons_outline:trash'"
+                                    ></mat-icon>
+                                </button>
+
+                                <!-- file -->
+                                <invian-media-file
+                                    class="mt-2 block h-32 w-32 overflow-hidden rounded-md"
+                                    [path]="file.controls['path'].value"
+                                    [type]="file.controls['file'].value.type | fileType"
+                                    [matTooltip]="
+                                        file.controls['file'].value.name +
+                                        ' (' +
+                                        (file.controls['file'].value.type | fileType) +
+                                        ') - ' +
+                                        (file.controls['file'].value.size | fileSizes)
+                                    "
+                                >
+                                </invian-media-file>
+
+                                <div class="mt-2 flex w-full flex-col gap-2">
+                                    <div class="flex flex-1 gap-2">
+                                        @if (selectedOption === 'with') {
+                                            <!-- Advertiser selector -->
+                                            <invian-form-select-field
+                                                class="flex-1"
+                                                [label]="'advertiser.label' | translate"
+                                                [selectControl]="
+                                                    checkingDataArray[$index].formGroup.controls['advertisers']
+                                                "
+                                                [placeholder]="'advertiser.select'"
+                                                [cleanable]="true"
+                                                [searchable]="true"
+                                                [fieldConfig]="advertisersSelectorConfig.fieldConfig"
+                                                [serviceParams]="advertisersSelectorConfig.serviceParams"
+                                                [lazy]="true"
+                                                (selectionChange)="onAdvertiserChange($event, $index)"
+                                            >
+                                            </invian-form-select-field>
+
+                                            <!-- Campaign selector -->
+                                            <invian-form-select-field
+                                                class="flex-1"
+                                                [label]="'campaign.label' | translate"
+                                                [selectControl]="
+                                                    checkingDataArray[$index].formGroup.controls['campaigns']
+                                                "
+                                                [placeholder]="'campaign.select'"
+                                                [searchable]="true"
+                                                [fieldConfig]="campaignsSelectorConfig.fieldConfig"
+                                                [serviceParams]="checkingDataArray[$index].campaignsServiceParams"
+                                                [lazy]="true"
+                                                (selectionChange)="onCampaignsChange($event, $index)"
+                                            >
+                                            </invian-form-select-field>
+                                        }
+                                    </div>
+
+                                    <div class="flex flex-1 gap-2">
+                                        <!-- licence selector -->
+                                        <invian-form-select-field
+                                            class="flex-1"
+                                            [label]="'licence.label' | translate"
+                                            [selectControl]="checkingDataArray[$index].formGroup.controls['licences']"
+                                            [placeholder]="'licence.select'"
+                                            [searchable]="true"
+                                            [fieldConfig]="licencesSelectorConfig.fieldConfig"
+                                            [serviceParams]="checkingDataArray[$index].licencesServiceParams"
+                                            [lazy]="true"
+                                            (selectionChange)="onLicencesChange($event, $index)"
+                                        >
+                                        </invian-form-select-field>
+
+                                        <!-- art selector -->
+                                        <invian-form-select-field
+                                            class="flex-1"
+                                            [label]="'art.label' | translate"
+                                            [selectControl]="checkingDataArray[$index].formGroup.controls['arts']"
+                                            [placeholder]="'art.select'"
+                                            [cleanable]="true"
+                                            [searchable]="true"
+                                            [fieldConfig]="artsSelectorConfig.fieldConfig"
+                                            [serviceParams]="checkingDataArray[$index].artsServiceParams"
+                                            [lazy]="true"
+                                        >
+                                        </invian-form-select-field>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- action buttons -->
+            <div class="mt-2 flex w-full justify-end gap-2">
+                <!-- Cancel -->
+                <button mat-stroked-button (click)="cancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <!-- Confirm -->
+                <button mat-flat-button class="px-7" [color]="'primary'" [disabled]="isInvalid()" (click)="onSave()">
+                    @if (!loading) {
+                        <span class="ml-2 mr-1">{{ 'save.label' | translate }}</span>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

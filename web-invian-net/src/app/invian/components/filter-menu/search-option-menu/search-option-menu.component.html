@@ -1,0 +1,26 @@
+@if (type() === 'button' && !isInputFocused && !searchControl.value) {
+    <button mat-stroked-button [color]="'primary'" (click)="isInputFocused = true">
+        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass'" class="icon-size-5"></mat-icon>
+        <p class="ml-2">{{ 'search' | translate }}</p>
+    </button>
+}
+
+@if (type() === 'field' || isInputFocused || searchControl.value) {
+    <mat-form-field class="fuse-mat-dense fuse-mat-rounded h-[40px] w-50" subscriptSizing="dynamic">
+        <mat-icon class="icon-size-5" matPrefix [svgIcon]="'heroicons_outline:magnifying-glass'"></mat-icon>
+        <input
+            matInput
+            [formControl]="searchControl"
+            [name]="'searchs'"
+            [autocomplete]="'off'"
+            [placeholder]="type() === 'field' ? ('search' | translate) : ''"
+            (blur)="isInputFocused = false"
+            [invianAutofocus]="type() === 'button'"
+        />
+        @if (searchControl.value) {
+            <button mat-icon-button matSuffix (click)="searchControl.setValue(null)">
+                <mat-icon [svgIcon]="'clear'"></mat-icon>
+            </button>
+        }
+    </mat-form-field>
+}

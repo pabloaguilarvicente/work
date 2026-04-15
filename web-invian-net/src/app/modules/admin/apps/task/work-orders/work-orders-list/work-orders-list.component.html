@@ -1,0 +1,207 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_task']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'work_orders.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'work_orders.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-end gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="addItem()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-4">
+                <!-- Export -->
+                <invian-export
+                    [reference]="'WORK_ORDERS_DETAILS'"
+                    [filters]="selectedFilters"
+                    [disabledWhen]="{
+                        'range_dates.select': !selectedFilters.ranges,
+                        'max_length.items': resultsLength > 1000,
+                    }"
+                ></invian-export>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <!-- filters -->
+        <div class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 px-6 py-3 dark:bg-slate-900">
+            <!-- Filter Date -->
+            <invian-filter-date
+                [clearable]="true"
+                [restoreParams]="true"
+                (rangeDatesChange)="onRangeDatesChange($event.range)"
+            ></invian-filter-date>
+
+            <!-- Filter Option Menus -->
+            <invian-filter-option-menus
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                (selectionChange)="getSelection($event)"
+            ></invian-filter-option-menus>
+
+            <!-- Order columns -->
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+
+            <!-- Hide columns -->
+            <invian-hide-option-menu [columns]="columns" [restoreParams]="true" (columnsChange)="getColumns($event)">
+            </invian-hide-option-menu>
+        </div>
+
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="dataSource"
+            [loading]="loading"
+            [showPaginator]="false"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event.id)"
+            (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+        ></invian-table>
+
+        <!-- Paginator -->
+        <mat-paginator
+            showFirstLastButtons
+            class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+            [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': loading }"
+            [disabled]="loading"
+            [length]="resultsLength"
+            [pageSize]="pageSizeService.getPageSize() | async"
+            [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+            (page)="onPageChange($event)"
+        ></mat-paginator>
+    </div>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- start_date -->
+    @if (column === 'start_date') {
+        <p class="text-sm">{{ row.start_date | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- unit_type -->
+    @if (column === 'unit.type_element') {
+        <p>{{ row.unit?.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- finalized -->
+    @if (column === 'finalized.at') {
+        <p class="text-sm">{{ row.finalized?.at | dates: 'DATETIME_06' }}</p>
+        <p class="text-sm">{{ row.canceled?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- percentage -->
+    @if (column === 'percentage') {
+        @if (workOrdersPercentageLoading) {
+            <div class="flex justify-center">
+                <div class="h-4 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-700"></div>
+            </div>
+        } @else if (workOrdersPercentage.has(row.id)) {
+            @let pct$ = workOrdersPercentage.get(row.id)!;
+            <div class="flex min-w-28 flex-col gap-1">
+                <invian-progress-bar
+                    [progress]="pct$.total > 0 ? (pct$.finalized / pct$.total) * 100 : 0"
+                    [animated]="false"
+                    [matTooltip]="pct$.finalized + '/' + pct$.total"
+                ></invian-progress-bar>
+            </div>
+        }
+    }
+
+    <!-- campaigns_id -->
+    @if (column === 'campaigns_id') {
+        @if (workOrderCampaigns.has(row.id)) {
+            <span
+                class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                [matTooltip]="workOrderCampaigns.get(row.id)!.name"
+            >
+                {{ 'campaign.label' | translate }}
+            </span>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            mat-icon-button
+            aria-label="options"
+            [matMenuTriggerFor]="menu"
+            [disabled]="workOrdersLoading.get(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            @if (!workOrdersLoading.get(row.id)) {
+                <mat-icon [svgIcon]="'more_vert'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- go campaign -->
+            @if (workOrderCampaigns.has(row.id)) {
+                <button mat-menu-item (click)="goToCampaign(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:arrow-right'"></mat-icon>
+                    <span>{{ 'go_to' | translate: { value: ('campaign.label' | translate | lowercase) } }}</span>
+                </button>
+            }
+
+            <!-- close work order -->
+            <div [matTooltip]="!row.started?.at ? ('work_orders.open_first' | translate) : ''">
+                @if (row.status === 'pending' || row.status === 'process') {
+                    <button mat-menu-item [disabled]="!row.started?.at" (click)="onCloseWorkOrder(row)">
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:lock-closed'"></mat-icon>
+                        <span>{{ 'work_order.close' | translate }}</span>
+                    </button>
+                }
+            </div>
+
+            <!-- copy to clipboard -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            <button mat-menu-item (click)="deleteItem(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                <span>{{ 'delete.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

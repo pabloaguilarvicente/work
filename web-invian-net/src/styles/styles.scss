@@ -1,0 +1,191 @@
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Import/write your custom styles here.
+/*  @ Styles from this file will override 'vendors.scss' and Fuse's base styles.
+/* ----------------------------------------------------------------------------------------------------- */
+
+// iframe of ADS
+#ads-text-iframe {
+    border-width: 2px;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Timeline
+/* ----------------------------------------------------------------------------------------------------- */
+
+.timeline-item {
+    padding: 6px 0;
+    margin: 0 auto;
+}
+
+.apexcharts-tooltip-series-group:has(.apexcharts-tooltip-text-y-value:empty) {
+    display: none !important;
+}
+
+@keyframes placeHolderShimmer {
+    0% {
+        background-position: -468px 0;
+    }
+    100% {
+        background-position: 468px 0;
+    }
+}
+
+.animated-background {
+    animation-duration: 1s;
+    animation-fill-mode: forwards;
+    animation-iteration-count: infinite;
+    animation-name: placeHolderShimmer;
+    animation-timing-function: linear;
+    @apply bg-gradient-to-tr from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800;
+    background-size: 800px 104px;
+    height: 40px;
+    position: relative;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Apex Chart
+/* ----------------------------------------------------------------------------------------------------- */
+
+.apexcharts-canvas {
+    width: 100% !important;
+}
+
+.apexcharts-canvas svg {
+    width: 100% !important;
+    background-color: transparent !important;
+}
+
+.apexcharts-menu-item {
+    text-align: center;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatInput Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-mdc-form-field-subscript-wrapper {
+    z-index: 999;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatButton Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-fab.mat-primary,
+.mat-mdc-mini-fab.mat-primary,
+.mat-mdc-raised-button.mat-warn,
+.mat-mdc-unelevated-button.mat-warn,
+.mat-mdc-fab.mat-warn,
+.mat-mdc-mini-fab.mat-warn {
+    color: #ffffff !important;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatProgressBar Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-mdc-progress-bar {
+    .mdc-linear-progress__buffer-bar {
+        background-color: #e6e6e6 !important;
+    }
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatRadioGroup Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-mdc-radio-button.low-priority .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background {
+    .mdc-radio__outer-circle,
+    .mdc-radio__inner-circle {
+        @apply border-success-500 #{'!important'};
+    }
+}
+.mat-mdc-radio-button.medium-priority .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background {
+    .mdc-radio__outer-circle,
+    .mdc-radio__inner-circle {
+        @apply border-warning-500 #{'!important'};
+    }
+}
+.mat-mdc-radio-button.high-priority .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background {
+    .mdc-radio__outer-circle,
+    .mdc-radio__inner-circle {
+        @apply border-error-500 #{'!important'};
+    }
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatCheckbox and MatListModule Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-mdc-checkbox,
+.mat-mdc-list-option {
+    .mdc-checkbox .mdc-checkbox__native-control:enabled ~ .mdc-checkbox__background .mdc-checkbox__checkmark {
+        color: #ffffff !important;
+    }
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatDialog Delete padding */
+/* ----------------------------------------------------------------------------------------------------- */
+
+.p-0-dialog .mat-mdc-dialog-container .mdc-dialog__container .mat-mdc-dialog-surface {
+    padding: 0 !important;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatDatepickerModule Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-calendar-body-in-range::before {
+    @apply bg-primary-100 dark:bg-opacity-12 #{'!important'};
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Input, Textarea, Select Disabled Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+input[disabled],
+textarea[disabled],
+.mat-mdc-select-disabled {
+    .dark & {
+        color: #cacaca !important;
+    }
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatTooltip Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.tooltip-multiline {
+    white-space: pre-line;
+}
+
+.disabled-tab-label {
+    pointer-events: auto !important;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatTable Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mdc-data-table__row:last-child .mat-mdc-cell {
+    border-bottom-color: var(
+        --mat-table-row-item-outline-color,
+        var(--mat-app-outline, rgba(0, 0, 0, 0.12))
+    ) !important;
+    border-bottom-width: var(--mat-table-row-item-outline-width, 1px) !important;
+    border-bottom-style: solid !important;
+}
+
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ MatBottomSheet Custom Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+.mat-bottom-sheet-container-xlarge,
+.mat-bottom-sheet-container-large,
+.mat-bottom-sheet-container-medium {
+    border-top-left-radius: 28px !important;
+    border-top-right-radius: 28px !important;
+}

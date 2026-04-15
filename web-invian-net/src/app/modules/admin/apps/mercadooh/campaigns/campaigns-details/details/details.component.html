@@ -1,0 +1,150 @@
+<div class="flex w-full flex-row flex-wrap gap-10">
+    <div class="flex h-full flex-[1] flex-col gap-1">
+        <h2 class="text-hint w-full text-2xl font-bold">
+            {{ 'campaign.label' | translate }}
+        </h2>
+
+        <!-- name -->
+        <mat-form-field [floatLabel]="'always'" class="w-full">
+            <mat-label>{{ 'name.label' | translate }}</mat-label>
+            <input
+                matInput
+                [value]="campaign?.name"
+                [name]="'name'"
+                [placeholder]="'name.label' | translate"
+                disabled
+            />
+        </mat-form-field>
+
+        <!-- description -->
+        <mat-form-field class="w-full">
+            <mat-label>{{ 'description.label' | translate }}</mat-label>
+            <textarea disabled matInput [value]="campaign?.description" [rows]="2" cdkTextareaAutosize></textarea>
+        </mat-form-field>
+
+        <!-- range dates -->
+        <mat-form-field class="w-full">
+            @if (timeInDays.length > 0) {
+                <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                    ({{ timeInDays }})
+                </p>
+            }
+            <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+            <mat-date-range-input [rangePicker]="rangePicker" disabled>
+                <input matStartDate [value]="campaign?.start_date" />
+                <input matEndDate [value]="campaign?.finish_date" />
+            </mat-date-range-input>
+
+            <mat-datepicker-toggle matSuffix [for]="rangePicker"></mat-datepicker-toggle>
+
+            <mat-date-range-picker class="-mt-10" #rangePicker>
+                <mat-date-range-picker-actions>
+                    <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                    <button mat-flat-button [color]="'primary'" matDateRangePickerApply>
+                        {{ 'accept.label' | translate }}
+                    </button>
+                </mat-date-range-picker-actions>
+            </mat-date-range-picker>
+        </mat-form-field>
+
+        <h2 class="text-hint w-full text-2xl font-bold">
+            {{ 'total.label' | translate }}
+        </h2>
+
+        <div class="flex h-full flex-[1] flex-row gap-4">
+            <!-- arts -->
+            <mat-form-field [floatLabel]="'always'" class="w-full">
+                <mat-label>{{ 'arts.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [value]="campaign?.total?.arts_temporary"
+                    [name]="'arts'"
+                    [placeholder]="'arts.label' | translate"
+                    disabled
+                />
+            </mat-form-field>
+
+            <!-- faces -->
+            <mat-form-field [floatLabel]="'always'" class="w-full">
+                <mat-label>{{ 'faces.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [value]="campaign?.total?.licences"
+                    [name]="'faces'"
+                    [placeholder]="'faces.label' | translate"
+                    disabled
+                />
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="flex h-full flex-[1] flex-col gap-1 lg:border-l lg:pl-10">
+        <h2 class="text-hint w-full text-2xl font-bold">
+            {{ 'payment.label' | translate }}
+        </h2>
+
+        <!-- total amount -->
+        <mat-form-field [floatLabel]="'always'" class="w-full">
+            <mat-label>{{ 'payment.total_amount' | translate }}</mat-label>
+            <input
+                matInput
+                [value]="campaign?.payment?.currency?.code + ' ' + campaign?.payment?.amount"
+                [name]="'total_amount'"
+                [placeholder]="'payment.total_amount' | translate"
+                disabled
+            />
+            <mat-error>
+                {{ 'required_field' | translate }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- payment -->
+        <mat-form-field [floatLabel]="'always'" class="w-full">
+            <mat-label>{{ 'payment.code' | translate }}</mat-label>
+            <input
+                matInput
+                [value]="campaign?.payment?.transaction_id"
+                [name]="'payment'"
+                [placeholder]="'payment.code' | translate"
+                disabled
+            />
+            <mat-error>
+                {{ 'required_field' | translate }}
+            </mat-error>
+        </mat-form-field>
+
+        <h2 class="text-hint w-full text-2xl font-bold">
+            {{ 'advertiser.label' | translate }}
+        </h2>
+
+        <!-- advertiser -->
+        <mat-form-field [floatLabel]="'always'" class="w-full">
+            <mat-label>{{ 'advertiser.label' | translate }}</mat-label>
+            <input
+                matInput
+                [value]="campaign?.advertiser?.name"
+                [name]="'url'"
+                [placeholder]="'advertiser.label' | translate"
+                disabled
+            />
+            <mat-error>
+                {{ 'required_field' | translate }}
+            </mat-error>
+        </mat-form-field>
+
+        <!-- email -->
+        <mat-form-field [floatLabel]="'always'" class="w-full">
+            <mat-label>{{ 'email.label' | translate }}</mat-label>
+            <input
+                matInput
+                [value]="campaign?.advertiser?.email"
+                [name]="'email'"
+                [placeholder]="'email.label' | translate"
+                disabled
+            />
+            <mat-error>
+                {{ 'required_field' | translate }}
+            </mat-error>
+        </mat-form-field>
+    </div>
+</div>

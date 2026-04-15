@@ -1,0 +1,29 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'proofs.label'"
+        [returnLink]="['/apps/pop_v1/proofs/general']"
+        [returnLabel]="'general.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-tab-group
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+        >
+            <!-- basic_information -->
+            <mat-tab [label]="'campaigns.with' | translate">
+                <pop-v1-general-with-campaign></pop-v1-general-with-campaign>
+            </mat-tab>
+
+            <!-- arts -->
+            <mat-tab [label]="'campaigns.without' | translate">
+                <pop-v1-general-without-campaign></pop-v1-general-without-campaign>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

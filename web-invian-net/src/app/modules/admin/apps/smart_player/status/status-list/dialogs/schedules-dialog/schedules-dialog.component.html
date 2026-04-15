@@ -1,0 +1,51 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ data.schedule.name }}</h1>
+        <p class="text-hint">{{ data.label }} | {{ data.sublabel }}</p>
+    </div>
+
+    <!-- Body -->
+    <div class="flex max-h-128 flex-col gap-2 overflow-auto">
+        @if (!loading) {
+            @for (item of dataSource; track item.id) {
+                <div class="bg-card flex flex-row rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700">
+                    <div class="flex flex-col gap-2">
+                        <p
+                            class="font-medium"
+                            [ngClass]="{ 'text-primary-500': ([item.day, daysDictionary] | callback: getCurrentDay) }"
+                        >
+                            {{ 'time_system.weekdays.' + item.day | translate }}
+                        </p>
+
+                        <div class="flex flex-row flex-wrap gap-2">
+                            @for (hour of item.hours; track $index) {
+                                <p class="text-secondary text-sm">
+                                    {{ hour.start + (hour.end ? ' - ' + hour.end : '') }}
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            } @empty {
+                <div class="my-4 flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+        } @else {
+            <div class="flex flex-col gap-2">
+                @for (i of [1, 2, 3, 4, 5, 6]; track $index) {
+                    <div class="h-18 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                }
+            </div>
+        }
+    </div>
+</div>

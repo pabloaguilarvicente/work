@@ -1,0 +1,126 @@
+<form [formGroup]="formGroup!">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                {{ 'integrations.label' | translate }}
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ 'integrations.services' | translate }}
+            </div>
+        </div>
+    </div>
+
+    @if (instructions && instructions.length) {
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'instructions.pop' | translate }}</div>
+            <div class="text-secondary">{{ 'integrations.pop' | translate }}</div>
+        </div>
+
+        <!-- Inputs -->
+        <div [formGroupName]="'pop_integrations'" class="mt-8 grid w-full grid-cols-4 gap-x-6 gap-y-3">
+            @for (instruction of instructions; track $index) {
+                <div class="col-span-2">
+                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                        <mat-label>{{ instruction.name | capitalize }}</mat-label>
+                        <mat-select [formControlName]="instruction.id" [placeholder]="'activities.select' | translate">
+                            @for (activity of activities; track $index) {
+                                <mat-option
+                                    [value]="activity.id"
+                                    [disabled]="instructionAvailable(activity.id!, instruction.id)"
+                                >
+                                    {{ activity.name! | translate }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                        @if (formGroup.get('pop_integrations.' + instruction.id)!.value) {
+                            <button
+                                mat-icon-button
+                                matSuffix
+                                (click)="
+                                    $event.stopPropagation();
+                                    formGroup.get('pop_integrations.' + instruction.id)!.setValue(null);
+                                    formGroup.get('pop_integrations.' + instruction.id)!.markAsDirty()
+                                "
+                            >
+                                <mat-icon [svgIcon]="'clear'"></mat-icon>
+                            </button>
+                        }
+                    </mat-form-field>
+                </div>
+            }
+        </div>
+
+        <!-- Divider -->
+        <div class="my-10 border-t"></div>
+    }
+
+    <!-- Section -->
+    <div class="w-full">
+        <div class="text-xl">{{ 'instructions.board' | translate }}</div>
+        <div class="text-secondary">{{ 'integrations.board' | translate }}</div>
+    </div>
+
+    <div [formGroupName]="'board_integrations'" class="mt-8 grid w-full grid-cols-4 gap-x-6 gap-y-3">
+        @for (instruction of boardIntructions; track $index) {
+            <div class="col-span-2">
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ instruction | capitalize }}</mat-label>
+                    <mat-select [formControlName]="instruction" [placeholder]="'activities.select' | translate">
+                        @for (activity of activities; track $index) {
+                            <mat-option [value]="activity.id">
+                                {{ activity.name! | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    @if (formGroup.get('board_integrations.' + instruction)!.value) {
+                        <button
+                            mat-icon-button
+                            matSuffix
+                            (click)="
+                                $event.stopPropagation();
+                                formGroup.get('board_integrations.' + instruction)!.setValue(null);
+                                formGroup.get('board_integrations.' + instruction)!.markAsDirty()
+                            "
+                        >
+                            <mat-icon [svgIcon]="'clear'"></mat-icon>
+                        </button>
+                    }
+                </mat-form-field>
+            </div>
+        }
+    </div>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <div class="flex items-center justify-end">
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="formGroup.disabled"
+            (click)="formGroup.dirty ? [getSettings(), formGroup.markAsPristine()] : null"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            class="ml-4"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

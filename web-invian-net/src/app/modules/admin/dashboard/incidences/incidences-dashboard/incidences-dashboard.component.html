@@ -1,0 +1,74 @@
+<incidences-filters [restoreKey]="'graphs'"></incidences-filters>
+
+<incidences-general></incidences-general>
+
+<div class="mt-4 flex flex-col gap-4 md:mt-6 md:gap-6 lg:flex-row">
+    <!-- diagnostics -->
+    <div
+        class="bg-card flex min-h-[327px] flex-1 flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+    >
+        <div class="flex flex-row justify-between">
+            <h3 class="text-secondary text-xl font-medium">
+                {{ 'diagnostics.label' | translate }}
+            </h3>
+
+            <invian-chart-selector
+                class="flex w-full justify-end pr-6"
+                [icon]="true"
+                [defaultChartSelected]="defaultChartSelected"
+                [chartOptions]="chartAvailableOptions"
+                (chartOptionSelected)="onChartOptionSelected($event)"
+            ></invian-chart-selector>
+        </div>
+
+        <incidences-graphs class="w-full flex-1" [chartType]="chartSelected"></incidences-graphs>
+    </div>
+
+    <!-- top 5 Faster Solvers -->
+    <div
+        class="bg-card flex min-h-[327px] flex-col gap-2 rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+    >
+        <p class="text-secondary mb-4 text-xl font-medium">
+            {{ 'incidences.answer_time' | translate }}
+        </p>
+
+        @for (person of top5FasterSolvers; track person.id) {
+            <div
+                class="flex flex-row items-center justify-between gap-2 rounded-lg bg-slate-100 px-3 py-2 dark:bg-slate-700"
+            >
+                <div class="flex flex-row items-center gap-2">
+                    <invian-user
+                        class="h-8 w-8 overflow-hidden rounded-full"
+                        [id]="person.id"
+                        [name]="person.name"
+                        [lastname]="person.lastname"
+                        [path]="
+                            person.avatar_url === 'invian-sources/images/profile.png' ? undefined : person.avatar_url
+                        "
+                        [size]="'xs'"
+                        [maximizable]="true"
+                    ></invian-user>
+
+                    <p
+                        class="max-w-44 truncate"
+                        [matTooltip]="
+                            (person.name + ' ' + person.lastname).length > 20 ? person.name + ' ' + person.lastname : ''
+                        "
+                    >
+                        {{ person.name + ' ' + person.lastname }}
+                    </p>
+                </div>
+
+                <p class="font-semibold">
+                    {{
+                        person.seconds
+                            | duration
+                                : {
+                                      formatAmount: 1,
+                                  }
+                    }}
+                </p>
+            </div>
+        }
+    </div>
+</div>

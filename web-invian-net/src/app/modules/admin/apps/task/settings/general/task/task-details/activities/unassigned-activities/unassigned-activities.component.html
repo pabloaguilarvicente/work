@@ -1,0 +1,54 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'activities.unassigned' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="loading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [serviceParams]="serviceParams"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+
+    <!-- custom columns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- type -->
+        @if (column === 'type') {
+            <div class="flex items-center justify-start">
+                <div class="flex items-center gap-2">
+                    <mat-icon
+                        class="icon-size-5 {{ ([row.type] | callback: formatResponse).color }}"
+                        [svgIcon]="([row.type] | callback: formatResponse)!.icon"
+                        [ngClass]="([row.type] | callback: formatResponse)!.color"
+                    ></mat-icon>
+                    <div>{{ ([row.type] | callback: formatResponse).translate | translate }}</div>
+                </div>
+            </div>
+        }
+
+        <!-- add -->
+        @if (column === 'add') {
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                [matTooltip]="(row.status === 'not_installed' ? 'not_installed' : 'add') | translate"
+                (click)="onAddRow(row.id)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        }
+    </ng-template>
+</div>

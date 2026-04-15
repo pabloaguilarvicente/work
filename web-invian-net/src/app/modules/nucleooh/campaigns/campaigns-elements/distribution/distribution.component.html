@@ -1,0 +1,164 @@
+<div class="flex flex-auto flex-col">
+    <!-- Useful data to take desicion in the distribution -->
+    <div class="flex flex-row justify-end gap-2">
+        <!-- View Mode -->
+        <div class="flex flex-wrap items-center justify-end">
+            <div class="hidden sm:visible sm:flex sm:gap-1">
+                <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+                <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+                <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+                <button
+                    mat-icon-button
+                    [matTooltip]="'preview.label' | translate"
+                    (click)="viewMode = 'preview'; loadPreviewArray()"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'preview' }"
+                        [svgIcon]="'heroicons_outline:eye'"
+                    ></mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid view mode -->
+    @if (viewMode === 'grid' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumnsGrid"
+            [sort]="sort"
+            [dataSource]="filteredDataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- List view mode -->
+    @if (viewMode === 'list' && currentDistributionType === 'faces') {
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumnsList"
+            [sort]="sort"
+            [dataSource]="filteredDataSource"
+            (sortChange)="getSort($event)"
+            [loading]="loading"
+            [showPaginator]="false"
+            [loading]="loading"
+        ></invian-table>
+    }
+
+    <!-- Preview view mode -->
+    @if (viewMode === 'preview' && currentDistributionType === 'faces') {
+        @if (!loading) {
+            <div class="flex flex-row flex-wrap justify-start gap-2">
+                <!-- Real data -->
+                @for (preview of previewArts; track $index) {
+                    <invian-preview-art-in-face
+                        [artName]="preview.artName"
+                        [imgUrl]="preview.imgUrl"
+                        [title]="preview.title"
+                        [measure]="preview.measure"
+                    />
+                }
+                <!-- No data message -->
+                <ng-template *ngTemplateOutlet="noData; context: { $implicit: previewArts.length }"></ng-template>
+            </div>
+        } @else {
+            <!-- Skeleton loader -->
+            @for (i of [0, 1, 2, 3, 4, 5, 6]; track i) {
+                <article class="h-[350px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+            }
+        }
+    }
+
+    <!-- TODO: Implement when service to group faces on Nucleooh is ready -->
+    @if ((viewMode === 'list' || viewMode === 'grid') && currentDistributionType !== 'faces') {
+        <ng-container></ng-container>
+    }
+
+    <!-- Paginator -->
+    <mat-paginator
+        class="bg-card w-full"
+        [ngClass]="{ hidden: filteredDataSource.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="dataSource.length"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+</div>
+
+<!-- Custom columns grid -->
+<ng-template #customColumnsGrid let-column="column" let-row="row">
+    @if (column === 'arts') {
+        <div class="flex flex-row-reverse flex-wrap-reverse items-center justify-end">
+            @for (art of row.arts; track $index) {
+                <div class="relative w-max">
+                    <invian-preview-art-in-face
+                        [artName]="art.art.name"
+                        [imgUrl]="art.art.path"
+                        [measure]="row.face.measure"
+                        [measureBase]="100"
+                    />
+                </div>
+            }
+        </div>
+    }
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+</ng-template>
+
+<!-- Custom columns list -->
+<ng-template #customColumnsList let-column="column" let-row="row">
+    <!-- arts -->
+    @if (column === 'arts') {
+        <div class="flex items-center justify-start">
+            <mat-chip-listbox class="reverse" [selectable]="false">
+                @for (art of row.arts; track art.id) {
+                    <mat-chip [disabled]="artsBeingDeleted.has(art.id)">
+                        <p
+                            class="max-w-[16ch] truncate text-ellipsis"
+                            [matTooltip]="art.art.name + (' (' + art.art.duration + ' s)')"
+                        >
+                            {{ art.art.name }}
+                        </p>
+                    </mat-chip>
+                }
+            </mat-chip-listbox>
+        </div>
+    }
+
+    <!-- type_element -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+</ng-template>
+
+<!-- No data message -->
+<ng-template #noData let-length>
+    @if (length === 0 && !loading) {
+        <div class="flex h-full w-full flex-row items-start justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+</ng-template>

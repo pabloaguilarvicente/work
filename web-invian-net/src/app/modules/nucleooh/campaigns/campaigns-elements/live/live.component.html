@@ -1,0 +1,86 @@
+@if (!licences) {
+    <div class="flex w-full flex-col items-center justify-center p-3">
+        <div class="flex flex-row items-center justify-center p-3">
+            <div class="relative flex items-center justify-center">
+                <mat-icon class="absolute icon-size-18" [color]="'primary'" svgIcon="heroicons_outline:rss"></mat-icon>
+                <mat-icon class="absolute text-error-500 icon-size-24" svgIcon="mat_solid:do_not_disturb"></mat-icon>
+            </div>
+            <div class="flex flex-col">
+                <p class="ml-24 text-center text-2xl font-medium">
+                    {{ 'no_live_access.unavailable' | translate: { value: mediaOwnerName } }}
+                </p>
+                <p class="ml-24 text-center text-xl font-normal">
+                    {{ 'no_live_access.request' | translate }}
+                </p>
+            </div>
+        </div>
+    </div>
+} @else {
+    @if (loading) {
+        <main class="grid h-full min-h-120 grid-cols-auto gap-2 overflow-hidden">
+            @for (i of skeletonFaces; track $index) {
+                <article
+                    class="h-54 flex animate-pulse flex-col rounded-2xl bg-slate-300 shadow hover:shadow-lg dark:bg-slate-700"
+                ></article>
+            }
+        </main>
+    }
+
+    @if (!loading && licences!.length > 0) {
+        <main class="grid grid-cols-auto gap-2 overflow-hidden">
+            @for (face of licences; track $index) {
+                <article
+                    class="bg-card flex flex-col items-center justify-center overflow-hidden rounded-2xl shadow"
+                    [matTooltip]="face.unit.name + ' - ' + face.unit.face.type.name + '(' + face.unit.address + ')'"
+                    [matTooltipPosition]="'above'"
+                >
+                    @if (face.streaming_url) {
+                        <invian-hls class="h-full w-full" [licence]="face"></invian-hls>
+                    } @else {
+                        <fuse-alert [type]="'error'" [appearance]="'soft'">
+                            <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                            {{ 'no_live_access.no_streaming' | translate }}
+                        </fuse-alert>
+                    }
+                    <div class="bg-card flex w-full flex-row items-start justify-between px-3 py-2 @container">
+                        <div class="flex w-3/4 flex-wrap items-center">
+                            <h3 class="w-auto truncate text-base font-semibold @sm:text-xl">{{ face.unit.name }}</h3>
+                            <p class="truncate px-2 text-xs text-gray-500 @sm:text-sm">
+                                {{ face.unit.face.type.name }}
+                            </p>
+                            <p class="truncate text-xs @md:text-sm">{{ face.unit.address }}</p>
+                        </div>
+                    </div>
+                </article>
+            }
+        </main>
+    }
+
+    @if (!loading && licences!.length === 0) {
+        <main class="flex h-full min-h-64 w-full flex-row items-center justify-center overflow-hidden p-3">
+            <div class="relative flex items-center justify-center">
+                <mat-icon class="absolute icon-size-18" [color]="'primary'" svgIcon="heroicons_outline:rss"></mat-icon>
+                <mat-icon class="absolute text-error-500 icon-size-24" svgIcon="mat_solid:do_not_disturb"></mat-icon>
+            </div>
+            <div class="flex flex-col">
+                <p class="ml-24 text-center text-2xl font-medium">
+                    {{ 'no_live_access.without_vli' | translate: { value: mediaOwnerName } }}
+                </p>
+                <p class="ml-24 text-center text-xl font-normal">
+                    {{ 'no_live_access.request_vli' | translate }}
+                </p>
+            </div>
+        </main>
+    }
+}
+
+<mat-paginator
+    class="bg-card mt-4 w-full"
+    [disabled]="loading"
+    [ngClass]="{ hidden: !licences || licences.length === 0, 'animate-pulse': loading }"
+    showFirstLastButtons
+    [length]="resultLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="getLicencesPerPage()"
+></mat-paginator>

@@ -1,0 +1,79 @@
+<form [formGroup]="basicInformation" class="flex w-full flex-col sm:items-center sm:justify-between">
+    <div class="flex w-full flex-col">
+        <div class="flex flex-row flex-wrap gap-2">
+            <!-- name -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label> {{ 'name.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'name'" />
+                <mat-error>
+                    @if (basicInformation.controls['name'].errors; as errors) {
+                        <span>{{ errors | validationError }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- Category  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="basicInformation.controls['categories_id']"
+                [label]="'category.label'"
+                [searchable]="true"
+                [fieldConfig]="taskCategoriesFilter.fieldConfig"
+                [serviceParams]="taskCategoriesFilter.serviceParams"
+                [dataSource]="taskCategoriesFilter.dataSource"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </div>
+
+        <!-- description -->
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ basicInformation.controls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (basicInformation.controls['description'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <div class="mb-4 mt-4 flex flex-row flex-wrap items-center justify-start gap-4">
+            <mat-slide-toggle [formControlName]="'favorite'" [color]="'primary'"></mat-slide-toggle>
+            <div>
+                <div class="font-medium leading-6">
+                    {{ 'favorite.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'favorite.task_description' | translate }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!basicInformation.dirty || basicInformation.disabled"
+            (click)="getTask()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!basicInformation.dirty || basicInformation.disabled || basicInformation.invalid"
+            (click)="submit()"
+        >
+            @if (!isLoading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

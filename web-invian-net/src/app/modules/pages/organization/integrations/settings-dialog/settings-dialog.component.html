@@ -1,0 +1,439 @@
+<div class="flex flex-col justify-start">
+    <h1 class="mb-3 text-xl font-medium leading-6">
+        {{ 'settings.of' | translate }}
+        {{
+            data && data.third_party && data.third_party.id
+                ? (integrationsThirdPartyData[data.third_party.id].label | translate)
+                : ''
+        }}
+    </h1>
+
+    <form [formGroup]="formGroup" class="flex flex-col">
+        @if (data) {
+            <form [formGroupName]="'configurations'" class="flex flex-col">
+                @if (
+                    data.third_party.id === integrationIds.IVC || data.third_party.id === integrationIds.ADSMOVIL_OOH
+                ) {
+                    <!-- token -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Token' | translate }}</mat-label>
+                        <input matInput [formControlName]="'token'" name="token" />
+                        @if (formGroup.get('token')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (
+                    data.third_party.id === integrationIds.HIVESTACK ||
+                    data.third_party.id === integrationIds.MAGNITE ||
+                    data.third_party.id === integrationIds.PLACE_EXCHANGE ||
+                    data.third_party.id === integrationIds.OUTCON ||
+                    data.third_party.id === integrationIds.ADMOOH ||
+                    data.third_party.id === integrationIds.ADSMOVIL_OOH ||
+                    data.third_party.id === integrationIds.LATIN_AD ||
+                    data.third_party.id === integrationIds.BEEYOND ||
+                    data.third_party.id === integrationIds.VIOOH ||
+                    data.third_party.id === integrationIds.VISTAR_MEDIA
+                ) {
+                    <!-- url -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Url' | translate }}</mat-label>
+                        <input matInput [formControlName]="'url'" name="url" />
+                        <mat-error>
+                            @if (formGroup.get('configurations.url')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.url')?.hasError('invalidUrl')) {
+                                <span>{{ 'url.invalid' | translate }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.HIVESTACK) {
+                    <!-- access_key -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Access key' | translate }}</mat-label>
+                        <input matInput [formControlName]="'access_key'" name="access_key" />
+                        @if (formGroup.get('configurations.access_key')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- secret_key -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Secret key' | translate }}</mat-label>
+                        <input matInput [formControlName]="'secret_key'" name="secret_key" />
+                        @if (formGroup.get('configurations.secret_key')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (
+                    data.third_party.id === integrationIds.MAGNITE ||
+                    data.third_party.id === integrationIds.PLACE_EXCHANGE
+                ) {
+                    <!-- username -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Username' | translate }}</mat-label>
+                        <input matInput [formControlName]="'username'" name="username" autocomplete="new-username" />
+                        @if (formGroup.get('configurations.username')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- password -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Password' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'password'"
+                            name="password"
+                            autocomplete="new-password"
+                            type="password"
+                            #passwordField
+                        />
+                        <button
+                            mat-icon-button
+                            type="button"
+                            matSuffix
+                            tabindex="-1"
+                            aria-label="view password"
+                            [disabled]="formGroup.disabled"
+                            (click)="
+                                passwordField.type === 'password'
+                                    ? (passwordField.type = 'text')
+                                    : (passwordField.type = 'password')
+                            "
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="
+                                    passwordField.type === 'password'
+                                        ? 'heroicons_solid:eye'
+                                        : 'heroicons_solid:eye-slash'
+                                "
+                            ></mat-icon>
+                        </button>
+                        <mat-error>
+                            @if (formGroup.get('configurations.password')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.password')?.hasError('minlength')) {
+                                <span>{{ 'min_length.characters' | translate: { value: 4 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.MAGNITE) {
+                    <div class="grid grid-cols-2 gap-x-2">
+                        <!-- account_id -->
+                        <mat-form-field>
+                            <mat-label> {{ 'Account ID' | translate }}</mat-label>
+                            <input matInput [formControlName]="'account_id'" name="account_id" />
+                            @if (formGroup.get('configurations.account_id')?.hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <!-- site_id -->
+                        <mat-form-field>
+                            <mat-label>{{ 'Site ID' | translate }}</mat-label>
+                            <input matInput [formControlName]="'site_id'" />
+                            @if (formGroup.get('configurations.site_id')?.hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <!-- size_id -->
+                        <mat-form-field>
+                            <mat-label>{{ 'Size ID' | translate }}</mat-label>
+                            <input matInput [formControlName]="'size_id'" />
+                            @if (formGroup.get('configurations.size_id')?.hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <!-- zone_id -->
+                        <mat-form-field>
+                            <mat-label>{{ 'Zone ID' | translate }}</mat-label>
+                            <input matInput [formControlName]="'zone_id'" />
+                            @if (formGroup.get('configurations.zone_id')?.hasError('required')) {
+                                <mat-error> {{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+                }
+
+                @if (data.third_party.id === integrationIds.PLACE_EXCHANGE) {
+                    <!-- org_id -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Org ID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'org_id'" name="org_id" />
+                        @if (formGroup.get('configurations.org_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.IVC) {
+                    <!-- Operation Selector -->
+                    <invian-form-select-field
+                        class="mb-2 min-w-50 flex-1"
+                        [label]="'operation_types.label' | translate"
+                        [selectControl]="formGroup.get('configurations.operation_types')"
+                        [placeholder]="'operation.select'"
+                        [hint]="'operation_types.audit' | translate"
+                        [cleanable]="true"
+                        [searchable]="true"
+                        [multiple]="true"
+                        [fieldConfig]="operationTypeSelector.fieldConfig"
+                        [serviceParams]="operationTypeSelector.serviceParams"
+                        [lazy]="true"
+                    ></invian-form-select-field>
+
+                    <!-- synchronization_interval -->
+                    <mat-form-field>
+                        <mat-label> {{ 'synchronization_interval.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'synchronization_interval'"
+                            name="synchronization_interval"
+                            type="number"
+                            class="hide-arrows-input"
+                        />
+                        <mat-error>
+                            @if (formGroup.get('configurations.synchronization_interval')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.synchronization_interval')?.hasError('min')) {
+                                <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- vehicle_code -->
+                    <mat-form-field>
+                        <mat-label> {{ 'vehicle_code.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'vehicle_code'"
+                            name="vehicle_code"
+                            type="number"
+                            class="hide-arrows-input"
+                        />
+                        <mat-error>
+                            @if (formGroup.get('configurations.vehicle_code')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.vehicle_code')?.hasError('min')) {
+                                <span>{{ 'min_value.value' | translate: { value: 0 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.OUTCON) {
+                    <!-- publisher_id -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Publisher ID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'publisher_id'" name="publisher_id" />
+                        @if (formGroup.get('configurations.publisher_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.ADMOOH) {
+                    <!-- access_token -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Access token' | translate }}</mat-label>
+                        <input matInput [formControlName]="'access_token'" name="access_token" />
+                        @if (formGroup.get('configurations.access_token')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- company_id -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Company Id' | translate }}</mat-label>
+                        <input matInput [formControlName]="'company_id'" name="company_id" />
+                        @if (formGroup.get('configurations.company_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.VIOOH) {
+                    <!-- pop_url -->
+                    <mat-form-field>
+                        <mat-label> {{ 'PoP URL' | translate }}</mat-label>
+                        <input matInput [formControlName]="'pop_url'" name="pop_url" />
+                        <mat-error>
+                            @if (formGroup.get('configurations.pop_url')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.pop_url')?.hasError('invalidUrl')) {
+                                <span>{{ 'url.invalid' | translate }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- ad_controller_url -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Ad Controller URL' | translate }}</mat-label>
+                        <input matInput [formControlName]="'ad_controller_url'" name="ad_controller_url" />
+                        <mat-error>
+                            @if (formGroup.get('configurations.ad_controller_url')?.hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formGroup.get('configurations.ad_controller_url')?.hasError('invalidUrl')) {
+                                <span>{{ 'url.invalid' | translate }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- api_key -->
+                    <mat-form-field>
+                        <mat-label> {{ 'API Key' | translate }}</mat-label>
+                        <input matInput [formControlName]="'api_key'" name="api_key" />
+                        @if (formGroup.get('configurations.api_key')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- pop_api_key -->
+                    <mat-form-field>
+                        <mat-label> {{ 'PoP API Key' | translate }}</mat-label>
+                        <input matInput [formControlName]="'pop_api_key'" name="pop_api_key" />
+                        @if (formGroup.get('configurations.pop_api_key')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- market -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Market' | translate }}</mat-label>
+                        <input matInput [formControlName]="'market'" name="market" />
+                        @if (formGroup.get('configurations.market')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                @if (data.third_party.id === integrationIds.VISTAR_MEDIA) {
+                    <!-- network_id -->
+                    <mat-form-field>
+                        <mat-label> {{ 'Network ID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'network_id'" name="network_id" />
+                        @if (formGroup.get('configurations.network_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- api_key -->
+                    <mat-form-field>
+                        <mat-label> {{ 'API Key' | translate }}</mat-label>
+                        <input matInput [formControlName]="'api_key'" name="api_key" />
+                        @if (formGroup.get('configurations.api_key')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+            </form>
+
+            <!-- enabled -->
+            <div class="mb-5 flex w-full">
+                <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="pl-1.5">
+                    <div class="ml-4 flex-auto">
+                        <div class="font-medium leading-6">
+                            {{ (formGroup.controls['enabled'].value ? 'enabled.label' : 'disabled.label') | translate }}
+                        </div>
+                        <div class="text-secondary text-md/4">
+                            {{ 'integrations.disabled.description' | translate }}
+                        </div>
+                    </div>
+                </mat-slide-toggle>
+            </div>
+        }
+    </form>
+
+    <!-- action buttons -->
+    <div class="mt-2 flex w-full flex-row justify-between gap-2">
+        <div class="flex flex-row items-center gap-1">
+            @if (
+                data &&
+                (data.third_party.id === integrationIds.HIVESTACK ||
+                    data.third_party.id === integrationIds.PLACE_EXCHANGE ||
+                    data.third_party.id === integrationIds.OUTCON ||
+                    data.third_party.id === integrationIds.ADSMOVIL_OOH ||
+                    data.third_party.id === integrationIds.VIOOH)
+            ) {
+                <button
+                    mat-icon-button
+                    class="disabled:pointer-events-auto"
+                    [matTooltip]="'configuration.validate' | translate"
+                    [disabled]="formGroup.invalid || loading.test"
+                    (click)="testIntegration()"
+                >
+                    <mat-icon
+                        class="text-primary-500"
+                        [ngClass]="{ 'animate-spin': loading.test }"
+                        [svgIcon]="'heroicons_outline:arrow-path'"
+                    ></mat-icon>
+                </button>
+
+                @switch (testResult) {
+                    @case ('ok') {
+                        <div class="flex flex-row items-center gap-1 text-success-500">
+                            <mat-icon class="text-inherit" [svgIcon]="'heroicons_outline:check'"></mat-icon>
+                            {{ 'configuration.correct' | translate }}
+                        </div>
+                    }
+
+                    @case ('error') {
+                        <div
+                            class="flex flex-row items-center gap-1 text-error-500"
+                            invianTooltip
+                            [tooltipTemplate]="tooltipTemplate"
+                            [tooltipType]="'error'"
+                        >
+                            <mat-icon class="text-inherit" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                            {{ 'configuration.incorrect' | translate }}
+                        </div>
+                    }
+                }
+            }
+        </div>
+
+        <div class="flex flex-row items-center gap-2">
+            <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="cancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                [disabled]="formGroup.disabled || !formGroup.dirty || formGroup.invalid"
+                (click)="submit()"
+            >
+                @if (!loading.general) {
+                    {{ 'save.label' | translate }}
+                } @else {
+                    <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                }
+            </button>
+        </div>
+    </div>
+</div>
+
+<ng-template #tooltipTemplate>
+    <div>
+        <h3 class="font-bold">{{ 'error.integration.title' | translate }}</h3>
+        <p class="whitespace-pre-wrap break-words break-all">{{ testErrorMessage }}</p>
+    </div>
+</ng-template>

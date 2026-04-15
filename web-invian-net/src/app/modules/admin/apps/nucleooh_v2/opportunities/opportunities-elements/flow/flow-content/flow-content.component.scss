@@ -1,0 +1,22 @@
+::ng-deep .mat-expansion-panel-header {
+    min-height: 64px !important;
+    height: auto !important;
+    padding: 12px 24px !important;
+}
+
+::ng-deep .mat-mdc-tab-group .mat-mdc-tab-body-content {
+    padding: 24px !important;
+}
+
+@media (max-width: 768px) {
+    ::ng-deep .mat-mdc-tab-group .mat-mdc-tab-body-content {
+        padding: 24px 0 !important;
+    }
+    ::ng-deep .mat-expansion-panel-body {
+        padding: 24px 0 !important;
+    }
+
+    ::ng-deep .mat-expansion-panel-header {
+        padding: 12px 0px !important;
+    }
+}

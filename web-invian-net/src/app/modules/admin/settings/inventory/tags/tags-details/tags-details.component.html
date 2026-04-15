@@ -1,0 +1,95 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'tag.label' : formGroup.get('name')?.value"
+        [returnLink]="['/settings/inventory/tags']"
+        [returnLabel]="'tags.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            [(selectedIndex)]="selectedTabIndex"
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+        >
+            <!-- basic information -->
+            <mat-tab class="overflow-hidden" [label]="'basic_information.label' | translate">
+                <form [formGroup]="formGroup">
+                    <!-- name -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" />
+                        @if (formControls['name'].errors; as errors) {
+                            <mat-error>{{ errors | validationError }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- description -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'description.label' | translate }}</mat-label>
+                        <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+                        <mat-hint class="font-semibold text-slate-400">
+                            {{ formControls['description'].value?.length || 0 }} / {{ 250 }}
+                        </mat-hint>
+                        @if (formControls['description'].errors; as errors) {
+                            <mat-error>{{ errors | validationError }}</mat-error>
+                        }
+                    </mat-form-field>
+
+                    <!-- Actions -->
+                    <div class="mt-8 flex items-center justify-end gap-4">
+                        <!-- cancel -->
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="!formGroup.dirty || formGroup.disabled"
+                            (click)="cancel()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <!-- save -->
+                        <button
+                            mat-flat-button
+                            type="submit"
+                            [color]="'primary'"
+                            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                            (click)="submit()"
+                        >
+                            @if (!formGroup.disabled) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    </div>
+                </form>
+            </mat-tab>
+
+            <!-- tags -->
+            <mat-tab class="overflow-hidden" [disabled]="!id">
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'subtags.label' | translate }}</span>
+                        @if (subTagsLength > 0 && id) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ subTagsLength }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                @if (id) {
+                    <app-tag-child [tagId]="id" (loadTable)="subTagsLength = $event"></app-tag-child>
+                }
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

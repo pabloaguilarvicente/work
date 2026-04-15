@@ -1,0 +1,277 @@
+<form [formGroup]="formGroup" class="flex flex-col gap-2">
+    <div class="flex flex-col gap-x-4 gap-y-2 max-sm:pb-4 sm:flex-[3] sm:flex-row">
+        <!-- Type Selector -->
+        <invian-form-select-field
+            class="flex-1"
+            [selectControl]="formGroup.controls['type']"
+            [label]="'requests.type.label'"
+            [placeholder]="'requests.type.label'"
+            [fieldConfig]="typeRequestsSelectorConfig.fieldConfig"
+            [dataSource]="typeRequestsSelectorConfig.dataSource"
+        ></invian-form-select-field>
+
+        @if (formGroup!.controls['type'].value === 'approval_art') {
+            <fuse-alert class="flex-[2]" [type]="'info'" [appearance]="'soft'">
+                {{ 'requests.description.approval_art' | translate }}
+            </fuse-alert>
+        }
+
+        @if (formGroup!.controls['type'].value === 'quote') {
+            <fuse-alert class="flex-[2]" [type]="'info'" [appearance]="'soft'">
+                {{ 'requests.description.quote' | translate }}
+            </fuse-alert>
+        }
+
+        @if (formGroup!.controls['type'].value === 'approval_campaign') {
+            <fuse-alert class="flex-[2]" [type]="'info'" [appearance]="'soft'">
+                {{ 'requests.description.approval_campaign' | translate }}
+            </fuse-alert>
+        }
+
+        @if (formGroup!.controls['type'].value === 'business_proposal') {
+            <fuse-alert class="flex-[2]" [type]="'info'" [appearance]="'soft'">
+                {{ 'requests.description.business_proposal' | translate }}
+            </fuse-alert>
+        }
+    </div>
+
+    <div class="grid gap-x-4 gap-y-2 sm:grid-cols-6">
+        <!-- Name -->
+        <mat-form-field class="col-span-6 sm:col-span-3">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input [placeholder]="'name.placeholder' | translate" matInput [formControlName]="'name'" />
+            @if (formGroup.controls['name'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+
+        <!-- Advertisers Selector -->
+        <invian-form-select-field
+            class="col-span-6 sm:col-span-3"
+            [label]="'advertiser.label' | translate"
+            [selectControl]="formGroup.controls['advertisers_id']"
+            [placeholder]="'advertiser.select'"
+            [searchable]="true"
+            [fieldConfig]="advertiserSelectorConfig.fieldConfig"
+            [serviceParams]="advertiserSelectorConfig.serviceParams"
+            [dataSource]="advertiserSelectorConfig.dataSource"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Ranges-->
+        <invian-input-date-range
+            class="col-span-6 min-w-50 sm:col-span-3 md:col-span-2"
+            [showPeriods]="requestSettings.mode === 'create'"
+            [formControlStart]="formGroup.controls['start_date']"
+            [formControlFinish]="formGroup.controls['finish_date']"
+            [min]="today"
+        >
+        </invian-input-date-range>
+
+        <mat-form-field class="relative col-span-6 sm:col-span-3 md:col-span-2">
+            <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                ({{ formGroup.controls['expired_at'].value | timeAgo }})
+            </p>
+
+            <mat-label> {{ 'expired_date.label' | translate }}</mat-label>
+
+            <input
+                [min]="tomorrow"
+                [max]="formGroup.controls['start_date'].value"
+                [formControlName]="'expired_at'"
+                matInput
+                [matDatepicker]="picker"
+            />
+
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (formGroup.controls['expired_at'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+            @if (!formGroup.controls['expired_at'].value && formGroup.controls['start_date'].value) {
+                <mat-hint>
+                    {{ 'expired_date.hint' | translate }}
+                </mat-hint>
+            }
+        </mat-form-field>
+
+        <!-- Price -->
+        <mat-form-field class="col-span-6 md:col-span-2">
+            <mat-label> {{ 'negotiated_price.label' | translate }}</mat-label>
+            <input matInput onlyNumbers [formControlName]="'amount'" />
+            <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+            @if (formGroup.controls['amount'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+
+        <!-- Description -->
+        <mat-form-field [floatLabel]="'always'" class="col-span-6">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea
+                matInput
+                [placeholder]="'description.input' | translate"
+                [formControlName]="'description'"
+                [rows]="4"
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="4"
+                cdkAutosizeMaxRows="10"
+            ></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 1000 }}
+            </mat-hint>
+            @if (formGroup.controls['description'].hasError('minlength')) {
+                <mat-error>
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                </mat-error>
+            }
+            @if (formGroup.controls['description'].hasError('maxlength')) {
+                <mat-error>
+                    {{ 'max_length.characters' | translate: { value: 1000 } }}
+                </mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="flex flex-col justify-start gap-x-4 sm:flex-row">
+        @if (requestSettings.mode === 'update') {
+            <invian-creator-updater-info [creatorUpdater]="creatorUpdater"> </invian-creator-updater-info>
+        }
+
+        <div class="flex flex-col">
+            @if (request && request.verified) {
+                <div class="flex flex-row items-center gap-4 border-b py-4">
+                    <!-- Avatar -->
+                    <invian-media-file
+                        class="flex h-10 w-10 overflow-hidden rounded-full"
+                        [path]="request.verified.avatar_url"
+                        [maximizable]="true"
+                        [type]="'image'"
+                        [size]="'xs'"
+                        [mode]="'cover'"
+                    >
+                    </invian-media-file>
+                    <div class="flex min-w-0 flex-col">
+                        <!-- Person -->
+                        <p class="truncate font-medium leading-tight">
+                            @if (request.status === 'approved') {
+                                <span>
+                                    {{ 'approved_by' | translate }}
+                                </span>
+                            }
+                            @if (request.status === 'rejected') {
+                                <span>
+                                    {{ 'rejected_by' | translate }}
+                                </span>
+                            }
+                            @if (request.status === 'observed') {
+                                <span>
+                                    {{ 'observed_by' | translate }}
+                                </span>
+                            }
+                            <span [matTooltip]="request.verified.name + ' ' + request.verified.lastname">
+                                {{ request.verified.name + ' ' + request.verified.lastname }}
+                            </span>
+                        </p>
+
+                        <!-- Date -->
+                        <p
+                            [matTooltip]="request.verified.at! | dates: 'DATETIME_06'"
+                            class="text-secondary truncate leading-5"
+                        >
+                            {{ request.verified.at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+            }
+
+            @if (request && request.converted) {
+                <div class="flex flex-row items-center gap-4 border-b py-4">
+                    <!-- Avatar -->
+                    <invian-media-file
+                        class="flex h-10 w-10 overflow-hidden rounded-full"
+                        [path]="request.converted.avatar_url"
+                        [maximizable]="true"
+                        [type]="'image'"
+                        [size]="'xs'"
+                        [mode]="'cover'"
+                    >
+                    </invian-media-file>
+                    <div class="flex min-w-0 flex-col">
+                        <!-- Person -->
+                        <p class="truncate font-medium leading-tight">
+                            {{ 'converted_by' | translate }}
+                            <span [matTooltip]="request.converted.name + ' ' + request.converted.lastname">
+                                {{ request.converted.name + ' ' + request.converted.lastname }}</span
+                            >
+                        </p>
+
+                        <!-- Date -->
+                        <p
+                            [matTooltip]="request.converted.at! | dates: 'DATETIME_06'"
+                            class="text-secondary truncate leading-5"
+                        >
+                            {{ request.converted.at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="mt-4 flex flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (requestSettings.mode === 'create' && requestSettings.editable.basicInformation) {
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            class="flex min-w-24 items-center"
+            [disabled]="formGroup.invalid || !formGroup.dirty || loading.save"
+            (click)="save()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'next.label' | translate }}</p>
+            }
+
+            @if (formGroup.disabled) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    }
+
+    <!-- Edition Mode -->
+    @if (requestSettings.mode === 'update' && requestSettings.editable.basicInformation) {
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            [disabled]="formGroup.invalid || !formGroup.dirty || loading.save"
+            class="flex min-w-24 items-center"
+            (click)="cancel()"
+        >
+            <p>{{ 'cancel.label' | translate }}</p>
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            [disabled]="formGroup.invalid || !formGroup.dirty || loading.save"
+            (click)="save()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            }
+
+            @if (formGroup.disabled) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    }
+</div>

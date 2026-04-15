@@ -1,0 +1,129 @@
+<header class="flex flex-row items-start justify-between gap-4">
+    <div class="flex min-w-50 flex-col items-start justify-between gap-1 truncate text-balance break-words sm:min-w-72">
+        <div class="flex flex-col gap-0">
+            <!-- unit name -->
+            <h2 class="text-2xl font-bold">{{ data.face.unit?.name }} | {{ data.face.type_face?.name }}</h2>
+
+            <!-- element type -->
+            <p class="text-secondary">
+                {{ data.face.type_element + '.label' | translate }} |
+                {{ data.face.type_unit?.name }}
+            </p>
+        </div>
+
+        <!-- tag -->
+        @if (data.tag) {
+            <span
+                class="mt-1 flex-0 rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+            >
+                {{ data.tag }}
+            </span>
+        }
+    </div>
+
+    <!-- Dates -->
+    <mat-form-field [formGroup]="formGroup" class="relative min-w-60 flex-shrink-0">
+        <!-- time in days -->
+        @if (timeInDays.length > 0) {
+            <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                ({{ timeInDays }})
+            </p>
+        }
+        <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+        <mat-date-range-input [min]="minDay" [max]="maxDay" [rangePicker]="rangePicker">
+            <input matStartDate formControlName="start_date" [placeholder]="'start_date.label' | translate" />
+            <input matEndDate formControlName="finish_date" [placeholder]="'end_date.label' | translate" />
+        </mat-date-range-input>
+
+        <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+        <mat-date-range-picker #rangePicker>
+            <mat-date-range-picker-actions>
+                <div class="mt-0 flex w-full flex-col items-center">
+                    <p class="mb-2 text-warning-800 dark:text-warning-300">
+                        {{
+                            'max_date_range.label'
+                                | translate: { value: 18 + ' ' + ('time_system.months' | translate | lowercase) }
+                        }}
+                    </p>
+                    <div class="flex w-full flex-row justify-end gap-1">
+                        <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                        <button mat-raised-button color="primary" matDateRangePickerApply>
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </mat-date-range-picker-actions>
+        </mat-date-range-picker>
+        @if (formGroup.controls['start_date'].hasError('required')) {
+            <mat-error>{{ 'required_field' | translate }}</mat-error>
+        }
+    </mat-form-field>
+</header>
+
+@if (showTooLargeRangeError) {
+    <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+        {{ 'max_date_range.label' | translate: { value: 18 + ' ' + ('time_system.months' | translate | lowercase) } }}
+    </fuse-alert>
+}
+
+@if (chartOptions) {
+    <button class="my-4 max-w-min" mat-stroked-button type="button" (click)="viewDetails()">
+        <span class="flex items-center gap-2">
+            {{ 'occupied.see_which_arts' | translate }}
+            <mat-icon svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+        </span>
+    </button>
+
+    <div id="chart" class="relative h-full w-full">
+        <!-- loading -->
+        @if (loading) {
+            <div
+                class="absolute left-1/2 top-1/2 z-50 grid h-full w-full -translate-x-1/2 -translate-y-1/2 place-content-center backdrop-blur-sm"
+            >
+                <mat-progress-spinner [diameter]="70" [mode]="'indeterminate'"></mat-progress-spinner>
+            </div>
+        }
+
+        @if (data.face.type_element === 'static' || data.face.setting?.arts_minimum_duration) {
+            <apx-chart
+                [series]="chartOptions.series!"
+                [chart]="chartOptions.chart!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [plotOptions]="chartOptions.plotOptions!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+                [legend]="chartOptions.legend!"
+                [fill]="chartOptions.fill!"
+                [tooltip]="chartOptions.tooltip!"
+                [states]="chartOptions.states!"
+                [theme]="chartOptions.theme!"
+                [annotations]="chartOptions.annotations!"
+            ></apx-chart>
+        } @else {
+            <fuse-alert [type]="'error'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+                <div class="flex flex-col gap-2">
+                    {{ 'arts_minimum_duration.not_defined' | translate }}
+                    <a
+                        class="flex items-center justify-start text-blue-500 hover:underline"
+                        [target]="'_blank'"
+                        [routerLink]="['/settings/inventory/faces']"
+                        [queryParams]="{ toFace: data.face.id }"
+                    >
+                        <span>
+                            {{
+                                'go_to'
+                                    | translate
+                                        : {
+                                              value: data.face.unit?.name + ' | ' + data.face.type_face?.name,
+                                          }
+                            }}
+                        </span>
+                        <mat-icon class="ml-2" svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                    </a>
+                </div>
+            </fuse-alert>
+        }
+    </div>
+}

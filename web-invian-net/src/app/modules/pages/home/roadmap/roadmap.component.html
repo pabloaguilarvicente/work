@@ -1,0 +1,111 @@
+@if (roadmap.length > 0) {
+    <div class="z-10 flex w-full flex-col items-center">
+        <h1 class="text-4xl font-extrabold tracking-tight sm:text-7xl">{{ 'roadmap.label' | translate }}</h1>
+
+        @if (!isLoading) {
+            <div class="bg-card my-4 flex flex-col items-center justify-center rounded-2xl p-4 shadow">
+                <!-- indicators legend -->
+                <div class="flex w-full max-w-[425px] flex-row flex-wrap justify-center">
+                    <!-- finalized -->
+                    <div class="flex flex-1 flex-row items-center">
+                        <span
+                            class="mx-1 flex h-5 w-5 items-center justify-center rounded-full border-[6px] border-success-100 bg-success-500 sm:mx-0 sm:h-10 sm:w-10"
+                        >
+                            <mat-icon class="hidden text-slate-100 sm:block" [svgIcon]="'mat_outline:check'"></mat-icon>
+                        </span>
+                        <p class="ml-2">{{ 'finalized.label' | translate }}</p>
+                    </div>
+
+                    <!-- progress -->
+                    <div class="flex flex-1 flex-row items-center">
+                        <span
+                            class="mx-1 flex h-5 w-5 items-center justify-center rounded-full border-[6px] border-warning-100 bg-warning-500 sm:mx-0 sm:h-10 sm:w-10"
+                        >
+                            <mat-icon
+                                class="hidden text-slate-100 sm:block"
+                                [svgIcon]="'mat_outline:timelapse'"
+                            ></mat-icon>
+                        </span>
+                        <p class="ml-2">{{ 'in_process.label' | translate }}</p>
+                    </div>
+
+                    <!-- pending -->
+                    <div class="flex flex-1 flex-row items-center">
+                        <span
+                            class="mx-1 flex h-5 w-5 items-center justify-center rounded-full border-[6px] border-error-100 bg-error-500 sm:mx-0 sm:h-10 sm:w-10"
+                        >
+                            <mat-icon
+                                class="hidden text-slate-100 sm:block"
+                                [svgIcon]="'mat_outline:access_time'"
+                            ></mat-icon>
+                        </span>
+                        <p class="ml-2">{{ 'pending.label' | translate }}</p>
+                    </div>
+                </div>
+
+                <ul class="flex flex-col justify-center">
+                    @for (roadmapItem of roadmap; track $index) {
+                        <li class="my-2 flex flex-row items-center justify-between">
+                            <span
+                                class="mr-1 flex h-5 w-5 items-center justify-center rounded-full border-[6px] sm:mr-0 sm:h-10 sm:w-10"
+                                [ngClass]="{
+                                    'border-success-100 bg-success-500': roadmapItem.status === 'finalized',
+                                    'border-warning-100 bg-warning-500': roadmapItem.status === 'progress',
+                                    'border-info-100 bg-error-500': roadmapItem.status === 'pending',
+                                }"
+                            >
+                                @switch (roadmapItem.status) {
+                                    @case ('finalized') {
+                                        <mat-icon
+                                            class="hidden text-slate-100 sm:block"
+                                            [svgIcon]="'mat_outline:check'"
+                                        ></mat-icon>
+                                    }
+                                    @case ('progress') {
+                                        <mat-icon
+                                            class="hidden text-slate-100 sm:block"
+                                            [svgIcon]="'mat_outline:timelapse'"
+                                        ></mat-icon>
+                                    }
+                                    @case ('pending') {
+                                        <mat-icon
+                                            class="hidden text-slate-100 sm:block"
+                                            [svgIcon]="'mat_outline:access_time'"
+                                        ></mat-icon>
+                                    }
+                                }
+                            </span>
+
+                            <p class="w-2/12 text-center font-normal">
+                                {{ roadmapItem.created_at | dates: 'DATE_03' }}
+                            </p>
+
+                            <p class="w-8/12 font-normal">{{ roadmapItem.description }}</p>
+
+                            <p class="hidden w-1/12 font-bold sm:block">v{{ roadmapItem.version }}</p>
+                        </li>
+                    }
+
+                    @if (roadmap.length === 20) {
+                        <li class="text-center font-light">
+                            {{ 'last_change' | translate: { value: 20 } }}
+                        </li>
+                    }
+                </ul>
+            </div>
+        } @else {
+            <!-- Loader Template -->
+            <div class="bg-card my-4 flex w-3/4 flex-col items-center justify-center rounded-2xl p-4">
+                <div class="flex h-14 w-1/2 animate-pulse flex-row justify-center bg-slate-100 dark:bg-slate-700"></div>
+
+                <ul class="flex w-full flex-col justify-center">
+                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; track $index) {
+                        <li
+                            class="my-2 flex h-14 w-full animate-pulse flex-row items-center justify-between bg-slate-100 dark:bg-slate-700"
+                        ></li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+}

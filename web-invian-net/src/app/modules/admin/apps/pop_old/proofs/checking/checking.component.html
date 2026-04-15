@@ -1,0 +1,77 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_pop_v1', 'proofs.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'checking.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Button -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="search"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <div [matTooltip]="(selectedItems.size > 0 ? '' : 'images.select') | translate">
+                <button
+                    mat-flat-button
+                    class="flex flex-row items-center justify-center gap-2"
+                    [ngClass]="{
+                        'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300':
+                            selectedItems.size > 0 && !loading['export'],
+                    }"
+                    [disabled]="selectedItems.size === 0 || loading['export'] || !exportData.template"
+                    (click)="openDialogToExport()"
+                >
+                    @if (!loading['export']) {
+                        <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    }
+
+                    @if (!loading['export']) {
+                        <span>{{ 'export.label' | translate }}</span>
+                    }
+
+                    @if (loading['export']) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col bg-slate-100 pb-6 pt-4 dark:bg-slate-900">
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+            <mat-tab [label]="'campaigns.label' | translate">
+                <pop-v1-proofs-checking-campaigns
+                    (selectedImagesChange)="onSelectionChange($event)"
+                    (campaignChange)="onCampaignChange($event)"
+                    (templateChange)="onTemplateChange($event)"
+                    (rangeDateChange)="onRangeDateChange($event)"
+                ></pop-v1-proofs-checking-campaigns>
+            </mat-tab>
+
+            <mat-tab [label]="'units.label' | translate">
+                <pop-v1-proofs-checking-units
+                    (selectedImagesChange)="onSelectionChange($event)"
+                    (templateChange)="onTemplateChange($event)"
+                    (rangeDateChange)="onRangeDateChange($event)"
+                ></pop-v1-proofs-checking-units>
+            </mat-tab>
+        </mat-tab-group>
+    </main>
+</div>

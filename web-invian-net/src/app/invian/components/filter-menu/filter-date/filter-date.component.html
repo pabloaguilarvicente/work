@@ -1,0 +1,248 @@
+<!-- buttons -->
+<div class="relative flex flex-row">
+    <!-- Periods filter button -->
+    @if (showPeriods) {
+        <button
+            [disabled]="disabled"
+            [matTooltip]="'segments.filter' | translate"
+            mat-stroked-button
+            [color]="'primary'"
+            class="min-w-10 rounded-r-none p-0"
+            [matMenuTriggerFor]="periodsMenu"
+            #periodsMenuTrigger="matMenuTrigger"
+        >
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:queue-list'"></mat-icon>
+        </button>
+    }
+
+    <mat-menu [formGroup]="formGroup" #periodsMenu="matMenu" class="max-w-256 rounded-2xl px-4 pb-1 pt-4">
+        @if (formGroup.controls['periods'] && formGroup.controls['periods'].enabled && periodsOptions.size > 0) {
+            <!-- Periods selector -->
+            @if (showPeriods) {
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['periods']"
+                    [label]="'periods.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="periodsFieldConfig"
+                    [dataSource]="periodsOptions | mapToArray: 'values'"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="formGroup.controls['segments'].reset()"
+                >
+                </invian-form-select-field>
+
+                <!-- Segments selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['segments']"
+                    [label]="'segments.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="segmentsFieldConfig"
+                    [dataSource]="segmentsOptions | mapToArray: 'values'"
+                    (click)="$event.stopPropagation()"
+                >
+                </invian-form-select-field>
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <!-- Delete button -->
+                    @if (clearable && formGroup.controls['segments'].value > 0) {
+                        <button mat-icon-button (click)="deleteRangeDate($event, false)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                        </button>
+                    }
+
+                    <div class="flex flex-1 flex-row justify-end gap-2">
+                        <!-- Cancel -->
+                        <button
+                            mat-stroked-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            (click)="cancel()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <!-- Accept -->
+                        <button
+                            mat-flat-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            [color]="'primary'"
+                            (click)="acceptSegments()"
+                        >
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            }
+        } @else {
+            <div class="flex flex-col items-center justify-center">
+                <mat-icon class="text-secondary icon-size-5" [svgIcon]="'heroicons_outline:queue-list'"></mat-icon>
+                <p class="text-secondary text-center">{{ 'periods.not_found' | translate }}</p>
+            </div>
+        }
+    </mat-menu>
+
+    <!-- Fast Date Ranges button -->
+    @if (showFastDate) {
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            class="rounded-r-none"
+            [ngClass]="{
+                'rounded-l-none': showPeriods,
+                'rounded-r-none': showRangePicker,
+            }"
+            [disabled]="disabled"
+            [matTooltip]="
+                valueType === 'string' && fastDateSelected
+                    ? (formGroup.get('start')?.value | dates: 'DATE_03') +
+                      '-' +
+                      (formGroup.get('end')?.value | dates: 'DATE_03')
+                    : ''
+            "
+            [matMenuTriggerFor]="fastDateMenu"
+            #fastDateTrigger="matMenuTrigger"
+        >
+            @if (formGroup.get('start')?.value && formGroup.get('end')?.value) {
+                <p>
+                    <!-- The label displayed will be a range of dates -->
+                    @if (valueType === 'date' || (valueType === 'string' && !fastDateSelected && !selectedSegment)) {
+                        {{ formGroup.get('start')?.value | dates: 'DATE_03' }} -
+                        {{ formGroup.get('end')?.value | dates: 'DATE_03' }}
+                    }
+
+                    <!-- The label displayed will be a string -->
+                    @if (valueType === 'string' && fastDateSelected && !selectedSegment) {
+                        @if (formatLabel) {
+                            {{ [fastDateSelected] | callback: formatLabel }}
+                        } @else {
+                            {{ fastDateSelected | translate }}
+                        }
+                    }
+
+                    <!-- The label displayed will be a segment -->
+                    @if (valueType === 'string' && selectedSegment) {
+                        {{ selectedSegment.name }}
+                    }
+                </p>
+            } @else {
+                <p>{{ title | translate }}</p>
+            }
+        </button>
+    }
+
+    <!-- List -->
+    <mat-menu [formGroup]="formGroup" #fastDateMenu="matMenu" class="max-w-200 rounded-2xl px-4 pb-1">
+        @if (showFastDate) {
+            <div class="flex h-12 flex-row items-center justify-between">
+                <span class="text-secondary font-medium leading-tight">{{ title | translate }}</span>
+                <!-- Delete button -->
+                @if (clearable && formGroup.controls['fastDate'].value?.length) {
+                    <button mat-icon-button (click)="deleteRangeDate($event, false)">
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    </button>
+                }
+            </div>
+
+            <mat-selection-list [formControlName]="'fastDate'" [multiple]="false">
+                @for (entry of fastDateRangesMap! | mapToArray; track $index) {
+                    <mat-list-option
+                        [value]="entry[0]"
+                        [color]="'primary'"
+                        [matTooltip]="(entry[1].start | dates: 'DATE_03') + ' - ' + (entry[1].end | dates: 'DATE_03')"
+                        (click)="$event.stopPropagation()"
+                    >
+                        @if (formatLabel) {
+                            {{ [entry[0]] | callback: formatLabel }}
+                        } @else {
+                            {{ entry[0] | translate }}
+                        }
+                    </mat-list-option>
+                }
+            </mat-selection-list>
+
+            <!-- accept or cancel -->
+            <div class="flex flex-row items-center justify-end gap-3">
+                <!-- Cancel -->
+                <button mat-stroked-button [disabled]="!formGroup.controls['fastDate'].dirty" (click)="cancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <!-- Accept -->
+                <button
+                    mat-flat-button
+                    [disabled]="!formGroup.controls['fastDate'].dirty"
+                    [color]="'primary'"
+                    (click)="acceptFastDate()"
+                >
+                    {{ 'accept.label' | translate }}
+                </button>
+            </div>
+        }
+    </mat-menu>
+
+    <!-- RangePicker button -->
+    @if (showRangePicker) {
+        <button
+            [disabled]="disabled"
+            [matTooltip]="'custom_date.label' | translate"
+            mat-stroked-button
+            [color]="'primary'"
+            (click)="rangePicker.open()"
+            class="min-w-10 rounded-l-none p-0"
+        >
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:calendar'"></mat-icon>
+        </button>
+    }
+
+    <!-- RangePicker -->
+    <mat-form-field [formGroup]="formGroup" class="invisible absolute left-0 right-0 -z-20">
+        <mat-date-range-input [min]="minDate" [max]="maxDate" [rangePicker]="rangePicker">
+            <input matStartDate formControlName="start" />
+            <input matEndDate formControlName="end" />
+        </mat-date-range-input>
+
+        @if (showRangePicker) {
+            <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+        }
+
+        <mat-date-range-picker [className]="'hidden'" class="-mt-10" #rangePicker>
+            <!-- accept or cancel -->
+            <mat-date-range-picker-actions>
+                <div class="flex w-full flex-col items-center">
+                    @if (maxRange) {
+                        <p class="mb-2 text-warning-800 dark:text-warning-300">
+                            {{ 'max_date_range.label' | translate: { value: maxRangeLabel } }}
+                        </p>
+                    }
+
+                    <div class="flex w-full items-center">
+                        <!-- Delete button -->
+                        @if (clearable && (formGroup.value?.start || formGroup.controls['fastDate'].value?.length)) {
+                            <button class="flex flex-row" mat-icon-button (click)="deleteRangeDate($event, true)">
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                            </button>
+                        }
+
+                        <div class="flex flex-1 flex-row justify-end">
+                            <!-- Cancel -->
+                            <button mat-stroked-button matDateRangePickerCancel (click)="cancel()">
+                                {{ 'cancel.label' | translate }}
+                            </button>
+
+                            <!-- Accept -->
+                            <button
+                                mat-flat-button
+                                [color]="'primary'"
+                                matDateRangePickerApply
+                                (click)="applyDateRangeAndEmit()"
+                            >
+                                {{ 'accept.label' | translate }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </mat-date-range-picker-actions>
+        </mat-date-range-picker>
+    </mat-form-field>
+</div>

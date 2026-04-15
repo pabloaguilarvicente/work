@@ -1,0 +1,35 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <div class="mb-4 flex flex-col">
+        <h2 class="text-2xl font-semibold tracking-tight">{{ 'costs.label' | translate }}</h2>
+        <p class="text-hint">{{ data.unit!.name }} | {{ data.type_face!.name }}</p>
+    </div>
+
+    <div class="max-h-[calc(90vh-115px)] overflow-y-auto">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [serviceParams]="serviceParams"
+            [selectable]="false"
+            [skeletonRows]="3"
+        ></invian-table>
+    </div>
+</div>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- with materials-->
+    @if (column === 'with_materials') {
+        @if (row.with_materials === true) {
+            <p>{{ 'yes.label' | translate }}</p>
+        } @else {
+            <p>{{ 'no.label' | translate }}</p>
+        }
+    }
+</ng-template>

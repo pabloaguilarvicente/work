@@ -1,0 +1,192 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="workOrder?.code ?? ''"
+        [fragment]="isFromMap ? 'work-order-map' : undefined"
+        [returnLink]="[isFromMap ? '/apps/task/work-order-results' : '/apps/task/work-orders']"
+        [returnLabel]="isFromMap ? 'work_orders.maps' : 'work_orders.label'"
+    >
+        <!-- Custom chipStatus -->
+        @if (workOrder?.status) {
+            <ng-template #chipStatus>
+                @switch (workOrder?.status) {
+                    @case ('finalized') {
+                        <span
+                            class="mt-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                        >
+                            {{ 'finalized.label' | translate }}
+                        </span>
+                    }
+                    @case ('pending') {
+                        <span
+                            class="mt-1 rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                        >
+                            {{ 'pending.label' | translate }}
+                        </span>
+                    }
+                    @case ('canceled') {
+                        <span
+                            class="mt-1 rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-500"
+                        >
+                            {{ 'cancelled.label' | translate }}
+                        </span>
+                    }
+                }
+            </ng-template>
+        }
+
+        <!-- Custom subheader -->
+        @if (workOrder && workOrder.unit) {
+            <ng-template #subHeader>
+                <span class="text-hint h-full"> {{ workOrder.unit.name }} | {{ workOrder.unit.type.name }} </span>
+                @if (workOrder.face) {
+                    <p class="text-hint">
+                        {{ workOrder.face.type.name }} | {{ workOrder.face.type_element + '.label' | translate }}
+                    </p>
+                }
+            </ng-template>
+        }
+
+        <div class="flex flex-col">
+            <div class="flex flex-col gap-4 md:flex-row lg:flex-row">
+                @if (!isEditable && workOrder) {
+                    <fuse-alert [type]="'warning'" [appearance]="'outline'">
+                        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                        @switch (workOrder.status) {
+                            @case ('canceled') {
+                                <p>{{ 'work_orders.canceled' | translate }}</p>
+                            }
+                            @case ('finalized') {
+                                <p>{{ 'work_orders.finalized' | translate }}</p>
+                            }
+                            @default {
+                                <p>{{ 'work_orders.pending' | translate }}</p>
+                            }
+                        }
+                    </fuse-alert>
+                }
+            </div>
+        </div>
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card rounded-2xl p-4 shadow">
+            <mat-horizontal-stepper [linear]="true" #stepper>
+                <!-- informacion basica -->
+                <mat-step [completed]="completed.basic_information">
+                    <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+
+                    <work-orders-details-basic-information
+                        [isEditable]="isEditable"
+                    ></work-orders-details-basic-information>
+                </mat-step>
+
+                <!-- activities -->
+                <mat-step [completed]="completed.activities">
+                    <ng-template matStepLabel>{{ 'activities.label' | translate }}</ng-template>
+
+                    <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+                        @if (workOrder?.status !== 'finalized') {
+                            <work-orders-details-unassigned-activities
+                                [isEditable]="isEditable"
+                                [workOrderId]="workOrderId"
+                                class="flex-1"
+                            >
+                            </work-orders-details-unassigned-activities>
+                            <work-orders-details-assigned-activities
+                                [isEditable]="isEditable"
+                                [workOrderId]="workOrderId"
+                                class="flex-1"
+                            >
+                            </work-orders-details-assigned-activities>
+                        } @else {
+                            <work-orders-results-activities
+                                [isEditable]="isEditable"
+                                [workOrderId]="workOrderId"
+                                class="flex-1"
+                            >
+                            </work-orders-results-activities>
+                        }
+                    </div>
+                </mat-step>
+
+                <!-- users -->
+                <mat-step [completed]="completed.users">
+                    <ng-template matStepLabel>{{ 'users.label' | translate }}</ng-template>
+
+                    @if (isEditable) {
+                        <div class="grid grid-cols-1 gap-x-2 md:grid-cols-2 lg:grid-cols-3">
+                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                <mat-label>{{ 'options.label' | translate }}</mat-label>
+                                <mat-select
+                                    [placeholder]="'options.placeholder' | translate"
+                                    [(value)]="selectedGroups.select"
+                                >
+                                    <mat-option value="users" [disabled]="selectedGroups.disable === 'users'">
+                                        {{ 'users.label' | translate }}
+                                    </mat-option>
+                                    <mat-option value="groups" [disabled]="selectedGroups.disable === 'groups'">
+                                        {{ 'user_groups.label' | translate }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+
+                    <div class="grid grid-cols-1">
+                        @if (selectedGroups.select) {
+                            @switch (selectedGroups.select) {
+                                @case ('users') {
+                                    <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+                                        <work-orders-details-unassigned-users
+                                            [isEditable]="isEditable"
+                                            [workOrderId]="workOrderId!"
+                                            class="w-full"
+                                        ></work-orders-details-unassigned-users>
+                                        <work-orders-details-assigned-users
+                                            [isEditable]="isEditable"
+                                            [workOrderId]="workOrderId!"
+                                            class="w-full"
+                                        ></work-orders-details-assigned-users>
+                                    </div>
+                                }
+                                @case ('groups') {
+                                    <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+                                        <work-orders-details-unassigned-users-groups
+                                            [isEditable]="isEditable"
+                                            [workOrderId]="workOrderId!"
+                                            class="w-full"
+                                        ></work-orders-details-unassigned-users-groups>
+                                        <work-orders-details-assigned-users-groups
+                                            [isEditable]="isEditable"
+                                            [workOrderId]="workOrderId!"
+                                            class="w-full"
+                                        ></work-orders-details-assigned-users-groups>
+                                    </div>
+                                }
+                            }
+                        }
+                    </div>
+                </mat-step>
+
+                <!-- materials -->
+                <mat-step [completed]="completed.materials">
+                    <ng-template matStepLabel>{{ 'materials.label' | translate }}</ng-template>
+
+                    <work-orders-details-materials
+                        [isEditable]="isEditable"
+                        [workOrderId]="workOrderId"
+                    ></work-orders-details-materials>
+                </mat-step>
+            </mat-horizontal-stepper>
+        </div>
+        <ng-template #showSkeleton>
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        </ng-template>
+    </div>
+</div>

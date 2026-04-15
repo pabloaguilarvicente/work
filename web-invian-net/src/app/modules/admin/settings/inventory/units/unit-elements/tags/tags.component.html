@@ -1,0 +1,76 @@
+<div class="flex flex-auto flex-col">
+    <!-- Main -->
+    <div class="flex w-full flex-col items-start justify-between gap-4 lg:flex-row">
+        <!-- unassigned -->
+        <div class="flex flex-1 flex-col rounded-2xl border border-slate-300 dark:border-slate-600">
+            <!-- Header -->
+            <div class="flex flex-col border-b px-6 py-8 sm:flex-row sm:items-center sm:justify-between md:px-8">
+                <!-- Title -->
+                <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+                    {{ 'tags.unassigned' | translate }}
+                </h2>
+            </div>
+
+            <!-- Main -->
+            <div class="flex flex-auto flex-col sm:overflow-y-auto">
+                <invian-table
+                    [columns]="columns"
+                    [customColumns]="customColumns"
+                    [sort]="sort"
+                    [dataSource]="dataSource"
+                    (sortChange)="getSort($event, 'unassigned')"
+                ></invian-table>
+            </div>
+        </div>
+
+        <!-- assigned -->
+        <div class="flex flex-1 flex-col rounded-2xl border border-slate-300 dark:border-slate-600">
+            <!-- Header -->
+            <div class="flex flex-col border-b px-6 py-8 sm:flex-row sm:items-center sm:justify-between md:px-8">
+                <!-- Title -->
+                <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+                    {{ 'tags.assigned' | translate }}
+                </h2>
+            </div>
+
+            <!-- Main -->
+            <div class="flex flex-auto flex-col sm:overflow-y-auto">
+                <invian-table
+                    [columns]="columnsAssigned"
+                    [sort]="sort"
+                    [dataSource]="dataSourceAssigned"
+                    (deleteChange)="delete($event)"
+                    (sortChange)="getSort($event, 'assigned')"
+                ></invian-table>
+            </div>
+        </div>
+    </div>
+
+    @if (mode === 'create') {
+        <div class="flex w-full flex-row items-center justify-end gap-4">
+            <button mat-stroked-button [color]="'primary'" (click)="onCancelOrGoBack()">
+                <span> {{ 'back.label' | translate }}</span>
+            </button>
+            <button mat-flat-button [color]="'primary'" (click)="onSaveOrGoForward()">
+                <span> {{ 'finish.label' | translate }}</span>
+            </button>
+        </div>
+    }
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- add -->
+    @if (column === 'add') {
+        <div [matTooltip]="(row.child ? 'add' : 'tag.child_only_assignment') | translate">
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                [disabled]="!row.child || tagsLoading.get(row.child.id)"
+                (click)="assign(row)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        </div>
+    }
+</ng-template>

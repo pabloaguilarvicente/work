@@ -1,0 +1,170 @@
+<div class="flex flex-col items-start gap-4 sm:flex-row">
+    <!-- campaigns filters -->
+    <div class="flex flex-col gap-2">
+        <p class="font-medium text-slate-800 dark:text-slate-200">
+            {{ 'filter.by' | translate: { value: ('campaigns.label' | translate | lowercase) } }}
+        </p>
+
+        <div class="flex flex-col gap-4 sm:flex-row">
+            <!-- Date filter -->
+            <invian-filter-date
+                [title]="'start_date.label'"
+                [clearable]="true"
+                [showPeriods]="true"
+                [showFastDate]="true"
+                [showRangePicker]="true"
+                [maxDate]="undefined"
+                (rangeDatesChange)="rangeDatesChange($event.range)"
+            ></invian-filter-date>
+
+            <!-- operation type -->
+            <invian-filter-simple-menus
+                [selectControl]="campaignsFiltersFormGroups.controls['operation_types']"
+                [label]="'operation_type.label'"
+                [cleanable]="true"
+                [searchable]="true"
+                [fieldConfig]="operationTypeConfig.fieldConfig"
+                [serviceParams]="operationTypeConfig.serviceParams"
+                (selectionChange)="operationTypeSelectionChange()"
+            ></invian-filter-simple-menus>
+        </div>
+    </div>
+
+    <!-- campaigns  -->
+    <invian-form-select-field
+        class="w-full"
+        [selectControl]="campaignFormControl"
+        [label]="'campaign.label'"
+        [placeholder]="'campaign.select'"
+        [searchable]="true"
+        [fieldConfig]="campaignsSelectorConfig.fieldConfig"
+        [serviceParams]="campaignsSelectorConfig.serviceParams"
+        [lazy]="true"
+        (selectionChange)="campaignSelectionChange($event)"
+    ></invian-form-select-field>
+</div>
+
+@if (selectedCampaign) {
+    <div class="flex flex-col">
+        <p class="mb-4 border-b py-2 text-xl">{{ 'campaign.details' | translate }}</p>
+
+        <div class="col-span-4 flex flex-row flex-wrap">
+            <!-- date range  -->
+            <div class="flex w-full flex-col items-start sm:w-1/4">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'range_dates.label' | translate }}
+                </p>
+                <div class="flex flex-row gap-2">
+                    <p>
+                        {{ selectedCampaign.start_date | dates: 'DATE_03' }} -
+                        {{ selectedCampaign.finish_date | dates: 'DATE_03' }}
+                    </p>
+
+                    <p>
+                        ({{ [selectedCampaign.start_date, selectedCampaign.finish_date] | callback: getTimeInDays }}
+                        )
+                    </p>
+                </div>
+            </div>
+
+            <!-- arts -->
+            <div class="flex w-full flex-col items-start sm:w-1/4">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'arts.label' | translate }}
+                </p>
+                <p>{{ selectedCampaign.total.arts | numbers }}</p>
+            </div>
+
+            <!-- faces -->
+            <div class="flex w-full flex-col items-start sm:w-1/4 sm:px-6">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'faces.label' | translate }}
+                </p>
+                <p
+                    [matTooltip]="
+                        (selectedCampaign.total.faces_digital > 0
+                            ? selectedCampaign.total.faces_digital + ' ' + ('digital.label' | translate)
+                            : '') +
+                        (selectedCampaign.total.faces_digital > 0 && selectedCampaign.total.faces_static > 0
+                            ? ' - '
+                            : '') +
+                        (selectedCampaign.total.faces_static > 0
+                            ? selectedCampaign.total.faces_static + ' ' + ('static.label' | translate)
+                            : '')
+                    "
+                >
+                    {{ selectedCampaign.total.faces_digital + selectedCampaign.total.faces_static | numbers }}
+                </p>
+            </div>
+
+            <!-- sales executive -->
+            <div class="flex w-full flex-col items-start sm:w-1/4">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'sales_executive.label' | translate }}
+                </p>
+                @if (selectedCampaign.responsable) {
+                    <div class="flex flex-row items-center gap-4">
+                        <!-- Avatar -->
+                        <invian-user
+                            class="h-10 w-10 overflow-hidden rounded-full"
+                            [id]="selectedCampaign.responsable.id"
+                            [name]="selectedCampaign.responsable.name"
+                            [lastname]="selectedCampaign.responsable.lastname"
+                            [path]="
+                                selectedCampaign.responsable.avatar_url === 'invian-sources/images/profile.png'
+                                    ? undefined
+                                    : selectedCampaign.responsable.avatar_url
+                            "
+                            [size]="'xs'"
+                            [maximizable]="true"
+                        ></invian-user>
+
+                        <p>
+                            {{ selectedCampaign.responsable.name }}
+                            {{ selectedCampaign.responsable.lastname }}
+                        </p>
+                    </div>
+                } @else {
+                    <p>-</p>
+                }
+            </div>
+
+            <!-- operation type -->
+            <div class="flex w-full flex-col items-start sm:w-1/4">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'operation_type.label' | translate }}
+                </p>
+                <p>{{ selectedCampaign.operation.name }}</p>
+            </div>
+
+            <!-- description -->
+            <div class="flex w-full flex-col items-start sm:w-1/4">
+                <p class="font-medium text-slate-800 dark:text-slate-200">
+                    {{ 'description.label' | translate }}
+                </p>
+                <p>{{ selectedCampaign.description || '-' }}</p>
+            </div>
+
+            <invian-creator-updater-info
+                class="w-full sm:w-2/4"
+                [creatorUpdater]="[selectedCampaign] | callback: getCreatorUpdater"
+            ></invian-creator-updater-info>
+        </div>
+    </div>
+}
+
+<!-- NAV buttons: Back / Next -->
+<div class="mt-8 flex flex-row justify-end gap-2">
+    <button
+        class="disabled:pointer-events-auto"
+        mat-flat-button
+        [color]="'primary'"
+        [disabled]="!selectedCampaign"
+        [matTooltip]="!selectedCampaign ? ('campaign.select' | translate) : ''"
+        (click)="onNext()"
+    >
+        {{ 'next.label' | translate }}
+    </button>
+</div>
+
+<div class="mb-8 mt-8 border-t"></div>

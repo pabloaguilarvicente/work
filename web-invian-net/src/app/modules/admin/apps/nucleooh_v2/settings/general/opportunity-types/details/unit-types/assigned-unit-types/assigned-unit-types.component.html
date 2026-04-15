@@ -1,0 +1,24 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'unit_types.assigned' | translate }}
+        </h2>
+
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="loading"
+        [columns]="columns"
+        [sort]="sort"
+        [serviceParams]="serviceParams"
+        (totalChange)="resultsLength.emit($event)"
+        (sortChange)="getSort($event)"
+        (deleteChange)="onDeleteRow($event)"
+    ></invian-table>
+</div>

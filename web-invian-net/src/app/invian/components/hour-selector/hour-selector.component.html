@@ -1,0 +1,24 @@
+<button mat-button [matMenuTriggerFor]="menu">
+    <mat-icon svgIcon="mat_outline:more_time"></mat-icon>
+</button>
+<mat-menu #menu="matMenu" class="max-h-100">
+    <div class="flex p-2" aria-hidden="true" (click)="$event.stopPropagation()">
+        <ul class="flex flex-col gap-2">
+            @for (hour of hours(); track hour; let i = $index) {
+                @if (!disabledHours().has(hour.label.split(' - ')[0] + ':00')) {
+                    <li>
+                        <mat-checkbox
+                            #checkbox
+                            [checked]="hour.selected"
+                            (keydown)="onKeyDown($event, i)"
+                            [disabled]="selectedAmount() === 1 && hour.selected"
+                            (change)="update($event.checked, i)"
+                        >
+                            {{ hour.label }}
+                        </mat-checkbox>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+</mat-menu>

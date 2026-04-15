@@ -1,0 +1,13 @@
+ngx-mat-select-search {
+    .mat-datepicker-content {
+        box-shadow: none !important;
+    }
+
+    .mat-select-search-clear {
+        top: 0px !important;
+    }
+}
+
+.custom-max-width .cdk-virtual-scroll-content-wrapper {
+    max-width: 0;
+}

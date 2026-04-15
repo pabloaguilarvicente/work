@@ -1,0 +1,46 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [dataSource]="dataSource"
+    [selectable]="false"
+    [skeletonRows]="3"
+    [sort]="sort"
+></invian-table>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- measure -->
+    @if (column === 'face.measure') {
+        <div class="flex flex-col">
+            <p>{{ row.face.measure.area }} {{ row.face.measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- campaign name -->
+    @if (column === 'campaign.id') {
+        <a
+            class="text-primary-500 hover:underline"
+            [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+            [routerLink]="['/cms/campaigns/details', row.campaign.id]"
+            [target]="'_blank'"
+        >
+            {{ row.campaign.name }}
+        </a>
+    }
+</ng-template>

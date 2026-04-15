@@ -1,0 +1,50 @@
+<form [formGroup]="formGroup">
+    <!-- tags -->
+    <mat-form-field class="w-full" [floatLabel]="'always'">
+        <mat-label>{{ 'tag.label' | translate }}</mat-label>
+        <mat-select
+            [formControlName]="'parent'"
+            [placeholder]="'tags.select' | translate"
+            (selectionChange)="formGroup.get('child')?.setValue(null)"
+        >
+            @for (element of tags; track element.id) {
+                <mat-option [value]="element.id" [disabled]="element.children.length === 0">
+                    {{ element.name }}
+                </mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+
+    <div class="flex flex-row items-center gap-2">
+        <!-- subtags -->
+        <invian-form-select-field
+            class="w-full"
+            [selectControl]="formGroup.controls['child']"
+            [label]="'subtag.label'"
+            [placeholder]="'subtags.select' | translate"
+            [searchable]="true"
+            [fieldConfig]="subtagsFilter.fieldConfig"
+            [dataSource]="[tags, formGroup.get('parent')?.value] | callback: getChildren"
+        >
+        </invian-form-select-field>
+
+        <!-- add -->
+        <div [matTooltip]="(formGroup.get('child')?.value ? 'subtags.add' : 'subtags.select') | translate">
+            <button mat-icon-button [disabled]="!formGroup.get('child')?.value || loading" (click)="addTag()">
+                <mat-icon>add</mat-icon>
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [sort]="sort"
+    [dataSource]="dataSource"
+    [loading]="faceTagsLoading"
+    [showPaginator]="false"
+    [skeletonRows]="3"
+    (deleteChange)="delete($event)"
+    (sortChange)="getSort($event)"
+></invian-table>

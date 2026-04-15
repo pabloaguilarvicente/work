@@ -1,0 +1,42 @@
+<h1 class="mb-4 text-2xl font-bold">{{ 'distribution_type.select' | translate }}</h1>
+
+<div class="space-y-2">
+    @for (dpc of distributionsPerClient; track dpc.clientId) {
+        <invian-form-select-field
+            class="min-w-50 flex-1"
+            [selectControl]="formGroup.controls[dpc.clientId]"
+            [placeholder]="''"
+            [label]="dpc.mediaOwner + ' | ' + ('distribution_type.label' | translate)"
+            [cleanable]="true"
+            [searchable]="true"
+            [subscriptSizing]="'dynamic'"
+            [lazy]="true"
+            [fieldConfig]="dpc.selector.fieldConfig"
+            [serviceParams]="dpc.selector.serviceParams"
+        ></invian-form-select-field>
+    }
+</div>
+
+<p class="text-secondary">
+    {{ 'face_operation.assign' | translate }}
+</p>
+
+<!-- Actions -->
+<div class="mt-6 flex w-full flex-row items-center justify-end gap-4">
+    <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="close()">
+        {{ 'cancel.label' | translate }}
+    </button>
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formGroup.dirty || formGroup.invalid || formGroup.disabled"
+        (click)="submit()"
+    >
+        @if (!formGroup.disabled) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

@@ -1,0 +1,54 @@
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'users.assigned' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    @if (usersGroupsId) {
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [loading]="loading"
+            (totalChange)="loadData.emit($event)"
+            (sortChange)="getSort($event)"
+            (deleteChange)="unassign($event)"
+        >
+        </invian-table>
+    }
+
+    <!-- customColumns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- Is manager -->
+        @if (column === 'is_manager') {
+            @if (usersLoading.has(row.id)) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'" class="w-10"></mat-progress-spinner>
+            } @else {
+                <button (click)="selectedResponsible(row)" mat-icon-button>
+                    @if (row.is_manager) {
+                        <mat-icon
+                            [svgIcon]="'heroicons_solid:star'"
+                            class="text-yellow-400"
+                            [matTooltip]="'responsible.label' | translate"
+                        ></mat-icon>
+                    } @else {
+                        <mat-icon
+                            [svgIcon]="'heroicons_outline:star'"
+                            class="text-gray-400"
+                            [matTooltip]="'responsible.select_as' | translate"
+                        ></mat-icon>
+                    }
+                </button>
+            }
+        }
+    </ng-template>
+</div>

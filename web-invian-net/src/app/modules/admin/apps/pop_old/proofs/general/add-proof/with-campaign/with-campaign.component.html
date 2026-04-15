@@ -1,0 +1,101 @@
+<!-- Price -->
+<form [formGroup]="formGroup">
+    <!-- Instructinos Selector -->
+    <invian-form-select-field
+        class="min-w-40 flex-1"
+        [label]="'instructions.label' | translate"
+        [selectControl]="formGroup.controls['instructions_id']"
+        [placeholder]="'instructions.select'"
+        [searchable]="true"
+        [fieldConfig]="instructionsSelectorConfig.fieldConfig"
+        [serviceParams]="instructionsSelectorConfig.serviceParams"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- Advertisers Selector -->
+        <invian-form-select-field
+            class="min-w-40 flex-1"
+            [label]="'advertiser.label' | translate"
+            [selectControl]="formGroup.controls['advertisers_id']"
+            [placeholder]="'advertiser.select'"
+            [searchable]="true"
+            [fieldConfig]="advertiserSelectorConfig.fieldConfig"
+            [serviceParams]="advertiserSelectorConfig.serviceParams"
+            (selectionChange)="onAdvertiserChange($event)"
+        ></invian-form-select-field>
+
+        <!-- Campaigns Selector -->
+        <invian-form-select-field
+            class="min-w-40 flex-1"
+            [label]="'campaigns.label' | translate"
+            [selectControl]="formGroup.controls['campaigns_id']"
+            [placeholder]="'campaign.select'"
+            [searchable]="true"
+            [fieldConfig]="campaignsSelectorConfig.fieldConfig"
+            [serviceParams]="campaignsSelectorConfig.serviceParams"
+            (selectionChange)="onCampaignChange($event)"
+        ></invian-form-select-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <!-- Licences Selector -->
+        <invian-form-select-field
+            class="min-w-40 flex-1"
+            [label]="'licences.label' | translate"
+            [selectControl]="formGroup.controls['licences_id']"
+            [placeholder]="'licence.select'"
+            [searchable]="true"
+            [fieldConfig]="licencesSelectorConfig.fieldConfig"
+            [serviceParams]="licencesSelectorConfig.serviceParams"
+            (selectionChange)="onLicenceChange($event)"
+        ></invian-form-select-field>
+
+        <!-- Arts Selector -->
+        <invian-form-select-field
+            class="min-w-40 flex-1"
+            [label]="'arts.label' | translate"
+            [selectControl]="formGroup.controls['arts_id']"
+            [placeholder]="'art.select'"
+            [searchable]="true"
+            [fieldConfig]="artsSelectorConfig.fieldConfig"
+            [serviceParams]="artsSelectorConfig.serviceParams"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- Upload image -->
+    <invian-upload
+        class="mt-4 block h-40"
+        [accept]="allowedTypes"
+        [clearable]="true"
+        [disabled]="formGroup.disabled"
+        [showPreview]="true"
+        [label]="'file.upload'"
+        [maxSize]="4_194_304"
+        [multiple]="false"
+        [draggable]="false"
+        (fileChange)="onFileChange($event)"
+    ></invian-upload>
+</form>
+
+<!-- Actions -->
+<div mat-dialog-actions class="mt-4 flex items-center justify-end gap-2">
+    <button type="button" mat-stroked-button (click)="onCancel()" [color]="'primary'">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <button
+        type="submit"
+        mat-flat-button
+        [color]="'primary'"
+        (click)="onSave()"
+        [disabled]="!formGroup.dirty || formGroup.invalid || !file"
+        [ariaLabel]="'save.label' | translate"
+    >
+        @if (!formGroup.disabled) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

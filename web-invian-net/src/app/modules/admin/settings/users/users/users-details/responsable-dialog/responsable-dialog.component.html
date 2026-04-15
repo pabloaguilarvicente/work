@@ -1,0 +1,136 @@
+<fuse-alert [type]="'warning'">
+    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+    {{ 'sales_executive.replace_warning' | translate }}
+</fuse-alert>
+
+<form
+    [formGroup]="formGroup"
+    class="mt-4 flex flex-col gap-4 overflow-y-auto"
+    [ngStyle]="{ 'max-height': 'calc(100vh - 300px)' }"
+>
+    @for (campaign of data.campaigns; track campaign.id) {
+        <div
+            class="bg-card relative box-border flex flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+        >
+            <!-- Sign to indicates if the campaign has been modified -->
+            @if (modifiedCampaignsStatus.has(campaign.id)) {
+                <div class="absolute bottom-0 left-0 right-0 top-0 w-full">
+                    @if (modifiedCampaignsStatus.get(campaign.id)) {
+                        <ng-container *ngTemplateOutlet="modifiedCampaigns"></ng-container>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="error"></ng-container>
+                    }
+
+                    <ng-template #modifiedCampaigns>
+                        <div
+                            class="flex h-full w-full items-center justify-center rounded-2xl border border-success-500 bg-success-200 backdrop-blur-md dark:bg-success-500"
+                        >
+                            <mat-icon
+                                class="font-bold text-success-500 icon-size-20 dark:text-success-900"
+                                svgIcon="heroicons_outline:check"
+                            >
+                            </mat-icon>
+                        </div>
+                    </ng-template>
+
+                    <ng-template #error>
+                        <div
+                            class="flex h-full w-full items-center justify-center rounded-2xl border border-error-500 bg-error-200 backdrop-blur-md dark:bg-error-500"
+                        >
+                            <mat-icon
+                                class="font-bold text-error-500 icon-size-20 dark:text-error-900"
+                                svgIcon="heroicons_outline:x-mark"
+                            ></mat-icon>
+                        </div>
+                    </ng-template>
+                </div>
+            }
+            <!-- Campaign card -->
+            <div class="flex w-full flex-row items-center justify-between">
+                <div class="flex flex-row items-center justify-start gap-2">
+                    @switch ([campaign.start_date, campaign.finish_date] | callback: getStatus) {
+                        @case ('pending') {
+                            <span
+                                class="block h-4 w-4 rounded-full bg-slate-700"
+                                [matTooltip]="'pending.label' | translate"
+                            ></span>
+                        }
+                        @case ('published') {
+                            <span
+                                class="block h-4 w-4 rounded-full bg-success-500"
+                                [matTooltip]="'in_process.label' | translate"
+                            ></span>
+                        }
+                        @case ('finalized') {
+                            <span
+                                class="block h-4 w-4 rounded-full bg-gray-300"
+                                [matTooltip]="'finalized.label' | translate"
+                            ></span>
+                        }
+                    }
+
+                    <p class="text-xl font-medium">
+                        {{ campaign.name }}
+                    </p>
+
+                    <a
+                        mat-icon-button
+                        [routerLink]="['/cms/campaigns/details', campaign.id]"
+                        [color]="'primary'"
+                        target="_blank"
+                        rel="noopener"
+                        [matTooltip]="'go_to' | translate: { value: ('campaign.label' | translate | lowercase) }"
+                    >
+                        <mat-icon svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                    </a>
+                </div>
+
+                <invian-progress-date
+                    [startDate]="campaign.start_date"
+                    [finishDate]="campaign.finish_date"
+                ></invian-progress-date>
+            </div>
+
+            <p class="text-secondary text-md font-normal">
+                {{ campaign.advertiser.name }}
+                @if (campaign.contract_code) {
+                    <span> - {{ campaign.contract_code }} </span>
+                }
+            </p>
+
+            <!-- Sales Executive Selector -->
+            <invian-form-select-field
+                class="mt-4 min-w-50 flex-1"
+                [label]="'sales_executive.label' | translate"
+                [selectControl]="formGroup.controls[campaign.id + '']"
+                [placeholder]="'sales_executive.select'"
+                [cleanable]="true"
+                [searchable]="true"
+                [fieldConfig]="responsableSelectorConfig.fieldConfig"
+                [dataSource]="responsableSelectorConfig.dataSource"
+            ></invian-form-select-field>
+        </div>
+    }
+</form>
+
+<!-- Action buttons -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="onCancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- continue -->
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="onContinue()">
+        {{ 'sales_executive.continue_without_replace' | translate }}
+    </button>
+
+    <!-- replace -->
+    <button mat-flat-button [color]="'primary'" [disabled]="formGroup.invalid || loading" (click)="onReplace()">
+        @if (!loading) {
+            {{ 'replace.label' | translate }}
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

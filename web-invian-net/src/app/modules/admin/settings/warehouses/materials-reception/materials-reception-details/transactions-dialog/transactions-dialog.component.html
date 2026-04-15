@@ -1,0 +1,67 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'materials.inbound_outbound' | translate }}</h1>
+        <p class="text-hint">{{ data.art.name }} | {{ data.art.media_id }}</p>
+    </div>
+
+    <!-- Body -->
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="data.transactions"
+        [selectable]="false"
+        [skeletonRows]="3"
+    ></invian-table>
+
+    <!-- Custom columns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- transactions type -->
+        @if (column === 'transaction.transactions_type') {
+            <p>{{ (row.transaction.transactions_type === 'in' ? 'inbound.label' : 'outbound.label') | translate }}</p>
+        }
+
+        @if (column === 'warehouse.id') {
+            <p>{{ row.warehouse.name }}</p>
+            <p class="text-hint text-sm leading-3">{{ row.warehouse.code }}</p>
+        }
+
+        <!-- measure -->
+        @if (column === 'measure.id') {
+            <p>{{ row.measure.width + ' x ' + row.measure.height + ' ' + row.measure.unit }}</p>
+        }
+
+        <!-- options -->
+        @if (column === 'options') {
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                aria-label="options"
+                [matMenuTriggerFor]="menu"
+                (click)="$event.stopPropagation()"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            </button>
+
+            <mat-menu #menu="matMenu">
+                <!-- view details -->
+                <button mat-menu-item (click)="goToDetails(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                    <span>{{ 'view_details.label' | translate }}</span>
+                </button>
+                <button mat-menu-item (click)="openDialogToDelete(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    <span>{{ 'delete.label' | translate }}</span>
+                </button>
+            </mat-menu>
+        }
+    </ng-template>
+</div>

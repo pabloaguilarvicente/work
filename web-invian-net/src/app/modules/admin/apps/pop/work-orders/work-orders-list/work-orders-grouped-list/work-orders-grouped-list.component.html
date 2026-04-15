@@ -1,0 +1,75 @@
+<div class="flex flex-row flex-wrap items-center justify-between gap-4 px-6 py-3">
+    <!-- status counter -->
+    <div class="flex flex-row gap-2"></div>
+
+    <!-- filters -->
+    <div class="flex flex-row gap-2">
+        <!-- Filter Date -->
+        <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-rounded fuse-mat-dense w-48">
+            <input
+                matInput
+                readonly
+                [formControl]="dateFormControl"
+                [matDatepicker]="picker"
+                [placeholder]="'campaign.date_between' | translate"
+                (dateChange)="onDateChange()"
+                class="text-md"
+            />
+            @if (dateFormControl.value) {
+                <button class="mx-0" matSuffix mat-icon-button (click)="dateFormControl.setValue(null); onDateChange()">
+                    <mat-icon [svgIcon]="'clear'"></mat-icon>
+                </button>
+            }
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+        <!-- Filter Option Menus -->
+        <invian-filter-option-menus
+            [columns]="filterColumns"
+            [lazy]="true"
+            [restoreParams]="true"
+            [restoreKey]="'wo_grouped_advancedFilter'"
+            (selectionChange)="getSelection($event)"
+        ></invian-filter-option-menus>
+
+        <!-- Order columns -->
+        <invian-order-option-menu
+            [columns]="columns"
+            [sort]="sort"
+            [restoreParams]="true"
+            [restoreKey]="'wo_grouped_sort'"
+            (sortChange)="getSort($event)"
+        ></invian-order-option-menu>
+
+        <!-- Hide columns -->
+        <invian-hide-option-menu
+            [columns]="columns"
+            [restoreParams]="true"
+            [restoreKey]="'wo_grouped_hideFilter'"
+            (columnsChange)="getColumns($event)"
+        >
+        </invian-hide-option-menu>
+    </div>
+</div>
+
+<!-- Table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [restoreParams]="true"
+    [restoreKey]="'wo_grouped_table'"
+    (sortChange)="getSort($event)"
+    (selecteChange)="onSelectRow($event.id)"
+    (totalChange)="loadData.emit($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit_type -->
+    @if (column === 'unit.face.type_element') {
+        <p>{{ row.unit.face.type_element + '.label' | translate }}</p>
+    }
+</ng-template>

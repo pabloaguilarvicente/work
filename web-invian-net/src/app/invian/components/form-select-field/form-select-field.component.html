@@ -1,0 +1,315 @@
+<mat-form-field
+    [subscriptSizing]="subscriptSizing()"
+    [floatLabel]="'always'"
+    [class]="'w-full'"
+    [ngClass]="panelClass()"
+    (click)="!selectControl.disabled && serviceParams && lazy ? [onGetService(), (lazy = false)] : null"
+>
+    @if (label().length > 0) {
+        <mat-label>{{ label() | translate }}</mat-label>
+    }
+
+    <mat-select
+        class="pointer-events-auto"
+        [formControl]="selectControl"
+        [placeholder]="placeholder() | translate"
+        [multiple]="multiple()"
+        [matTooltip]="tooltip() | translate"
+        (selectionChange)="onSelectionChange()"
+    >
+        <!-- selections -->
+        <mat-select-trigger>
+            <!-- single selection  -->
+            @if (!multiple()) {
+                <ng-container
+                    [ngTemplateOutlet]="singleSelection"
+                    [ngTemplateOutletContext]="{
+                        item: [selectControl.value, currentDataSource, fieldConfig.value] | callback: getItem,
+                        type: 'trigger',
+                    }"
+                ></ng-container>
+            }
+
+            <!-- multiple selection -->
+            @if (multiple()) {
+                <mat-chip-listbox class="contents">
+                    @for (item of selectControl.value; track $index) {
+                        <mat-chip-option
+                            [removable]="true"
+                            [selectable]="false"
+                            [disabled]="selectControl.disabled"
+                            (removed)="onClearSelection(item)"
+                        >
+                            <div class="flex flex-row items-center gap-2">
+                                <ng-container
+                                    [ngTemplateOutlet]="multipleSelection"
+                                    [ngTemplateOutletContext]="{
+                                        item: [item, currentDataSource, fieldConfig.value] | callback: getItem,
+                                    }"
+                                ></ng-container>
+
+                                <!-- remove -->
+                                <button matChipRemove>
+                                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:x-circle'"></mat-icon>
+                                </button>
+                            </div>
+                        </mat-chip-option>
+                    }
+                </mat-chip-listbox>
+            }
+        </mat-select-trigger>
+
+        <!-- searchable -->
+        @if (searchable()) {
+            <mat-option>
+                <ngx-mat-select-search
+                    [formControl]="filterControl"
+                    [placeholderLabel]="'search' | translate"
+                    [noEntriesFoundLabel]="'no_data_available' | translate"
+                    [searching]="loading"
+                    [clearSearchInput]="true"
+                    [disableScrollToActiveOnOptionsChanged]="serviceParams ? true : false"
+                    [alwaysRestoreSelectedOptionsMulti]="serviceParams ? true : false"
+                ></ngx-mat-select-search>
+            </mat-option>
+        }
+
+        <!-- loading -->
+        @if (loading && currentDataSource.length === 0) {
+            <mat-option [disabled]="true">
+                {{ 'loading.label' | translate }}
+            </mat-option>
+        }
+
+        <!-- no data -->
+        @if (!loading && currentDataSource.length === 0) {
+            <mat-option [disabled]="true">
+                {{ 'no_data_available' | translate }}
+            </mat-option>
+        }
+
+        <!-- no service -->
+        @if (!serviceParams) {
+            @for (item of filteredDataSource; track $index) {
+                <mat-option
+                    [value]="[item, fieldConfig.value] | callback: getValue"
+                    [matTooltip]="
+                        (fieldConfig.tooltip ? fieldConfig.tooltip(item) : null) ??
+                        ([item, translateService, fieldConfig.labels] | callback: getText)
+                    "
+                    [disabled]="fieldConfig.disable ? fieldConfig.disable(item) : false"
+                    class="pointer-events-auto"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="singleSelection"
+                        [ngTemplateOutletContext]="{ item: item, type: 'option' }"
+                    ></ng-container>
+                </mat-option>
+            }
+        }
+
+        <!-- service -->
+        @if (serviceParams) {
+            <cdk-virtual-scroll-viewport
+                class="custom-max-width"
+                #virtualScrollOptions
+                [itemSize]="42"
+                [minBufferPx]="filteredDataSource.length * 42"
+                [maxBufferPx]="filteredDataSource.length * 42"
+                [style.height.px]="filteredDataSource.length * 42"
+                [style.max-height.px]="200"
+            >
+                <mat-option
+                    *cdkVirtualFor="let item of filteredDataSource"
+                    [value]="[item, fieldConfig.value] | callback: getValue"
+                    [matTooltip]="
+                        (fieldConfig.tooltip ? fieldConfig.tooltip(item) : null) ??
+                        ([item, translateService, fieldConfig.labels] | callback: getText)
+                    "
+                    [disabled]="fieldConfig.disable ? fieldConfig.disable(item) : false"
+                    class="pointer-events-auto"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="singleSelection"
+                        [ngTemplateOutletContext]="{ item: item, type: 'option' }"
+                    ></ng-container>
+                </mat-option>
+            </cdk-virtual-scroll-viewport>
+        }
+    </mat-select>
+
+    <!-- clear -->
+    <div matSuffix class="-mr-3 ml-2 flex items-center">
+        @if ([cleanable(), loading, multiple(), selectControl.value] | callback: isClearable) {
+            <button
+                mat-icon-button
+                [disabled]="selectControl.disabled"
+                [matTooltip]="multiple() ? ('delete.all' | translate) : ('delete.label' | translate)"
+                (click)="$event.stopPropagation(); onClearSelection()"
+            >
+                <mat-icon [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+            </button>
+        }
+
+        @if (loading) {
+            <mat-spinner mode="indeterminate" diameter="20" class="m-2.5"> </mat-spinner>
+        }
+    </div>
+
+    <!-- hint -->
+    @if (hint().length > 0) {
+        <mat-hint class="text-hint text-md font-normal">{{ hint() | translate }}</mat-hint>
+    }
+
+    <!-- error -->
+    <mat-error>
+        @if (selectControl.hasError('required')) {
+            <span>{{ 'required_field' | translate }}</span>
+        }
+
+        <!-- custom error -->
+        <ng-content></ng-content>
+    </mat-error>
+</mat-form-field>
+
+<!-- single selection template -->
+<ng-template #singleSelection let-item="item" let-type="type">
+    <div class="flex flex-row items-center gap-4">
+        <!-- image -->
+        @if (
+            fieldConfig.settings?.image?.value &&
+            !([fieldConfig, 'settings.image.hidden', item, false] | callback: getFunctionValue)
+        ) {
+            <div class="h-8 w-8 shrink-0">
+                <invian-media-file
+                    [path]="[item, fieldConfig.settings?.image?.value] | callback: getValue"
+                    [size]="'xs'"
+                    [mode]="'contain'"
+                ></invian-media-file>
+            </div>
+        }
+
+        <!-- avatar -->
+        @if (fieldConfig.avatar) {
+            <div class="h-8 w-8 shrink-0">
+                <invian-media-file
+                    [path]="[item, fieldConfig.avatar] | callback: getValue"
+                    [size]="'xs'"
+                    [mode]="'avatar'"
+                ></invian-media-file>
+            </div>
+        }
+
+        <!-- icon -->
+        @if (
+            fieldConfig.settings?.icon?.value &&
+            !([fieldConfig, 'settings.icon.hidden', item, false] | callback: getFunctionValue)
+        ) {
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+                <mat-icon
+                    class="mr-0"
+                    [svgIcon]="[item, fieldConfig.settings?.icon?.value] | callback: getValue"
+                ></mat-icon>
+            </div>
+        }
+
+        <!-- status -->
+        @if (fieldConfig.status) {
+            <div>
+                @switch ([item, fieldConfig.status] | callback: getStatus) {
+                    @case ('warn') {
+                        <div class="block h-3 w-3 rounded-full bg-error-500"></div>
+                    }
+                    @case ('success') {
+                        <div class="block h-3 w-3 rounded-full bg-success-500"></div>
+                    }
+                    @case ('warning') {
+                        <div class="block h-3 w-3 rounded-full bg-warning-500"></div>
+                    }
+                    @case ('gray') {
+                        <div class="block h-3 w-3 rounded-full bg-gray-300"></div>
+                    }
+                    @case ('slate') {
+                        <div class="block h-3 w-3 rounded-full bg-slate-700"></div>
+                    }
+                }
+            </div>
+        }
+
+        <!-- text -->
+        <div class="flex w-full flex-col overflow-hidden">
+            <!-- label -->
+            <p class="truncate leading-5">
+                {{ [item, translateService, fieldConfig.labels] | callback: getText }}
+            </p>
+
+            <!-- caption -->
+            @if (type === 'option' || (fieldConfig.settings?.showCaptionSelection ?? true)) {
+                <p class="text-hint leading-5">
+                    {{ [item, translateService, fieldConfig.captions] | callback: getText }}
+                </p>
+            }
+        </div>
+    </div>
+</ng-template>
+
+<!-- multiple selection template -->
+<ng-template #multipleSelection let-item="item">
+    <!-- image -->
+    @if (fieldConfig.settings?.image?.value) {
+        <div class="-ml-2 h-7 w-7 shrink-0">
+            <invian-media-file
+                [path]="[item, fieldConfig.settings?.image?.value] | callback: getValue"
+                [size]="'xs'"
+                [mode]="'cover'"
+            ></invian-media-file>
+        </div>
+    }
+
+    <!-- avatar -->
+    @if (fieldConfig.avatar) {
+        <div class="-ml-2 h-7 w-7 shrink-0">
+            <invian-media-file
+                [path]="[item, fieldConfig.avatar] | callback: getValue"
+                [size]="'xs'"
+                [mode]="'avatar'"
+            ></invian-media-file>
+        </div>
+    }
+
+    <!-- status -->
+    @if (fieldConfig.status) {
+        <div>
+            @switch ([item, fieldConfig.status] | callback: getStatus) {
+                @case ('warn') {
+                    <div class="block h-3 w-3 rounded-full bg-error-500"></div>
+                }
+                @case ('success') {
+                    <div class="block h-3 w-3 rounded-full bg-success-500"></div>
+                }
+                @case ('warning') {
+                    <div class="block h-3 w-3 rounded-full bg-warning-500"></div>
+                }
+                @case ('gray') {
+                    <div class="block h-3 w-3 rounded-full bg-gray-300"></div>
+                }
+                @case ('slate') {
+                    <div class="block h-3 w-3 rounded-full bg-slate-700"></div>
+                }
+            }
+        </div>
+    }
+
+    <!-- text -->
+    <div class="flex max-w-100 flex-col overflow-hidden">
+        <p class="truncate leading-[14px]">
+            {{ [item, translateService, fieldConfig.labels] | callback: getText }}
+        </p>
+
+        @if (fieldConfig.settings?.showCaptionSelection ?? false) {
+            <p class="text-hint text-sm leading-3">
+                {{ [item, translateService, fieldConfig.captions] | callback: getText }}
+            </p>
+        }
+    </div>
+</ng-template>

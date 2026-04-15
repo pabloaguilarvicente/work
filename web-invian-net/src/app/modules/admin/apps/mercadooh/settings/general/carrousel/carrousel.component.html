@@ -1,0 +1,157 @@
+<!-- Images -->
+<div class="mt-8 flex w-full flex-col gap-3">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Upload image -->
+    <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+        <invian-upload
+            [accept]="allowedTypes"
+            [disabled]="loading || !hasPlatform()"
+            [maxSize]="4_194_304"
+            [label]="'upload_image.label'"
+            [reset]="resetUpload"
+            [type]="'button'"
+            (fileChange)="onFileChange($event)"
+        ></invian-upload>
+    </div>
+
+    <!-- Images -->
+    @for (carouselImage of carouselImages; track carouselImage.id) {
+        <div class="bg-card flex flex-col overflow-hidden rounded-2xl border shadow">
+            <div class="relative flex w-full flex-row justify-center pt-5">
+                <!-- image -->
+                <invian-upload
+                    class="mb-3 h-64 w-64"
+                    [accept]="allowedTypes"
+                    [disabled]="carouselImage.loading === undefined ? false : carouselImage.loading"
+                    [defaultImages]="carouselImage.image_url ? [carouselImage.image_url] : []"
+                    [showOverlay]="true"
+                    (fileChange)="onFileChange($event, carouselImage)"
+                ></invian-upload>
+
+                <!-- button -->
+                <div class="absolute right-3 top-3">
+                    <button
+                        mat-mini-fab
+                        [color]="'primary'"
+                        class="shadow-none"
+                        [matTooltip]="'delete.label' | translate"
+                        [disabled]="carouselImage.eraseLoading"
+                        (click)="deleteCarouselImage(carouselImage)"
+                    >
+                        @if (!carouselImage!.eraseLoading) {
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex w-full flex-row gap-x-3 px-6 py-4">
+                <!-- tittle -->
+                <div class="flex w-full flex-col">
+                    <div class="text-secondary mb-2 text-xl font-semibold">
+                        {{ 'title.label' | translate }}
+                    </div>
+
+                    <!-- spanish -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.es' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.title![0]!.text"
+                            [(ngModel)]="carouselImage!.title![0]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- english -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.en' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.title![1]!.text"
+                            [(ngModel)]="carouselImage!.title![1]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- portuguese -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.pt' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.title![2]!.text"
+                            [(ngModel)]="carouselImage!.title![2]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+                </div>
+
+                <!-- subtittle -->
+                <div class="flex w-full flex-col">
+                    <div class="text-secondary mb-2 text-xl font-semibold">
+                        {{ 'subtitle.label' | translate }}
+                    </div>
+
+                    <!-- spanish -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.es' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.subtitle![0]!.text"
+                            [(ngModel)]="carouselImage!.subtitle![0]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- english -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.en' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.subtitle![1]!.text"
+                            [(ngModel)]="carouselImage!.subtitle![1]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- portuguese -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.pt' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="carouselImage!.subtitle![2]!.text"
+                            [(ngModel)]="carouselImage!.subtitle![2]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.carousel')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+                </div>
+            </div>
+        </div>
+    }
+</div>

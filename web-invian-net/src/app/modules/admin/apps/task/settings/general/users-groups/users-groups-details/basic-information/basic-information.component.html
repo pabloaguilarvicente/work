@@ -1,0 +1,73 @@
+<form [formGroup]="basicInformation" class="flex w-full flex-col sm:items-center sm:justify-between">
+    <div class="flex w-full flex-col">
+        <!-- name -->
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" />
+            <mat-error>
+                @if (basicInformation.controls['name'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- description -->
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ basicInformation.controls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (basicInformation.controls['description'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- visible -->
+        <!--        <div class="mt-4 flex w-full items-center justify-between gap-4">-->
+        <!--            <mat-slide-toggle [formControlName]="'visible'" [color]="'primary'" class="mr-4"></mat-slide-toggle>-->
+        <!--            <div class="flex-auto">-->
+        <!--                <div class="font-medium leading-6">-->
+        <!--                    {{ 'visible.label' | translate }}-->
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--        </div>-->
+
+        <!-- enabled -->
+        <!--        <div class="mt-4 flex w-full items-center justify-between gap-4">-->
+        <!--            <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="mr-4"></mat-slide-toggle>-->
+        <!--            <div class="flex-auto">-->
+        <!--                <div class="font-medium leading-6">-->
+        <!--                    {{ 'enabled.label' | translate }}-->
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--        </div>-->
+    </div>
+
+    <!-- Actions -->
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!basicInformation.dirty || basicInformation.disabled"
+            (click)="getUserGroup()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!basicInformation.dirty || basicInformation.disabled || basicInformation.invalid"
+            (click)="submit()"
+        >
+            @if (!isLoading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

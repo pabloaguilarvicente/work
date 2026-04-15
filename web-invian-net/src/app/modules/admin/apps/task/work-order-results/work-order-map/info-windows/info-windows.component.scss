@@ -1,0 +1,59 @@
+.custom-template {
+    color: var(--fuse-text-secondary);
+
+    .text-bold {
+        font-weight: bold;
+    }
+
+    .hover:text-underline:hover {
+        text-decoration: underline;
+    }
+
+    .highlighted-position {
+        border-radius: 0.8em;
+        line-height: 1.5em;
+        margin-right: 5px;
+        text-align: center;
+        font-size: 10px;
+        width: 22px;
+    }
+
+    .label {
+        text-align: center;
+        font-size: 11px;
+        margin-right: 8px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #map {
+        height: 100%;
+        width: 100%;
+    }
+
+    :host ::ng-deep .gm-style .gm-style-iw-c {
+        background-color: var(--fuse-bg-default);
+        color: var(--fuse-text-secondary);
+    }
+}
+
+/* Estilos Monday */
+.fg-monday-success {
+    color: #01c975 !important;
+}
+
+.fg-monday-danger {
+    color: #e3455d !important;
+}
+
+.bg-monday-success {
+    background-color: #01c975 !important;
+    color: white !important;
+}
+
+.bg-monday-danger {
+    background-color: #e3455d !important;
+    color: white !important;
+}

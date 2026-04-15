@@ -1,0 +1,119 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ data.unit.name }}
+</h1>
+
+<h3 class="text-hint mb-3">{{ 'observations.label' | translate }}</h3>
+
+<!-- observations list -->
+@if (!loading) {
+    <div class="flex flex-col gap-2">
+        @for (observation of observations; track $index) {
+            <div
+                class="flex flex-row items-center justify-between gap-4 overflow-auto rounded-lg border border-slate-300 px-2 dark:border-slate-700"
+            >
+                <div class="flex flex-row items-center gap-4">
+                    <!-- created -->
+                    <div class="flex flex-row items-center gap-4 py-4">
+                        <!-- Avatar -->
+                        <invian-user
+                            class="h-10 w-10"
+                            [id]="observation.created.by ? observation.created.by.persons_id : undefined"
+                            [name]="observation.created.by ? observation.created.by.name : 'Invian'"
+                            [lastname]="observation.created.by ? observation.created.by.lastname : ''"
+                            [path]="observation.created.by ? observation.created.by.avatar_url : undefined"
+                        ></invian-user>
+
+                        <div class="flex min-w-0 flex-col">
+                            @if (observation.description) {
+                                <p class="pb-1 font-medium leading-tight">
+                                    {{ 'description.label' | translate }}:
+                                    <span class="font-normal">{{ observation.description }}</span>
+                                </p>
+                            }
+
+                            <!-- Person -->
+                            <p class="truncate font-medium leading-tight">
+                                {{ 'created_by.label' | translate }}
+                                <span
+                                    [matTooltip]="
+                                        observation.created.by
+                                            ? observation.created.by.name + ' ' + observation.created.by.lastname
+                                            : 'Invian'
+                                    "
+                                >
+                                    {{
+                                        observation.created.by
+                                            ? observation.created.by.name + ' ' + observation.created.by.lastname
+                                            : 'Invian'
+                                    }}
+                                </span>
+                            </p>
+
+                            <!-- Date -->
+                            <p
+                                [matTooltip]="observation.created.at | dates: 'DATETIME_06'"
+                                class="text-secondary truncate leading-5"
+                            >
+                                {{ observation.created.at | timeAgo }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- file path -->
+                    @if (observation.path) {
+                        <invian-media-file
+                            class="block h-15 w-15 overflow-hidden"
+                            [path]="observation.path"
+                            [maximizable]="true"
+                            [size]="'m'"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+                    }
+                </div>
+
+                <button
+                    class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                    mat-icon-button
+                    aria-label="options"
+                    [matMenuTriggerFor]="menu"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <!-- copy -->
+                    <button mat-menu-item (click)="copyObservationToClipboard(observation)">
+                        <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                        {{ 'copy_to_clipboard.label' | translate }}
+                    </button>
+
+                    <!-- download -->
+                    @if (observation.path) {
+                        <button mat-menu-item (click)="download(observation.path)">
+                            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:download'"></mat-icon>
+                            <span>{{ 'file.download' | translate }}</span>
+                        </button>
+                    }
+                </mat-menu>
+            </div>
+        } @empty {
+            <div class="flex flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="flex flex-col gap-2">
+        @for (i of [1, 2, 3]; track $index) {
+            <div class="h-18 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+        }
+    </div>
+}
+
+<!-- action buttons -->
+<div class="mt-2 flex w-full flex-row items-end justify-end gap-2">
+    <button mat-stroked-button matDialogClose type="button">
+        {{ 'close.label' | translate }}
+    </button>
+</div>

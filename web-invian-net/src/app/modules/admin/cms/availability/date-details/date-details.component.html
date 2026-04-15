@@ -1,0 +1,276 @@
+<header class="mb-2 inline-flex flex-col items-start justify-start">
+    <div class="flex flex-row items-center gap-2">
+        <h2 class="text-secondary text-xl font-semibold">
+            {{ data.face.unit?.name + ' | ' + data.face.type_face?.name }}
+        </h2>
+        @if (data.face.type_element === 'digital') {
+            <a
+                mat-flat-button
+                [color]="'primary'"
+                [routerLink]="'/cms/availability/playlist'"
+                [queryParams]="[data.date, data.face.id] | callback: getQueryParams"
+                (click)="closeDialog()"
+            >
+                {{ 'playlist.view' | translate }}
+            </a>
+        }
+    </div>
+
+    <p class="text-secondary">
+        {{
+            (data.face.type_element + '.label' | translate) +
+                ' | ' +
+                data.face.type_unit?.name +
+                ' | ' +
+                data.face.city?.name
+        }}
+    </p>
+
+    <button
+        class="absolute right-2 top-2"
+        [matTooltip]="'close.label' | translate"
+        mat-icon-button
+        (click)="closeDialog()"
+    >
+        <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+    </button>
+</header>
+
+<div class="flex w-full flex-row items-center justify-between">
+    <p class="text-secondary">{{ data.date | dates: 'DATE_03' }}</p>
+
+    <div
+        [matTooltip]="
+            ('occupied.label' | translate) +
+            ': ' +
+            (occupancy.occupied_time | numbers) +
+            unit +
+            ' | ' +
+            ('total.label' | translate) +
+            ': ' +
+            (occupancy.total_time | numbers) +
+            unit
+        "
+        class="mt-1 w-24 rounded-full px-2 text-center text-sm font-bold"
+        [ngClass]="{
+            'bg-success-500': occupancy.occupied_percentage > 0,
+            'bg-slate-200 dark:bg-slate-500': occupancy.occupied_percentage === 0,
+        }"
+    >
+        @if (data.face.type_element === 'static') {
+            <span> {{ (occupancy.occupied_percentage === 0 ? 'no.label' : 'yes.label') | translate }}</span>
+        }
+        @if (data.face.type_element === 'digital') {
+            <span>{{ occupancy.occupied_percentage | numbers }}% </span>
+        }
+    </div>
+</div>
+
+@if (!loading) {
+    <div class="my-4 inline-flex gap-1">
+        <div class="flex flex-row items-center gap-2">
+            <!-- advertisers -->
+            <div class="rounded-full bg-gray-100 px-2 py-1 text-center font-semibold dark:bg-gray-700">
+                {{ advertisersIds.size + ' ' + ('advertisers.label' | translate | lowercase) }}
+            </div>
+
+            <!-- campaigns -->
+            <div class="rounded-full bg-gray-100 px-2 py-1 text-center font-semibold dark:bg-gray-700">
+                {{ campaigns.length + ' ' + ('campaigns.label' | translate | lowercase) }}
+            </div>
+
+            <!-- arts -->
+            <div class="rounded-full bg-gray-100 px-2 py-1 text-center font-semibold dark:bg-gray-700">
+                {{ artsCounter + ' ' + ('arts.label' | translate | lowercase) }}
+            </div>
+        </div>
+    </div>
+} @else {
+    <!-- loadingLabel -->
+    <div
+        class="my-4 flex h-5 w-full max-w-50 animate-pulse flex-row gap-1 overflow-hidden rounded bg-slate-300 dark:bg-slate-700"
+    ></div>
+}
+
+@if (!loading) {
+    <div class="gap-2 overflow-y-auto" [ngStyle]="{ 'max-height': 'calc(100vh - 200px)' }">
+        <mat-accordion multi>
+            @for (campaign of campaigns; track $index) {
+                <mat-expansion-panel
+                    class="border border-slate-300 dark:border-slate-700"
+                    (opened)="onOpenExpansionPanel(campaign.id)"
+                >
+                    <mat-expansion-panel-header>
+                        <mat-panel-title>
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-2">
+                                    <!-- campaign name -->
+                                    <a
+                                        class="font-bold hover:text-blue-500"
+                                        [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+                                        [routerLink]="['/cms/campaigns/details/', campaign.id]"
+                                        (click)="closeDialog()"
+                                    >
+                                        {{ campaign.name }}
+                                    </a>
+
+                                    <span> - </span>
+
+                                    <!-- advertiser name -->
+                                    <a
+                                        class="text-secondary font-light hover:text-blue-500"
+                                        [matTooltip]="'go_to' | translate: { value: 'advertiser.label' | translate }"
+                                        [routerLink]="[
+                                            '/cms/advertisers/advertisers/advertisers-details/',
+                                            campaign.advertiser.id,
+                                        ]"
+                                        (click)="closeDialog()"
+                                    >
+                                        {{ campaign.advertiser.name }}
+                                    </a>
+
+                                    <!-- advertiser type -->
+                                    @if (campaign.advertiser.type) {
+                                        <span class="text-secondary font-light">
+                                            ({{ campaign.advertiser.type.name }})
+                                        </span>
+                                    }
+                                </div>
+
+                                <p class="text-secondary">
+                                    ({{ campaignArtsMap.get(campaign.id)?.length }} {{ 'arts.label' | translate }})
+
+                                    {{ [campaign.start_date, campaign.finish_date] | callback: getCampaignRange }}
+                                </p>
+                            </div>
+                        </mat-panel-title>
+                    </mat-expansion-panel-header>
+
+                    @if (campaignArtsMap.get(campaign.id)) {
+                        <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-2 gap-y-6">
+                            @for (option of campaignArtsMap.get(campaign.id); track $index) {
+                                <article class="flex w-full flex-1 flex-grow flex-col flex-wrap items-start gap-2">
+                                    <div class="flex w-full flex-row items-center gap-2">
+                                        <invian-media-file
+                                            class="h-10 w-10 shrink-0 cursor-pointer bg-gray-200 dark:bg-card"
+                                            [path]="option.art.path!"
+                                            [type]="option.art.type"
+                                            [size]="'xs'"
+                                            [maximizable]="
+                                                option.art.type !== 'carousel' && option.art.type !== 'sequence'
+                                            "
+                                            [mode]="'contain'"
+                                            (click)="
+                                                option.art.type.toString() === 'carousel' ||
+                                                option.art.type.toString() === 'sequence'
+                                                    ? openGroupedArts(option)
+                                                    : null
+                                            "
+                                        >
+                                        </invian-media-file>
+                                        <div class="flex flex-col justify-start pl-2">
+                                            <div class="flex flex-col flex-wrap gap-1">
+                                                <h4
+                                                    [matTooltip]="option.art.name"
+                                                    class="line-clamp-2 break-all text-base font-semibold leading-4"
+                                                >
+                                                    {{ option.art.name }}
+                                                </h4>
+                                                @if (option.art.media_id) {
+                                                    <p
+                                                        class="text-sm font-light"
+                                                        [matTooltip]="'code.label' | translate"
+                                                    >
+                                                        {{ 'code.label' | translate }}: {{ option.art.media_id }}
+                                                    </p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-row flex-wrap gap-2">
+                                        <!-- type -->
+                                        @if (option.art.type) {
+                                            <div
+                                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold leading-4"
+                                                [ngClass]="option.art.type | fileDecoration: 'tag'"
+                                            >
+                                                <mat-icon
+                                                    class="text-inherit"
+                                                    [svgIcon]="option.art.type | fileDecoration: 'icon'"
+                                                ></mat-icon>
+                                                <span>{{ option.art.type + '.label' | translate }}</span>
+                                            </div>
+                                        }
+
+                                        <!-- size -->
+                                        @if (option.art.size) {
+                                            <div
+                                                class="flex items-center justify-center gap-1"
+                                                [matTooltip]="'size.label' | translate"
+                                            >
+                                                <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                                <span class="text-secondary text-sm">
+                                                    {{ option.art.size | fileSizes }}
+                                                </span>
+                                            </div>
+                                        }
+
+                                        <!-- duration -->
+                                        @if (
+                                            (option.art.type === 'image' || option.art.type === 'html') &&
+                                            option.duration
+                                        ) {
+                                            <div
+                                                class="flex items-center justify-center gap-1"
+                                                [matTooltip]="'duration.label' | translate"
+                                            >
+                                                <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                                <span class="text-secondary text-sm">
+                                                    {{ option.duration | duration }}
+                                                </span>
+                                            </div>
+                                        } @else {
+                                            <!-- showArtDuration -->
+                                            @if (option.art.duration !== null) {
+                                                <div
+                                                    class="flex items-center justify-center gap-1"
+                                                    [matTooltip]="'duration.label' | translate"
+                                                >
+                                                    <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                                    <span class="text-secondary text-sm">
+                                                        {{ option.art.duration | duration }}
+                                                    </span>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </article>
+                            } @empty {
+                                <div class="flex w-full flex-row items-center justify-center">
+                                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                    <p class="ml-1 text-sm font-bold text-slate-400">
+                                        {{ 'no_data_available' | translate }}
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <!-- artsNotLoaded -->
+                        <div class="flex flex-row gap-1 overflow-hidden">
+                            @for (i of [0, 1]; track $index) {
+                                <div class="h-20 w-full animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                            }
+                        </div>
+                    }
+                </mat-expansion-panel>
+            }
+        </mat-accordion>
+    </div>
+} @else {
+    <!-- loadingCampaigns -->
+    <div class="flex w-full flex-col gap-5 overflow-hidden">
+        @for (i of [0, 1, 2, 3]; track $index) {
+            <div class="h-13 w-full animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+        }
+    </div>
+}

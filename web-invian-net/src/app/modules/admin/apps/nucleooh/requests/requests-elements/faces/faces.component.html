@@ -1,0 +1,360 @@
+<div class="flex flex-col gap-2">
+    <div class="flex w-full flex-col flex-wrap items-start justify-between gap-2 md:flex-row">
+        <mat-button-toggle-group name="facesType" aria-label="Faces Types" [hideSingleSelectionIndicator]="true">
+            <mat-button-toggle
+                [disabled]="!requestSettings.editable.faces"
+                [checked]="viewFaceType === 'assigned'"
+                value="assigned"
+                (click)="onViewFaceTypeChanged('assigned')"
+                [ngClass]="{
+                    'dark:bg-slate-700': viewFaceType === 'assigned',
+                }"
+            >
+                {{ 'faces.assigned' | translate }}
+                @if (assignedLength > 0) {
+                    <span
+                        class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                    >
+                        {{ assignedLength | numbers }}
+                    </span>
+                }
+            </mat-button-toggle>
+
+            @if (requestSettings.editable.faces) {
+                <mat-button-toggle
+                    [checked]="viewFaceType === 'unassigned'"
+                    value="unassigned"
+                    (click)="onViewFaceTypeChanged('unassigned')"
+                    [ngClass]="{
+                        'dark:bg-slate-700': viewFaceType === 'unassigned',
+                    }"
+                >
+                    {{ 'faces.unassigned' | translate }}
+                    @if (unassignedLength > 0) {
+                        <span
+                            class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                        >
+                            {{ unassignedLength | numbers }}
+                        </span>
+                    }
+                </mat-button-toggle>
+            }
+        </mat-button-toggle-group>
+
+        <div
+            class="flex w-full justify-between sm:visible sm:gap-1 md:w-auto"
+            [matTooltip]="
+                formGroup.get('grouping_type')?.value === 'faces' ? '' : ('different_than_faces_grouping' | translate)
+            "
+        >
+            @if (formGroup.get('grouping_type')?.value === 'faces' && viewMode !== 'map') {
+                <invian-search-option-menu
+                    [type]="'field'"
+                    [value]="viewFaceType === 'unassigned' ? searchUnassigned : searchAssigned"
+                    (search)="getSearch($event)"
+                ></invian-search-option-menu>
+            }
+            <div class="flex flex-row">
+                <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+
+                <button
+                    mat-icon-button
+                    [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                    [matTooltip]="'grid.label' | translate"
+                    (click)="viewMode = 'grid'"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+
+                <button
+                    mat-icon-button
+                    [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                    [matTooltip]="'list.label' | translate"
+                    (click)="viewMode = 'list'"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+
+                <button
+                    mat-icon-button
+                    [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                    [matTooltip]="'map.label' | translate"
+                    (click)="viewMode = 'map'"
+                >
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'map' }"
+                        [svgIcon]="'heroicons_outline:map'"
+                    ></mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+    <form
+        [formGroup]="formGroup"
+        class="flex w-full flex-col items-start justify-start gap-1"
+        [ngClass]="{
+            hidden: !requestSettings.editable.faces || viewFaceType === 'assigned',
+            'justify-between': viewMode !== 'map',
+            'justify-end': viewMode === 'map',
+        }"
+    >
+        <div class="flex w-full flex-row flex-wrap items-center justify-start gap-2">
+            <!-- Grouping Types Selector -->
+            @if (viewMode !== 'map' && requestSettings.editable.faces && viewFaceType === 'unassigned') {
+                <invian-form-select-field
+                    class="w-50"
+                    [label]="'grouping_type.label' | translate"
+                    [selectControl]="formGroup.controls['grouping_type']"
+                    [placeholder]="'grouping_type.select'"
+                    [subscriptSizing]="'dynamic'"
+                    [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+                    [dataSource]="groupingTypesSelectorConfig.dataSource"
+                ></invian-form-select-field>
+            }
+
+            <!-- Ocupation Selector -->
+            @if (requestSettings.editable.faces && viewFaceType === 'unassigned') {
+                <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-50">
+                    <mat-label>{{ 'availability_type.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'availability_type'" [multiple]="false">
+                        <mat-select-trigger>
+                            @if (formGroup.controls['availability_type'].value.toString() === 'total') {
+                                <p class="truncate leading-5">
+                                    {{ 'total.label' | translate }}
+                                </p>
+                            }
+                            @if (formGroup.controls['availability_type'].value.toString() === 'partially') {
+                                <p class="truncate leading-5">
+                                    {{ 'partial.label' | translate }}
+                                </p>
+                            }
+                        </mat-select-trigger>
+                        @for (item of availabilityDataSource; track item.id) {
+                            <mat-option [value]="item.id">
+                                <div class="my-2 flex flex-row items-center gap-4">
+                                    <div class="flex w-full flex-col overflow-hidden">
+                                        <p class="leading-5">
+                                            {{ item.name | translate }}
+                                        </p>
+                                        <p class="text-hint leading-5">
+                                            {{ item.description | translate }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            }
+
+            @if (viewMode !== 'map') {
+                <div class="flex flex-row items-center justify-start gap-2">
+                    <!-- filter range price -->
+                    @if (limitsForRanges['price'].min !== limitsForRanges['price'].max) {
+                        <invian-filter-range
+                            [matTooltip]="
+                                formGroup.get('grouping_type')?.value === 'faces'
+                                    ? ''
+                                    : ('different_than_faces_grouping' | translate)
+                            "
+                            [label]="'price.range' | translate"
+                            [unit]="currency"
+                            [type]="'range'"
+                            [restoreKey]="'prices_range'"
+                            [cleanable]="true"
+                            [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                            [min]="limitsForRanges['price'].min"
+                            [max]="limitsForRanges['price'].max"
+                            (selectionChange)="onRangeSelected($event)"
+                        >
+                        </invian-filter-range>
+                    }
+
+                    <!-- filter range impression -->
+                    @if (limitsForRanges['impacts'].min !== limitsForRanges['price'].max) {
+                        <invian-filter-range
+                            [matTooltip]="
+                                formGroup.get('grouping_type')?.value === 'faces'
+                                    ? ''
+                                    : ('different_than_faces_grouping' | translate)
+                            "
+                            [label]="'impression.range' | translate"
+                            [unit]="'K'"
+                            [unitLabel]="'impression.label' | translate"
+                            [type]="'range'"
+                            [min]="limitsForRanges['impacts'].min"
+                            [max]="limitsForRanges['impacts'].max"
+                            [restoreKey]="'impacts_range'"
+                            [cleanable]="true"
+                            [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                            (selectionChange)="onRangeSelected($event)"
+                        />
+                    }
+
+                    <!-- filter range reproduction -->
+                    @if (limitsForRanges['reproductions'].min !== limitsForRanges['reproductions'].max) {
+                        <invian-filter-range
+                            [matTooltip]="
+                                formGroup.get('grouping_type')?.value === 'faces'
+                                    ? ''
+                                    : ('different_than_faces_grouping' | translate)
+                            "
+                            [cleanable]="true"
+                            [unitLabel]="'reproductions.label' | translate"
+                            [label]="'reproductions.range' | translate"
+                            [type]="'range'"
+                            [min]="limitsForRanges['reproductions'].min"
+                            [max]="limitsForRanges['reproductions'].max"
+                            [restoreKey]="'reproductions_range'"
+                            [disabled]="formGroup.get('grouping_type')?.value !== 'faces'"
+                            (selectionChange)="onRangeSelected($event)"
+                        />
+                    }
+                </div>
+            }
+
+            <!-- filters -->
+            @if (filterColumns.length > 0 && formGroup.get('grouping_type')?.value === 'faces') {
+                <invian-filter-option-menus
+                    class="ml-auto"
+                    [lazy]="true"
+                    [columns]="filterColumns"
+                    (selectionChange)="onFilterSelected($event)"
+                />
+            }
+        </div>
+    </form>
+
+    <requests-faces-assigned
+        [hidden]="viewFaceType === 'unassigned'"
+        [viewMode]="viewMode"
+        [request]="request"
+        [search]="searchAssigned"
+        [faceSettings]="faceSettings"
+    ></requests-faces-assigned>
+
+    @if (
+        requestSettings.editable.faces &&
+        formGroup.get('grouping_type')?.value === 'faces' &&
+        unassignedFacesHasBeenLoaded
+    ) {
+        <requests-faces-unassigned
+            [hidden]="viewFaceType === 'assigned'"
+            [viewMode]="viewMode"
+            [request]="request"
+            [faceSettings]="faceSettings"
+            [search]="searchUnassigned"
+            [filters]="filters"
+            (loadData)="unassignedLength = $event"
+        ></requests-faces-unassigned>
+    }
+
+    @if (requestSettings.editable.faces && formGroup.get('grouping_type')?.value !== 'faces') {
+        <requests-faces-unassigned-grouped
+            [hidden]="viewFaceType === 'assigned'"
+            [groupBy]="formGroup.get('grouping_type')?.value"
+            [availabilityType]="formGroup.get('availability_type')?.value"
+            [request]="request"
+            (valueChange)="onGroupedFacesChange($event)"
+            (loadData)="unassignedLength = $event"
+        ></requests-faces-unassigned-grouped>
+    }
+</div>
+
+@if (requestSettings.editable.faces) {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        @if (viewMode === 'map') {
+            <div class="flex flex-1 flex-row items-center justify-start gap-2">
+                <p>{{ 'faces.selectable' | translate }}</p>
+                <mat-form-field [appearance]="'fill'" [subscriptSizing]="'dynamic'">
+                    <mat-select [(value)]="selectablesFaces">
+                        <mat-option value="1">1</mat-option>
+                        <mat-option value="Infinity">{{ 'all.label' | translate }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        }
+
+        <!-- Creation Mode -->
+        @if (requestSettings.mode === 'create') {
+            @if (!hasChanges()) {
+                <button
+                    mat-stroked-button
+                    [color]="'primary'"
+                    matStepperPrevious
+                    [disabled]="loading"
+                    (click)="stepperService.back('faces')"
+                >
+                    {{ 'back.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    matStepperNext
+                    [disabled]="loading"
+                    (click)="stepperService.next('faces')"
+                >
+                    @if (!loading) {
+                        <span> {{ 'next.label' | translate }}</span>
+                    }
+                    @if (loading) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            } @else {
+                <button mat-stroked-button [color]="'primary'" [disabled]="loading" (click)="onCancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+                <button mat-flat-button [color]="'primary'" [disabled]="loading" (click)="onSave()">
+                    <ng-container [ngTemplateOutlet]="saveBtn"></ng-container>
+                </button>
+            }
+        }
+
+        <!-- Update Mode -->
+        @if (requestSettings.mode === 'update') {
+            <button mat-stroked-button [color]="'primary'" [disabled]="!hasChanges()" (click)="onCancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+            <button mat-flat-button [color]="'primary'" [disabled]="!hasChanges()" (click)="onSave()">
+                <ng-container [ngTemplateOutlet]="saveBtn"></ng-container>
+            </button>
+        }
+    </div>
+}
+
+<ng-template #saveBtn>
+    @if (!loading) {
+        <span>
+            {{ 'save.label' | translate }}
+            @if (
+                viewFaceType === 'unassigned' &&
+                formGroup.get('grouping_type')?.value === 'faces' &&
+                unassignedComponent.rowsBeingAdded.size
+            ) {
+                ({{ unassignedComponent.rowsBeingAdded.size }})
+            }
+
+            @if (
+                viewFaceType === 'assigned' &&
+                assignedComponent.requestFacesBeingUnassigned.size + assignedComponent.facesChangingLockStatus.size
+            ) {
+                ({{
+                    assignedComponent.requestFacesBeingUnassigned.size + assignedComponent.facesChangingLockStatus.size
+                }})
+            }
+        </span>
+    }
+    @if (loading) {
+        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+    }
+</ng-template>

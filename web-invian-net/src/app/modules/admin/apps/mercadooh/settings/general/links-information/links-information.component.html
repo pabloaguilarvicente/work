@@ -1,0 +1,68 @@
+<form [formGroup]="platformSettingsForm!">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Information links -->
+    <form [formGroupName]="'information_links'" class="mt-8 flex w-full flex-col gap-3">
+        <!-- Book Link  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'complaints_book_url.label' | translate }}
+            </mat-label>
+            <input
+                matInput
+                [formControlName]="'complaints_book_url'"
+                name="complaints_book_url"
+                [placeholder]="'complaints_book_url.placeholder' | translate"
+                invianTrim
+            />
+            <mat-error>
+                @if (formControls!['complaints_book_url'].hasError('minlength')) {
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Terms  Link-->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'terms_conditions_url.label' | translate }}
+            </mat-label>
+            <input
+                matInput
+                [formControlName]="'terms_conditions_url'"
+                name="terms_conditions_url"
+                [placeholder]="'terms_conditions_url.placeholder' | translate"
+                invianTrim
+            />
+            <mat-error>
+                @if (formControls!['terms_conditions_url'].hasError('minlength')) {
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Politics Link -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>
+                {{ 'privacy_policies_url.label' | translate }}
+            </mat-label>
+            <input
+                matInput
+                [formControlName]="'privacy_policies_url'"
+                name="privacy_policies_url"
+                [placeholder]="'privacy_policies_url.placeholder' | translate"
+                invianTrim
+            />
+            <mat-error>
+                @if (formControls!['privacy_policies_url'].hasError('minlength')) {
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </form>
+</form>

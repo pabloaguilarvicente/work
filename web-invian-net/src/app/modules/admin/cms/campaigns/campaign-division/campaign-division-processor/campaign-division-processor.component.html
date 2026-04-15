@@ -1,0 +1,232 @@
+<!-- Actions -->
+@switch (campaignProcessGroupStatus) {
+    @case ('in-process') {
+        <div class="bg-card flex flex-col items-center gap-4 rounded-2xl p-8 shadow">
+            <h1 class="text-5xl font-extrabold text-primary">{{ 'divisions.loading' | translate }}</h1>
+
+            @for (campaignProcessGroup of campaignProcessGroups; track $index; let last = $last) {
+                <div class="flex flex-col gap-4 pb-6" [ngClass]="{ 'border-b': !last }">
+                    @let getCampaignDivision$ =
+                        [campaignProcessGroup.campaign_id, campaignDivisions] | callback: getCampaignDivision;
+
+                    <div class="flex flex-col">
+                        <h2 class="text-secondary text-lg font-semibold">
+                            {{ getCampaignDivision$.name }}
+                        </h2>
+
+                        <div class="text-secondary flex flex-row gap-2">
+                            <p>
+                                {{ getCampaignDivision$.start_date | dates: 'DATE_03' }} -
+                                {{ getCampaignDivision$.finish_date | dates: 'DATE_03' }}
+                            </p>
+
+                            <p>
+                                ({{
+                                    [getCampaignDivision$.start_date, getCampaignDivision$.finish_date]
+                                        | callback: getTimeInDays
+                                }})
+                            </p>
+                        </div>
+                    </div>
+
+                    @for (processGroup of campaignProcessGroup.processGroups; track $index) {
+                        @if (processGroup.process.length > 0 || processGroup.status === 'error') {
+                            <div class="flex min-w-128 flex-col gap-2 rounded-lg border p-4">
+                                @let getProcessesProgress$ = getProcessesProgress(processGroup.process);
+
+                                <!-- details -->
+                                <div class="flex flex-row items-center justify-between gap-4">
+                                    <div class="flex w-full flex-col gap-4">
+                                        <p class="text-secondary font-medium">
+                                            {{
+                                                [processGroup.category, processGroup.type]
+                                                    | callback: getTranslations
+                                                    | translate
+                                            }}
+                                        </p>
+
+                                        @if (processGroup.process.length > 1) {
+                                            <div class="flex flex-row items-center gap-4">
+                                                <mat-progress-bar
+                                                    class="h-2 w-full rounded-full"
+                                                    [color]="
+                                                        processGroup.status === 'error'
+                                                            ? 'warn'
+                                                            : processGroup.status === 'success'
+                                                              ? 'primary'
+                                                              : 'accent'
+                                                    "
+                                                    [mode]="'determinate'"
+                                                    [value]="
+                                                        (getProcessesProgress$.success / processGroup.process.length) *
+                                                        100
+                                                    "
+                                                ></mat-progress-bar>
+
+                                                <div class="flex shrink-0 flex-row gap-2">
+                                                    <span
+                                                        class="rounded-full px-3 text-xs font-bold"
+                                                        [ngClass]="{
+                                                            'bg-gray-100 text-gray-600 dark:bg-gray-600 dark:text-gray-100':
+                                                                processGroup.status === 'pending',
+                                                            'bg-success-100 text-success-600 dark:bg-success-600 dark:text-success-100':
+                                                                processGroup.status === 'success',
+                                                            'bg-error-100 text-error-600 dark:bg-error-600 dark:text-error-100':
+                                                                processGroup.status === 'error',
+                                                        }"
+                                                    >
+                                                        {{ getProcessesProgress$.success }} /
+                                                        {{ processGroup.process.length }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    @switch (processGroup.status) {
+                                        @case ('pending') {
+                                            <mat-progress-spinner
+                                                [diameter]="24"
+                                                [mode]="'indeterminate'"
+                                            ></mat-progress-spinner>
+                                        }
+                                        @case ('success') {
+                                            <mat-icon
+                                                class="text-success-500"
+                                                [svgIcon]="'heroicons_outline:check'"
+                                            ></mat-icon>
+                                        }
+                                        @case ('error') {
+                                            <button
+                                                mat-icon-button
+                                                class="disabled:pointer-events-auto"
+                                                [matTooltip]="'retry.label' | translate"
+                                                (click)="retryFailedProcess(processGroup)"
+                                            >
+                                                <mat-icon
+                                                    class="text-error-500"
+                                                    [svgIcon]="'heroicons_outline:arrow-path'"
+                                                ></mat-icon>
+                                            </button>
+                                        }
+                                    }
+                                </div>
+
+                                <!-- errors -->
+                                @if (processGroup.status === 'error' && getProcessesProgress$.error > 0) {
+                                    <div class="text-sm font-medium text-error-700">
+                                        @if (processGroup.category !== 'campaign') {
+                                            {{ getProcessesProgress$.error }}
+                                        }
+                                        {{ processGroup.category + '.with_error' | translate }}
+                                    </div>
+
+                                    @for (process of processGroup.process; track $index) {
+                                        @if (process.status === 'error') {
+                                            <div
+                                                class="rounded-lg border border-error-200 bg-error-50 p-4 text-error-700 dark:bg-error-900/20 dark:text-error-400"
+                                            >
+                                                <div class="flex flex-row items-start justify-between gap-4">
+                                                    @switch (processGroup.category) {
+                                                        @case ('arts') {
+                                                            <div class="flex flex-col">
+                                                                <p class="break-all text-sm font-medium leading-tight">
+                                                                    {{ process.reference.art.name }}
+                                                                </p>
+                                                                <p class="text-xs font-light">
+                                                                    {{ 'code.label' | translate }}:
+                                                                    {{ process.reference.art.media_id }}
+                                                                </p>
+                                                            </div>
+                                                        }
+                                                        @case ('faces') {
+                                                            <div class="flex flex-col">
+                                                                <p class="break-all text-sm font-medium leading-tight">
+                                                                    {{ process.reference.unit.name }}
+                                                                </p>
+                                                                <p class="text-xs font-light">
+                                                                    {{ process.reference.face.type.name }} |
+                                                                    {{ process.reference.city.name }}
+                                                                </p>
+                                                            </div>
+                                                        }
+                                                        @case ('distributions') {
+                                                            <div class="flex flex-col">
+                                                                <p class="break-all text-sm font-medium leading-tight">
+                                                                    {{ 'art.label' | translate }}:
+                                                                    {{ process.reference.art.name }}
+                                                                    ({{ process.reference.art.media_id }})
+                                                                </p>
+                                                                <p class="break-all text-sm font-medium leading-tight">
+                                                                    {{ 'face.label' | translate }}:
+                                                                    {{ process.reference.unit.name }} |
+                                                                    {{ process.reference.face.type.name }} |
+                                                                    {{ process.reference.unit.city.name }}
+                                                                </p>
+                                                            </div>
+                                                        }
+                                                        @case ('reports') {
+                                                            <div class="flex flex-col">
+                                                                <p class="break-all text-sm font-medium leading-tight">
+                                                                    {{ process.reference.name }}
+                                                                </p>
+                                                            </div>
+                                                        }
+                                                    }
+
+                                                    @if (
+                                                        [processGroup.type, processGroup.category]
+                                                            | callback: validationRemoveProcess
+                                                    ) {
+                                                        <button
+                                                            mat-icon-button
+                                                            class="-mr-3 -mt-3 h-7 min-h-7 w-7 disabled:pointer-events-auto"
+                                                            [matTooltip]="'delete.label' | translate"
+                                                            (click)="
+                                                                removeProcess(
+                                                                    processGroup.type,
+                                                                    processGroup.category,
+                                                                    campaignProcessGroup,
+                                                                    processGroup,
+                                                                    process
+                                                                )
+                                                            "
+                                                        >
+                                                            <mat-icon
+                                                                class="text-error-500 icon-size-4"
+                                                                [svgIcon]="'heroicons_outline:x-mark'"
+                                                            ></mat-icon>
+                                                        </button>
+                                                    }
+                                                </div>
+
+                                                <p class="mt-2 text-sm">
+                                                    {{ [process.result] | callback: getErrorDetails }}
+                                                </p>
+                                            </div>
+                                        }
+                                    }
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    }
+    @case ('success') {
+        <div class="bg-card flex flex-col items-center gap-4 rounded-2xl p-8 shadow">
+            <h1 class="text-5xl font-extrabold text-primary">{{ 'divisions.created' | translate }}</h1>
+
+            <div @fadeIn class="flex flex-col items-center gap-2">
+                <mat-icon class="text-success-500 icon-size-24" [svgIcon]="'heroicons_outline:check-circle'"></mat-icon>
+
+                <p class="text-secondary text-center text-lg">{{ 'divisions.created_successfully' | translate }}</p>
+            </div>
+
+            <button mat-flat-button type="button" [color]="'primary'" (click)="goToCampaigns()">
+                <p>{{ 'go_to' | translate: { value: ('campaigns.label' | translate | lowercase) } }}</p>
+            </button>
+        </div>
+    }
+}

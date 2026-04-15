@@ -1,0 +1,202 @@
+<div class="flex flex-row items-center justify-end gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+    <!-- Search -->
+    <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+
+    <!-- View Mode -->
+    <div class="flex gap-1">
+        <p class="flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+        <!--  -->
+        <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+            <mat-icon
+                class="text-hint"
+                [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                [svgIcon]="'heroicons_outline:squares-2x2'"
+            ></mat-icon>
+        </button>
+        <!--  -->
+        <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+            <mat-icon
+                class="text-hint"
+                [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                [svgIcon]="'heroicons_outline:list-bullet'"
+            ></mat-icon>
+        </button>
+    </div>
+</div>
+
+@let dataSource$ = (matTableDataSource.connect() | async) ?? [];
+
+<!-- Grid -->
+@if (viewMode === 'grid') {
+    <div class="grid max-h-180 grid-cols-auto gap-4 overflow-y-auto p-4">
+        @for (item of dataSource$; track $index) {
+            <!-- Card -->
+            <div
+                class="group bg-card relative box-border cursor-pointer overflow-hidden rounded-2xl shadow"
+                [ngClass]="{
+                    'ring ring-primary': campaignArtsSelection.has(item.id),
+                    'ring-slate-400 hover:ring': !campaignArtsSelection.has(item.id),
+                }"
+                aria-hidden="true"
+                (click)="selectCampaignArt(item)"
+            >
+                <!-- check-circle -->
+                <mat-icon
+                    class="bg-card absolute right-0 top-0 mr-3 mt-3 rounded-md icon-size-7"
+                    [ngClass]="{
+                        'text-primary': campaignArtsSelection.has(item.id),
+                        'invisible group-hover:visible group-hover:text-slate-400': !campaignArtsSelection.has(item.id),
+                    }"
+                    [svgIcon]="'mat_solid:check_box'"
+                ></mat-icon>
+
+                <!-- Media -->
+                <invian-media-file
+                    class="block aspect-[4/3] w-full overflow-hidden bg-gray-200 dark:bg-card"
+                    [path]="item.art.path ?? ''"
+                    [type]="item.art.type"
+                    [size]="'m'"
+                    [maximizable]="true"
+                    [mode]="'contain'"
+                >
+                </invian-media-file>
+
+                <!-- Content -->
+                <div class="flex flex-col gap-1 p-5 pb-4">
+                    <div class="flex flex-row items-center justify-between">
+                        <div class="flex flex-col">
+                            <!-- name -->
+                            <p class="break-all font-medium leading-tight">{{ item.art.name }}</p>
+
+                            <!-- media_id -->
+                            @if (item.art.media_id) {
+                                <p class="text-secondary text-sm font-light">
+                                    <span>{{ 'code.label' | translate }}:</span>
+                                    <span>{{ item.art.media_id }}</span>
+                                </p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="flex flex-row gap-2">
+                        <!-- type -->
+                        @if (item.art.type) {
+                            <div [matTooltip]="'type.label' | translate">
+                                <span
+                                    class="rounded-md px-2 py-1 text-sm font-semibold leading-3"
+                                    [ngClass]="item.art.type | fileDecoration: 'tag'"
+                                >
+                                    {{ item.art.type + '.label' | translate }}
+                                </span>
+                            </div>
+                        }
+
+                        <!-- size -->
+                        @if (item.art.size !== null && item.art.size !== undefined) {
+                            <div [matTooltip]="'size.label' | translate">
+                                <span
+                                    class="text-secondary rounded-md border border-slate-300 px-2 py-1 text-sm leading-3 dark:border-slate-500"
+                                >
+                                    {{ item.art.size | fileSizes }}
+                                </span>
+                            </div>
+                        }
+
+                        <!-- duration -->
+                        @if (
+                            item.art.duration !== null &&
+                            item.art.duration !== undefined &&
+                            (item.art.type === 'video' || item.art.type === 'carousel' || item.art.type === 'sequence')
+                        ) {
+                            <div [matTooltip]="'duration.label' | translate">
+                                <span
+                                    class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                                >
+                                    {{ item.art.duration | duration: { format: 'short' } }}
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- List -->
+@if (viewMode === 'list') {
+    <invian-table
+        class="block max-h-160 overflow-hidden overflow-y-auto rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="dataSource$"
+        [showPaginator]="false"
+        (sortChange)="getSort($event)"
+        (selecteChange)="selectCampaignArt($event)"
+        (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+        (selecteColumnChange)="selecteColumnChange($event)"
+    ></invian-table>
+}
+
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange($event)"
+></mat-paginator>
+
+<!-- Template custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- path -->
+    @if (column === 'art.path') {
+        <invian-media-file
+            class="block h-10 w-10 bg-gray-200 dark:bg-card"
+            [path]="row.art.path"
+            [type]="row.art.type"
+            [size]="'xs'"
+            [maximizable]="true"
+            [mode]="'contain'"
+        >
+        </invian-media-file>
+    }
+
+    <!-- type -->
+    @if (column === 'art.type' && row.art.type) {
+        <div
+            class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+            [ngClass]="row.art.type | fileDecoration: 'tag'"
+        >
+            {{ row.art.type + '.label' | translate }}
+        </div>
+    }
+
+    <!-- size -->
+    @if (column === 'art.size' && row.art.size !== null && row.art.size !== undefined) {
+        <p class="text-sm">
+            {{ row.art.size | fileSizes }}
+        </p>
+    }
+
+    <!-- duration -->
+    @if (
+        column === 'art.duration' &&
+        row.art.duration !== null &&
+        row.art.duration !== undefined &&
+        (row.art.type === 'video' || row.art.type === 'carousel' || row.art.type === 'sequence')
+    ) {
+        <p class="text-sm">{{ row.art.duration | duration }}</p>
+    }
+
+    <!-- select -->
+    @if (column === 'select') {
+        <mat-checkbox
+            [checked]="campaignArtsSelection.has(row.id)"
+            [color]="'primary'"
+            (click)="$event.stopPropagation()"
+            (change)="selectCampaignArt(row)"
+        >
+        </mat-checkbox>
+    }
+</ng-template>

@@ -1,0 +1,49 @@
+@if (type === 'normal') {
+    <div class="w-full dark:border-{{ color }}-700 border-{{ color }}-500 border-2 rounded h-8 px-0 relative">
+        <div
+            class="h-full mx-0 bg-{{ color }}-500"
+            [ngStyle]="{
+                width: (progressTransformed > 0 ? (progressTransformed <= 100 ? progressTransformed : 100) : 0) + '%',
+            }"
+        ></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+            <p
+                class="font-semibold"
+                [ngClass]="{
+                    'text-white':
+                        progressTransformed > 55 &&
+                        (color === 'success' ||
+                            color === 'error' ||
+                            color === 'info' ||
+                            color === 'gray' ||
+                            color === 'violet'),
+                    'text-black':
+                        progressTransformed > 55 && (color === 'warning' || color === 'amber' || color === 'slate'),
+                    'text-secondary': progressTransformed <= 55,
+                }"
+            >
+                {{ progressTransformed | number }}%
+            </p>
+        </div>
+    </div>
+}
+
+@if (type === 'stacked' && series && series.length > 0) {
+    <div class="relative flex h-8 w-full flex-row overflow-hidden rounded px-0">
+        @for (serie of series; track $index; let index = $index) {
+            <div
+                [matTooltip]="serie.value + ' ' + (serie.tooltip | translate)"
+                [style.width]="serie.progress + '%'"
+                [ngClass]="[serie.color, series.length, index] | callback: getStackedBgClasses"
+            >
+                <p
+                    class="font-semibold absolute inset-0 grid place-items-center truncate text-{{
+                        serie.color
+                    }}-800 dark:text-slate-200"
+                >
+                    {{ serie.progress }}%
+                </p>
+            </div>
+        }
+    </div>
+}

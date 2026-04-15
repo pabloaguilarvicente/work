@@ -1,0 +1,39 @@
+<header
+    class="bg-card flex flex-col flex-wrap gap-4 border-b px-6 pb-5 pt-3 dark:bg-transparent sm:flex-row sm:items-center sm:justify-between md:px-8"
+>
+    @if (isCreating !== undefined && staticTitle && staticTitle.length > 0 && returnLabel.length > 0) {
+        <div [@slideInLeft] class="flex flex-col">
+            <!-- Back link -->
+            <div class="-ml-4">
+                <a mat-button [routerLink]="returnLink" [fragment]="fragment" [color]="'primary'">
+                    <mat-icon [svgIcon]="'heroicons_outline:arrow-long-left'"></mat-icon>
+                    <span class="ml-2">
+                        {{ 'back-list-of' | translate: { value: (returnLabel | translate) } }}
+                    </span>
+                </a>
+            </div>
+
+            <!-- Title -->
+            <div class="flex flex-row items-center justify-start gap-4">
+                <h1 class="text-2xl font-bold tracking-tight sm:text-4xl sm:font-extrabold">
+                    {{ isCreating ? ('add' | translate) + ' ' + (staticTitle | translate | lowercase) : staticTitle }}
+                </h1>
+
+                <!-- The content of the parent Template 1 is placed here -->
+                <ng-container *ngTemplateOutlet="chipStatusTemplate"></ng-container>
+            </div>
+
+            <!-- The content of the parent Template 2 is placed here -->
+            <ng-container *ngTemplateOutlet="subHeaderTemplate"></ng-container>
+        </div>
+    } @else {
+        <div class="flex min-w-100 flex-col gap-4">
+            <div class="h-6 w-full max-w-80 animate-pulse rounded bg-slate-100 px-5 dark:bg-slate-800"></div>
+            <div class="h-12 w-full max-w-80 animate-pulse rounded bg-slate-100 dark:bg-slate-800"></div>
+        </div>
+    }
+
+    @if (staticTitle && staticTitle.length > 0 && returnLabel.length > 0) {
+        <ng-content></ng-content>
+    }
+</header>

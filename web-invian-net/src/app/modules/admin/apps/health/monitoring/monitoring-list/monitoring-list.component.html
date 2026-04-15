@@ -1,0 +1,307 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_health']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'status.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'units.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+        <!-- Status summary -->
+        <div class="flex flex-row gap-2">
+            @for (data of statusSummary; track $index) {
+                @if (data[1] > 0) {
+                    <div
+                        class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                        [ngClass]="[data[0]] | callback: getBackgroundColorStatus"
+                    >
+                        <p class="font-bold">{{ data[1] | numbers }}</p>
+                        <p>{{ data[0] + '.label' | translate }}</p>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:flex-row">
+            <!-- status -->
+            <invian-filter-simple-menus
+                [selectControl]="statusFormControl"
+                [label]="'status.label'"
+                [fieldConfig]="statusSelectorConfig.fieldConfig"
+                [dataSource]="statusSelectorConfig.dataSource"
+                [cleanable]="true"
+                [restoreParams]="false"
+                (selectionChange)="onStatusChange()"
+            ></invian-filter-simple-menus>
+
+            <!-- advanced filters -->
+            <invian-filter-option-menus
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                (selectionChange)="getFilters($event)"
+            ></invian-filter-option-menus>
+
+            <!-- sort -->
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+
+            <!-- columns -->
+            <invian-hide-option-menu
+                [columns]="columns"
+                [restoreParams]="true"
+                (columnsChange)="getColumns($event)"
+            ></invian-hide-option-menu>
+        </div>
+    </div>
+
+    <div class="flex flex-auto flex-col">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="filteredDataSource"
+            [loading]="loading"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event.id)"
+            (totalChange)="resultsLength = $event"
+        ></invian-table>
+    </div>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @let deviceDetails$ = deviceDetails.get(row.device.id);
+
+    <!-- status -->
+    @if (column === 'status') {
+        <div
+            class="block h-4 w-4 rounded-full"
+            [ngClass]="{
+                'bg-warning-500': loadingSocket,
+                'bg-error-500': !loadingSocket && (!deviceDetails$ || !deviceDetails$.on),
+                'bg-success-500': !loadingSocket && deviceDetails$ && deviceDetails$.on,
+            }"
+            [matTooltip]="
+                (loadingSocket
+                    ? 'switched.connecting'
+                    : !deviceDetails$ || !deviceDetails$.on
+                      ? 'switched.off'
+                      : 'switched.on'
+                ) | translate
+            "
+        ></div>
+    }
+
+    <!-- unit -->
+    @if (column === 'unit.name') {
+        <p [ngClass]="{ 'text-error-500': !loadingSocket && (!deviceDetails$ || !deviceDetails$.on) }" class="text-sm">
+            {{ row.unit.name }}
+        </p>
+    }
+
+    <!-- details_cpu -->
+    @if (column === 'details.cpu') {
+        <p class="text-sm">{{ (row.details.cpu ?? 0) / 1000000000 | number: '1.2-2' }}&nbsp;Ghz</p>
+    }
+
+    <!-- details_ram -->
+    @if (column === 'details.ram') {
+        <p class="text-sm">{{ (row.details.ram ?? 0) / 1073741824 | number: '1.2-2' }}&nbsp;Gb</p>
+    }
+
+    <!-- details_disk -->
+    @if (column === 'details.disk') {
+        <p class="text-sm">{{ (row.details.disk ?? 0) / 1073741824 | number: '1.2-2' }}&nbsp;Gb</p>
+    }
+
+    <!-- last_beat -->
+    @if (column === 'last_beat') {
+        <p [ngClass]="{ 'text-error-500': !deviceDetails$ || !deviceDetails$.on }" class="text-sm">
+            @if ((deviceDetails$ && deviceDetails$.last_beat) || row.last_connection_at) {
+                {{
+                    deviceDetails$ && deviceDetails$.last_beat
+                        ? (deviceDetails$.last_beat | timeAgo: { maxToday: true })
+                        : (row.last_connection_at | dates: 'DATETIME_06')
+                }}
+            } @else {
+                <ng-container [ngTemplateOutlet]="default"></ng-container>
+            }
+        </p>
+    }
+
+    <!-- details_cpu_percentage -->
+    @if (column === 'details_cpu_percentage') {
+        @if (deviceDetails$) {
+            <div class="flex">
+                <mat-icon
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.cpu_percentage < row.options.target_limit_cpu_perc,
+                        'text-error-500': deviceDetails$.cpu_percentage >= row.options.target_limit_cpu_perc,
+                    }"
+                    [svgIcon]="
+                        deviceDetails$.disk_percentage >= row.options.target_limit_cpu_perc
+                            ? 'heroicons_outline:chevron-down'
+                            : 'heroicons_outline:chevron-up'
+                    "
+                >
+                </mat-icon>
+                <span
+                    matTooltip="{{ 'limit.label' | translate }}: {{ row.options.target_limit_cpu_perc }}%"
+                    [matTooltipPosition]="'above'"
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.cpu_percentage < row.options.target_limit_cpu_perc,
+                        'text-error-500': deviceDetails$.cpu_percentage >= row.options.target_limit_cpu_perc,
+                    }"
+                >
+                    {{ deviceDetails$.cpu_percentage }}%
+                </span>
+            </div>
+        } @else {
+            <ng-container [ngTemplateOutlet]="default"></ng-container>
+        }
+    }
+
+    <!-- details_ram_percentage -->
+    @if (column === 'details_ram_percentage') {
+        @if (deviceDetails$) {
+            <div class="flex">
+                <mat-icon
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.ram_percentage < row.options.target_limit_ram_perc,
+                        'text-error-500': deviceDetails$.ram_percentage >= row.options.target_limit_ram_perc,
+                    }"
+                    [svgIcon]="
+                        deviceDetails$.disk_percentage >= row.options.target_limit_disk_perc
+                            ? 'heroicons_outline:chevron-down'
+                            : 'heroicons_outline:chevron-up'
+                    "
+                >
+                </mat-icon>
+                <span
+                    matTooltip="{{ 'limit.label' | translate }}: {{ row.options.target_limit_disk_perc }}%"
+                    [matTooltipPosition]="'above'"
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.ram_percentage < row.options.target_limit_ram_perc,
+                        'text-error-500': deviceDetails$.ram_percentage >= row.options.target_limit_ram_perc,
+                    }"
+                >
+                    {{ deviceDetails$.ram_percentage }}%
+                </span>
+            </div>
+        } @else {
+            <ng-container [ngTemplateOutlet]="default"></ng-container>
+        }
+    }
+
+    <!-- units_used_storage -->
+    @if (column === 'units_used_storage') {
+        @if (deviceDetails$) {
+            <div class="flex">
+                <mat-icon
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.disk_percentage < row.options.target_limit_disk_perc,
+                        'text-error-500': deviceDetails$.disk_percentage >= row.options.target_limit_disk_perc,
+                    }"
+                    [svgIcon]="
+                        deviceDetails$.disk_percentage >= row.options.target_limit_disk_perc
+                            ? 'heroicons_outline:chevron-down'
+                            : 'heroicons_outline:chevron-up'
+                    "
+                >
+                </mat-icon>
+                <span
+                    matTooltip="{{ 'limit.label' | translate }}: {{ row.options.target_limit_disk_perc }}%"
+                    [matTooltipPosition]="'above'"
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.disk_percentage < row.options.target_limit_disk_perc,
+                        'text-error-500': deviceDetails$.disk_percentage >= row.options.target_limit_disk_perc,
+                    }"
+                >
+                    {{ deviceDetails$.disk_percentage }}%
+                </span>
+            </div>
+        } @else {
+            <ng-container [ngTemplateOutlet]="default"></ng-container>
+        }
+    }
+
+    <!-- units_temp -->
+    @if (column === 'units_temp') {
+        @if (deviceDetails$) {
+            <div class="flex">
+                <mat-icon
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.temp_percentage < row.options.target_limit_temp_perc,
+                        'text-error-500': deviceDetails$.temp_percentage >= row.options.target_limit_temp_perc,
+                    }"
+                    [svgIcon]="
+                        deviceDetails$.temp_percentage >= row.options.target_limit_temp_perc
+                            ? 'heroicons_outline:chevron-down'
+                            : 'heroicons_outline:chevron-up'
+                    "
+                >
+                </mat-icon>
+                <span
+                    matTooltip="{{ 'limit.label' | translate }}: {{ row.options.target_limit_temp_perc }}%"
+                    [matTooltipPosition]="'above'"
+                    [ngClass]="{
+                        'text-success-500': deviceDetails$.temp_percentage < row.options.target_limit_temp_perc,
+                        'text-error-500': deviceDetails$.temp_percentage >= row.options.target_limit_temp_perc,
+                    }"
+                >
+                    {{ deviceDetails$.temp_percentage }}%
+                </span>
+            </div>
+        } @else {
+            <ng-container [ngTemplateOutlet]="default"></ng-container>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button (click)="$event.stopPropagation()" mat-icon-button [matMenuTriggerFor]="summaryMenu">
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+        <mat-menu #summaryMenu="matMenu">
+            <button mat-menu-item (click)="openOptionsDialog(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:cog'"></mat-icon>
+                <span>{{ 'limits.set' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>
+
+<ng-template #default>
+    <div class="ml-5 flex flex-row">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:minus'"></mat-icon>
+    </div>
+</ng-template>

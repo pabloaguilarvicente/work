@@ -1,0 +1,168 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-auto @container dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_pop', 'settings.label']"> </invian-bread-crumb>
+
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 pb-4 pt-0 sm:flex-row sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-row items-center justify-center">
+            <h1 class="text-4xl font-extrabold tracking-tight">{{ 'licences.label' | translate }}</h1>
+
+            <!-- Info button -->
+            <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+            </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-4">
+            <!-- Export -->
+            <invian-export [reference]="'POP_LICENCES'"></invian-export>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-1 flex-col justify-center gap-4 bg-slate-100 p-4 @6xl:flex-row dark:bg-black lg:flex-row">
+        <!-- unassigned -->
+        <invian-licence-card
+            class="flex-1"
+            [label]="'faces.unassigned'"
+            [columns]="columnsUnassigned"
+            [customColumns]="customColumnsUnassigned"
+            [serviceParams]="serviceParamsUnassigned"
+            [update]="update.unassigned"
+        />
+
+        <!-- assigned -->
+        <invian-licence-card
+            class="flex-1"
+            [label]="'faces.assigned'"
+            [columns]="columnsAssigned"
+            [customColumns]="customColumnsAssigned"
+            [serviceParams]="serviceParamsAssigned"
+            [update]="update.assigned"
+        >
+        </invian-licence-card>
+    </div>
+</div>
+
+<!-- Custom columns Unassigned -->
+<ng-template #customColumnsUnassigned let-column="column" let-row="row">
+    <!-- element_type -->
+    @if (column === 'type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.type_element + '.label' | translate }}
+        </p>
+    }
+
+    <!-- add -->
+    @if (column === 'add') {
+        <div [matTooltip]="'add' | translate">
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                [disabled]="loading.unassigned.get(row.id)"
+                (click)="openDialogToAddLicence(row)"
+            >
+                @if (!loading.unassigned.get(row.id)) {
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                } @else {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        </div>
+    }
+</ng-template>
+
+<!-- Custom columns Assigned -->
+<ng-template #customColumnsAssigned let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'unit.name') {
+        <div
+            aria-label="Button that displays a tooltip in various positions"
+            class="flex w-full max-w-90 flex-row items-center"
+        >
+            <!-- hidden -->
+            @if (!row.visible) {
+                <mat-icon
+                    class="mr-1 text-xs"
+                    [matTooltip]="'hidden.label' | translate"
+                    [svgIcon]="'heroicons_outline:eye-slash'"
+                ></mat-icon>
+            }
+
+            <!-- disabled -->
+            @if (!row.enabled) {
+                <mat-icon
+                    class="mr-1 text-xs"
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                ></mat-icon>
+            }
+
+            <!-- name -->
+            <p class="overflow-hidden text-ellipsis">
+                {{ row.unit.name }}
+            </p>
+        </div>
+    }
+
+    <!-- type_element -->
+    @if (column === 'unit.face.type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.unit.face.type_element + '.label' | translate }}
+        </p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+            [disabled]="loading.assigned.get(row.id)"
+        >
+            @if (!loading.assigned.get(row.id)) {
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- Configuration -->
+            @if (row?.unit?.type_element !== 'static') {
+                <button mat-menu-item (click)="openSettings(row)">
+                    <mat-icon [svgIcon]="'heroicons_outline:cog'"></mat-icon>
+                    <span>{{ 'settings.label' | translate }}</span>
+                </button>
+            }
+
+            <!-- hide -->
+            <button mat-menu-item (click)="toggleVisibility(row)">
+                <mat-icon
+                    class="icon-size-5"
+                    [svgIcon]="row?.visible ? 'heroicons_outline:eye-slash' : 'heroicons_outline:eye'"
+                ></mat-icon>
+                <span>{{ (row?.visible ? 'hide.label' : 'show.label') | translate }}</span>
+            </button>
+
+            <!-- disable -->
+            <button mat-menu-item (click)="toggleDisponibility(row)">
+                <mat-icon
+                    class="icon-size-5"
+                    [svgIcon]="row?.enabled ? 'heroicons_outline:no-symbol' : 'mat_outline:circle'"
+                ></mat-icon>
+                <span>{{ (row?.enabled ? 'disable.label' : 'enable.label') | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            <button mat-menu-item (click)="openDialogToUnassingLicence(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                <span>{{ 'delete.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

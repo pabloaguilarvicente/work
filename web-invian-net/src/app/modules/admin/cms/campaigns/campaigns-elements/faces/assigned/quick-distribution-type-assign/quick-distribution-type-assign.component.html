@@ -1,0 +1,252 @@
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 mr-1 mt-1">
+    <button mat-icon-button [disabled]="loading" (click)="closeDialog()">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+<form [formGroup]="formGroup">
+    <h1 class="mb-4 text-xl font-bold">{{ 'distribution_type.quick_actions' | translate }}</h1>
+    <div class="flex flex-row flex-wrap items-center justify-start gap-2">
+        <p class="text-secondary font-semibold">{{ 'distribution_type.want_to_assign' | translate }}</p>
+        <!-- distribution_types_id Selector -->
+        <invian-form-select-field
+            class="min-w-50 flex-1"
+            [selectControl]="formGroup.controls['distribution_types_id']"
+            [placeholder]="'distribution_type.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [subscriptSizing]="'dynamic'"
+            [fieldConfig]="distributionTypesSelector.fieldConfig"
+            [serviceParams]="distributionTypesSelector.serviceParams"
+            (selectionChange)="setSelectedLabels($event, 'distribution_type')"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- When Selector -->
+    @if (whenFiltersShowed) {
+        <div class="mt-4 flex flex-row items-center justify-start gap-2">
+            <p class="text-secondary font-semibold">{{ 'when.label' | translate }}</p>
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.controls['attribute']"
+                [placeholder]="'attribute.label'"
+                [cleanable]="true"
+                [subscriptSizing]="'dynamic'"
+                [fieldConfig]="attributeSelectorConfig.fieldConfig"
+                [dataSource]="attributeSelectorConfig.dataSource"
+            ></invian-form-select-field>
+
+            <p class="text-secondary font-semibold">{{ 'is.label' | translate }}</p>
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.controls['attribute_value']"
+                [placeholder]="'attribute.value'"
+                [cleanable]="true"
+                [searchable]="true"
+                [subscriptSizing]="'dynamic'"
+                [fieldConfig]="attributeValueSelectorConfig.fieldConfig"
+                [dataSource]="attributeValueSelectorConfig.dataSource"
+                (selectionChange)="setSelectedLabels($event?.name, 'attributeValue')"
+            ></invian-form-select-field>
+
+            <button
+                class="flex flex-row items-center gap-2 hover:text-error-500"
+                mat-icon-button
+                [color]="'primary'"
+                (click)="toggleShowWhenFilter()"
+            >
+                <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+            </button>
+        </div>
+    }
+
+    <!-- Until x faces input -->
+    <div class="mt-4 flex flex-row items-center justify-start gap-2">
+        <p class="text-secondary font-semibold">{{ 'in.label' | translate | lowercase }}</p>
+
+        <div class="flex flex-row items-center">
+            <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-emphasized-affix fuse-mat-dense">
+                <input
+                    matInput
+                    class="hide-arrows-input"
+                    type="number"
+                    [formControlName]="'until'"
+                    [placeholder]="'faces.label' | translate | lowercase"
+                    [max]="data.size"
+                />
+                <mat-error>
+                    @if (formGroup.controls['until'].hasError('max') && formGroup.controls['until'].touched) {
+                        <span>
+                            {{
+                                'max_value.value'
+                                    | translate
+                                        : {
+                                              value: data.size,
+                                          }
+                            }}
+                        </span>
+                    }
+                    @if (formGroup.controls['until'].hasError('min') && formGroup.controls['until'].touched) {
+                        <span>
+                            {{
+                                'min_value.value'
+                                    | translate
+                                        : {
+                                              value: formGroup.controls['until'].errors?.['min']?.min,
+                                          }
+                            }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <div class="flex h-11 items-center justify-center rounded bg-slate-200 px-2 dark:bg-slate-500">
+                <mat-select [formControlName]="'until_type'" [panelClass]="'min-w-24'">
+                    <mat-option [value]="'#'"> # </mat-option>
+                    <mat-option [value]="'%'"> % </mat-option>
+                </mat-select>
+            </div>
+        </div>
+
+        <p class="text-secondary font-semibold">{{ 'faces.label' | translate }}</p>
+    </div>
+
+    <!-- When Selector Button -->
+    @if (!whenFiltersShowed) {
+        <button
+            class="mt-4 flex flex-row items-center gap-2"
+            mat-flat-button
+            [color]="'primary'"
+            [disabled]="loading"
+            (click)="toggleShowWhenFilter()"
+        >
+            <mat-icon svgIcon="heroicons_outline:plus"></mat-icon>
+            <span>{{ 'when.label' | translate }}</span>
+        </button>
+    }
+</form>
+
+<fuse-alert class="mt-4" [type]="'success'" [appearance]="'border'">
+    <span fuseAlertTitle>{{ 'message.label' | translate }}</span>
+    <p class="text-start">
+        <span class="text-secondary font-semibold dark:text-white">
+            {{ 'distribution_type.want_to_assign' | translate }}
+        </span>
+
+        <!-- Action message -->
+        @if (formGroup.controls['distribution_types_id'].value) {
+            <span
+                class="max-w-[16ch] truncate text-ellipsis font-semibold"
+                [matTooltip]="selectedLabels.distribution_type.length > 16 ? selectedLabels.distribution_type : ''"
+            >
+                {{ selectedLabels.distribution_type }}
+            </span>
+        }
+
+        <!-- When filter message -->
+        @if (whenFiltersShowed && formGroup.controls['attribute'].value) {
+            <span class="text-secondary font-semibold dark:text-white">{{ 'when.label' | translate | lowercase }}</span>
+
+            @switch (formGroup.controls['attribute'].value) {
+                @case ('cities_id') {
+                    <span class="font-semibold">
+                        {{ 'city.label' | translate }}
+                    </span>
+                }
+                @case ('face_element_type') {
+                    <span class="font-semibold">
+                        {{ 'element_type.label' | translate }}
+                    </span>
+                }
+                @case ('units_types_id') {
+                    <span class="font-semibold">
+                        {{ 'unit_type.label' | translate }}
+                    </span>
+                }
+                @case ('face_type') {
+                    <span class="font-semibold">
+                        {{ 'face_type.label' | translate }}
+                    </span>
+                }
+            }
+
+            @if (formGroup.controls['attribute_value'].value) {
+                <span class="text-secondary font-semibold dark:text-white">{{ 'is.label' | translate }}</span>
+                <span class="font-semibold">
+                    {{ selectedLabels.attributeValue | translate }}
+                </span>
+            }
+        }
+
+        <!-- Until x faces message -->
+        @if (formGroup.controls['until'].value && formGroup.controls['until'].value > 0) {
+            <span class="text-secondary font-semibold dark:text-white"
+                >&nbsp;{{ 'in.label' | translate | lowercase }}</span
+            >
+            <span class="font-semibold">
+                @if (formGroup.controls['until_type'].value === '#') {
+                    &nbsp;{{ formGroup.controls['until'].value }}&nbsp;
+                }
+                @if (formGroup.controls['until_type'].value === '%') {
+                    &nbsp;{{
+                        (formGroup.controls['until'].value * data.size) / 100 | numbers: { truncate: true }
+                    }}&nbsp;
+                }
+            </span>
+            <span class="text-secondary font-semibold dark:text-white">
+                {{ 'faces.label' | translate | lowercase }}
+            </span>
+        }
+    </p>
+</fuse-alert>
+
+<div class="flex w-full flex-row items-center justify-between">
+    <p>
+        @if (currentProcessMessage) {
+            <span class="mt-2 justify-start text-start font-medium text-error-700 dark:text-error-300">
+                {{
+                    currentProcessMessage.label
+                        | translate
+                            : {
+                                  value: currentProcessMessage.value,
+                              }
+                }}
+            </span>
+        }
+
+        @if (excesiveTimeAlert) {
+            <span class="mt-2 justify-start text-start font-medium text-error-700 dark:text-error-300">
+                {{ 'slow_process.seconds' | translate }}
+            </span>
+        }
+    </p>
+
+    <!-- Actions -->
+    <div class="mt-4 flex flex-row items-center gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!formGroup.dirty || loading || formGroup.disabled"
+            (click)="closeDialog()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || loading || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 px-6 py-4 xl:gap-x-8">
+    @if (loading) {
+        @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) {
+            <article class="bg-card h-[384px] animate-pulse rounded-2xl"></article>
+        }
+    } @else {
+        @for (row of licencesArts; track row.id) {
+            <div>
+                <invian-preview-art-in-face
+                    [artName]="row.campaign?.art?.name!"
+                    [imgUrl]="row.campaign?.art?.path!"
+                    [title]="row.campaign?.licence?.unit?.name + ' (' + row.campaign?.licence?.type_face + ')'"
+                    [measure]="row.campaign?.licence?.measure!"
+                />
+            </div>
+        }
+    }
+</div>

@@ -1,0 +1,107 @@
+<div class="flex flex-row gap-3">
+    <!-- Condition  -->
+    <invian-form-select-field
+        class="w-full max-w-100"
+        [selectControl]="formControlAdding"
+        [label]="'conditions.label'"
+        [placeholder]="'conditions.select'"
+        [cleanable]="true"
+        [fieldConfig]="selectorConfig.fieldConfig"
+        [dataSource]="selectorConfig.dataSource"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <!-- button -->
+    <button
+        mat-icon-button
+        class="my-auto"
+        [color]="'primary'"
+        type="button"
+        [matTooltip]="'add' | translate"
+        [disabled]="!formControlAdding.value || loading()"
+        (click)="addCondition()"
+    >
+        @if (!loading()) {
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        } @else {
+            <mat-spinner [mode]="'indeterminate'" [diameter]="24"></mat-spinner>
+        }
+    </button>
+</div>
+
+<mat-divider></mat-divider>
+
+<!-- Conditions list -->
+
+<main class="mt-4 flex flex-col gap-4">
+    @if (!loading()) {
+        @for (row of dataSource; track $index) {
+            <article class="flex flex-row gap-2 overflow-hidden">
+                <div
+                    class="flex h-11 flex-1 items-center justify-start rounded border-2 border-slate-300 bg-slate-100 px-4 py-4 dark:border-slate-700 dark:bg-slate-800"
+                >
+                    {{ [row, 'condition_detail.condition.translation.name', language] | callback: useTranslation }}
+                </div>
+
+                <mat-form-field
+                    [formGroup]="formGroup"
+                    class="fuse-mat-dense fuse-mat-emphasized-affix fuse-mat-bold min-w-15 flex-[2]"
+                >
+                    @if (row.condition_detail.options.select || row.condition_detail.options.multi_select) {
+                        <mat-select [formControlName]="row.id" [panelClass]="'min-w-40'">
+                            @for (item of selectorsDataSource['opportunity_type']; track $index) {
+                                <mat-option [value]="item.id">
+                                    {{ item.name }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                    } @else {
+                        <input matInput [placeholder]="'conditions.value' | translate" [formControlName]="row.id" />
+                    }
+                </mat-form-field>
+                <button
+                    mat-icon-button
+                    class="mr-3 disabled:pointer-events-auto"
+                    [disabled]="conditionsAssignToActions[row.rules_conditions_id] > 0"
+                    [matTooltip]="
+                        conditionsAssignToActions[row.rules_conditions_id] > 0
+                            ? ('conditions.can_not_unassign' | translate)
+                            : ('delete.label' | translate)
+                    "
+                    (click)="deleteCondition(row.rules_conditions_id)"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                </button>
+            </article>
+        } @empty {
+            <div class="col-span-full flex h-full w-full flex-row items-start justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        <!-- loader -->
+        @for (i of [0, 1]; track $index) {
+            <article class="h-11 w-full animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+        }
+    }
+
+    <!-- action buttons -->
+    <footer class="flex w-full flex-row items-end justify-end gap-2 pr-6">
+        <!-- cancel -->
+        <button mat-stroked-button type="button" [disabled]="loading() || !formGroup.dirty" (click)="onCancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.invalid || loading()"
+            (click)="save()"
+        >
+            {{ 'save.label' | translate }}
+        </button>
+    </footer>
+</main>

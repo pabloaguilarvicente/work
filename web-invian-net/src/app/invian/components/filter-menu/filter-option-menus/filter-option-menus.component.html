@@ -1,0 +1,167 @@
+<div class="flex flex-row" [matBadge]="[columns, currentValues] | callback: getCountValues" [matBadgeColor]="'accent'">
+    <!-- fast filters -->
+    @if (fastFilters.length > 0) {
+        <button
+            mat-stroked-button
+            #fastMenuTrigger="matMenuTrigger"
+            [matMenuTriggerFor]="fastFilterMenu"
+            [color]="'primary'"
+            [ngClass]="{ 'rounded-r-none': advancedFilters.length > 0 }"
+            (click)="lazy = false"
+        >
+            @if (!hideLabelIcon()) {
+                <mat-icon [svgIcon]="'mat_outline:filter_alt'" class="icon-size-5"></mat-icon>
+            }
+
+            <p [ngClass]="{ 'ml-2': !hideLabelIcon() }">{{ label() | translate }}</p>
+        </button>
+    }
+
+    <!-- advanced filters -->
+    @if (advancedFilters.length > 0) {
+        <button
+            mat-stroked-button
+            #advancedMenuTrigger="matMenuTrigger"
+            [matMenuTriggerFor]="advancedFilterMenu"
+            [color]="'primary'"
+            [ngClass]="{ 'min-w-10 rounded-l-none p-0': fastFilters.length > 0 }"
+            (click)="lazy = false"
+        >
+            @if (!hideLabelIcon()) {
+                <mat-icon
+                    [svgIcon]="fastFilters.length === 0 ? 'mat_outline:filter_alt' : 'heroicons_outline:chevron-down'"
+                    class="icon-size-5"
+                ></mat-icon>
+            }
+
+            @if (fastFilters.length === 0) {
+                <p [ngClass]="{ 'ml-2': !hideLabelIcon() }">{{ label() | translate }}</p>
+            }
+        </button>
+    }
+</div>
+
+<!-- Fast filters -->
+<mat-menu #fastFilterMenu="matMenu" class="max-w-[54rem] rounded-2xl" (closed)="closed(menuType.fast)">
+    @if (!lazy) {
+        <div class="flex flex-col gap-3 px-8 py-3" aria-hidden="true" (click)="$event.stopPropagation()">
+            <!-- title -->
+            <div class="flex flex-row items-center justify-between">
+                <p class="text-xl font-medium">
+                    {{ (advancedFilters.length > 0 ? 'fast_filter.label' : label()) | translate }}
+                </p>
+                <button mat-icon-button class="-mr-3" (click)="cancel(menuType.fast)">
+                    <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                </button>
+            </div>
+
+            <!-- fast filter list -->
+            <form [formGroup]="formGroup" class="flex flex-row gap-3 overflow-x-auto">
+                @for (column of fastFilters; track $index) {
+                    <invian-form-select-list-field
+                        [selectControl]="formGroup.controls[column.filter]"
+                        [label]="column.label"
+                        [cleanable]="column.cleanable ?? false"
+                        [multiple]="column.multiple ?? false"
+                        [searchable]="column.searchable ?? false"
+                        [togglePosition]="column.togglePosition ?? 'before'"
+                        [fieldConfig]="column.fieldConfig!"
+                        [serviceParams]="column.serviceParams"
+                        [dataSource]="column.dataSource"
+                    ></invian-form-select-list-field>
+                }
+            </form>
+
+            <!-- action buttons -->
+            <div
+                class="flex flex-row items-center gap-3"
+                [ngClass]="advancedFilters.length > 0 ? 'justify-between' : 'justify-end'"
+            >
+                <!-- filter type change -->
+                @if (advancedFilters.length > 0) {
+                    <button
+                        mat-flat-button
+                        class="bg-gray-100 text-gray-500"
+                        (click)="changeSelection(menuType.advanced)"
+                    >
+                        {{ 'advanced_filter.label' | translate }}
+                    </button>
+                }
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <button mat-stroked-button (click)="cancel(menuType.fast)">
+                        {{ 'cancel.label' | translate }}
+                    </button>
+                    <button mat-flat-button [color]="'primary'" (click)="accept(menuType.fast)">
+                        {{ 'accept.label' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</mat-menu>
+
+<!-- Advanced filters -->
+<mat-menu #advancedFilterMenu="matMenu" class="max-w-128 rounded-2xl" (closed)="closed(menuType.advanced)">
+    @if (!lazy) {
+        <div class="flex flex-col gap-3 px-8 py-3" aria-hidden="true" (click)="$event.stopPropagation()">
+            <!-- title -->
+            <div class="flex flex-row items-center justify-between">
+                <p class="text-xl font-medium">
+                    {{ (fastFilters.length > 0 ? 'advanced_filter.label' : label()) | translate }}
+                </p>
+                <button mat-icon-button class="-mr-3" (click)="cancel(menuType.advanced)">
+                    <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                </button>
+            </div>
+
+            <!-- advanced filter list -->
+            <form
+                [formGroup]="formGroup"
+                class="grid max-h-60 overflow-y-auto"
+                [ngClass]="advancedFilters.length > 3 ? 'grid-cols-2 gap-x-4' : 'min-w-80 grid-cols-1'"
+            >
+                @for (column of advancedFilters; track $index) {
+                    <invian-form-select-field
+                        class="min-w-50"
+                        [selectControl]="formGroup.controls[column.filter]"
+                        [label]="column.label"
+                        [disabled]="column.disabled ?? false"
+                        [tooltip]="column.tooltip ?? ''"
+                        [placeholder]="column.placeholder ?? ''"
+                        [cleanable]="column.cleanable ?? false"
+                        [multiple]="column.multiple ?? false"
+                        [searchable]="column.searchable ?? false"
+                        [fieldConfig]="column.fieldConfig!"
+                        [serviceParams]="column.serviceParams"
+                        [dataSource]="column.dataSource"
+                    ></invian-form-select-field>
+                }
+            </form>
+
+            <!-- action buttons -->
+            <div
+                class="flex flex-row items-center gap-3"
+                [ngClass]="fastFilters.length > 0 ? 'justify-between' : 'justify-end'"
+            >
+                <!-- filter type change -->
+                @if (fastFilters.length > 0) {
+                    <button mat-flat-button class="bg-gray-100 text-gray-500" (click)="changeSelection(menuType.fast)">
+                        {{ 'fast_filter.label' | translate }}
+                    </button>
+                }
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <button mat-stroked-button (click)="cancel(menuType.advanced)">
+                        {{ 'cancel.label' | translate }}
+                    </button>
+                    <button mat-flat-button [color]="'primary'" (click)="accept(menuType.advanced)">
+                        {{ 'accept.label' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</mat-menu>

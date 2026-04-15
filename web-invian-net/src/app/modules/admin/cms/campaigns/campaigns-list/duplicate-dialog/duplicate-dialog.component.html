@@ -1,0 +1,166 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ data.name }}
+</h1>
+
+<p class="text-secondary mb-3">{{ 'campaign.duplicate' | translate }}</p>
+
+<div [formGroup]="formGroup" class="flex flex-col gap-2 pb-8">
+    <!-- Type -->
+    <invian-form-select-field
+        [label]="'type.label' | translate"
+        [selectControl]="formGroup.controls['type']"
+        [placeholder]="'type.select'"
+        [fieldConfig]="typeSelectorConfig.fieldConfig"
+        [dataSource]="typeSelectorConfig.dataSource"
+        (selectionChange)="onTypeChange()"
+    ></invian-form-select-field>
+
+    <!-- Date filter -->
+    <invian-filter-date
+        [title]="'range_dates.label'"
+        [showPeriods]="true"
+        [showFastDate]="true"
+        [showRangePicker]="true"
+        [fastDateRangesMap]="fastDateRanges"
+        [maxDate]="undefined"
+        [disabled]="formGroup.disabled"
+        (rangeDatesChange)="onRangeDatesChange($event)"
+    ></invian-filter-date>
+
+    <!-- with availability -->
+    <!-- @if (
+        (campaignSummary?.faces_static ?? 0) > 0 &&
+        (campaignSummary?.faces_digital ?? 0) === 0 &&
+        haveBoard &&
+        (formGroup.controls['type'].value === 'campaigns_faces' ||
+            formGroup.controls['type'].value === 'campaigns_arts_faces')
+    ) {
+        <mat-slide-toggle [formControl]="facesWithAvailabilityControl" [color]="'primary'" class="mt-5">
+            <div class="ml-4">
+                <div class="font-medium leading-6">
+                    {{ 'availability.label' | translate }}
+                </div>
+                <div class="text-secondary text-md/4">
+                    {{ 'availability.description' | translate }}
+                </div>
+            </div>
+        </mat-slide-toggle>
+    } -->
+
+    <!-- replicate to board -->
+    @if (
+        (campaignSummary?.faces_static ?? 0) > 0 &&
+        (campaignSummary?.faces_digital ?? 0) === 0 &&
+        haveBoard &&
+        (formGroup.controls['type'].value === 'campaigns_faces' ||
+            formGroup.controls['type'].value === 'campaigns_arts_faces')
+    ) {
+        <fuse-alert class="pt-4" [type]="'success'" [appearance]="'outline'">
+            <p>
+                <strong>{{ 'replicate_to_board.label' | translate }}: </strong>
+                <span>{{ 'replicate_to_board.campaign' | translate }}</span>
+            </p>
+        </fuse-alert>
+    }
+
+    <!-- not sales excecutive -->
+    @if (!loading.sales_executive && !salesExecutive) {
+        <fuse-alert class="pt-4" [type]="'error'" [appearance]="'outline'">
+            <p>
+                <strong>{{ 'sales_executive.label' | translate }}: </strong>
+                <span>{{ 'person.not_sales_executive' | translate }}</span>
+            </p>
+        </fuse-alert>
+    }
+
+    <!-- arts without faces  -->
+    @if (!loading.campaign_summary && campaignSummary && (campaignSummary.arts_without_faces ?? 0) > 0) {
+        <fuse-alert
+            class="pt-4"
+            [type]="formGroup.controls['type'].value === 'campaigns_arts_faces' ? 'error' : 'warning'"
+            [appearance]="'outline'"
+        >
+            <p>
+                <strong class="pr-2">{{ campaignSummary.arts_without_faces ?? 0 }}</strong>
+                <span>{{ 'arts.without_face' | translate }}</span>
+            </p>
+        </fuse-alert>
+    }
+
+    <!-- faces without arts -->
+    @if (
+        !loading.campaign_summary &&
+        campaignSummary &&
+        ((campaignSummary.faces_digital_without_arts ?? 0) > 0 || (campaignSummary.faces_static_without_arts ?? 0) > 0)
+    ) {
+        <fuse-alert
+            class="pt-4"
+            [type]="formGroup.controls['type'].value === 'campaigns_arts_faces' ? 'error' : 'warning'"
+            [appearance]="'outline'"
+            [matTooltip]="
+                (campaignSummary.faces_digital_without_arts ?? 0) +
+                ' ' +
+                ('digital.label' | translate) +
+                ' - ' +
+                (campaignSummary.faces_static_without_arts ?? 0) +
+                ' ' +
+                ('static.label' | translate)
+            "
+        >
+            <p>
+                <strong class="pr-2">
+                    {{
+                        (campaignSummary.faces_digital_without_arts ?? 0) +
+                            (campaignSummary.faces_static_without_arts ?? 0)
+                    }}
+                </strong>
+
+                <span> {{ 'faces.without_arts' | translate }}</span>
+            </p>
+        </fuse-alert>
+    }
+
+    @if (campaignHasSameDates) {
+        <fuse-alert class="pt-4" [type]="'error'" [appearance]="'outline'">
+            <p class="font-bold">{{ 'campaign.has_same_dates.label' | translate }}</p>
+            <p>{{ 'campaign.has_same_dates.description' | translate }}</p>
+        </fuse-alert>
+    }
+</div>
+
+<!-- action buttons -->
+<div class="mt-2 flex w-full flex-row items-end justify-end gap-2">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading.general" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <button
+        mat-flat-button
+        class="disabled:pointer-events-auto"
+        type="submit"
+        [color]="'primary'"
+        [disabled]="
+            loading.general ||
+            loading.campaign_summary ||
+            loading.sales_executive ||
+            formGroup.invalid ||
+            !salesExecutive ||
+            campaignHasSameDates ||
+            (formGroup.controls['type'].value === 'campaigns_arts_faces' &&
+                campaignSummary &&
+                ((campaignSummary.arts_without_faces ?? 0) > 0 ||
+                    (campaignSummary.faces_digital_without_arts ?? 0) > 0 ||
+                    (campaignSummary.faces_static_without_arts ?? 0) > 0))
+        "
+        [matTooltip]="formGroup.controls['segments'].hasError('required') ? ('segment.select' | translate) : ''"
+        (click)="submit()"
+    >
+        @if (!loading.general && !loading.campaign_summary && !loading.sales_executive) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

@@ -1,0 +1,79 @@
+<!-- buttons -->
+<div class="flex flex-row flex-wrap gap-3">
+    <!-- Templates Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.template)"
+        [label]="'templates.label'"
+        [multiple]="config[filtersNames.template].multiple"
+        [searchable]="true"
+        [fieldConfig]="config[filtersNames.template].fieldConfig"
+        [serviceParams]="config[filtersNames.template].serviceParams"
+        (selectionChange)="templateSelectionChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- Resources Types Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.information_type)"
+        [label]="'resource.label'"
+        [multiple]="config[filtersNames.information_type].multiple"
+        [fieldConfig]="config[filtersNames.information_type].fieldConfig"
+        [dataSource]="config[filtersNames.information_type].dataSource"
+        (selectionChange)="accept()"
+    ></invian-filter-simple-menus>
+
+    <!-- Advertisers Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.advertiser)"
+        [label]="'advertisers.label'"
+        [cleanable]="true"
+        [multiple]="config[filtersNames.advertiser].multiple"
+        [searchable]="true"
+        [fieldConfig]="config[filtersNames.advertiser].fieldConfig"
+        [serviceParams]="config[filtersNames.advertiser].serviceParams"
+        (selectionChange)="advertiserSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- Campaigns Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.campaign)"
+        [label]="'campaigns.label'"
+        [cleanable]="true"
+        [disabled]="!formGroup.get(filtersNames.advertiser)?.value"
+        [matTooltip]="formGroup.get(filtersNames.advertiser)?.value ? '' : ('advertiser.select' | translate)"
+        [multiple]="config[filtersNames.campaign].multiple"
+        [searchable]="true"
+        [togglePosition]="'after'"
+        [fieldConfig]="config[filtersNames.campaign].fieldConfig"
+        [serviceParams]="config[filtersNames.campaign].serviceParams"
+        (selectionChange)="campaignSelectionChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- Arts Input -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.get(filtersNames.arts)"
+        [label]="'arts.label'"
+        [cleanable]="true"
+        [multiple]="config[filtersNames.arts].multiple"
+        [searchable]="true"
+        [disabled]="!formGroup.get(filtersNames.campaign)?.value"
+        [fieldConfig]="config[filtersNames.arts].fieldConfig"
+        [serviceParams]="config[filtersNames.arts].serviceParams"
+        [matTooltip]="formGroup.get(filtersNames.campaign)?.value ? '' : ('campaign.select' | translate)"
+        (selectionChange)="accept()"
+    ></invian-filter-simple-menus>
+
+    <!-- Ranges Input -->
+    <invian-filter-date
+        [rangeDateDefault]="dateRangeFormGroup.value"
+        [fastDateDefault]="'time_system.today'"
+        (rangeDatesChange)="onRangeDatesChange($event.range!)"
+    ></invian-filter-date>
+
+    <!-- filter -->
+    <invian-filter-option-menus
+        [formGroup]="advancedFormGroup"
+        [columns]="filterColumns"
+        [lazy]="true"
+        (selectionChange)="accept()"
+    ></invian-filter-option-menus>
+</div>

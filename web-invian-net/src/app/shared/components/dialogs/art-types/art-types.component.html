@@ -1,0 +1,251 @@
+<div class="flex flex-col gap-2">
+    <div class="flex flex-row items-center gap-4">
+        <!-- name -->
+        @if (data.editable && mode === 'edit') {
+            <mat-form-field [subscriptSizing]="'dynamic'" class="min-w-50">
+                <input matInput [formControl]="nameFormControl" />
+                <mat-error>
+                    @if (nameFormControl.hasError('required')) {
+                        <span class="h-4">{{ 'required_field' | translate }}</span>
+                    }
+                    @if (nameFormControl.hasError('minlength')) {
+                        <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                    }
+                    @if (nameFormControl.hasError('maxlength')) {
+                        <span class="h-4">{{ 'max_length.characters' | translate: { value: 150 } }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+        } @else {
+            <h1 class="text-2xl font-bold">{{ data.art.name }}</h1>
+        }
+
+        @switch (data.art.type) {
+            <!-- carousel -->
+            @case ('carousel') {
+                <span
+                    class="mt-1 h-6 rounded-full bg-blue-50 px-3 py-1 text-center text-sm font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-500"
+                >
+                    {{ 'carousel.label' | translate }}
+                </span>
+            }
+
+            <!-- sequence -->
+            @case ('sequence') {
+                <span
+                    class="mt-1 h-6 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                >
+                    {{ 'sequence.label' | translate }}
+                </span>
+            }
+        }
+
+        <!-- action button -->
+        @if (data.editable && mode === 'read') {
+            <button class="ml-auto" mat-stroked-button (click)="activateEditMode()">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                <span>{{ 'edit.label' | translate }}</span>
+            </button>
+        }
+    </div>
+
+    <!-- files length -->
+    <p class="text-secondary text-sm">{{ files.length | numbers }} {{ 'files.label' | translate }}</p>
+
+    <div
+        [hidden]="loading"
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        class="flex max-w-full flex-row gap-4 overflow-x-auto overflow-y-hidden pb-4"
+        (cdkDropListDropped)="drop($event)"
+    >
+        @for (file of files; track $index) {
+            <div
+                class="relative min-w-50 flex-1 overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                [ngClass]="{
+                    'cursor-move': data.editable && mode === 'edit' && !saveLoading,
+                    'cursor-default': !data.editable || mode === 'read' || saveLoading,
+                }"
+                cdkDrag
+                [cdkDragDisabled]="!data.editable || mode === 'read' || saveLoading"
+            >
+                <!-- delete art -->
+                @if (data.editable && mode === 'edit') {
+                    <div
+                        class="absolute right-2 top-2 flex items-center justify-center rounded-full bg-primary-700 p-0.5 dark:bg-primary-200"
+                    >
+                        <button
+                            class="disabled:pointer-events-auto"
+                            mat-icon-button
+                            [matTooltip]="
+                                files.length > 1 ? ('delete.label' | translate) : ('art.min_reached' | translate)
+                            "
+                            [disabled]="saveLoading || files.length <= 1"
+                            (click)="deleteArt(file)"
+                        >
+                            <mat-icon class="text-white icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                        </button>
+                    </div>
+                }
+
+                <!-- Media -->
+                <invian-media-file
+                    class="block h-60 w-full bg-gray-200 dark:bg-gray-700"
+                    [path]="file.art.path ?? ''"
+                    [type]="file.art.type"
+                    [size]="'m'"
+                    [maximizable]="false"
+                    [mode]="'contain'"
+                >
+                </invian-media-file>
+
+                <!-- Art form name -->
+                @if (data.editable && formGroupMaps.get(file.art.id)) {
+                    <form [formGroup]="formGroupMaps.get(file.art.id)!" class="bg-card">
+                        <div class="flex flex-col gap-2 p-2">
+                            <!-- name -->
+                            <mat-form-field [subscriptSizing]="'dynamic'" class="flex-1">
+                                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'name'" (click)="$event.stopPropagation()" />
+                                <mat-error>
+                                    @if (formGroupMaps.get(file.art.id)!.controls['name'].hasError('required')) {
+                                        <span class="h-4">{{ 'required_field' | translate }}</span>
+                                    }
+                                    @if (formGroupMaps.get(file.art.id)!.controls['name'].hasError('minlength')) {
+                                        <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- description -->
+                            @if (data.viewDescription) {
+                                <mat-form-field [subscriptSizing]="'dynamic'" class="flex-1">
+                                    <mat-label>{{ 'description.label' | translate }}</mat-label>
+                                    <textarea
+                                        matInput
+                                        [formControlName]="'description'"
+                                        [rows]="1"
+                                        cdkTextareaAutosize
+                                        (click)="$event.stopPropagation()"
+                                    ></textarea>
+                                    <mat-error>
+                                        @if (
+                                            formGroupMaps.get(file.art.id)!.controls['description'].hasError('required')
+                                        ) {
+                                            <span class="h-4">{{ 'required_field' | translate }}</span>
+                                        }
+                                        @if (
+                                            formGroupMaps
+                                                .get(file.art.id)!
+                                                .controls['description'].hasError('minlength')
+                                        ) {
+                                            <span class="h-4">{{
+                                                'min_length.characters' | translate: { value: 3 }
+                                            }}</span>
+                                        }
+                                    </mat-error>
+                                </mat-form-field>
+                            }
+                        </div>
+                    </form>
+                } @else {
+                    <!-- Content -->
+                    <div class="bg-card flex flex-1 flex-col justify-between gap-3 p-5">
+                        <!-- name -->
+                        <div class="flex flex-row items-center justify-between">
+                            <div class="flex w-full flex-col">
+                                <p
+                                    [matTooltip]="file.art.name"
+                                    class="line-clamp-2 break-words text-2xl font-semibold leading-tight"
+                                >
+                                    {{ file.art.name }}
+                                </p>
+                                @if (file.art.media_id) {
+                                    <p class="text-secondary text-sm font-light">
+                                        {{ 'code.label' | translate }}:
+                                        <span> {{ file.art.media_id }}</span>
+                                    </p>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- type -->
+                            @if (file.art.type) {
+                                <div
+                                    class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                    [ngClass]="file.art.type | fileDecoration: 'tag'"
+                                >
+                                    <mat-icon
+                                        class="text-inherit"
+                                        [svgIcon]="file.art.type | fileDecoration: 'icon'"
+                                    ></mat-icon>
+                                    <span>{{ file.art.type + '.label' | translate }}</span>
+                                </div>
+                            }
+
+                            <!-- size -->
+                            @if (file.art.size !== null && file.art.size !== undefined) {
+                                <div
+                                    class="flex items-center justify-center gap-1"
+                                    [matTooltip]="'size.label' | translate"
+                                >
+                                    <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                    <span class="text-secondary text-md">{{ file.art.size | fileSizes }}</span>
+                                </div>
+                            }
+
+                            <!-- duration -->
+                            @if (
+                                file.art.duration !== null &&
+                                file.art.duration !== undefined &&
+                                (file.art.type === 'video' ||
+                                    file.art.type === 'carousel' ||
+                                    file.art.type === 'sequence')
+                            ) {
+                                <div
+                                    class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                                    [matTooltip]="'duration.label' | translate"
+                                >
+                                    {{ file.art.duration | duration: { format: 'short' } }}
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- loading -->
+    @if (loading) {
+        <div class="flex flex-row gap-4 overflow-x-hidden overflow-y-hidden pb-4">
+            @for (i of [0, 1, 2, 3, 4, 5]; track $index) {
+                <div class="h-90 min-w-50 rounded-2xl bg-slate-300 dark:bg-slate-700"></div>
+            }
+        </div>
+    }
+
+    <!-- action buttons -->
+    @if (data.editable && mode === 'edit') {
+        <div class="mt-4 flex flex-row justify-end gap-4">
+            <!-- cancel -->
+            <button mat-stroked-button [disabled]="saveLoading" (click)="closeDialog()">
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <!-- submit -->
+            <button mat-flat-button [color]="'primary'" [disabled]="saveLoading" (click)="save()">
+                @if (!saveLoading) {
+                    <span>{{ 'save.label' | translate }}</span>
+                } @else {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        </div>
+    } @else {
+        <div class="mt-4 flex flex-row justify-end gap-4">
+            <button mat-stroked-button (click)="closeDialog()">{{ 'close.label' | translate }}</button>
+        </div>
+    }
+</div>

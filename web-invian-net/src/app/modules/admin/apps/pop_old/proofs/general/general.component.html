@@ -1,0 +1,84 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_pop_v1', 'proofs.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'general.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'proofs.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Add Button -->
+            <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="addProof()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <div [matTooltip]="(totalFilesSelected > 0 ? '' : 'images.select') | translate">
+                <button
+                    mat-flat-button
+                    class="flex flex-row items-center justify-center gap-2"
+                    [ngClass]="{
+                        'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300':
+                            totalFilesSelected > 0 && !loading.export,
+                    }"
+                    [disabled]="totalFilesSelected === 0 || loading.export"
+                    (click)="openDialogToExport()"
+                >
+                    @if (!loading.export) {
+                        <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    }
+
+                    @if (!loading.export) {
+                        <span>{{ 'export.label' | translate }}</span>
+                    }
+
+                    @if (loading.export) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <!-- filters -->
+        <div
+            class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 px-4 py-2 dark:bg-slate-900 sm:px-6 sm:py-3 lg:px-8"
+        >
+            <pop-v1-files-filters
+                (selectionChange)="onSelectionChange($event)"
+                (campaignChange)="onCampaignChange($event)"
+            ></pop-v1-files-filters>
+        </div>
+
+        <pop-v1-files-table
+            [searchText]="search"
+            [filters]="filters"
+            (selectedLicences)="onGetSelectedLicences($event)"
+        ></pop-v1-files-table>
+    </div>
+</div>

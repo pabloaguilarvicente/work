@@ -1,0 +1,78 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    (totalChange)="loadData.emit($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        <!-- Status: pending, in_process, cancelled, finalized -->
+        @switch ([row] | callback: getStatus) {
+            <!-- pending -->
+            @case ('pending') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                        [matTooltip]="'pending.label' | translate"
+                    ></span>
+                </div>
+            }
+
+            <!-- in_process -->
+            @case ('in_process') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                        [matTooltip]="'in_process.label' | translate"
+                    ></span>
+                </div>
+            }
+
+            <!-- cancelled -->
+            @case ('cancelled') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                        [matTooltip]="'cancelled.label' | translate"
+                    ></span>
+                </div>
+            }
+
+            <!-- finalized -->
+            @case ('finalized') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                        [matTooltip]="'finalized.label' | translate"
+                    ></span>
+                </div>
+            }
+        }
+    }
+
+    <!-- date range -->
+    @if (column === 'start_date') {
+        <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+    }
+
+    <!-- advance -->
+    @if (column === 'advance') {
+        <invian-progress-bar
+            [progress]="[row] | callback: getAdvance"
+            [matTooltip]="
+                ('total.label' | translate) +
+                ': ' +
+                row.total +
+                ' | ' +
+                ('finalizeds.label' | translate) +
+                ': ' +
+                row.finalized
+            "
+        ></invian-progress-bar>
+    }
+</ng-template>

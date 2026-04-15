@@ -1,0 +1,180 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'security.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'change_password.label' | translate }}</div>
+                <div class="text-secondary">{{ 'security.change_password' | translate }}</div>
+            </div>
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                <!-- Current password -->
+                <div class="sm:col-span-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'password.current' | translate }}</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:key'" matPrefix></mat-icon>
+                        <input
+                            matInput
+                            [formControlName]="'old_password'"
+                            [name]="'old_password'"
+                            [type]="oldPasswordHide ? 'password' : 'text'"
+                            [autocomplete]="'off'"
+                        />
+                        <button
+                            mat-icon-button
+                            type="button"
+                            matSuffix
+                            tabindex="-1"
+                            [disabled]="formGroup.disabled"
+                            (click)="oldPasswordHide = !oldPasswordHide"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="oldPasswordHide ? 'heroicons_solid:eye' : 'heroicons_solid:eye-slash'"
+                            ></mat-icon>
+                        </button>
+                        @if (formControls['old_password'].hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+
+                <!-- New password -->
+                <div class="sm:col-span-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'password.new' | translate }}</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:key'" matPrefix></mat-icon>
+                        <input
+                            matInput
+                            [formControlName]="'password'"
+                            [name]="'password'"
+                            [type]="newPasswordHide ? 'password' : 'text'"
+                            [autocomplete]="'off'"
+                        />
+                        <button
+                            mat-icon-button
+                            type="button"
+                            matSuffix
+                            tabindex="-1"
+                            [disabled]="formGroup.disabled"
+                            (click)="newPasswordHide = !newPasswordHide"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="newPasswordHide ? 'heroicons_solid:eye' : 'heroicons_solid:eye-slash'"
+                            ></mat-icon>
+                        </button>
+                        <mat-error>
+                            @if (formControls['password'].hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formControls['password'].hasError('atLeast1UppercaseLetter')) {
+                                <span>{{ 'min_length.uppercase_letters' | translate: { value: 1 } }}</span>
+                            }
+                            @if (formControls['password'].hasError('atLeast1LowercaseLetter')) {
+                                <span>{{ 'min_length.lowercase_letters' | translate: { value: 1 } }}</span>
+                            }
+                            @if (formControls['password'].hasError('atLeast1SpecialCharacter')) {
+                                <span>{{ 'min_length.special_characters' | translate: { value: 1 } }}</span>
+                            }
+                            @if (formControls['password'].hasError('atLeast1Number')) {
+                                <span>{{ 'min_length.numbers' | translate: { value: 1 } }}</span>
+                            }
+                            @if (formControls['password'].hasError('atLeast8Characters')) {
+                                <span>{{ 'min_length.characters' | translate: { value: 8 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <div class="text-hint mb-1 text-md">
+                        <p>{{ 'password.requirements' | translate }}</p>
+                    </div>
+                </div>
+
+                <!-- Confirm password -->
+                <div class="sm:col-span-4">
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'password.confirm' | translate }}</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:key'" matPrefix></mat-icon>
+                        <input
+                            matInput
+                            [formControlName]="'retry_password'"
+                            [name]="'retry_password'"
+                            [type]="confirmPasswordHide ? 'password' : 'text'"
+                            [autocomplete]="'off'"
+                        />
+                        <button
+                            mat-icon-button
+                            type="button"
+                            matSuffix
+                            tabindex="-1"
+                            [disabled]="formGroup.disabled"
+                            (click)="confirmPasswordHide = !confirmPasswordHide"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="confirmPasswordHide ? 'heroicons_solid:eye' : 'heroicons_solid:eye-slash'"
+                            ></mat-icon>
+                        </button>
+                        <mat-error>
+                            @if (formControls['retry_password'].hasError('required')) {
+                                <span>{{ 'required_field' | translate }}</span>
+                            }
+                            @if (formControls['retry_password'].hasError('mustMatch')) {
+                                <span>{{ 'password.match' | translate }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="mb-10 mt-11 border-t"></div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="!formGroup.dirty || formGroup.disabled"
+                    (click)="
+                        formGroup.reset(); oldPasswordHide = true; newPasswordHide = true; confirmPasswordHide = true
+                    "
+                >
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <button
+                    mat-flat-button
+                    type="button"
+                    [color]="'primary'"
+                    class="ml-4"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                    (click)="submit()"
+                >
+                    @if (!formGroup.disabled) {
+                        <p>{{ 'save.label' | translate }}</p>
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

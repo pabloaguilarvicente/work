@@ -1,0 +1,66 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 pr-4 pt-4">
+        <button mat-icon-button [disabled]="loading" [matDialogClose]="undefined">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center p-8 pb-6 sm:flex-row sm:items-start sm:pb-8">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-error-100 text-error-600 dark:bg-error-600 dark:text-error-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left">
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'delete_confirmation.label' | translate }} {{ data.name }}
+            </div>
+
+            <div class="text-secondary">{{ 'delete_confirmation.message' | translate }}</div>
+            <div class="text-secondary font-bold">{{ 'delete_confirmation.warning' | translate }}</div>
+
+            <mat-form-field class="mt-2 w-full flex-1">
+                <mat-label> {{ 'reason.label' | translate }}</mat-label>
+                <textarea matInput [formControl]="reasonFormControl" [rows]="2" cdkTextareaAutosize></textarea>
+                <mat-hint class="font-semibold text-slate-400">
+                    {{ reasonFormControl.value?.length || 0 }} / {{ 250 }}
+                </mat-hint>
+                <mat-error>
+                    @if (reasonFormControl.hasError('minlength')) {
+                        <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                    }
+                    @if (reasonFormControl.hasError('maxlength')) {
+                        <span>{{ 'max_length.characters' | translate: { value: 250 } }}</span>
+                    }
+                    @if (reasonFormControl.hasError('required')) {
+                        <span>{{ 'required_field' | translate }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div
+        class="flex items-center justify-center space-x-3 bg-gray-50 px-6 py-4 dark:bg-black dark:bg-opacity-10 sm:justify-end"
+    >
+        <!-- Cancel -->
+        <button mat-stroked-button [disabled]="loading" [matDialogClose]="'cancelled'">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- Confirm -->
+        <button mat-flat-button [disabled]="loading || reasonFormControl.invalid" [color]="'warn'" (click)="submit()">
+            @if (!loading) {
+                <span>{{ 'delete.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    </div>
+</div>

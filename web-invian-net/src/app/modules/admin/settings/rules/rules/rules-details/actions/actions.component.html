@@ -1,0 +1,254 @@
+<div class="flex flex-row gap-3">
+    <!-- Condition  -->
+    <invian-form-select-field
+        class="w-full max-w-100"
+        [selectControl]="formControlAdding"
+        [label]="'actions.label'"
+        [placeholder]="'actions.select'"
+        [cleanable]="true"
+        [fieldConfig]="selectorConfig.fieldConfig"
+        [dataSource]="selectorConfig.dataSource"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <!-- button -->
+    <button
+        mat-icon-button
+        class="my-auto"
+        type="button"
+        [color]="'primary'"
+        [matTooltip]="'add' | translate"
+        [disabled]="!formControlAdding.value || loading.addAction"
+        (click)="addAction()"
+    >
+        @if (!loading.addAction) {
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        } @else {
+            <mat-spinner [mode]="'indeterminate'" [diameter]="24"></mat-spinner>
+        }
+    </button>
+</div>
+
+<mat-divider class="mb-4"></mat-divider>
+
+<main class="flex flex-col gap-4 overflow-auto">
+    @if (!loading.list) {
+        @for (item of actions; track $index) {
+            <div
+                class="flex flex-auto flex-col gap-4 overflow-auto rounded-md border border-solid border-slate-300 px-4 dark:border-slate-700 sm:overflow-y-auto"
+            >
+                <form
+                    [formGroup]="actionsValuesFG"
+                    class="relative flex flex-1 flex-row items-center justify-between gap-0 border-b px-2 py-4"
+                >
+                    <div class="flex flex-row items-center justify-center gap-2">
+                        <h1
+                            class="relative flex flex-col text-lg font-semibold"
+                            [matTooltip]="
+                                [item, 'action_detail.action.translation.description', language]
+                                    | callback: useTranslation
+                            "
+                        >
+                            <span class="text-secondary absolute bottom-6 text-sm">
+                                {{ 'do_this.label' | translate }}
+                            </span>
+                            <span>
+                                {{
+                                    [item, 'action_detail.action.translation.name', language] | callback: useTranslation
+                                }}
+                            </span>
+                        </h1>
+
+                        @if (item.action_detail.options.select || item.action_detail.options.multi_select) {
+                            <mat-select [formControlName]="item.id" [panelClass]="'min-w-40'">
+                                @for (value of selectorsDataSource['opportunity_type']; track $index) {
+                                    <mat-option [value]="value.id">
+                                        {{ value.name }}
+                                    </mat-option>
+                                }
+                            </mat-select>
+                        } @else {
+                            <span class="text-secondar text-lg font-semibold">
+                                {{ [item, 'action_detail.translation.label', language, 0] | callback: useTranslation }}
+                            </span>
+                            <mat-form-field [subscriptSizing]="'dynamic'">
+                                <input
+                                    matInput
+                                    [matTooltip]="
+                                        [item, 'action_detail.translation.description', language]
+                                            | callback: useTranslation
+                                    "
+                                    [type]="item.action_detail.type"
+                                    [formControlName]="item.id"
+                                />
+                                @if (actionsValuesFG.controls[item.id].hasError('required')) {
+                                    <mat-error>
+                                        {{ 'required_field' | translate }}
+                                    </mat-error>
+                                }
+                            </mat-form-field>
+                            <span class="text-lg font-semibold">
+                                {{ [item, 'action_detail.translation.label', language, 2] | callback: useTranslation }}
+                            </span>
+                        }
+                    </div>
+
+                    <button
+                        mat-icon-button
+                        [matTooltip]="('delete.label' | translate) + ' ' + ('action.label' | translate)"
+                        (click)="removeGroup(item)"
+                    >
+                        <mat-icon class="text-error-500" svgIcon="heroicons_outline:trash"></mat-icon>
+                    </button>
+                </form>
+
+                <!-- List of conditions groups -->
+                <div class="flex flex-col gap-2 px-2">
+                    @for (group of actionGroups[item.rules_actions_id]; track $index) {
+                        <p class="text-secondary inline-flex flex-row items-center gap-2">
+                            <span>{{ 'conditions.label' | translate }}</span>
+                            <span> ({{ groupConditions[group.id] ? groupConditions[group.id].length : 0 }}) </span>
+
+                            @if (actionWithContitionsError[group.id]) {
+                                <span
+                                    class="rounded-md bg-error-100 px-2 py-1 text-center text-error-600 dark:bg-error-600 dark:text-error-50"
+                                >
+                                    {{ actionWithContitionsError[group.id] + '' | translate }}
+                                </span>
+                            }
+                        </p>
+
+                        <p class="font-bold">{{ 'yes.label' | translate }}:</p>
+
+                        <div class="flex flex-col items-start justify-start gap-2 px-4">
+                            <!-- Conditions of the group -->
+                            @for (condition of groupConditions[group.id]; track $index) {
+                                <div class="flex flex-row items-center justify-start gap-2">
+                                    @if ($index !== 0) {
+                                        <span class="font-bold">{{ 'and' | translate }}</span>
+                                    }
+
+                                    <div class="inline-flex flex-row items-center justify-center gap-1 rounded-md">
+                                        <span class="rounded-md bg-slate-200 px-2 py-1 text-center dark:bg-slate-700">
+                                            {{
+                                                [condition.rule_condition?.id, conditions, useTranslation, language]
+                                                    | callback: getConditionLabel
+                                            }}
+                                        </span>
+
+                                        <span class="rounded-md bg-slate-200 px-2 py-1 text-center dark:bg-slate-700">
+                                            {{ 'is.label' | translate }}
+                                        </span>
+
+                                        <span class="rounded-md bg-slate-200 px-2 py-1 text-center dark:bg-slate-700">
+                                            {{ condition.fullValue }}
+                                        </span>
+
+                                        <button
+                                            mat-icon-button
+                                            [matTooltip]="
+                                                ('delete.label' | translate) + ' ' + ('condition.label' | translate)
+                                            "
+                                            (click)="removeConditionFromGroup(group.id, condition)"
+                                        >
+                                            <mat-icon svgIcon="heroicons_outline:x-mark"></mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Add condition to the group -->
+                            <div class="flex h-10 flex-row items-center justify-start gap-1 overflow-hidden">
+                                @if (groupConditions[group.id] && groupConditions[group.id].length > 0) {
+                                    <span class="font-bold">{{ 'and' | translate }}</span>
+                                }
+
+                                <button
+                                    class="my-1 max-w-max disabled:pointer-events-auto"
+                                    mat-button
+                                    [matMenuTriggerFor]="conditionsSelector"
+                                    [color]="'primary'"
+                                    [matTooltip]="
+                                        (conditions.length === 0 ||
+                                        (groupConditions[group.id] &&
+                                            groupConditions[group.id].length === conditions.length)
+                                            ? 'conditions.any_left'
+                                            : ''
+                                        ) | translate
+                                    "
+                                    [disabled]="
+                                        conditions.length === 0 ||
+                                        loading.save ||
+                                        (groupConditions[group.id] &&
+                                            groupConditions[group.id].length === conditions.length)
+                                    "
+                                >
+                                    {{ 'conditions.add' | translate }}
+
+                                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                                </button>
+
+                                <mat-menu #conditionsSelector="matMenu">
+                                    @for (condition of conditions; track $index) {
+                                        @if (
+                                            !(
+                                                [groupConditions[group.id], condition.rules_conditions_id]
+                                                | callback: hasCondition
+                                            )
+                                        ) {
+                                            <button mat-menu-item (click)="addConditionToGroup(group.id, condition)">
+                                                {{
+                                                    [condition, 'condition_detail.condition.translation.name', language]
+                                                        | callback: useTranslation
+                                                }}
+                                                ({{ condition.fullValue }})
+                                            </button>
+                                        }
+                                    }
+                                </mat-menu>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        } @empty {
+            <!-- No data available -->
+            <div class="col-span-full flex h-full flex-row items-start justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        <div
+            class="flex flex-auto flex-col gap-4 overflow-auto rounded-md border border-solid border-slate-300 px-4 py-4 dark:border-slate-700 sm:overflow-y-auto"
+        >
+            <div class="flex h-14 max-w-100 animate-pulse rounded border-b bg-slate-300 py-4 dark:bg-slate-700"></div>
+            <div class="flex h-[1px] w-full animate-pulse border-b bg-slate-300 py-4 dark:bg-slate-700"></div>
+            <div class="flex h-5 w-24 animate-pulse border-b bg-slate-300 py-4 dark:bg-slate-700"></div>
+            <div class="flex h-12 w-140 animate-pulse border-b bg-slate-300 py-4 dark:bg-slate-700"></div>
+        </div>
+    }
+</main>
+
+<!-- Action buttons -->
+<div class="mt-4 flex items-center justify-end gap-4">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="!hasChanges() || loading.save" (click)="onCancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!hasChanges() || loading.save || actionsValuesFG.invalid"
+        (click)="onSubmit()"
+    >
+        @if (!loading.save) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

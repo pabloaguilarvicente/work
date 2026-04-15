@@ -1,0 +1,32 @@
+<div class="text-secondary flex items-center justify-between font-bold">
+    <p>{{ 'request.state' | translate | uppercase }}</p>
+</div>
+<div class="flex flex-auto flex-col">
+    @if (loading) {
+        <div class="h-72 min-w-3/4 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+    }
+    @if (chartOptions && !loading && resultLength > 0) {
+        <apx-chart
+            #chart
+            [chart]="chartOptions.chart!"
+            [colors]="chartOptions.colors!"
+            [dataLabels]="chartOptions.dataLabels!"
+            [grid]="chartOptions.grid!"
+            [labels]="chartOptions.labels!"
+            [legend]="chartOptions.legend!"
+            [plotOptions]="chartOptions.plotOptions!"
+            [series]="chartOptions.series!"
+            [states]="chartOptions.states!"
+            [stroke]="chartOptions.stroke!"
+            [tooltip]="chartOptions.tooltip!"
+            [xaxis]="chartOptions.xaxis!"
+            [yaxis]="chartOptions.yaxis!"
+        ></apx-chart>
+    }
+    @if (resultLength === 0 && !loading) {
+        <div class="flex w-full flex-1 flex-row items-start justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+</div>

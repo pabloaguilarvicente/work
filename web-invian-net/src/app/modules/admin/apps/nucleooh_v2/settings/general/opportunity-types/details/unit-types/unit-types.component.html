@@ -1,0 +1,8 @@
+<div class="flex flex-col gap-4 p-4 lg:flex-row">
+    <app-unassigned-unit-types class="flex-1" [id]="id"></app-unassigned-unit-types>
+    <app-assigned-unit-types
+        class="flex-1"
+        [id]="id"
+        (resultsLength)="resultsLength.emit($event)"
+    ></app-assigned-unit-types>
+</div>

@@ -1,0 +1,116 @@
+<div class="mb-4 mt-8 grid w-full grid-flow-row grid-cols-1 gap-4 sm:mt-4 md:gap-6 lg:grid-cols-2">
+    <!-- new vs closed -->
+    <div
+        class="bg-card flex min-h-[327px] flex-auto flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+    >
+        <h3 class="text-secondary text-xl font-medium">{{ 'incidences.new_vs_closed' | translate }}</h3>
+        <div class="flex flex-auto flex-col">
+            <apx-chart
+                #chart
+                class="h-auto w-full flex-auto"
+                [chart]="chartOptions.chart!"
+                [colors]="chartOptions.colors!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [grid]="chartOptions.grid!"
+                [labels]="chartOptions.labels!"
+                [legend]="chartOptions.legend!"
+                [plotOptions]="chartOptions.plotOptions!"
+                [series]="chartOptions.series!"
+                [states]="chartOptions.states!"
+                [stroke]="chartOptions.stroke!"
+                [tooltip]="chartOptions.tooltip!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+                [theme]="chartOptions.theme!"
+            ></apx-chart>
+        </div>
+    </div>
+
+    <!-- summary -->
+    <div
+        class="bg-card flex min-h-[327px] flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+    >
+        <h3 class="text-secondary text-xl font-medium">{{ 'overview.label' | translate }}</h3>
+        @if (incidencesCount) {
+            <div class="mt-6 grid flex-auto grid-cols-4 gap-4">
+                <div
+                    class="col-span-2 flex flex-col items-center justify-center rounded-2xl bg-error-50 px-1 py-8 text-error-800 dark:bg-white dark:bg-opacity-5 dark:text-error-400"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight sm:text-7xl">
+                        {{ incidencesCount.pending | numbers }}
+                    </p>
+                    <p class="mt-1 text-sm font-medium sm:text-lg">
+                        {{ 'pending.label' | translate }}
+                    </p>
+                </div>
+                <div
+                    class="col-span-2 flex flex-col items-center justify-center rounded-2xl bg-success-50 px-1 py-8 text-success-800 dark:bg-white dark:bg-opacity-5 dark:text-success-400"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight sm:text-7xl">
+                        {{ incidencesCount.finalized | numbers }}
+                    </p>
+                    <p class="mt-1 text-sm font-medium sm:text-lg">
+                        {{ 'finalized.label' | translate }}
+                    </p>
+                </div>
+
+                <div
+                    class="text-secondary col-span-2 flex flex-col items-center justify-center rounded-2xl bg-gray-100 px-1 py-8 dark:bg-white dark:bg-opacity-5 sm:col-span-1"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight">
+                        {{ incidencesCount.total | numbers }}
+                    </p>
+                    <p class="mt-1 text-center text-sm font-medium">
+                        {{ 'total.label' | translate }}
+                    </p>
+                </div>
+
+                <div
+                    class="text-secondary col-span-2 flex flex-col items-center justify-center rounded-2xl bg-gray-100 px-1 py-8 dark:bg-white dark:bg-opacity-5 sm:col-span-1"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight">
+                        {{ incidencesCount.scalated | numbers }}
+                    </p>
+                    <p class="mt-1 text-center text-sm font-medium">
+                        {{ 'incidences.escalated' | translate }}
+                    </p>
+                </div>
+
+                <div
+                    class="text-secondary col-span-2 flex flex-col items-center justify-center rounded-2xl bg-gray-100 px-1 py-8 dark:bg-white dark:bg-opacity-5 sm:col-span-1"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight">
+                        {{ incidencesCount.manual | numbers }}
+                    </p>
+                    <p class="mt-1 text-center text-sm font-medium">
+                        {{ 'manual.label' | translate }}
+                    </p>
+                </div>
+                <div
+                    class="text-secondary col-span-2 flex flex-col items-center justify-center rounded-2xl bg-gray-100 px-1 py-8 dark:bg-white dark:bg-opacity-5 sm:col-span-1"
+                >
+                    <p class="text-5xl font-semibold leading-none tracking-tight">
+                        {{ incidencesCount.automatic | numbers }}
+                    </p>
+                    <p class="mt-1 text-center text-sm font-medium">
+                        {{ 'automatic.label' | translate }}
+                    </p>
+                </div>
+            </div>
+        } @else {
+            <div class="mt-6 grid flex-auto grid-cols-4 gap-4">
+                <div
+                    class="col-span-2 flex animate-pulse flex-col items-center justify-center rounded-2xl bg-slate-300 px-1 py-8 dark:bg-slate-700"
+                ></div>
+                <div
+                    class="col-span-2 flex animate-pulse flex-col items-center justify-center rounded-2xl bg-slate-300 px-1 py-8 dark:bg-slate-700"
+                ></div>
+                @for (_ of [1, 2, 3, 4]; track $index) {
+                    <div
+                        class="col-span-1 flex animate-pulse flex-col items-center justify-center rounded-2xl bg-slate-300 px-1 py-8 dark:bg-slate-700"
+                    ></div>
+                }
+            </div>
+        }
+    </div>
+</div>

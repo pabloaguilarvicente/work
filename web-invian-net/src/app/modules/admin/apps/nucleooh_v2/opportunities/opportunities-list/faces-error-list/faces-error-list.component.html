@@ -1,0 +1,120 @@
+@if (result === 'no_permission') {
+    <fuse-alert class="mb-4" [type]="'error'" [appearance]="'outline'">
+        <span class="font-bold">{{ 'requests.convert_to_campaign' | translate }}</span>
+        {{ errorMessage }}
+    </fuse-alert>
+} @else {
+    <invian-table
+        [selectable]="false"
+        [columns]="assignedColumns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [loading]="loading"
+        [skeletonRows]="3"
+        [dataSource]="datasource"
+        (sortChange)="getSort($event)"
+        [showPaginator]="false"
+    ></invian-table>
+
+    <mat-paginator
+        class="bg-card w-full"
+        [class.hidden]="facesIds.length === 0"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="facesIds.length"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+}
+
+<!-- Custom Columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name') {
+        <div class="flex flex-col">
+            <p>{{ row.face.measure.area }} {{ row.face.measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- availability -->
+    @if (column === 'availability_time') {
+        <ng-container *ngTemplateOutlet="availability; context: { $implicit: row }"></ng-container>
+    }
+
+    <!-- locked -->
+    @if (column === 'locked') {
+        <ng-container *ngTemplateOutlet="lock; context: { $implicit: row }"></ng-container>
+    }
+
+    <!-- priority -->
+    @if (column === 'priority') {
+        <ng-container *ngTemplateOutlet="priority; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<!-- Availability Template -->
+<ng-template #availability let-row>
+    @if (unitFacesAvailable.get(row.face.id)) {
+        <invian-availability-progress
+            [availability]="unitFacesAvailable.get(row.face.id)!.availability"
+            [face]="{
+                id: row.face.id,
+                type_face: row.face.type,
+                unit: row.unit,
+                type_element: row.face.type_element,
+                type_unit: row.unit.type,
+                created_at: row.face.created_at,
+                setting: row.face.setting,
+            }"
+            [startDate]="startDate()"
+            [endDate]="finishDate()"
+            [tag]="'assigned.label' | translate"
+        />
+    } @else {
+        <!-- <div class="mt-1 h-6 w-24 animate-pulse cursor-pointer rounded-full bg-slate-300 px-2 dark:bg-slate-700"></div> -->
+    }
+</ng-template>
+
+<!-- Lock Template -->
+<ng-template #lock let-row>
+    @if (row.face.type_element === 'static') {
+        <invian-lock-info
+            [opportunity]="opportunity()"
+            [faceLocked]="unitFacesBlocked.get(row.face.id)"
+            [editable]="false"
+        ></invian-lock-info>
+    }
+</ng-template>
+
+<!-- Priority Template -->
+<ng-template #priority let-row>
+    @if (row.face.type_element === 'static') {
+        @if ((unitFacesPriority.get(row.face.id) || 1) > 1) {
+            <p class="font-semibold text-error-500">
+                {{ unitFacesPriority.get(row.face.id) }}
+            </p>
+        } @else {
+            <p class="font-semibold text-success-500">
+                {{ unitFacesPriority.get(row.face.id) }}
+            </p>
+        }
+    }
+</ng-template>

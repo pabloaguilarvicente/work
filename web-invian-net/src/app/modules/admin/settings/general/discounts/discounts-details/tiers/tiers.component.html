@@ -1,0 +1,92 @@
+<div class="mb-4 flex flex-row justify-end">
+    <button mat-flat-button [color]="'primary'" (click)="onAddTier()">{{ 'tier.add' | translate }}</button>
+</div>
+
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [serviceParams]="serviceParams"
+    [sort]="sort"
+    [selectable]="false"
+    (totalChange)="resultsLength.emit($event)"
+></invian-table>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- lower_limit -->
+    @if (column === 'lower_limit') {
+        @switch (currentData?.tier_criterion) {
+            @case ('prices_range') {
+                {{ currencyCode }} {{ row.lower_limit }}
+            }
+            @case ('percentage_range') {
+                {{ row.lower_limit }}%
+            }
+            @case ('products_quantity') {
+                # {{ row.lower_limit }}
+            }
+        }
+    }
+
+    <!-- upper_limit -->
+    @if (column === 'upper_limit') {
+        @switch (currentData?.tier_criterion) {
+            @case ('prices_range') {
+                {{ currencyCode }} {{ row.upper_limit }}
+            }
+            @case ('percentage_range') {
+                {{ row.upper_limit }}%
+            }
+            @case ('products_quantity') {
+                # {{ row.upper_limit }}
+            }
+        }
+    }
+
+    <!-- discount -->
+    @if (column === 'value') {
+        @if (row.value) {
+            @switch (row.type) {
+                @case ('amount') {
+                    {{ currencyCode }} {{ [row.value] | callback: toAbsolute }}
+                }
+                @case ('percentage') {
+                    {{ [row.value] | callback: toAbsolute }}%
+                }
+            }
+        } @else if (currentData?.tier_criterion === 'percentage_range') {
+            {{ row.lower_limit }}% - {{ row.upper_limit }}%
+        }
+    }
+
+    <!-- discount maximum -->
+    @if (column === 'maximum_value' && row.maximum_value && row.type === 'percentage') {
+        {{ currencyCode }} {{ [row.maximum_value] | callback: toAbsolute }}
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            mat-icon-button
+            aria-label="options"
+            [matMenuTriggerFor]="menu"
+            [disabled]="itemsLoading.has(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            <mat-icon [svgIcon]="'more_vert'"></mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            <!-- view -->
+            <button mat-menu-item (click)="onEditRow(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                <span>{{ 'edit.label' | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            <button class="flex flex-row items-center justify-start" mat-menu-item (click)="onDeleteRow(row.id)">
+                <mat-icon class="icon-size-5" [svgIcon]="'delete'"></mat-icon>
+                <span>{{ 'delete.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

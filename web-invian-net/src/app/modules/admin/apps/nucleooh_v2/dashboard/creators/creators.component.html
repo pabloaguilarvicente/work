@@ -1,0 +1,86 @@
+<div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-secondary flex items-center justify-between font-bold">
+        {{ 'opportunities.by.summary' | translate | uppercase }}
+    </p>
+
+    <div class="flex flex-row flex-wrap items-center justify-end gap-4">
+        <!-- CREATOR OR RESPONSIBLE -->
+        <invian-filter-simple-menus
+            [selectControl]="groupedByControl"
+            [label]="'grouping_type.grouped_by'"
+            [multiple]="false"
+            [fieldConfig]="groupedBySelectorConfig.fieldConfig"
+            [dataSource]="groupedBySelectorConfig.dataSource"
+            (selectionChange)="accept('grouping')"
+        ></invian-filter-simple-menus>
+
+        <!-- KPI -->
+        <invian-filter-simple-menus
+            [selectControl]="kpiControl"
+            [label]="'KPI'"
+            [multiple]="false"
+            [fieldConfig]="kpiSelectorConfig.fieldConfig"
+            [dataSource]="kpiSelectorConfig.dataSource"
+            (selectionChange)="accept('kpi')"
+        ></invian-filter-simple-menus>
+
+        <!-- RANKING -->
+        <invian-filter-simple-menus
+            [selectControl]="rankingControl"
+            [label]="'summary_ranking.tooltip'"
+            [multiple]="false"
+            [fieldConfig]="rankingSelectorConfig.fieldConfig"
+            [dataSource]="rankingSelectorConfig.dataSource"
+            (selectionChange)="accept('ranking')"
+        ></invian-filter-simple-menus>
+    </div>
+</div>
+
+<div class="relative mb-4 flex flex-auto flex-col">
+    @if (loading) {
+        <div class="min-h-[365px] min-w-3/4 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+    } @else {
+        @if (resultLength > 0 && chartOptions) {
+            <apx-chart
+                #chart
+                [chart]="chartOptions.chart!"
+                [colors]="chartOptions.colors!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [grid]="chartOptions.grid!"
+                [labels]="chartOptions.labels!"
+                [legend]="chartOptions.legend!"
+                [plotOptions]="chartOptions.plotOptions!"
+                [series]="chartOptions.series!"
+                [states]="chartOptions.states!"
+                [stroke]="chartOptions.stroke!"
+                [tooltip]="chartOptions.tooltip!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+            ></apx-chart>
+
+            <div class="grid w-full" [style.gridTemplateColumns]="'repeat(' + chartData.length + ', 1fr)'">
+                <!-- Avatar -->
+                @for (person of chartData; track person.id) {
+                    <div class="flex w-full flex-col items-center justify-center">
+                        <invian-media-file
+                            class="flex size-8 overflow-hidden rounded-full"
+                            [path]="person.avatar_url"
+                            [maximizable]="true"
+                            [type]="'image'"
+                            [size]="'xs'"
+                            [mode]="'avatar'"
+                        >
+                        </invian-media-file>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (resultLength === 0) {
+            <div class="mt-20 flex flex-1 flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    }
+</div>

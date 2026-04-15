@@ -1,0 +1,16 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [dataSource]="filteredDataSource"
+    [loading]="loading"
+    (deleteChange)="unassign($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- instruction -->
+    @if (column === 'instruction') {
+        <p>{{ row.instructions.length }}</p>
+    }
+</ng-template>

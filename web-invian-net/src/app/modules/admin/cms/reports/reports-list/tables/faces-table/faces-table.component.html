@@ -1,0 +1,49 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [dataSource]="dataSource"
+    (totalChange)="totalChange.emit($event)"
+    (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+></invian-table>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @let reproductions$ = faceIdsReproductions.get(row.face.id);
+
+    <!-- type_element -->
+    @if (column === 'face.type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.face.type_element + '.label' | translate }}
+        </p>
+    }
+
+    <!-- reproductions -->
+    @if (column === 'reproductions') {
+        {{ reproductions$ ?? '-' }}
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            <!-- view reproductions dialog -->
+            <button
+                mat-menu-item
+                [matTooltip]="!reproductions$ || reproductions$ === 0 ? ('reproductions.without' | translate) : ''"
+                [disabled]="!reproductions$ || reproductions$ === 0"
+                (click)="onViewReproductionsDialog(row)"
+            >
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'reproductions.view' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

@@ -1,0 +1,167 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-3 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'capture.label' | translate }}</h1>
+        <p class="text-hint">{{ data.unit.name }} | {{ data.unit.face.type.name }}</p>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-row gap-4">
+        <!-- Capture -->
+        <div class="flex w-1/2 flex-1 flex-col gap-2">
+            <invian-media-file
+                class="block h-60 w-full bg-gray-200 dark:bg-gray-700"
+                [path]="data.file.path"
+                [type]="data.file.type"
+                [maximizable]="true"
+                [mode]="'contain'"
+                [autoStart]="data.file.type === 'video'"
+            >
+            </invian-media-file>
+
+            <!-- Capture details -->
+            <div class="flex flex-col gap-1">
+                <!-- capture at -->
+                <p class="text-secondary" [matTooltip]="data.file.captured.at | dates: 'DATETIME_06'">
+                    {{ 'captured.label' | translate }} {{ data.file.captured.at | timeAgo }}
+                </p>
+
+                <div class="flex flex-row items-center gap-2">
+                    <!-- type -->
+                    @if (data.file.type) {
+                        <div
+                            class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                            [ngClass]="data.file.type | fileDecoration: 'tag'"
+                            [matTooltip]="('file.label' | translate) + ' ' + (data.file.path | fileFormat | uppercase)"
+                        >
+                            <mat-icon
+                                class="text-inherit"
+                                [svgIcon]="data.file.type | fileDecoration: 'icon'"
+                            ></mat-icon>
+                            <span>{{ data.file.type + '.label' | translate }}</span>
+                        </div>
+                    }
+
+                    <!-- size -->
+                    @if (data.file.size !== null && data.file.size !== undefined) {
+                        <div class="flex items-center justify-center gap-1" [matTooltip]="'size.label' | translate">
+                            <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                            <span class="text-secondary text-md">{{ data.file.size | fileSizes }}</span>
+                        </div>
+                    }
+
+                    <!-- duration -->
+                    @if (
+                        data.file.duration !== null && data.file.duration !== undefined && data.file.type === 'video'
+                    ) {
+                        <div
+                            class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                            [matTooltip]="'duration.label' | translate"
+                        >
+                            {{ data.file.duration | duration: { format: 'short' } }}
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Art -->
+        @if (seeArtFormControl.value) {
+            <div class="flex w-1/2 flex-1 flex-col gap-2">
+                <invian-media-file
+                    class="block h-60 w-full bg-gray-200 dark:bg-gray-700"
+                    [path]="data.file.art.path"
+                    [type]="data.file.art.type"
+                    [maximizable]="true"
+                    [mode]="'contain'"
+                    [autoStart]="data.file.art.type === 'html' || data.file.art.type === 'video'"
+                >
+                </invian-media-file>
+
+                <!-- Art details -->
+                <div>
+                    <p class="break-all font-semibold">{{ data.file.art.name }}</p>
+                    <p class="text-secondary text-sm">{{ 'code.label' | translate }}: {{ data.file.art.media_id }}</p>
+
+                    <div class="flex flex-row items-center gap-2">
+                        <!-- type -->
+                        @if (data.file.art.type) {
+                            <div
+                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                [ngClass]="data.file.art.type | fileDecoration: 'tag'"
+                                [matTooltip]="
+                                    ('file.label' | translate) + ' ' + (data.file.art.path | fileFormat | uppercase)
+                                "
+                            >
+                                <mat-icon
+                                    class="text-inherit"
+                                    [svgIcon]="data.file.art.type | fileDecoration: 'icon'"
+                                ></mat-icon>
+                                <span>{{ data.file.art.type + '.label' | translate }}</span>
+                            </div>
+                        }
+
+                        <!-- size -->
+                        @if (data.file.art.size !== null && data.file.art.size !== undefined) {
+                            <div class="flex items-center justify-center gap-1" [matTooltip]="'size.label' | translate">
+                                <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                <span class="text-secondary text-md">{{ data.file.art.size | fileSizes }}</span>
+                            </div>
+                        }
+
+                        <!-- duration -->
+                        @if (
+                            data.file.art.duration !== null &&
+                            data.file.art.duration !== undefined &&
+                            (data.file.art.type === 'video' ||
+                                data.file.art.type === 'carousel' ||
+                                data.file.art.type === 'sequence')
+                        ) {
+                            <div
+                                class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                                [matTooltip]="'duration.label' | translate"
+                            >
+                                {{ data.file.art.duration | duration: { format: 'short' } }}
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Action buttons -->
+    <div class="mt-2 flex flex-row items-center justify-between gap-2">
+        <!-- see_art -->
+        <div class="flex flex-row items-center gap-4">
+            <mat-slide-toggle [formControl]="seeArtFormControl" [color]="'primary'" (change)="seeArtSelected()">
+            </mat-slide-toggle>
+            <div class="font-medium leading-6">
+                {{ 'art.see' | translate }}
+            </div>
+        </div>
+
+        <div class="flex flex-row gap-2">
+            <button mat-stroked-button matDialogClose type="button">
+                {{ 'close.label' | translate }}
+            </button>
+
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                class="flex min-w-24 items-center"
+                (click)="onCopy()"
+            >
+                {{ 'copy.label' | translate }}
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<ng-template #template let-marker="templateData">
+    <div class="custom-template px-4 py-2">
+        <!-- unit -->
+        <div class="font-bold">
+            <span>{{ marker.item.unit?.name }}</span>
+            @if (marker.item.face?.type) {
+                <span>- {{ marker.item.face?.type.name }}</span>
+            }
+        </div>
+
+        <!-- unit type -->
+        <div>{{ marker.item.unit?.type.name }}</div>
+
+        <!-- Work orders -->
+        <div class="mt-4">
+            <div class="space-y-2">
+                @for (order of marker.item.orders; track order.code) {
+                    <div>
+                        <span
+                            class="inline-flex text-bold items-center justify-center rounded-full w-5 h-5 text-white cursor-pointer {{
+                                order.status === 'pending' ? 'bg-error-500' : 'bg-success-500'
+                            }}"
+                            (click)="onSelectMarker(marker, order)"
+                        >
+                            {{ order.position }}
+                        </span>
+
+                        <span class="cursor-pointer font-bold hover:underline" (click)="onSelectMarker(marker, order)">
+                            {{ order.code }}
+                        </span>
+
+                        <span [matTooltip]="'end_date.label' | translate"
+                            >({{ order.start_date | dates: 'DATETIME_06' }})</span
+                        >
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</ng-template>

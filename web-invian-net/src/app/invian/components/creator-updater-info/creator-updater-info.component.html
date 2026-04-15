@@ -1,0 +1,96 @@
+@if (!loading) {
+    <div class="w-full max-w-100 px-6">
+        @if (creatorUpdater && creatorUpdater.creator) {
+            <div class="flex w-full flex-row items-center gap-4 border-b py-4">
+                <!-- Avatar -->
+                <invian-media-file
+                    class="flex h-10 w-10 overflow-hidden rounded-full"
+                    [path]="creatorUpdater.creator.avatar_url!"
+                    [maximizable]="true"
+                    [type]="'image'"
+                    [size]="'xs'"
+                    [mode]="'cover'"
+                >
+                </invian-media-file>
+
+                <div class="flex min-w-0 flex-col">
+                    <!-- Person -->
+                    <p class="truncate font-medium leading-tight">
+                        {{ 'created_by.label' | translate }}
+                        @if (creatorUpdater.creator.id !== -1) {
+                            <span [matTooltip]="creatorUpdater.creator.name ?? ''">
+                                {{ creatorUpdater.creator.name }}
+                            </span>
+                        }
+                        @if (creatorUpdater.creator.id === -1) {
+                            <span>{{ 'user.deleted' | translate }}</span>
+                        }
+                    </p>
+
+                    <!-- Date -->
+                    <p
+                        [matTooltip]="creatorUpdater.creator.date! | dates: 'DATETIME_06'"
+                        class="text-secondary truncate leading-5"
+                    >
+                        {{ creatorUpdater.creator.date! | timeAgo }}
+                    </p>
+                </div>
+            </div>
+        }
+
+        @if (creatorUpdater && creatorUpdater.updater) {
+            <div class="flex w-full flex-row items-center gap-4 border-b py-4">
+                <!-- Avatar -->
+                <invian-media-file
+                    class="flex h-10 w-10 overflow-hidden rounded-full"
+                    [path]="creatorUpdater.updater.avatar_url!"
+                    [maximizable]="true"
+                    [type]="'image'"
+                    [size]="'xs'"
+                    [mode]="'cover'"
+                >
+                </invian-media-file>
+
+                <div class="flex min-w-0 flex-col">
+                    <!-- Person -->
+                    <p class="truncate font-medium leading-tight">
+                        {{ 'updated_by.label' | translate }}
+                        @if (creatorUpdater.updater.id !== -1) {
+                            <span [matTooltip]="creatorUpdater.updater.name ?? ''">
+                                {{ creatorUpdater.updater.name }}
+                            </span>
+                        }
+                        @if (creatorUpdater.updater.id === -1) {
+                            <span>{{ 'user.deleted' | translate }}</span>
+                        }
+                    </p>
+
+                    <!-- Date -->
+                    <p
+                        class="text-secondary truncate leading-5"
+                        [matTooltip]="creatorUpdater.updater.date! | dates: 'DATETIME_06'"
+                    >
+                        {{ creatorUpdater.updater.date! | timeAgo }}
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="box-border flex h-36 w-full max-w-100 flex-col justify-end gap-2 px-6">
+        <div class="flex h-16 w-80 flex-row items-center gap-4 border-b">
+            <div class="h-10 min-w-10 animate-pulse rounded-full bg-slate-400 dark:bg-slate-500"></div>
+            <div class="flex w-full flex-col gap-2">
+                <div class="h-4 w-full max-w-50 animate-pulse rounded bg-slate-400 dark:bg-slate-500"></div>
+                <div class="h-4 w-full max-w-50 animate-pulse rounded bg-slate-400 dark:bg-slate-500"></div>
+            </div>
+        </div>
+        <div class="flex h-16 w-80 flex-row items-center gap-4 border-b">
+            <div class="h-10 min-w-10 animate-pulse rounded-full bg-slate-400 dark:bg-slate-500"></div>
+            <div class="flex w-full flex-col gap-2">
+                <div class="h-4 w-full max-w-50 animate-pulse rounded bg-slate-400 dark:bg-slate-500"></div>
+                <div class="h-4 w-full max-w-50 animate-pulse rounded bg-slate-400 dark:bg-slate-500"></div>
+            </div>
+        </div>
+    </div>
+}

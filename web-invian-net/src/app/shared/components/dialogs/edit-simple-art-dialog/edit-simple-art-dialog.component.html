@@ -1,0 +1,115 @@
+<h2 class="text-secondary text-xl font-semibold">{{ 'edit.label' | translate }} {{ data.name }}</h2>
+
+<div class="mt-4 flex w-full flex-row items-center gap-2">
+    <!-- Media -->
+    <invian-upload
+        class="h-64 w-64"
+        [accept]="allowedTypes"
+        [disabled]="data.editMode === 'total' && !loading ? false : true"
+        [maxSize]="52_428_800"
+        [defaultImages]="data.path"
+        [showImageProperties]="false"
+        [showOverlay]="true"
+        (fileChange)="onFileChange($event)"
+    ></invian-upload>
+
+    <div class="mx-6 flex flex-1 flex-col justify-between">
+        <form [formGroup]="formGroup" class="flex flex-col gap-2">
+            <!-- name -->
+            <mat-form-field class="flex-1" [subscriptSizing]="'dynamic'">
+                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'name'" (click)="$event.stopPropagation()" />
+                <mat-error>
+                    @if (formGroup.controls['name'].hasError('required')) {
+                        <span class="h-4">{{ 'required_field' | translate }}</span>
+                    }
+                    @if (formGroup.controls['name'].hasError('minlength')) {
+                        <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- description -->
+            @if (data.viewDescription) {
+                <mat-form-field class="flex-1" [subscriptSizing]="'dynamic'">
+                    <mat-label>{{ 'description.label' | translate }}</mat-label>
+                    <textarea
+                        matInput
+                        [formControlName]="'description'"
+                        [rows]="1"
+                        cdkTextareaAutosize
+                        (click)="$event.stopPropagation()"
+                    ></textarea>
+                    <mat-error>
+                        @if (formGroup.controls['description'].hasError('required')) {
+                            <span class="h-4">{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formGroup.controls['description'].hasError('minlength')) {
+                            <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            }
+        </form>
+
+        <div class="mt-4 flex flex-wrap items-center justify-start gap-x-4">
+            <!-- type -->
+            @if (data.type) {
+                <div
+                    class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                    [ngClass]="data.type | fileDecoration: 'tag'"
+                >
+                    <mat-icon class="text-inherit" [svgIcon]="data.type | fileDecoration: 'icon'"></mat-icon>
+                    <span>{{ data.type + '.label' | translate }}</span>
+                </div>
+            }
+
+            <!-- size -->
+            @if (data.size !== null && data.size !== undefined) {
+                <div class="flex items-center justify-center gap-1" [matTooltip]="'size.label' | translate">
+                    <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                    <span class="text-secondary text-md">
+                        {{ data.size | fileSizes }}
+                    </span>
+                </div>
+            }
+
+            <!-- duration -->
+            @if (
+                data.duration !== null &&
+                data.duration !== undefined &&
+                (data.type === 'video' || data.type === 'carousel' || data.type === 'sequence')
+            ) {
+                <div
+                    class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                    [matTooltip]="'duration.label' | translate"
+                >
+                    {{ data.duration | duration: { format: 'short' } }}
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- action buttons -->
+<div class="flex items-center justify-end gap-2">
+    <!-- Cancel -->
+    <button mat-stroked-button (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- Confirm -->
+    <button
+        mat-flat-button
+        [color]="'primary'"
+        class="px-7"
+        [disabled]="loading || formGroup.invalid || !formGroup.dirty"
+        (click)="save()"
+    >
+        @if (!loading) {
+            <span class="ml-2 mr-1">{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

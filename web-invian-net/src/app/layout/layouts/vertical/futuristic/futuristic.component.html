@@ -1,0 +1,83 @@
+<!-- Loading bar -->
+<fuse-loading-bar></fuse-loading-bar>
+
+<!-- Navigation -->
+<fuse-vertical-navigation
+    class="dark bg-gray-900 print:hidden"
+    [mode]="isScreenSmall ? 'over' : 'side'"
+    [name]="'mainNavigation'"
+    [navigation]="navigation.futuristic"
+    [opened]="!isScreenSmall"
+>
+    <!-- Navigation header hook -->
+    <ng-container fuseVerticalNavigationHeader>
+        <!-- Logo -->
+        <div class="flex h-20 cursor-pointer items-center gap-2 p-6 pb-0" [routerLink]="['/']">
+            <img
+                class="h-14 w-auto min-w-14 max-w-30 object-contain"
+                [src]="profile?.client?.brand?.logo_url ?? '' | images: 'white'"
+                alt="Logo image"
+            />
+
+            <!-- Invian version -->
+            <p class="text-sm font-medium text-gray-500">v{{ invianVersion }}</p>
+        </div>
+    </ng-container>
+
+    <!-- Navigation footer hook -->
+    <ng-container fuseVerticalNavigationFooter>
+        <!-- User -->
+        <div class="flex w-full items-center border-t px-6 py-8">
+            <user></user>
+
+            <div class="ml-4 flex w-full flex-col overflow-hidden">
+                <div
+                    class="w-full overflow-hidden text-ellipsis whitespace-nowrap leading-normal text-current opacity-80"
+                >
+                    {{ profile?.person?.name + ' ' + profile?.person?.lastname }}
+                </div>
+
+                <div
+                    class="mt-0.5 w-full overflow-hidden text-ellipsis whitespace-nowrap text-sm leading-normal text-current opacity-50"
+                >
+                    {{ profile?.person?.email }}
+                </div>
+            </div>
+        </div>
+    </ng-container>
+</fuse-vertical-navigation>
+
+<!-- Wrapper -->
+<div class="flex w-full min-w-0 flex-auto flex-col">
+    <!-- Reload -->
+    <invian-reload class="w-full"></invian-reload>
+
+    <!-- Header -->
+    <div
+        class="bg-card relative z-49 flex h-16 w-full flex-0 items-center px-4 shadow dark:border-b dark:bg-transparent dark:shadow-none md:px-6 print:hidden"
+    >
+        <!-- Navigation toggle button -->
+        <button class="mr-2" mat-icon-button (click)="toggleNavigation('mainNavigation')">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Components -->
+        <div class="ml-auto flex items-center space-x-0.5 pl-2 sm:space-x-2">
+            <languages></languages>
+            <fuse-fullscreen class="hidden md:block"></fuse-fullscreen>
+            <notifications></notifications>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col">
+        <!-- *ngIf="true" hack is required here for router-outlet to work correctly.
+             Otherwise, layout changes won't be registered and the view won't be updated! -->
+        @if (true) {
+            <router-outlet></router-outlet>
+        }
+    </div>
+</div>
+
+<!-- Uploading list -->
+<invian-uploading-list></invian-uploading-list>

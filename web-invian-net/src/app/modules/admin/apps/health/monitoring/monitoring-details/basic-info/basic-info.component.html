@@ -1,0 +1,84 @@
+<div class="prose flex w-full flex-col gap-4">
+    <div class="flex w-full flex-col flex-wrap gap-4 p-4 pb-0">
+        <div class="flex flex-row justify-between border-b py-2">
+            <h4 class="text-secondary my-auto font-bold">
+                {{ 'unit.label' | translate | uppercase }}
+            </h4>
+            <button
+                [matTooltip]="'copy_to_clipboard.label' | translate"
+                mat-icon-button
+                class="text-hint"
+                (click)="onCopyDevice(unitDevice)"
+            >
+                <mat-icon [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            </button>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">{{ 'name.label' | translate }}</span>
+            <span class="flex-1">
+                {{ unitDevice?.unit?.name }}
+            </span>
+        </div>
+    </div>
+    <div class="flex w-full flex-col flex-wrap gap-4 p-4 pb-0">
+        <div class="flex flex-row justify-between border-b py-2">
+            <h4 class="text-secondary my-auto font-bold">
+                {{ 'device.label' | translate | uppercase }}
+            </h4>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">{{ 'name.label' | translate }}</span>
+            <span class="flex-1">
+                {{ unitDevice?.device?.name }}
+            </span>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">{{ 'os.label' | translate }}</span>
+            <span class="flex-1">
+                {{ unitDevice?.details?.operation_system ?? '-' }}
+            </span>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">{{ 'proccesor.label' | translate }}</span>
+            <span class="flex-1">
+                {{ unitDevice?.details?.processor ?? '-' }}
+            </span>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">Antivirus</span>
+            <span class="flex-1">
+                {{ unitDevice?.details?.antivirus ?? '-' }}
+            </span>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">CPU</span>
+            <span class="flex-1"> {{ unitDevice?.details?.cpu / 1000000000 | number: '1.2-2' }}&nbsp;Ghz </span>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">RAM</span>
+            <span class="flex-1"> {{ unitDevice?.details?.ram / 1073741824 }}&nbsp;Gb </span>
+        </div>
+
+        @for (disk of unitDevice?.details?.disks | keyvalue; track disk.key) {
+            <div class="flex flex-row">
+                <span class="text-hint max-w-56 flex-1 font-bold">
+                    {{ 'disk.label' | translate }}&nbsp;{{ disk.key }}
+                </span>
+                <span class="flex-1">
+                    {{ ([disk.value] | callback: number) / 1073741824 | number: '1.2-2' }}&nbsp;Gb
+                </span>
+            </div>
+        }
+    </div>
+    <div class="flex w-full flex-col flex-wrap gap-4 p-4 pb-0">
+        <div class="flex flex-row justify-between border-b py-2">
+            <h4 class="text-secondary my-auto font-bold">
+                {{ 'system.label' | translate | uppercase }}
+            </h4>
+        </div>
+        <div class="flex flex-row">
+            <span class="text-hint max-w-56 flex-1 font-bold">{{ 'monitors.label' | translate }}</span>
+            <span class="flex-1"> {{ unitDevice?.details?.monitors_number }} </span>
+        </div>
+    </div>
+</div>

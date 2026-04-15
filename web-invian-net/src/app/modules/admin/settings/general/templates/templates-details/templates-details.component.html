@@ -1,0 +1,365 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'template.label' : formGroup.get('name')?.value"
+        [returnLink]="['/settings/general/templates']"
+        [returnLabel]="'templates.label'"
+        [reload]="loading"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col gap-6 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+                <!-- basic_information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <div class="flex flex-col gap-y-4">
+                        <!-- form -->
+                        <form [formGroup]="formGroup" class="flex flex-col">
+                            <!-- name -->
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'name'" />
+                                <mat-error>
+                                    @if (formGroup.controls['name'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- description -->
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'description.label' | translate }}</mat-label>
+                                <textarea
+                                    matInput
+                                    [formControlName]="'description'"
+                                    [rows]="2"
+                                    cdkTextareaAutosize
+                                ></textarea>
+                                <mat-hint class="font-semibold text-slate-400">
+                                    {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                                </mat-hint>
+                                <mat-error>
+                                @if (formGroup.controls['description'].errors; as errors) {
+                                    {{ errors | validationError }}
+                                }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- file_types -->
+                            <invian-form-select-field
+                                class="mt-4 w-full"
+                                [selectControl]="formGroup.controls['file_types']"
+                                [label]="'file_types.allowed' | translate"
+                                [multiple]="true"
+                                [fieldConfig]="fileTypesSelectorConfig.fieldConfig"
+                                [dataSource]="fileTypesSelectorConfig.dataSource"
+                                [lazy]="true"
+                            >
+                            </invian-form-select-field>
+                        </form>
+
+                        <!-- fields -->
+                        @if (fields.length > 0) {
+                            <div class="flex flex-col gap-y-4">
+                                <mat-label class="font-semibold"> {{ 'fields.label' | translate }}</mat-label>
+
+                                <div class="overflow-hidden rounded-2xl border-2">
+                                    <mat-table [dataSource]="fields">
+                                        <!-- name -->
+                                        <ng-container matColumnDef="name">
+                                            <mat-header-cell
+                                                *matHeaderCellDef
+                                                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                                            >
+                                                {{ 'name.label' | translate }}
+                                            </mat-header-cell>
+                                            <mat-cell mat-cell *matCellDef="let row">
+                                                <mat-form-field class="w-full pt-4">
+                                                    <input
+                                                        matInput
+                                                        [placeholder]="'name.placeholder'"
+                                                        [disabled]="true"
+                                                        [(ngModel)]="row.name"
+                                                        (input)="formGroup.markAsDirty()"
+                                                    />
+                                                    <mat-error>{{ 'general.required_field' | translate }}</mat-error>
+                                                </mat-form-field>
+                                            </mat-cell>
+                                        </ng-container>
+
+                                        <!-- type -->
+                                        <ng-container matColumnDef="type">
+                                            <mat-header-cell
+                                                *matHeaderCellDef
+                                                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                                            >
+                                                {{ 'type.label' | translate }}
+                                            </mat-header-cell>
+                                            <mat-cell *matCellDef="let row">
+                                                <mat-form-field class="w-50 pt-4">
+                                                    <mat-select
+                                                        [placeholder]="'type.select' | translate"
+                                                        [disabled]="true"
+                                                        [(value)]="row.type"
+                                                        (selectionChange)="formGroup.markAsDirty()"
+                                                    >
+                                                        @for (item of fieldTypes; track $index) {
+                                                            <mat-option [value]="item.value">
+                                                                {{ item.label }}
+                                                            </mat-option>
+                                                        }
+                                                    </mat-select>
+                                                    <mat-error>{{ 'type.validation' | translate }}</mat-error>
+                                                </mat-form-field>
+                                            </mat-cell>
+                                        </ng-container>
+
+                                        <ng-container matColumnDef="validators">
+                                            <mat-header-cell
+                                                class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                                                *matHeaderCellDef
+                                            >
+                                                {{ 'validators.label' | translate }}
+                                            </mat-header-cell>
+                                            <mat-cell *matCellDef="let row">
+                                                @if (row.validators) {
+                                                    <div class="flex flex-col">
+                                                        <div class="flex flex-row gap-2">
+                                                            <!-- type -->
+                                                            <mat-form-field class="w-50 flex-1 pt-4">
+                                                                <mat-label> {{ 'type.label' | translate }}</mat-label>
+                                                                <mat-select
+                                                                    [placeholder]="'type.select' | translate"
+                                                                    [disabled]="true"
+                                                                    [(value)]="row.validators.type"
+                                                                    (selectionChange)="formGroup.markAsDirty()"
+                                                                >
+                                                                    @for (item of validatorTypes; track $index) {
+                                                                        <mat-option [value]="item.value">
+                                                                            {{ item.label }}
+                                                                        </mat-option>
+                                                                    }
+                                                                </mat-select>
+                                                                <mat-error>
+                                                                    {{ 'type.validation' | translate }}
+                                                                </mat-error>
+                                                            </mat-form-field>
+
+                                                            <!-- required -->
+                                                            <mat-checkbox
+                                                                class="flex-1"
+                                                                [color]="'primary'"
+                                                                [disabled]="true"
+                                                                [(ngModel)]="row.validators.required"
+                                                                (change)="formGroup.markAsDirty()"
+                                                            >
+                                                                {{
+                                                                    (row.validators.required
+                                                                        ? 'required'
+                                                                        : 'no_required'
+                                                                    ) | translate
+                                                                }}
+                                                            </mat-checkbox>
+                                                        </div>
+
+                                                        @if (row.validators.type === 'number') {
+                                                            <div class="flex flex-row gap-2">
+                                                                <!-- min_value -->
+                                                                <mat-form-field class="w-full flex-1 pt-4">
+                                                                    <mat-label>
+                                                                        {{ 'min_value.label' | translate }}
+                                                                    </mat-label>
+                                                                    <input
+                                                                        matInput
+                                                                        [placeholder]="'min_value.placeholder'"
+                                                                        [disabled]="true"
+                                                                        [(ngModel)]="row.validators.min_value"
+                                                                        (input)="formGroup.markAsDirty()"
+                                                                    />
+                                                                    <mat-error>
+                                                                        {{ 'general.required_field' | translate }}
+                                                                    </mat-error>
+                                                                </mat-form-field>
+
+                                                                <!-- max_value -->
+                                                                <mat-form-field class="w-full flex-1 pt-4">
+                                                                    <mat-label>
+                                                                        {{ 'max_value.label' | translate }}
+                                                                    </mat-label>
+                                                                    <input
+                                                                        matInput
+                                                                        [placeholder]="'max_value.placeholder'"
+                                                                        [disabled]="true"
+                                                                        [(ngModel)]="row.validators.max_value"
+                                                                        (input)="formGroup.markAsDirty()"
+                                                                    />
+                                                                    <mat-error>
+                                                                        {{ 'general.required_field' | translate }}
+                                                                    </mat-error>
+                                                                </mat-form-field>
+                                                            </div>
+                                                        }
+
+                                                        @if (row.validators.type !== 'number') {
+                                                            <div class="flex flex-row gap-2">
+                                                                <!-- min_length -->
+                                                                <mat-form-field class="w-full flex-1 pt-4">
+                                                                    <mat-label>
+                                                                        {{ 'min_length.label' | translate }}
+                                                                    </mat-label>
+                                                                    <input
+                                                                        matInput
+                                                                        [placeholder]="'min_length.placeholder'"
+                                                                        [disabled]="true"
+                                                                        [(ngModel)]="row.validators.min_length"
+                                                                        (input)="formGroup.markAsDirty()"
+                                                                    />
+                                                                    <mat-error>
+                                                                        {{ 'general.required_field' | translate }}
+                                                                    </mat-error>
+                                                                </mat-form-field>
+
+                                                                <!-- max_length -->
+                                                                <mat-form-field class="w-full flex-1 pt-4">
+                                                                    <mat-label>
+                                                                        {{ 'max_length.label' | translate }}
+                                                                    </mat-label>
+                                                                    <input
+                                                                        matInput
+                                                                        [placeholder]="'max_length.placeholder'"
+                                                                        [disabled]="true"
+                                                                        [(ngModel)]="row.validators.max_length"
+                                                                        (input)="formGroup.markAsDirty()"
+                                                                    />
+                                                                    <mat-error>
+                                                                        {{ 'general.required_field' | translate }}
+                                                                    </mat-error>
+                                                                </mat-form-field>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </mat-cell>
+                                        </ng-container>
+
+                                        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+                                        <mat-row *matRowDef="let element; columns: displayedColumns"></mat-row>
+                                    </mat-table>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- upload -->
+                        <div class="flex w-full flex-col justify-center gap-4">
+                            <invian-upload
+                                class="w-full"
+                                [accept]="allowedTypes"
+                                [disabled]="loading"
+                                [description]="'upload_limit.image'"
+                                [maxSize]="4_194_304"
+                                [multiple]="true"
+                                [showPreview]="false"
+                                (fileChange)="onEventFileUpload($event)"
+                            ></invian-upload>
+
+                            <div class="flex w-full justify-center">
+                                <div
+                                    class="flex max-w-full flex-row gap-4 overflow-auto rounded-2xl p-4"
+                                    [ngClass]="
+                                        previewImages.length > 0
+                                            ? 'border-2 border-slate-300 dark:border-slate-500'
+                                            : ''
+                                    "
+                                >
+                                    <div
+                                        class="flex flex-row gap-4"
+                                        cdkDropList
+                                        cdkDropListOrientation="horizontal"
+                                        [cdkDropListData]="previewImages"
+                                        [cdkDropListDisabled]="loading"
+                                        (cdkDropListDropped)="drop($event)"
+                                    >
+                                        @for (item of previewImages; track $index) {
+                                            <div cdkDrag class="relative">
+                                                <!-- media-file -->
+                                                <invian-media-file
+                                                    class="block h-56 w-56 overflow-hidden bg-slate-200 dark:bg-slate-700"
+                                                    [path]="item.path"
+                                                    [type]="item.type"
+                                                    [maximizable]="true"
+                                                ></invian-media-file>
+
+                                                <!-- delete button -->
+                                                <button
+                                                    mat-icon-button
+                                                    class="absolute -right-2 -top-2 rounded-full"
+                                                    [matTooltip]="'delete.label' | translate"
+                                                    [disabled]="loading"
+                                                    (click)="onDeleteImage(item)"
+                                                >
+                                                    <mat-icon
+                                                        class="rounded-full bg-primary-500 p-1 text-white icon-size-7"
+                                                        [svgIcon]="'heroicons_outline:trash'"
+                                                    ></mat-icon>
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- action buttons -->
+                    <div class="mt-5 flex items-center justify-end gap-4">
+                        <!-- cancel -->
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="!formGroup.dirty || loading"
+                            (click)="cancel()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <!-- save -->
+                        <button
+                            mat-flat-button
+                            type="submit"
+                            [color]="'primary'"
+                            [disabled]="!formGroup.dirty || formGroup.invalid || loading"
+                            (click)="submit()"
+                        >
+                            @if (!loading) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    </div>
+                </mat-tab>
+
+                <!-- instructions -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'instructions.label' | translate }}</span>
+                            @if (instructions > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ instructions }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    <app-instructions-templates (instructions)="instructions = $event"></app-instructions-templates>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </main>
+</div>

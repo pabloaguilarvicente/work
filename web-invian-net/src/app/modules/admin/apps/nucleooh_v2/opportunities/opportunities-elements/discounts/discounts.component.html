@@ -1,0 +1,131 @@
+@if (opportunity) {
+    <div class="mb-4 flex flex-col gap-4 md:flex-row">
+        <!-- list price -->
+        <div class="bg-slate-50 px-4 py-2 font-semibold dark:bg-slate-700">
+            {{ 'list_price.label' | translate }}: {{ opportunity.total.price || 0 | currencies: true }}
+        </div>
+
+        <!-- negotiated price -->
+        <div class="bg-slate-50 px-4 py-2 font-semibold dark:bg-slate-700">
+            {{ 'negotiated_price.label' | translate }}: {{ opportunity.amount || 0 | currencies: true }}
+        </div>
+
+        <!-- discount/increment -->
+        @let percentageChange$ = opportunityDiscounts ? opportunityDiscounts.value : percentageChange;
+        <div
+            class="flex items-center px-4 py-2 font-semibold"
+            [ngClass]="percentageChange$ > 0 ? 'bg-success-50 text-success-500' : 'bg-error-50 text-error-500'"
+        >
+            @if (percentageChange$ > 0) {
+                {{ 'increment.label' | translate }}:
+            } @else {
+                {{ 'discount.label' | translate }}:
+            }
+
+            @if (percentageChange$ > 0) {
+                <mat-icon
+                    class="mx-1 text-success-500 icon-size-5"
+                    [svgIcon]="'heroicons_solid:arrow-trending-up'"
+                ></mat-icon>
+            } @else {
+                <mat-icon
+                    class="mx-1 text-error-500 icon-size-5"
+                    [svgIcon]="'heroicons_solid:arrow-trending-down'"
+                ></mat-icon>
+            }
+
+            @if (opportunityDiscounts) {
+                @switch (opportunityDiscounts.type) {
+                    @case ('amount') {
+                        {{ opportunityDiscounts.value | currencies: true }}
+                    }
+                    @case ('percentage') {
+                        {{ opportunityDiscounts.value | number: '1.2-2' }}%
+                    }
+                }
+
+                @if (opportunityDiscounts.discount) {
+                    {{ opportunityDiscounts.discount.name }}
+                }
+            } @else {
+                {{ percentageChange$ | number: '1.2-2' }}%
+            }
+        </div>
+    </div>
+}
+
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+></invian-table>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name') {
+        <div class="flex flex-col">
+            <p>{{ row.face.measure.area }} {{ row.face.measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- list_price -->
+    @if (column === 'list_price') {
+        {{ row.list_price | currencies: true }}
+    }
+
+    <!-- discount -->
+    @if (column === 'discount') {
+        <div
+            [matTooltip]="
+                [row.list_price, (opportunityDiscounts ? opportunityDiscounts.value : percentageChange) - 100]
+                    | callback: applyPercentageChange
+                    | currencies: true
+            "
+        >
+            @if (opportunityDiscounts) {
+                @switch (opportunityDiscounts.type) {
+                    @case ('amount') {
+                        {{ opportunityDiscounts.value | currencies: true }}
+                    }
+                    @case ('percentage') {
+                        {{ opportunityDiscounts.value | number: '1.2-2' }}%
+                    }
+                }
+
+                @if (opportunityDiscounts.discount) {
+                    {{ opportunityDiscounts.discount.name }}
+                }
+            } @else {
+                {{ percentageChange | number: '1.2-2' }}%
+            }
+        </div>
+    }
+
+    <!-- price -->
+    @if (column === 'price') {
+        {{
+            [row.list_price, opportunityDiscounts ? opportunityDiscounts.value : percentageChange]
+                | callback: applyPercentageChange
+                | currencies: true
+        }}
+    }
+</ng-template>

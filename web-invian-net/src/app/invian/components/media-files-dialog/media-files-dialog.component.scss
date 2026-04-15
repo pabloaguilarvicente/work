@@ -1,0 +1,13 @@
+.invian-media-files-dialog {
+    .mat-mdc-dialog-container {
+        .mat-mdc-dialog-surface {
+            padding: 0;
+
+            img,
+            video,
+            iframe {
+                @apply w-full h-full object-cover;
+            }
+        }
+    }
+}

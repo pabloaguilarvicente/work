@@ -1,0 +1,86 @@
+<form [formGroup]="formGroup!" class="w-full">
+    <div class="flex flex-col">
+        <div class="flex w-full flex-row flex-wrap items-center justify-center gap-2">
+            <!-- name -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'name'" />
+                <mat-error>
+                    @if (formControls['name'].errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- type -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label>{{ 'type.label' | translate }}</mat-label>
+                <mat-select [formControlName]="'type'" [multiple]="false">
+                    <mat-select-trigger>
+                        {{ formGroup.controls['type'].value + '.label' | translate }}
+                    </mat-select-trigger>
+                    <mat-option [value]="'faces'">
+                        <p class="leading-5">
+                            {{ 'faces.label' | translate }}
+                        </p>
+
+                        <p class="text-hint leading-5">
+                            {{ 'routes.faces' | translate }}
+                        </p>
+                    </mat-option>
+
+                    <mat-option [value]="'units'">
+                        <p class="leading-5">
+                            {{ 'units.label' | translate }}
+                        </p>
+                        <p class="text-hint leading-5">
+                            {{ 'routes.units' | translate }}
+                        </p>
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        <!-- description -->
+        <mat-form-field class="w-full">
+            <mat-label>{{ 'description.label' | translate }}</mat-label>
+            <textarea cdkTextareaAutosize matInput [formControlName]="'description'" [rows]="2"></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formControls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (formControls['description'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <!-- action buttons -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!formGroup.dirty || formGroup.disabled"
+            (click)="onCancel()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

@@ -1,0 +1,131 @@
+<form [formGroup]="formGroup">
+    <!-- priorities -->
+    <div class="mb-2 grid grid-cols-1">
+        <mat-radio-group
+            class="mat-radio-group-priority grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+            name="roles"
+            formControlName="priority"
+        >
+            <div class="col-span-full">
+                <mat-label class="font-medium leading-6">{{ 'priority.label' | translate }}</mat-label>
+                <div class="text-secondary pb-2 text-md">
+                    {{ 'priority.description' | translate }}
+                </div>
+            </div>
+            <div class="flex items-center justify-start gap-x-5">
+                <mat-radio-button class="low-priority" value="low">
+                    {{ 'low.label' | translate }}
+                </mat-radio-button>
+                <mat-radio-button class="medium-priority" value="medium">
+                    {{ 'medium.label' | translate }}
+                </mat-radio-button>
+                <mat-radio-button class="high-priority" value="high">
+                    {{ 'high.label' | translate }}
+                </mat-radio-button>
+            </div>
+        </mat-radio-group>
+    </div>
+
+    <div class="mb-2 grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+        <!-- workshop -->
+        <invian-form-select-field
+            class="w-full"
+            [selectControl]="formGroup.controls['series_id']"
+            [label]="'workshop_serie.label'"
+            [placeholder]="'workshops_series.select'"
+            [searchable]="true"
+            [fieldConfig]="settingsWorkshopFilter.fieldConfig"
+            [serviceParams]="settingsWorkshopFilter.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- categories -->
+        <invian-form-select-field
+            class="w-full"
+            [selectControl]="formGroup.controls['categories_id']"
+            [label]="'categories.label'"
+            [placeholder]="'categories.select'"
+            [searchable]="true"
+            [fieldConfig]="settingsCategoriesFilter.fieldConfig"
+            [serviceParams]="settingsCategoriesFilter.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+
+    <div class="mb-2 grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+        <!-- start date -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'start_date.label' | translate }}</mat-label>
+            <input
+                matInput
+                [min]="minDate"
+                [formControlName]="'start_date'"
+                [placeholder]="'start_date.placeholder' | translate"
+                [matDatepicker]="picker"
+                (dateChange)="onDateChange($event.value)"
+            />
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error>
+                @if (formGroup.controls['start_date'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- start time -->
+        <mat-form-field class="w-full">
+            <mat-label>{{ 'start_time.label' | translate }}</mat-label>
+            <input #startTime matInput type="time" class="h-12" [formControlName]="'start_time'" />
+            <mat-error>
+                @if (formGroup.controls['start_time'].hasError('minTime')) {
+                    {{ 'min_time.value' | translate: { value: minTime } }}
+                }
+            </mat-error>
+            <button matSuffix mat-icon-button (click)="$event.stopPropagation(); startTime.showPicker()">
+                <mat-icon [svgIcon]="'mat_outline:access_time'"></mat-icon>
+            </button>
+        </mat-form-field>
+    </div>
+
+    <!-- description -->
+    <div class="mb-2 grid grid-cols-1">
+        <mat-form-field class="w-full">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (formGroup.get('description')?.errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <!-- upload -->
+    <div class="flex w-full justify-center">
+        <invian-upload
+            class="h-64 w-64"
+            [accept]="allowedTypes"
+            [clearable]="true"
+            [disabled]="loading"
+            [label]="'upload_image.label'"
+            [maxSize]="4_194_304"
+            (fileChange)="onEventFileUpload($event)"
+            (deleteChange)="onEventFileDelete()"
+        ></invian-upload>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        <button mat-flat-button type="submit" [color]="'primary'" [disabled]="formGroup.invalid" (click)="submit()">
+            @if (!loading) {
+                <p>{{ 'next.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

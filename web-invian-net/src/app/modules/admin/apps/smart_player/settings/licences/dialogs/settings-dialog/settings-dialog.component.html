@@ -1,0 +1,66 @@
+<div class="flex h-full w-full flex-col justify-start">
+    <div class="mb-3">
+        @if (data.device) {
+            <h1 class="text-xl font-medium leading-6">{{ 'new_licence.label' | translate }}</h1>
+            <p class="text-hint">{{ data.device.unit.name }} | {{ data.device.unit.type_unit.name }}</p>
+        }
+
+        @if (data.licence) {
+            <h1 class="text-xl font-medium leading-6">{{ 'settings.label' | translate }}</h1>
+            <p class="text-hint">
+                {{ data.licence.unit.name }} | {{ data.licence.face.type.name }} | {{ data.licence.unit.city.name }}
+            </p>
+        }
+    </div>
+
+    <!-- playlist_sort_type  -->
+    <invian-form-select-field
+        class="w-full"
+        [selectControl]="licenceFormGroup.get('playlist_sort_type')"
+        [label]="'playlist_sort_type.label'"
+        [placeholder]="'playlist_sort_type.select' | translate"
+        [fieldConfig]="playlistSortTypeSelectorConfig.fieldConfig"
+        [dataSource]="playlistSortTypeSelectorConfig.dataSource"
+    ></invian-form-select-field>
+
+    <!-- display -->
+    <invian-form-select-field
+        class="w-full"
+        [label]="'display.label'"
+        [placeholder]="'display.select'"
+        [selectControl]="licenceFormGroup.get('display_index')"
+        [fieldConfig]="displaysSelectorConfig.fieldConfig"
+        [serviceParams]="displaysSelectorConfig.serviceParams"
+        [dataSource]="displaysSelectorConfig.dataSource"
+        [lazy]="true"
+        (selectionChange)="selectedDisplay = $event; disableForms(false)"
+    >
+    </invian-form-select-field>
+
+    <app-configurations
+        [configurationFormGroup]="licenceFormGroup"
+        [fastPositionPlayerControl]="fastPositionPlayerControl"
+        [personalizeScreenPositionControl]="personalizeScreenPositionControl"
+        [selectedDisplay]="selectedDisplay"
+        [schedule]="data.schedule"
+        [configurationArt]="data.licence?.default_art"
+    ></app-configurations>
+
+    <app-layouts
+        [layoutFormGroup]="layoutFormGroup"
+        [loading]="loading.layout"
+        [selectedLayout]="selectedLayout"
+        [configurationDimension]="licenceFormGroup.get('dimension')?.value"
+        (selectedLayoutChange)="selectedLayout = $event"
+    ></app-layouts>
+
+    <footer class="mt-2 flex w-full flex-row items-end justify-end gap-2 pr-6">
+        <button mat-stroked-button type="button" [disabled]="loading.save" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button mat-flat-button type="submit" [disabled]="disableSubmitButton" [color]="'primary'" (click)="save()">
+            {{ 'save.label' | translate }}
+        </button>
+    </footer>
+</div>

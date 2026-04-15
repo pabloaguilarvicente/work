@@ -1,0 +1,188 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ data.unit?.name }}
+</h1>
+
+<p class="text-hint mb-3">{{ data.type_face?.name + ' - ' + (data.type_element + '.label' | translate) }}</p>
+
+<form [formGroup]="formGroup" class="grid grid-cols-2 items-start gap-4">
+    <!-- Price -->
+    <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+        <mat-label>{{ 'price.per_day' | translate }}</mat-label>
+        <input matInput [formControlName]="'price'" [name]="'price'" type="number" class="hide-arrows-input" />
+        <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+        <mat-hint>{{ 'face.price' | translate }}</mat-hint>
+        <mat-error>
+            @if (formControls['price'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Cost -->
+    <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+        <mat-label>{{ 'cost_per_day.label' | translate }}</mat-label>
+        <input matInput [formControlName]="'cost'" [name]="'cost'" type="number" class="hide-arrows-input" />
+        <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+        <mat-hint>{{ 'face.cost' | translate }}</mat-hint>
+        <mat-error>
+            @if (formControls['cost'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Impacts -->
+    <div [ngClass]="{ 'col-span-2': data.type_element === 'static' }">
+        <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+            <mat-label>{{ 'impacts.per_hour' | translate }}</mat-label>
+            <input
+                matInput
+                [formControlName]="'impacts_per_day'"
+                [name]="'impacts_per_hour'"
+                type="number"
+                class="hide-arrows-input"
+            />
+            @if (
+                formControls['impacts_per_day'].value &&
+                formControls['impacts_per_day'].value > 0 &&
+                secondsLongestSegment > 0
+            ) {
+                <span matTextSuffix>&nbsp;{{ getImpactsPerDay() }} {{ 'per_day.label' | translate }}</span>
+            }
+            <mat-hint>{{ 'face.impacts_per_hour' | translate }}</mat-hint>
+            <mat-error>
+                @if (formControls['impacts_per_day'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    @if (data.type_element === 'digital') {
+        <!-- Advertisers per day -->
+        <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+            <mat-label>{{ 'advertisers.per_day' | translate }}</mat-label>
+            <input
+                matInput
+                [formControl]="advertisersPerDayControl"
+                [name]="'advertisers_per_day'"
+                type="number"
+                class="hide-arrows-input"
+                (input)="setGuaranteedReproductions()"
+            />
+            @if (advertisersPerDayControl.value) {
+                <span matTextSuffix>&nbsp;{{ getPercentageClientPerDay() }}% {{ 'advertiser.by' | translate }}</span>
+            }
+            <mat-hint>{{ 'advertisers.number_per_day' | translate }}</mat-hint>
+            <mat-error>
+                @if (advertisersPerDayControl.errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Minimun duration -->
+        <mat-form-field [subscriptSizing]="'dynamic'" class="w-full">
+            <mat-label>{{ 'arts_minimum_duration.label' | translate }}</mat-label>
+            <input
+                matInput
+                [formControlName]="'arts_minimum_duration'"
+                [name]="'arts_minimum_duration'"
+                type="number"
+                class="hide-arrows-input"
+                (input)="setGuaranteedReproductions()"
+            />
+            <span matTextSuffix>&nbsp;{{ 'time_system.seconds' | translate }}</span>
+            <mat-hint>{{ 'face.arts_minimum_duration' | translate }}</mat-hint>
+            <mat-error>
+                @if (formControls['arts_minimum_duration'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+
+        <!-- Guaranteed reproductions per day -->
+        @if (advertisersPerDayControl.enabled || schedule) {
+            @if (schedule) {
+                <div>
+                    <p class="mb-2 text-base font-medium text-slate-800 opacity-100 dark:text-slate-200">
+                        {{ 'guaranteed_reproductions.per_day' | translate }}
+                    </p>
+
+                    <div class="flex flex-row flex-wrap items-start justify-start gap-2">
+                        @for (day of weekdayAbbr; track $index) {
+                            @let selectedDays$ = [day[0], scheduleSegments, daysDictionary] | callback: getSelectedDays;
+                            <div class="flex flex-col items-center">
+                                <div
+                                    class="flex aspect-square h-5 w-5 cursor-default items-center justify-center rounded-full border p-3.5 text-center text-white"
+                                    [ngClass]="{
+                                        'border-success-500 bg-success-500': selectedDays$,
+                                        'border-gray-500 bg-gray-100': !selectedDays$,
+                                    }"
+                                    [matTooltip]="!selectedDays$ ? ('schedule.no' | translate) : ''"
+                                >
+                                    <span
+                                        class="text-md font-light"
+                                        [ngClass]="{
+                                            'text-white': selectedDays$,
+                                            'text-secondary': !selectedDays$,
+                                        }"
+                                    >
+                                        {{ 'time_system.weekdays.' + day[0] | translate }}
+                                    </span>
+                                </div>
+
+                                @if (selectedDays$) {
+                                    <p
+                                        class="font-semibold text-success-500"
+                                        [matTooltip]="'reproductions.per_day' | translate"
+                                    >
+                                        {{ guaranteedReproductionsPerDay() }}
+                                    </p>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <p class="text-hint inline text-sm font-medium" [matTooltip]="secondsLongestSegment + 's'">
+                        {{ 'schedule.label' | translate }}:
+                        {{ schedule.name }}
+                    </p>
+                </div>
+            }
+        } @else {
+            <div class="flex flex-col gap-2">
+                <div class="h-5 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                <div class="flex flex-row gap-2">
+                    @for (i of [0, 1, 2, 3, 4, 5, 6]; track $index) {
+                        <div class="h-8 w-8 animate-pulse rounded-full bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</form>
+
+<!-- Action buttons -->
+<div mat-dialog-actions class="mt-4 flex flex-row justify-end">
+    <!-- Cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading" (click)="cancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- Save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        class="flex min-w-24 items-center"
+        [disabled]="formGroup.invalid || !formGroup.dirty || loading || advertisersPerDayControl.invalid"
+        (click)="save()"
+    >
+        @if (!loading) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

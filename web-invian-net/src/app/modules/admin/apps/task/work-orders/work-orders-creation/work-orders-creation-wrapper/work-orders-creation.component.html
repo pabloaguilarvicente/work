@@ -1,0 +1,55 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'work_order.label'"
+        [returnLink]="['/apps/task/work-orders']"
+        [returnLabel]="'work_orders.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card rounded-2xl p-4 shadow">
+            <mat-horizontal-stepper [linear]="true" [tabIndex]="2" #stepper>
+                <!-- basic information -->
+                <mat-step [completed]="completed.basic_information">
+                    <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+                    <work-orders-basic-information></work-orders-basic-information>
+                </mat-step>
+
+                <!-- users -->
+                <mat-step [completed]="completed.users">
+                    <ng-template matStepLabel>{{ 'users.label' | translate }}</ng-template>
+                    <work-orders-users></work-orders-users>
+                </mat-step>
+
+                <!--units -->
+                <mat-step [completed]="completed.units">
+                    <ng-template matStepLabel>{{ 'units.label' | translate }}</ng-template>
+                    <work-orders-units></work-orders-units>
+                </mat-step>
+
+                <!-- activities -->
+                <mat-step [completed]="completed.activities">
+                    <ng-template matStepLabel>{{ 'activities.label' | translate }}</ng-template>
+
+                    <work-orders-activities></work-orders-activities>
+                </mat-step>
+
+                <!-- materials -->
+                <mat-step [completed]="completed.materials">
+                    <ng-template matStepLabel>{{ 'materials.label' | translate }}</ng-template>
+                    <work-orders-materials></work-orders-materials>
+                </mat-step>
+            </mat-horizontal-stepper>
+        </div>
+
+        <ng-template #showSkeleton>
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        </ng-template>
+    </div>
+</div>

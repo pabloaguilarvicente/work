@@ -1,0 +1,84 @@
+<form [formGroup]="Appform">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Apps -->
+    <div class="mt-8 flex w-full flex-col gap-3">
+        <div class="flex gap-3">
+            <!-- App  -->
+            <div class="flex-1">
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'application.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'app'" [placeholder]="'application.select' | translate">
+                        <!-- Applications list -->
+                        @for (element of appsList; track element.id) {
+                            <mat-option
+                                [value]="element"
+                                [disabled]="['id', apps, element.id] | callback: validateExistence"
+                            >
+                                {{ element.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <!-- Url -->
+            <div class="flex-1">
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'url.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'url'"
+                        [name]="'url'"
+                        [placeholder]="'url.placeholder' | translate"
+                        invianTrim
+                    />
+                    <mat-error>
+                        @if (formControls['url'].hasError('minlength')) {
+                            {{ 'min_length.characters' | translate: { value: 3 } }}
+                        }
+                    </mat-error>
+                    <mat-error>
+                        @if (formControls!['url'].hasError('invalidUrl')) {
+                            {{ 'url.invalid' | translate }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- button -->
+            <div class="my-auto w-10 flex-initial pt-2">
+                <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="!formControls['app'].value || !formControls['url'].value"
+                    [matTooltip]="'add' | translate"
+                    (click)="addApp()"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- table -->
+        <invian-table
+            [columns]="columns"
+            [dataSource]="apps"
+            [customColumns]="customColumns"
+            [showPaginator]="false"
+            (deleteChange)="deleteApp($event)"
+        ></invian-table>
+    </div>
+</form>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'id') {
+        {{ 'applications.' + row.id | translate }}
+    }
+</ng-template>

@@ -1,0 +1,243 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="campaign?.name ?? ''"
+        [returnLink]="['/settings/warehouses/materials-reception']"
+        [returnLabel]="'materials_reception.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Campaign details -->
+        <div class="bg-card flex flex-col gap-4 rounded-2xl p-8 shadow">
+            @if (!loading.general) {
+                @if (campaign) {
+                    <div class="flex flex-col">
+                        <p class="mb-4 border-b py-2 text-xl">{{ 'campaign.details' | translate }}</p>
+
+                        <div class="col-span-4 flex flex-row flex-wrap">
+                            <!-- date range  -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'range_dates.label' | translate }}
+                                </p>
+                                <div class="flex flex-row gap-2">
+                                    <p>
+                                        {{ campaign.start_date | dates: 'DATE_03' }} -
+                                        {{ campaign.finish_date | dates: 'DATE_03' }}
+                                    </p>
+
+                                    <p>({{ [campaign.start_date, campaign.finish_date] | callback: getTimeInDays }})</p>
+                                </div>
+                            </div>
+
+                            <!-- arts -->
+                            <div class="flex w-full flex-col items-start px-6 sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'arts.label' | translate }}
+                                </p>
+                                <p>{{ campaign.total.arts | numbers }}</p>
+                            </div>
+
+                            <!-- faces -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'faces.label' | translate }}
+                                </p>
+                                <p>
+                                    <!-- {{ campaign.total.faces_digital }} {{ 'digitals.label' | translate }} - -->
+                                    {{ campaign.total.faces_static | numbers }} {{ 'statics.label' | translate }}
+                                </p>
+                            </div>
+
+                            <!-- sales executive -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'sales_executive.label' | translate }}
+                                </p>
+                                @if (campaign.responsable) {
+                                    <div class="flex flex-row items-center gap-4">
+                                        <!-- Avatar -->
+                                        <invian-user
+                                            class="h-10 w-10 overflow-hidden rounded-full"
+                                            [id]="campaign.responsable.id"
+                                            [name]="campaign.responsable.name"
+                                            [lastname]="campaign.responsable.lastname"
+                                            [path]="
+                                                campaign.responsable.avatar_url === 'invian-sources/images/profile.png'
+                                                    ? undefined
+                                                    : campaign.responsable.avatar_url
+                                            "
+                                            [size]="'xs'"
+                                            [maximizable]="true"
+                                        ></invian-user>
+
+                                        <p>{{ campaign.responsable.name }} {{ campaign.responsable.lastname }}</p>
+                                    </div>
+                                } @else {
+                                    <p>-</p>
+                                }
+                            </div>
+
+                            <!-- description -->
+                            <div class="flex w-full flex-col items-start sm:w-1/4">
+                                <p class="font-medium text-slate-800 dark:text-slate-200">
+                                    {{ 'description.label' | translate }}
+                                </p>
+                                <p>{{ campaign.description || '-' }}</p>
+                            </div>
+
+                            <invian-creator-updater-info
+                                class="w-full sm:w-3/4"
+                                [creatorUpdater]="[campaign] | callback: getCreatorUpdater"
+                            ></invian-creator-updater-info>
+                        </div>
+                    </div>
+                }
+            } @else {
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="h-10 max-w-50 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    <div class="col-span-3"></div>
+                    <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    @for (i of [0, 1]; track $index) {
+                        <div class="h-10 max-w-12 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                    @for (i of [0, 1, 2]; track $index) {
+                        <div class="h-10 max-w-50 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (campaign) {
+            <div class="bg-card flex flex-col overflow-hidden rounded-2xl shadow">
+                <invian-table
+                    [columns]="columns"
+                    [customColumns]="customColumns"
+                    [dataSource]="dataSource"
+                    [selectable]="false"
+                    [loading]="loading.arts"
+                ></invian-table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @let artTransactions$ = artsTransactions.get(row.art.id);
+    @let artFaces$ = artsFaces.get(row.art.id);
+    @let status$ = [artFaces$ ?? 0, artTransactions$?.in ?? 0] | callback: getStatus;
+
+    <!-- status -->
+    @if (column === 'status') {
+        <span
+            class="block h-4 w-4 rounded-full shadow-lg"
+            [ngClass]="[status$, 'circle'] | callback: getColorByStatus"
+            [matTooltip]="status$ + '.label' | translate"
+        ></span>
+    }
+
+    <!-- path -->
+    @if (column === 'art.path') {
+        <invian-media-file
+            class="block h-10 w-10 bg-gray-200 dark:bg-card"
+            [path]="row.art.path"
+            [type]="row.art.type"
+            [size]="'xs'"
+            [maximizable]="true"
+            [mode]="'contain'"
+        >
+        </invian-media-file>
+    }
+
+    <!-- measures -->
+    @if (column === 'measures') {
+        @let artMeasures$ = artsMeasures.get(row.art.id);
+
+        @if (artMeasures$) {
+            <div class="flex flex-col items-start gap-2 py-1">
+                @for (item of artMeasures$; track $index) {
+                    <div
+                        class="rounded-full bg-slate-50 px-3 py-1 text-sm font-bold leading-3 text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                    >
+                        {{ item }}
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    <!-- digital faces  -->
+    @if (column === 'faces_digital') {
+        <p>{{ artFaces$?.digital ?? 0 | numbers }}</p>
+    }
+
+    <!-- static faces -->
+    @if (column === 'faces_static') {
+        <p>{{ artFaces$?.static ?? 0 | numbers }}</p>
+    }
+
+    <!-- inbound -->
+    @if (column === 'inbounds') {
+        <p>{{ artTransactions$?.in ?? 0 | numbers }}</p>
+    }
+
+    <!-- outbound -->
+    @if (column === 'outbounds') {
+        <p>{{ artTransactions$?.out ?? 0 | numbers }}</p>
+    }
+
+    <!-- total arts -->
+    @if (column === 'advance') {
+        <invian-progress-bar
+            [color]="
+                status$ === 'pending'
+                    ? 'gray'
+                    : status$ === 'partial'
+                      ? 'warning'
+                      : status$ === 'total'
+                        ? 'success'
+                        : 'error'
+            "
+            [progress]="[artFaces$?.static ?? 0, artTransactions$?.in ?? 0] | callback: getAdvance"
+            [matTooltip]="
+                ('arts.label' | translate) +
+                ': ' +
+                (artTransactions$?.in ?? 0) +
+                ' | ' +
+                ('faces.label' | translate) +
+                ': ' +
+                (artFaces$?.static ?? 0)
+            "
+        ></invian-progress-bar>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- view details -->
+            <button mat-menu-item (click)="onSelectRow(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'view_details.label' | translate }}</span>
+            </button>
+
+            <!-- copy to clipboard -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

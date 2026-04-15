@@ -1,0 +1,115 @@
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 mr-1 mt-1">
+    <button mat-icon-button [disabled]="parentFormGroup.disabled" (click)="close()">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+<h1 class="mb-2 text-2xl font-bold">{{ 'distribution_type.select' | translate }}</h1>
+
+<div class="mb-4 flex flex-row items-center justify-between">
+    <p class="text-secondary font-semibold">{{ 'faces.total' | translate }} : {{ data.size }}</p>
+    <button
+        mat-icon-button
+        class="disabled:pointer-events-auto"
+        [matTooltip]="'distribution_type.equitable' | translate"
+        [disabled]="selectedDistributionTypes.length <= 1"
+        (click)="distributeEquitably()"
+    >
+        <mat-icon svgIcon="heroicons_outline:arrow-path"></mat-icon>
+    </button>
+</div>
+
+<form [formGroup]="parentFormGroup">
+    @if (selectedDistributionTypes.length > 0) {
+        <div [formArrayName]="'formGroup'" class="flex flex-row flex-wrap items-center justify-start gap-2">
+            @for (row of selectedDistributionTypes; track $index; let index = $index) {
+                <form [formGroupName]="index + ''" class="flex w-full flex-row items-center justify-between gap-2">
+                    <!-- distribution_types -->
+                    <invian-form-select-field
+                        class="w-full"
+                        [selectControl]="formArray.get(index + '.distribution_types_id')"
+                        [placeholder]="'distribution_type.select'"
+                        [cleanable]="false"
+                        [searchable]="true"
+                        [subscriptSizing]="'dynamic'"
+                        [fieldConfig]="distributionTypesSelector.fieldConfig"
+                        [dataSource]="distributionTypesSelector.dataSource"
+                        (selectionChange)="onDistributionTypeChange($event, index)"
+                    ></invian-form-select-field>
+
+                    <!-- quantity -->
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <input
+                            matInput
+                            type="number"
+                            [formControlName]="'length'"
+                            [placeholder]="'quantity.label' | translate"
+                            [min]="1"
+                            [max]="data.size"
+                        />
+                    </mat-form-field>
+
+                    @if (selectedDistributionTypes.length > 1) {
+                        <button
+                            mat-icon-button
+                            class="flex flex-row items-center gap-2"
+                            [matTooltip]="'delete.label' | translate"
+                            [color]="'primary'"
+                            type="button"
+                            (click)="removeDistributionType(index)"
+                        >
+                            <mat-icon class="hover:text-error-500" svgIcon="heroicons_outline:x-mark"></mat-icon>
+                        </button>
+                    }
+                </form>
+            }
+        </div>
+    } @else {
+        <!-- skeletonLoader -->
+        <div class="mb-2 flex flex-row items-center justify-between gap-2">
+            <div class="h-12 w-2/3 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-12 w-1/3 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+    }
+
+    <button
+        mat-button
+        type="button"
+        [color]="'primary'"
+        [disabled]="
+            distributionTypesSelector.dataSource?.length === selectedDistributionTypes.length ||
+            selectedDistributionTypes.length === data.size
+        "
+        (click)="addNewDistributionType()"
+    >
+        {{ 'distribution_type.add' | translate }}
+    </button>
+</form>
+
+<!-- action buttons -->
+<div class="mt-6 flex w-full flex-row items-center justify-end gap-4">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="parentFormGroup.disabled" (click)="close()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <div
+        [matTooltip]="
+            getTooltip()
+                | translate
+                    : {
+                          value: data.size,
+                      }
+        "
+    >
+        <button mat-flat-button type="submit" [color]="'primary'" [disabled]="getDisabled()" (click)="submit()">
+            @if (!parentFormGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

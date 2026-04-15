@@ -1,0 +1,81 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!editionMode"
+        [title]="!editionMode ? 'task.label' : taskName"
+        [returnLink]="['/apps/task/settings/general']"
+        [fragment]="'tasks'"
+        [returnLabel]="'tasks.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card rounded-2xl p-4 shadow">
+            <mat-horizontal-stepper [linear]="true" #stepper>
+                <!-- basic information -->
+                <mat-step [completed]="steps.basic_information.completed">
+                    <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+                    <vta-tasks-basic-information
+                        (completed)="onCompleteBasicInformation()"
+                    ></vta-tasks-basic-information>
+                </mat-step>
+
+                <!-- activities -->
+                <mat-step [completed]="steps.activities.completed">
+                    <ng-template matStepLabel>{{ 'activities.label' | translate }}</ng-template>
+
+                    <div class="flex flex-1 flex-col justify-center gap-4 p-4 @6xl:flex-row lg:flex-row">
+                        <vta-tasks-unassigned-activities class="flex-1"></vta-tasks-unassigned-activities>
+                        <vta-tasks-assigned-activities class="flex-1"></vta-tasks-assigned-activities>
+                    </div>
+
+                    <!-- action buttons -->
+                    @if (!editionMode) {
+                        <div class="flex w-full flex-row items-center justify-end gap-4">
+                            <!-- back -->
+                            <button mat-stroked-button matStepperPrevious type="button">
+                                {{ 'back.label' | translate }}
+                            </button>
+
+                            <!-- next -->
+                            <button mat-flat-button matStepperNext type="submit" [color]="'primary'">
+                                {{ 'next.label' | translate }}
+                            </button>
+                        </div>
+                    }
+                </mat-step>
+
+                <!-- unit types -->
+                <mat-step [completed]="steps.unit_types.completed">
+                    <ng-template matStepLabel>{{ 'unit_types.label' | translate }}</ng-template>
+                    <div class="flex flex-1 flex-col justify-center gap-4 p-4 @6xl:flex-row lg:flex-row">
+                        <vta-tasks-unassigned-unit-types class="flex-1"></vta-tasks-unassigned-unit-types>
+                        <vta-tasks-assigned-unit-types class="flex-1"></vta-tasks-assigned-unit-types>
+                    </div>
+
+                    <!-- action buttons -->
+                    @if (!editionMode) {
+                        <div class="flex w-full flex-row items-center justify-end gap-4">
+                            <!-- back -->
+                            <button mat-stroked-button matStepperPrevious type="button">
+                                {{ 'back.label' | translate }}
+                            </button>
+
+                            <!-- next -->
+                            <button
+                                mat-flat-button
+                                matStepperNext
+                                type="submit"
+                                (click)="navigateBack()"
+                                [color]="'primary'"
+                            >
+                                {{ 'next.label' | translate }}
+                            </button>
+                        </div>
+                    }
+                </mat-step>
+            </mat-horizontal-stepper>
+        </div>
+    </div>
+</div>

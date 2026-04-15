@@ -1,0 +1,22 @@
+<!-- avatar -->
+@if (path) {
+    <invian-media-file
+        [path]="path"
+        [type]="'image'"
+        [size]="size"
+        [maximizable]="maximizable"
+        [mode]="'avatar'"
+    ></invian-media-file>
+}
+
+<!-- letter -->
+@if (!path && name) {
+    <div class="flex h-full w-full justify-center">
+        <div
+            class="flex aspect-square h-full w-auto items-center justify-center rounded-full uppercase leading-none"
+            [ngClass]="userColor"
+        >
+            {{ (name || '').charAt(0) + (lastname || '').charAt(0) }}
+        </div>
+    </div>
+}

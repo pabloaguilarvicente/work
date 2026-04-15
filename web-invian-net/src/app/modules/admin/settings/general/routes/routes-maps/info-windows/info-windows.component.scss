@@ -1,0 +1,10 @@
+.custom-mat-tab {
+    ::ng-deep .mat-mdc-tab-label-container {
+        @apply mx-0;
+    }
+    ::ng-deep .mat-mdc-tab-body-content {
+        @apply py-2;
+        @apply pt-4;
+        @apply px-0;
+    }
+}

@@ -1,0 +1,343 @@
+<div class="flex w-full flex-row justify-end gap-2 py-4">
+    @if (opportunitySettings.editable.arts) {
+        <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="switchOpenUploadArtDialog('add')">
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+        </button>
+    }
+
+    <!-- View Mode -->
+    <div class="flex flex-wrap items-center justify-end">
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (viewMode === 'grid') {
+    <!-- Card container -->
+    <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-transparent px-6 py-4 xl:gap-x-8">
+        @if (!loading) {
+            <!-- Card -->
+            @for (row of filteredArts; track $index) {
+                <article
+                    class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                >
+                    <!-- Media -->
+                    <invian-media-file
+                        class="block h-60 w-full cursor-pointer bg-white dark:bg-slate-700"
+                        [path]="row.art_temporary.path"
+                        [type]="row.art_temporary.type"
+                        [size]="'m'"
+                        [maximizable]="row.art_temporary.type !== 'carousel' && row.art_temporary.type !== 'sequence'"
+                        [mode]="'contain'"
+                        (click)="
+                            row.art_temporary.type.toString() === 'carousel' ||
+                            row.art_temporary.type.toString() === 'sequence'
+                                ? goToDetails(row)
+                                : null
+                        "
+                    >
+                    </invian-media-file>
+
+                    <!-- Content -->
+                    <div class="flex flex-col gap-3 p-4">
+                        <div class="flex flex-row items-center justify-between">
+                            <div class="flex max-w-[90%] flex-col">
+                                <p class="break-all text-2xl font-semibold leading-tight">
+                                    {{ row.art_temporary.name }}
+                                </p>
+                            </div>
+                            <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <!-- type -->
+                            @if (row.art_temporary.type) {
+                                <div
+                                    class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                    [ngClass]="row.art_temporary.type | fileDecoration: 'tag'"
+                                >
+                                    <mat-icon
+                                        class="text-inherit"
+                                        [svgIcon]="row.art_temporary.type | fileDecoration: 'icon'"
+                                    ></mat-icon>
+                                    <span>{{ row.art_temporary.type + '.label' | translate }}</span>
+                                </div>
+                            }
+
+                            <!-- size -->
+                            @if (row.art_temporary.size !== null && row.art_temporary.size !== undefined) {
+                                <div
+                                    class="flex items-center justify-center gap-1"
+                                    [matTooltip]="'size.label' | translate"
+                                >
+                                    <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                    <span class="text-secondary text-md">{{ row.art_temporary.size | fileSizes }}</span>
+                                </div>
+                            }
+
+                            <!-- duration -->
+                            @if (
+                                row.art_temporary.duration !== null &&
+                                row.art_temporary.duration !== undefined &&
+                                (row.art_temporary.type === 'video' ||
+                                    row.art_temporary.type === 'carousel' ||
+                                    row.art_temporary.type === 'sequence')
+                            ) {
+                                <div
+                                    class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                                    [matTooltip]="'duration.label' | translate"
+                                >
+                                    {{ row.art_temporary.duration | duration: { format: 'short' } }}
+                                </div>
+                            }
+
+                            <!-- status -->
+                            <div class="flex items-center justify-center">
+                                @switch (row.art_temporary.status) {
+                                    @case ('rejected') {
+                                        <span
+                                            [matTooltip]="row.art_temporary.observation ?? ''"
+                                            class="rounded-full bg-warning-50 px-3 py-1 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+                                        >
+                                            {{ 'observed.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('approved') {
+                                        <span
+                                            [matTooltip]="'approved.label' | translate"
+                                            class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                                        >
+                                            {{ 'approved.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('pending') {
+                                        <span
+                                            [matTooltip]="'pending.label' | translate"
+                                            class="rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-500"
+                                        >
+                                            {{ 'pending.label' | translate }}
+                                        </span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            } @empty {
+                <div class="col-span-full my-4 flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+        } @else {
+            <!-- skeleton -->
+            @for (i of skeleton; track $index) {
+                <article class="h-[384px] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-600"></article>
+            }
+        }
+    </div>
+} @else {
+    <!-- viewModeList -->
+    <div class="flex flex-auto flex-col">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="filteredArts"
+            [selectable]="false"
+            (sortChange)="getSort($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    </div>
+}
+
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: arts.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="arts.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'art_temporary.status') {
+        @switch (row.art_temporary.status) {
+            @case ('pending') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                    [matTooltip]="'pending.label' | translate"
+                ></div>
+            }
+            @case ('approved') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></div>
+            }
+            @case ('rejected') {
+                <div
+                    class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                    [matTooltip]="('observed.label' | translate) + '. ' + (row.art_temporary.observation ?? '')"
+                ></div>
+            }
+        }
+    }
+
+    <!-- path -->
+    @if (column === 'art_temporary.path') {
+        <invian-media-file
+            class="block h-10 w-10 cursor-pointer bg-gray-200 dark:bg-card"
+            [path]="row.art_temporary.path"
+            [type]="row.art_temporary.type"
+            [size]="'xs'"
+            [maximizable]="row.art_temporary.type !== 'carousel' && row.art_temporary.type !== 'sequence'"
+            [mode]="'contain'"
+            (click)="
+                row.art_temporary.type.toString() === 'carousel' || row.art_temporary.type.toString() === 'sequence'
+                    ? goToDetails(row)
+                    : null
+            "
+        >
+        </invian-media-file>
+    }
+
+    <!-- size -->
+    @if (column === 'art_temporary.size' && row.art_temporary.size !== null && row.art_temporary.size !== undefined) {
+        <p class="text-sm">{{ row.art_temporary.size | fileSizes }}</p>
+    }
+
+    <!-- duration -->
+    @if (
+        column === 'art_temporary.duration' &&
+        row.art_temporary.duration !== null &&
+        row.art_temporary.duration !== undefined &&
+        (row.art_temporary.type === 'video' ||
+            row.art_temporary.type === 'carousel' ||
+            row.art_temporary.type === 'sequence')
+    ) {
+        <p class="text-sm">{{ row.art_temporary.duration | duration }}</p>
+    }
+
+    <!-- type -->
+    @if (column === 'art_temporary.type' && row.art_temporary.type) {
+        <div
+            class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+            [ngClass]="row.art_temporary.type | fileDecoration: 'tag'"
+        >
+            {{ row.art_temporary.type + '.label' | translate }}
+        </div>
+    }
+
+    @if (column === 'options') {
+        <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<div class="flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (opportunitySettings.mode === 'create') {
+        <!-- back -->
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            matStepperPrevious
+            [disabled]="loading"
+            (click)="stepperService.back('arts')"
+        >
+            {{ 'back.label' | translate }}
+        </button>
+
+        <!-- next -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            [disabled]="loading"
+            (click)="stepperService.next('arts')"
+        >
+            @if (!loading) {
+                <span>{{ 'next.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    }
+</div>
+
+<ng-template #optionsMenu let-row>
+    <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+        <!-- edit -->
+        @if (
+            row.art_temporary.type.toString() !== 'carousel' &&
+            row.art_temporary.type.toString() !== 'sequence' &&
+            opportunitySettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="editSimpleArt(row)">
+                <mat-icon svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                <span>{{ 'edit.label' | translate }}</span>
+            </button>
+        }
+
+        <!-- view details -->
+        @if (row.art_temporary.type.toString() === 'carousel' || row.art_temporary.type.toString() === 'sequence') {
+            <button mat-menu-item (click)="goToDetails(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'view_details.label' | translate }}</span>
+            </button>
+        }
+
+        <!-- add more arts -->
+        @if (
+            (row.art_temporary.type.toString() === 'carousel' || row.art_temporary.type.toString() === 'sequence') &&
+            opportunitySettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="switchOpenUploadArtDialog('addToGroup', row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span>{{ 'add_more_arts.label' | translate }}</span>
+            </button>
+        }
+
+        <!-- copy -->
+        <button mat-menu-item (click)="copyToClipboard(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            {{ 'copy_to_clipboard.label' | translate }}
+        </button>
+
+        <!-- download -->
+        <button mat-menu-item (click)="download(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+            <span>{{ 'download.label' | translate }}</span>
+        </button>
+
+        <!-- delete -->
+        @if (opportunitySettings.editable.arts) {
+            <button mat-menu-item (click)="deleteArt(row.id)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                {{ 'delete.label' | translate }}
+            </button>
+        }
+    </mat-menu>
+</ng-template>

@@ -1,0 +1,236 @@
+@if (label) {
+    <button
+        mat-stroked-button
+        [color]="'primary'"
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="previewerSelector"
+        (menuOpened)="onMenuOpened()"
+        (menuClosed)="onMenuClosed()"
+        [disabled]="disabled"
+        [matTooltip]="tooltip"
+    >
+        <span class="flex flex-row items-center justify-between">
+            {{ label | translate }}
+            <mat-icon class="ml-1 icon-size-5" [svgIcon]="'mat_solid:arrow_drop_down'"></mat-icon>
+        </span>
+    </button>
+} @else {
+    <!-- Default button content -->
+    <div
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="previewerSelector"
+        (menuOpened)="onMenuOpened()"
+        (menuClosed)="onMenuClosed()"
+    >
+        <ng-content select="[invian-selector-trigger]"></ng-content>
+    </div>
+}
+
+<mat-menu
+    id="previewerSelector"
+    class="invian-selector-with-preview"
+    (menuOpened)="onMenuOpened()"
+    matMenuOverlapTrigger
+    #previewerSelector="matMenu"
+>
+    <div class="flex w-auto flex-col overflow-hidden" aria-hidden="true" (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <div
+            class="flex h-10 flex-row items-center justify-between border-b border-b-slate-300 px-4 dark:border-b-slate-700"
+        >
+            <!-- Search -->
+            <div class="flex w-full flex-1 flex-row gap-1">
+                <input
+                    class="outline-none"
+                    matInput
+                    [formControl]="filterControl"
+                    type="text"
+                    [placeholder]="'search' | translate"
+                />
+            </div>
+
+            <div class="flex shrink-0 flex-row justify-end">
+                <!-- Delete text -->
+                @if (filterControl.value) {
+                    <button
+                        mat-icon-button
+                        class="h-7 min-h-7 w-7"
+                        (click)="$event.stopPropagation(); filterControl.setValue('')"
+                    >
+                        <mat-icon class="icon-size-4" svgIcon="heroicons_outline:x-mark"></mat-icon>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="flex w-auto flex-col">
+            <!-- No data -->
+            @if (!loading && currentDataSource.length === 0) {
+                <div class="my-4 flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+
+            <!-- Virtual Scroll -->
+            <cdk-virtual-scroll-viewport
+                class="w-full min-w-72"
+                [ngClass]="{ 'hidden h-0': !loading && currentDataSource.length === 0 }"
+                #virtualScrollOptions
+                [itemSize]="80"
+                [minBufferPx]="currentDataSource.length * 80"
+                [maxBufferPx]="currentDataSource.length * 80"
+                [style.height.px]="loading && currentDataSource.length === 0 ? 320 : currentDataSource.length * 80"
+                [style.max-height.px]="320"
+            >
+                <li
+                    *cdkVirtualFor="let option of currentDataSource"
+                    class="hide-submenu-icon group ml-[1px] flex max-h-30 w-[99%] max-w-[280px] cursor-pointer flex-row overflow-hidden border border-solid px-2 py-3 hover:bg-slate-200 dark:hover:bg-slate-700"
+                    [ngClass]="{
+                        'border-transparent': !selectedOptions.has(option.id),
+                        'border-primary-600 dark:border-primary-700': selectedOptions.has(option.id),
+                        'cursor-not-allowed': previewConfig.disabled?.(option),
+                    }"
+                    mat-menu-item
+                    [disabled]="previewConfig.disabled?.(option) || disabled"
+                    #previewTrigger="matMenuTrigger"
+                    [matMenuTriggerFor]="shouldOpenPreviewer(option) ? preview : null"
+                    (mouseenter)="openPreviewerDebounce(previewTrigger, option)"
+                    (mouseleave)="closePreviewer(previewTrigger)"
+                    [matTooltip]="previewConfig.tooltip?.(option) ?? '' | translate"
+                    (click)="onOptionClick(option); $event.stopPropagation()"
+                >
+                    <div class="mr-4 size-12 shrink-0">
+                        <invian-media-file
+                            class="group-hover:bg-slate-200 dark:group-hover:bg-slate-700"
+                            [path]="[option, previewConfig.imageProperties.path] | callback: getValue"
+                            [type]="[option, previewConfig.imageProperties.type] | callback: getValue"
+                            [size]="size"
+                            [maximizable]="false"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+                    </div>
+                    <ng-container
+                        *ngTemplateOutlet="
+                            itemTemplate;
+                            context: { $implicit: option, disabled: previewConfig.disabled?.(option) }
+                        "
+                    ></ng-container>
+                </li>
+
+                <!-- Skeleton Loader -->
+                @if (loading) {
+                    @for (i of [0, 1, 2, 3]; track $index) {
+                        <li
+                            class="my-2 flex h-16 cursor-pointer flex-row items-center justify-center overflow-hidden px-2"
+                        >
+                            <div
+                                class="block h-14 w-14 shrink-0 animate-pulse rounded bg-slate-200 dark:bg-slate-600"
+                            ></div>
+                            <div class="flex flex-col justify-start gap-2 pl-2">
+                                <div class="h-6 w-50 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                                <div class="h-10 w-50 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                            </div>
+                        </li>
+                    }
+                }
+            </cdk-virtual-scroll-viewport>
+
+            <!-- Action buttons -->
+            @if (multiple) {
+                <div class="mt-1 flex w-full flex-row items-center justify-end gap-2 pr-4">
+                    <!-- Cancel -->
+                    <button mat-stroked-button type="button" [disabled]="loading" (click)="onCancel()">
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!-- Save -->
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="selectedOptions.size === 0 || loading"
+                        (click)="onSave()"
+                    >
+                        <p>
+                            {{ 'save.label' | translate }}
+                            @if (selectedOptions.size > 0) {
+                                ({{ selectedOptions.size }})
+                            }
+                        </p>
+                    </button>
+                </div>
+            }
+
+            <!-- Previewer -->
+            <mat-menu
+                class="invian-selector-with-preview mat-menu-content-p-0"
+                [id]="'previewer'"
+                #preview="matMenu"
+                yPosition="below"
+                xPosition="after"
+                [hasBackdrop]="false"
+            >
+                <div
+                    mat-mdc-menu-content
+                    (click)="$event.stopPropagation()"
+                    (mouseenter)="isMouseOverPreviewer = true"
+                    (mouseleave)="isMouseOverPreviewer = false; closePreviewer(currentPreviewerTrigger)"
+                    class="flex h-[300px] w-[400px] items-center justify-center p-3"
+                >
+                    @if (optionOpened && previewConfig.imageProperties.type && previewConfig.imageProperties.path) {
+                        <div
+                            [style.height]="previewerAspect?.height ? previewerAspect?.height + 'px' : '100%'"
+                            [style.width]="previewerAspect?.width ? previewerAspect?.width + 'px' : '100%'"
+                            [ngClass]="{
+                                'border-2 border-slate-300 dark:border-slate-700': previewerAspect,
+                            }"
+                        >
+                            @switch (optionOpened['_previewType']) {
+                                <!-- image -->
+                                @case (fileTypes.image) {
+                                    <img
+                                        [src]="optionOpened['_previewPath']"
+                                        alt="image"
+                                        class="h-full w-full object-contain"
+                                    />
+                                }
+
+                                <!-- video -->
+                                @case (fileTypes.video) {
+                                    <video class="h-full w-full" controls autoplay [muted]="true" loop alt="video">
+                                        <source [src]="optionOpened['_previewPath']" type="video/mp4" />
+                                    </video>
+                                }
+
+                                <!-- html -->
+                                @case (fileTypes.html) {
+                                    <iframe
+                                        class="h-full w-full"
+                                        [src]="optionOpened['_previewPath']"
+                                        frameborder="0"
+                                        alt="html"
+                                    ></iframe>
+                                }
+                            }
+
+                            <!-- sequence and carousel -->
+                            @if (
+                                optionOpened['_previewType'] === fileTypes.sequence ||
+                                optionOpened['_previewType'] === fileTypes.carousel
+                            ) {
+                                <invian-children-art-visualizer
+                                    [parentArtId]="optionOpened['_previewParentId']"
+                                    [artServiceType]="previewConfig.imageProperties.artServiceType"
+                                    [childrenArtsSaved]="childrenArtsSavedMap.get(optionOpened['_previewParentId'])"
+                                    (childrenArtLoaded)="saveChildrenArtLoaded($event, optionOpened)"
+                                ></invian-children-art-visualizer>
+                            }
+                        </div>
+                    }
+                </div>
+            </mat-menu>
+        </div>
+    </div>
+</mat-menu>

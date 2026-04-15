@@ -1,0 +1,55 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-3 flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'schedule.label' | translate }}</h1>
+        <p class="text-hint">{{ data.unit.name }} | {{ data.unit.face.type.name }}</p>
+    </div>
+
+    <!-- table -->
+    @if (data.unit.id) {
+        <invian-table
+            [selectable]="false"
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [loading]="loading"
+            [skeletonRows]="3"
+            [dataSource]="dataSource"
+            (sortChange)="getSort($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    }
+
+    <!-- customColumns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- day -->
+        @if (column === 'day') {
+            <p>{{ 'time_system.weekdays.' + row.day | translate }}</p>
+        }
+
+        <!-- hours -->
+        @if (column === 'hours') {
+            <div class="flex flex-col">
+                @for (hour of row.hours; track $index) {
+                    <p>{{ hour.start }}&nbsp;{{ 'to.label' | translate }}&nbsp;{{ hour.end }}</p>
+                }
+            </div>
+        }
+
+        <!-- totals -->
+        @if (column === 'totals') {
+            <div class="flex flex-col">
+                @for (total of row.totals; track $index) {
+                    <p>{{ total | duration }}</p>
+                }
+            </div>
+        }
+    </ng-template>
+</div>

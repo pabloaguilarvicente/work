@@ -1,0 +1,87 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="costsName"
+        [returnLink]="['/settings/general/costs']"
+        [returnLabel]="'costs.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading) {
+            <mat-tab-group
+                class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                (selectedTabChange)="onTabChange($event)"
+            >
+                <!-- basic information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <costs-basic-information (hasChanges)="hasChanges = $event"></costs-basic-information>
+                </mat-tab>
+
+                <!-- arts -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <p class="inline-flex items-center space-x-2">
+                            <span>{{ 'materials.label' | translate }}</span>
+                            @if (resultsLength.materials > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsLength.materials }}
+                                </span>
+                            }
+                        </p>
+                    </ng-template>
+
+                    @if (lazyLoaded['materials']) {
+                        <div class="flex flex-col gap-4 p-4 lg:flex-row">
+                            <costs-unassigned-materials class="flex-1"></costs-unassigned-materials>
+                            <costs-assigned-materials
+                                class="flex-1"
+                                [isEditionMode]="true"
+                                (resultsLength)="onMaterialsCountChange($event)"
+                            ></costs-assigned-materials>
+                        </div>
+                    }
+                </mat-tab>
+
+                <!-- faces -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <p class="inline-flex items-center space-x-2">
+                            <span>{{ 'faces.label' | translate }}</span>
+                            @if (resultsLength.faces > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsLength.faces }}
+                                </span>
+                            }
+                        </p>
+                    </ng-template>
+
+                    @if (lazyLoaded['faces']) {
+                        <div class="flex flex-col gap-4 p-4 lg:flex-row">
+                            <costs-unassigned-faces class="flex-1"></costs-unassigned-faces>
+                            <costs-assigned-faces
+                                class="flex-1"
+                                [isEditionMode]="true"
+                                (resultsLength)="onFacesCountChange($event)"
+                            ></costs-assigned-faces>
+                        </div>
+                    }
+                </mat-tab>
+            </mat-tab-group>
+        } @else {
+            <!-- showSkeleton -->
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+    </div>
+</div>

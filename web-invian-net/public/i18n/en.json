@@ -1,0 +1,4441 @@
+{
+    "accept": {
+        "label": "Accept"
+    },
+    "account": {
+        "contact_information": "Email and phone number of the account",
+        "description": "Manage your public profile and private information",
+        "label": "Account",
+        "personal_information": "Account information"
+    },
+    "action": {
+        "label": "Action"
+    },
+    "actions": {
+        "execute": "execute the action",
+        "label": "Actions",
+        "select": "Select an action"
+    },
+    "actions_log": {
+        "device_type": "Device type",
+        "label": "Actions log",
+        "last_password_change": "Last password change",
+        "last_sesion": "Last session"
+    },
+    "active": {
+        "label": "Active"
+    },
+    "activities": {
+        "assigned": "Assigned activities",
+        "description": "Detailed actions, which are carried out in work orders.",
+        "label": "Activities",
+        "select": "Select an activity",
+        "unassigned": "Unassigned activities"
+    },
+    "activity": {
+        "label": "activity"
+    },
+    "add": "Add",
+    "add_block": {
+        "description": "To use the platform correctly, it is necessary to disable AdBlock and reload the page.",
+        "label": "Disable AdBlock and reload the page"
+    },
+    "add_flow": {
+        "after": "Add after",
+        "before": "Add before",
+        "parallel": "Add in parallel"
+    },
+    "add_more_arts": {
+        "description": "New arts will be added to the end of the list",
+        "label": "Add more arts"
+    },
+    "add_new_app": {
+        "label": "Add an application"
+    },
+    "add_new_remote_order": {
+        "label": "Add a remote order"
+    },
+    "address": {
+        "input": "Enter an address",
+        "label": "Address"
+    },
+    "advance": {
+        "label": "Advance"
+    },
+    "advanced_filter": {
+        "label": "Advanced filter"
+    },
+    "advertiser": {
+        "by": "by advertiser",
+        "disabled": {
+            "description": "By disabling the advertiser, it will not be available for any management.",
+            "label": "Advertiser disabled"
+        },
+        "label": "Advertiser",
+        "placeholder": "Insert an advertiser",
+        "required_tin": {
+            "description": "The tributary code is required for advertisers and agencies.",
+            "label": "Required tributary code"
+        },
+        "select": "Select an advertiser"
+    },
+    "advertiser_type": {
+        "label": "Advertiser Type",
+        "select": "Select an advertiser type"
+    },
+    "advertiser_types": {
+        "label": "Advertiser Types"
+    },
+    "advertisers": {
+        "assigned": "Assigned advertisers",
+        "equal_to_zero": "The number of advertisers is equal to zero. Check the face configuration",
+        "label": "Advertisers",
+        "number_per_day": "Number of advertisers per day",
+        "number_per_hour": "Number of advertisers per hour",
+        "per_day": "Advertisers per day",
+        "potential": "Potential advertisers",
+        "unassigned": "Unassigned advertisers",
+        "with_purchase": "Advertisers with purchase"
+    },
+    "advertisers_confirmation": {
+        "span": "Please, provide an tributary code in the near future.",
+        "strong": "The tributary code must be unique. ",
+        "title": "Are you sure you want to save it without a tributary code?"
+    },
+    "affected_faces": {
+        "criteria": {
+            "area": "It should have an area equal to the area of the affected face.",
+            "aspect_ratio": "It should have the same aspect ratio as the affected face.",
+            "city": "It should be on the same city as the affected face.",
+            "face_type": "It should have the same face type as the affected face.",
+            "unit_type": "Its unit should have the same unit type as the unit of the affected face."
+        },
+        "label": "Affected faces",
+        "nothing": "There are no affected faces to solve.",
+        "opportunity_to_campaign": "When converting this opportunity to a campaign, the following faces will be removed from your campaigns.",
+        "replace": "Replace affected faces",
+        "replace_criteria": {
+            "description": "Select all the requirements that a face must meet to be eligible as a substitute for an affected face",
+            "label": "Replacement criteria"
+        },
+        "replace_criteria_warning": "Keep in mind that more requirements will reduce the chances of finding a replacement.",
+        "replace_finish": "You've replaced all affected faces! Nothing else needs to be solved.",
+        "replace_nothing_change": "No replacement faces that follow the selected criteria were found. Change the criteria and try again.",
+        "replace_remaining": " {{ value }} affected faces have not been replaced. Change the criteria and try again.",
+        "replace_success": "{{ value }} affected faces have been successfully replaced.",
+        "solve": "Solve all the affected faces"
+    },
+    "affects_to": {
+        "label": "Affects to"
+    },
+    "agencies": {
+        "label": "Agencies"
+    },
+    "agency": {
+        "label": "Agency",
+        "media": "Media agency"
+    },
+    "agency_type": {
+        "label": "Agency Type",
+        "select": "Select an agency type"
+    },
+    "agreed_confirmation": {
+        "label": "Are you sure you want to continue?"
+    },
+    "alarm_percentage": {
+        "label": "Alarm percentage"
+    },
+    "alarm_sensitivity": {
+        "label": "Alarm Sensitivity"
+    },
+    "alarm_time": {
+        "label": "Alarm time"
+    },
+    "alert": {
+        "error": "Error",
+        "info": "Information",
+        "success": "Success",
+        "warning": "Warning"
+    },
+    "all": {
+        "label": "All"
+    },
+    "all_arts_rejected": {
+        "description": "Once all the arts are rejected, the flow and the opportunity will be automatically rejected, therefore, the opportunity cannot be edited or converted into a campaign. Do you want to continue?",
+        "title": "You are about to reject the last art"
+    },
+    "allow": {
+        "details": "Restrict or allow the use of content related to this restriction",
+        "label": "Allow",
+        "zeros": "Show zeros",
+        "zeros_description": "Restrict or allow to see elements without reproductions or planning."
+    },
+    "allowed": {
+        "label": "Allowed"
+    },
+    "allowed_types": {
+        "label": "Allowed types",
+        "select": "Select a type"
+    },
+    "already_selected": {
+        "label": "This option was already selected"
+    },
+    "amount": {
+        "label": "Amount"
+    },
+    "analytics": {
+        "description": "Google ID.",
+        "label": "Analytics"
+    },
+    "and": "and",
+    "app": {
+        "label": "App"
+    },
+    "appearance": {
+        "description": "Customize the appearance of your account",
+        "label": "Appearance"
+    },
+    "application": {
+        "label": "Application",
+        "select": "Select an application"
+    },
+    "applications": {
+        "apple_store": "Apple Store",
+        "description": "Apple Store and Google Play.",
+        "google_play": "Google Play",
+        "label": "Applications",
+        "select": "Select an aplication"
+    },
+    "apply": {
+        "changes": "Apply changes"
+    },
+    "approval": {
+        "art_panel": "Artwork Approval Panel",
+        "art_panel_description": "Approve, observe, replace, and reject artworks",
+        "label": "Approval",
+        "placeholder": "Enter an approval"
+    },
+    "approval_type": {
+        "label": "Approval type",
+        "select": "Select an approval type"
+    },
+    "approvals": {
+        "details": "Determines which category of user can approve the requests.",
+        "label": "Approvals"
+    },
+    "approve": {
+        "category": "User category that can approve",
+        "information": "You are about to approve this art. This action can not be undone. Are you sure to proceed?",
+        "label": "User category that can approve",
+        "to": "To approve"
+    },
+    "approve_by_creator": {
+        "description": "Allows the opportunity creator to approve this flow.",
+        "label": "Approve by creator"
+    },
+    "approved": {
+        "label": "Approved"
+    },
+    "approved_by": "Approved by",
+    "apps": {
+        "description": "My contracted services",
+        "label": "Apps",
+        "select": "Select an app"
+    },
+    "area": {
+        "label": "Area"
+    },
+    "art": {
+        "belong_to_a_face": "The art belongs to a face. Unassign the art from the face in the distribution so you can delete it.",
+        "code": "Art code",
+        "default": "It will be used to assign art in those certifications where there are no integrations or work with campaigns.",
+        "different_origin": "Art with a different origin from the campaign",
+        "distribution_type_grouped": "Grouped by art and distribution type",
+        "grouped": "Grouped by art",
+        "label": "Art",
+        "min_reached": "The minimum number of allowed arts has been reached",
+        "not_from_invian": "The art was not created in Invian",
+        "observe": {
+            "information": "You are about to observe this art. It will need to be replaced. Are you sure to proceed?"
+        },
+        "only_html": "Only HTML type arts are allowed",
+        "only_video": "Only video type arts are allowed",
+        "reject": {
+            "information": "You are about to reject this art. This action can not be undone. Are you sure to proceed?"
+        },
+        "see": "See art",
+        "select": "Select an art",
+        "selected": "Selected art",
+        "upload": "Upload new art",
+        "with_campaign": "The art is assigned to a campaign",
+        "without_duration": "Art without duration"
+    },
+    "art_color_legend": {
+        "label": "Meaning of art name colors"
+    },
+    "art_default": {
+        "label": "Default art"
+    },
+    "art_setup": {
+        "label": "Art setup"
+    },
+    "arts": {
+        "creating": "Creating arts",
+        "deleting": "Deleting arts",
+        "label": "Arts",
+        "modify_property_only_for_new_arts": "You can only modify this property for new arts",
+        "not_mandatory": {
+            "description": "The arts distributed in the faces will be taken",
+            "title": "Art selection is optional"
+        },
+        "replace_with": "with the art",
+        "search_in_playlist": "Search in playlist",
+        "search_in_playlog": "Search in playlog",
+        "select": "Select an art",
+        "selected": "Selected arts",
+        "selected_from_same_origin": "Select arts with the same origin",
+        "sequential": "Sequential arts",
+        "the": "the art",
+        "view_list": "View arts",
+        "with_error": "Arts with error",
+        "without_face": "Arts not assigned to any face"
+    },
+    "arts_faces": {
+        "label": "Arts and faces"
+    },
+    "arts_minimum_duration": {
+        "assign_art": "Assign an art to the face to modify the duration",
+        "is": "The minimum duration of and art is {{value}} seconds",
+        "is_lower": "The duration of the art {{ value }} is lower than the face minimum duration.",
+        "label": "Arts minimum duration",
+        "no_modifiable_arts": "Only image and HTML arts are modifiable",
+        "normal_description": "The duration of the art will be the duration set in the manual settings.",
+        "not_defined": "The minimum duration of the art is not defined. Check the face configuration.",
+        "warning_description": "The duration of the art will not be adjusted because the art type do not allow it. You can only adjust image and html types"
+    },
+    "ascendent": {
+        "label": "Ascendent"
+    },
+    "asigned_date": {
+        "label": "Assignment date"
+    },
+    "aspect_ratio": {
+        "invalid": "Invalid aspect ratio",
+        "label": "Aspect ratio",
+        "select": "Select an aspect ratio."
+    },
+    "assign": {
+        "label": "Assign"
+    },
+    "assign_all": {
+        "label": "Assign to all"
+    },
+    "assigned": {
+        "label": "Assigned"
+    },
+    "attribute": {
+        "label": "Attribute",
+        "value": "Attribute value"
+    },
+    "audiences": {
+        "label": "Audiences"
+    },
+    "audit": {
+        "description": "Enables the verification and certification of audience metrics and advertising performance to ensure transparency and trust in media buying.",
+        "label": "Audit"
+    },
+    "auto_adjust": {
+        "label": "Auto adjust",
+        "no": "No auto adjust"
+    },
+    "autogenerated": {
+        "label": "Autogenerated"
+    },
+    "automatic": {
+        "color_mode": "Automatically sets the color mode based on the user's operating system preference.",
+        "label": "Automatic"
+    },
+    "automatics": {
+        "label": "Automatics"
+    },
+    "availability": {
+        "label": "Availability",
+        "no_future_availability": "There is no future availability.",
+        "no_segments": "The schedule of the unit has no segments configured for this day",
+        "no_segments_past": "The schedule of the unit had no segments configured for this day",
+        "not_available_partially": "This face is not available on any day of the selected date range.",
+        "not_available_total": "This face is not available on all days of the selected date range. Change the availability type to see partial availability.",
+        "static_can_not_be_partial": "A static face can only be assigned if they are available every day of the selected date range.",
+        "without_some_days": "There are days in the selected date range without availability."
+    },
+    "availability_limit": {
+        "label": "Availability limit"
+    },
+    "availability_type": {
+        "label": "Availability type",
+        "select": "Select an availability type"
+    },
+    "available": {
+        "color": "Avaiable color",
+        "impacts": "Generated impacts of a face",
+        "label": "Available",
+        "percentage": "Ratio of available seconds to the total",
+        "reproductions": "Reproductions that an art can have",
+        "slots": "Available slots",
+        "total": "Available face seconds",
+        "total_percentage": "Percentage of time available"
+    },
+    "available_in": {
+        "label": "Available in"
+    },
+    "availables": {
+        "label": "Availables"
+    },
+    "average": {
+        "activity": "Activity average",
+        "break": "Break average",
+        "label": "Average",
+        "licence": "Licence average",
+        "task": "Task average",
+        "work_order": "WO average"
+    },
+    "axis_x": {
+        "label": "Axis X"
+    },
+    "axis_y": {
+        "label": "Axis Y"
+    },
+    "back": {
+        "label": "Back"
+    },
+    "back-list-of": "Back to {{value}} list",
+    "back-to": "Back to {{value}}",
+    "background": {
+        "suggestion": "Suggested size: 1000px 200px (5:1) Format: JPG",
+        "upload": "Upload background"
+    },
+    "balance": {
+        "per_day": "Balance per day"
+    },
+    "basic_information": {
+        "and_arts": "Basic information and arts",
+        "and_distribution": "Basic information, arts, faces and distribution",
+        "and_faces": "Basic information and faces",
+        "description": "Name, Country, Address and Website.",
+        "label": "Basic information"
+    },
+    "below_target": {
+        "label": "below target"
+    },
+    "birthdate": {
+        "label": "Birthdate",
+        "placeholder": "Select your birthdate"
+    },
+    "black_list": {
+        "description": "Incidences generated by blacklisted apps",
+        "label": "Black List"
+    },
+    "board": {
+        "label": "Board",
+        "omitted_operation_types": "Represents the Operation Types that will be omitted in the representation of the Dashboard KPIs",
+        "only_static_faces": "Only static faces are allowed"
+    },
+    "brand": {
+        "label": "Brand",
+        "select": "Select a brand"
+    },
+    "branding": {
+        "description": "Personalization of the company.",
+        "label": "Branding",
+        "plataform": "Define the main color of your platform.",
+        "reports": "Define the color of your reports.",
+        "resources": "Visual customization resources."
+    },
+    "break_categories": {
+        "description": "Families or sets, which group the breaks, by their characteristics.",
+        "label": "Break Categories"
+    },
+    "break_category": {
+        "label": "Break Category"
+    },
+    "breaks": {
+        "description": "Activities performed outside of work orders.",
+        "label": "Breaks",
+        "total": "Total breaks"
+    },
+    "browser": {
+        "label": "Browser"
+    },
+    "business_name": {
+        "label": "Billable legal name"
+    },
+    "by": {
+        "label": "By"
+    },
+    "caching": {
+        "description": "Optimize data consumption by storing reusable content information.",
+        "label": "Caching"
+    },
+    "calendar": {
+        "label": "Calendar",
+        "not_allowed": "The selected hours are being used"
+    },
+    "camera": {
+        "assign": "Assign camera",
+        "description": "Incidences generated by Connection to the camera",
+        "label": "Camera connection",
+        "not_have": "No camera assigned",
+        "show_state": "Show camera state",
+        "unassign": "Unassign camera"
+    },
+    "cameras": {
+        "label": "Cameras"
+    },
+    "campaign": {
+        "cancel": "Cancel campaign",
+        "creating": "Creating campaign",
+        "date_between": "Date between campaign",
+        "details": "Campaign details",
+        "different_origin": "Campaign with a different origin from the art",
+        "distribution_type_grouped": "Grouped by campaign and distribution type",
+        "divide": "Divide campaign",
+        "duplicate": "Duplicate campaign",
+        "export": "Export campaign",
+        "grouped": "Grouped by campaign",
+        "has_same_dates": {
+            "description": "You cannot duplicate a campaign with the same dates. To create a copy, download the campaign's Excel file, edit the campaign name, and upload it using the Import button.",
+            "label": "Campaign with the same dates"
+        },
+        "is_finalized": "The campaign has ended",
+        "is_not_pending": "The campaign is no longer pending",
+        "is_published": "The campaign has started",
+        "label": "Campaign",
+        "new_division": "New campaign division",
+        "not_from_invian": "The campaign was not created in Invian",
+        "placeholder": "Insert a campaign",
+        "select": "Select a campaign",
+        "updating": "Updating campaign",
+        "with_error": "Campaign with error",
+        "with_without": "with/without campaign",
+        "without_arts": "Campaign without arts",
+        "without_date_range": "Campaign without date range",
+        "without_faces": "Campaign without faces"
+    },
+    "campaigns": {
+        "assign_arts": "Assign art to a campaign",
+        "assigned": "Assigned campaigns",
+        "export": "Export campaigns",
+        "finished": "You can not edit this campaign because it is already finished.",
+        "invalid_art": "Static faces only accepts image type arts",
+        "is_in_progress": "You can not change the distribution because the campaign is already finished ",
+        "is_static": "You only can add one art to static faces",
+        "label": "Campaigns",
+        "last_campaign": "Last campaign",
+        "no_arts_to_assign": "There are no more arts to add to this face",
+        "not_viiamanager": "You can not edit this campaign because it was not created on Invian.",
+        "origin": "Campaign origin",
+        "request": "Campaign petitions",
+        "request_cancelled": "This campaign request has already been cancelled",
+        "sales": "Total in {{ value }}",
+        "summary": "The campaign {{value}} will be created with the following information",
+        "unassigned": "Unassigned campaigns",
+        "view": "View campaigns",
+        "with": "With campaigns",
+        "with_conflicts": {
+            "message": "This art is currently being displayed in more than one campaign. Do you want to assign only the art without certifications?",
+            "title": "A conflict has occurred"
+        },
+        "without": "Without campaigns"
+    },
+    "cancel": {
+        "label": "Cancel"
+    },
+    "cancelled": {
+        "label": "Cancelled"
+    },
+    "capture": {
+        "label": "Capture"
+    },
+    "capture_date": {
+        "description": "Allows you to view the date on captured images.",
+        "label": "Capture date",
+        "last": "Last capture date"
+    },
+    "capture_frequency": {
+        "label": "Capture frequency",
+        "placeholder": "Enter a capture frequency"
+    },
+    "capture_type": {
+        "label": "Capture type",
+        "select": "Select a capture type"
+    },
+    "captured": {
+        "by": "Captured by",
+        "image": "Captured image",
+        "label": "Captured"
+    },
+    "captures": {
+        "images_in_seconds": "Image capture interval in seconds",
+        "images_per_day": "Number of images per day, art and segment",
+        "label": "Captures",
+        "last": "Last capture",
+        "no": "Without captures",
+        "no_captures": "No captures have been made on this face",
+        "videos_per_day": "Number of videos per day, art and segment",
+        "yes": "With captures"
+    },
+    "carousel": {
+        "arts": "Arts transitions, displayed one for each playback loop.",
+        "description": "Sequence of images for the landing page.",
+        "label": "Carousel",
+        "name": "Carousel name"
+    },
+    "categories": {
+        "label": "Categories",
+        "select": "Select a category"
+    },
+    "category": {
+        "default": "Default work order category",
+        "label": "Category",
+        "select": "Select a category"
+    },
+    "change": {
+        "label": "Change"
+    },
+    "change_password": {
+        "label": "Change your password"
+    },
+    "change_to": "Change to {{ value }}",
+    "changes_applied": {
+        "label": "Changes applied"
+    },
+    "chart": {
+        "area": {
+            "basic": "Basic",
+            "label": "Area chart",
+            "stacked": "Stacked",
+            "straight": "Straight"
+        },
+        "bar": {
+            "basic": "Basic",
+            "label": "Bar chart",
+            "stacked": "Stacked",
+            "stacked-100": "Stacked 100"
+        },
+        "bubble": {
+            "basic": "Basic",
+            "label": "Bubble chart"
+        },
+        "cannot_change": "Cannot change to this chart type",
+        "circular": {
+            "donut": "Donut",
+            "label": "Circular chart",
+            "pie": "Pie",
+            "semi-donut": "Semi donut"
+        },
+        "column": {
+            "basic": "Basic",
+            "label": "Column chart",
+            "ranged": "Ranged",
+            "stacked": "Stacked",
+            "stacked-100": "Stacked 100"
+        },
+        "heatMap": {
+            "basic": "Basic",
+            "label": "Heatmap chart"
+        },
+        "line": {
+            "basic": "Basic",
+            "dashed": "Dashed",
+            "label": "Line chart",
+            "stepline": "Stepline"
+        },
+        "polar": {
+            "basic": "Basic",
+            "label": "Polar chart"
+        },
+        "radar": {
+            "basic": "Basic",
+            "label": "Radar chart"
+        },
+        "range_area": {
+            "basic": "Basic",
+            "combo": "Combo",
+            "label": "Range area chart"
+        },
+        "scatter": {
+            "basic": "Basic",
+            "label": "Scatter chart"
+        },
+        "select": "Select a chart",
+        "timeline": {
+            "basic": "Basic",
+            "label": "Timeline chart",
+            "multiseries": "Multiseries"
+        },
+        "type": "Chart type"
+    },
+    "checking": {
+        "label": "Checking"
+    },
+    "choose_currency": {
+        "label": "Allow to choose currency"
+    },
+    "circular": {
+        "label": "Circular"
+    },
+    "cities": {
+        "label": "Cities",
+        "select": "Select cities"
+    },
+    "city": {
+        "label": "City",
+        "select": "Select a city"
+    },
+    "clear": {
+        "all": "Clear all",
+        "label": "Clear"
+    },
+    "click": {
+        "here": "Click here"
+    },
+    "click_to_see_details": {
+        "label": "Click to see more details"
+    },
+    "client_id": {
+        "label": "Client key",
+        "placeholder": "Enter your client key"
+    },
+    "clients": {
+        "advertiser": "I'm an advertiser",
+        "media_owner": "I'm media owner"
+    },
+    "close": {
+        "label": "Close"
+    },
+    "closure_reason": {
+        "description": "Predefined security reasons to observe or reject a flow",
+        "label": "Closure reason",
+        "select": "Select a closure reason"
+    },
+    "cms": {
+        "description": "Content manager",
+        "label": "CMS",
+        "pop": "Use the cms to be able to detect the changes and obtain captures"
+    },
+    "code": {
+        "label": "Code"
+    },
+    "collapse_all": {
+        "label": "Collapse all"
+    },
+    "collision": {
+        "description": "The next faces has collision. Advertisers with the same category collide when they are displayed at the same time.",
+        "label": "Collisions",
+        "view": "View collisions"
+    },
+    "color": {
+        "label": "Color",
+        "select": "Select a color"
+    },
+    "color_mode": {
+        "description": "Choose the color mode you prefer for the web page: dark, light or automatic. The automatic mode adapts to the theme of your operating system.",
+        "label": "Color mode",
+        "primary": "Primary color",
+        "secondary": "Secondary color"
+    },
+    "column": {
+        "label": "Column"
+    },
+    "columns": {
+        "label": "Columns"
+    },
+    "complaints_book_url": {
+        "label": "Complaints book URL",
+        "placeholder": "Enter a complaint book url"
+    },
+    "complete": {
+        "label": "Complete"
+    },
+    "completed": {
+        "label": "Completed"
+    },
+    "compliance_rate": {
+        "label": "Compliance rate"
+    },
+    "compressed_files": {
+        "label": "Compressed files"
+    },
+    "conditions": {
+        "add": "Add condition",
+        "any_left": "There are no further conditions to assign",
+        "can_not_unassign": "This condition cannot be removed because it is used as a condition of an action.",
+        "if": "if the conditions are met",
+        "label": "Conditions",
+        "select": "Select a condition"
+    },
+    "confiability_limit": {
+        "label": "Confiability limit"
+    },
+    "configuration": {
+        "correct": "Correct configuration",
+        "incorrect": "Incorrect configuration",
+        "label": "Configuration",
+        "successful_validation": "Configuration validation successful.",
+        "unsuccessful_validation": "Unsuccessful configuration validation.",
+        "validate": "Validate configuration"
+    },
+    "connection": "Connection",
+    "connection_cms": {
+        "description": "Incidences generated by Connection with the CMS",
+        "label": "Connection to CMS"
+    },
+    "connection_network": {
+        "description": "Incidences generated by Internet connection",
+        "label": "Connection network"
+    },
+    "connection_pc": {
+        "description": "Incidences generated by PC Connection",
+        "label": "Connection to PC"
+    },
+    "contact": {
+        "label": "Contact"
+    },
+    "contact_information": "Contact information",
+    "contacts": {
+        "label": "Contacts"
+    },
+    "content_limit": {
+        "input": "Enter a Content limit",
+        "label": "Content limit"
+    },
+    "continue": {
+        "label": "Continue"
+    },
+    "contract_code": {
+        "input": "Enter a contact code",
+        "label": "Contact Code"
+    },
+    "conversion": {
+        "label": "Conversion"
+    },
+    "conversion_categories": {
+        "label": "Can convert to campaign"
+    },
+    "convert": {
+        "to": "To convert"
+    },
+    "converted": {
+        "label": "Converted",
+        "no": "Not converted"
+    },
+    "converted_by": "Converted by",
+    "converted_date": {
+        "label": "Converted date"
+    },
+    "copy": {
+        "label": "Copy"
+    },
+    "copy_to_clipboard": {
+        "copied": "Copied!",
+        "errors": {
+            "invalid": "The content of the clipboard is not valid.",
+            "not_allowed": "Permission to access the clipboard has not been granted.",
+            "not_found": "It is not possible to read the clipboard.",
+            "security": "It is not safe to access to the content of the clipboard."
+        },
+        "info": "Copy data",
+        "label": "Copy to clipboard",
+        "link": "Copy link",
+        "pasted": "Pasted!"
+    },
+    "cost": {
+        "associated": "Associated cost",
+        "label": "Cost",
+        "material": "Cost of the material"
+    },
+    "cost_per_day": {
+        "description": "Filter to group inventory by cost.",
+        "faces": "Cost per day of the faces",
+        "label": "Cost per day"
+    },
+    "cost_per_impressions": {
+        "label": "Cost per impacts"
+    },
+    "cost_per_thousand_reproductions": {
+        "label": "Cost per thousand reproductions"
+    },
+    "costs": {
+        "description": "Costs of the faces.",
+        "label": "Costs",
+        "select": "Select a cost"
+    },
+    "country": {
+        "label": "Country",
+        "select": "Select a country"
+    },
+    "cpm": {
+        "estimated": "Estimated CPM",
+        "face_no_arts": "Assign an art to the face to activate ",
+        "per_day": "CPM per day"
+    },
+    "cpu": {
+        "used": "CPU used"
+    },
+    "cpu_limit": {
+        "label": "Cpu limit"
+    },
+    "created_by": {
+        "label": "Created by"
+    },
+    "created_date": {
+        "label": "Created date"
+    },
+    "created_finalized_by": "Created/Finalized by",
+    "created_updated_by": {
+        "label": "Created/Updated by"
+    },
+    "creators": {
+        "can_not_approve_flow": "Creator it is not allowed to approve this flow",
+        "label": "Creator"
+    },
+    "currencies": {
+        "default": "Default currency",
+        "label": "Currencies"
+    },
+    "currency": {
+        "description": "Payment gateway currency.",
+        "label": "Currency",
+        "select": "Select a currency"
+    },
+    "custom_date": {
+        "label": "Custom date"
+    },
+    "dark": {
+        "label": "Dark"
+    },
+    "dashboard": {
+        "description": "Service dashboards",
+        "label": "Dashboard"
+    },
+    "date": {
+        "label": "Date",
+        "select": "Select a date"
+    },
+    "date_format": {
+        "label": "Date format",
+        "select": "Select a date format",
+        "visualization": "It will be displayed as follows"
+    },
+    "date_formats": {
+        "description": "Select the date format you prefer.",
+        "label": "Date formats"
+    },
+    "date_type": {
+        "label": "Date visualization type",
+        "select": "Select a date visualization type"
+    },
+    "day": {
+        "all_day": "All Day",
+        "select": "Select day(s)"
+    },
+    "days_before_payment": {
+        "input": "Enter a Day limit",
+        "label": "Campaign start separation days"
+    },
+    "default_settings": {
+        "description": "It will allow you to have a default configuration to maintain the integrity of the platform.",
+        "label": "Default settings"
+    },
+    "delete": {
+        "all": "Delete all",
+        "label": "Delete"
+    },
+    "delete_confirmation": {
+        "label": "Delete register",
+        "message": "Are you sure you want to delete this record permanently?",
+        "warning": "This action can not be undone!"
+    },
+    "delete_confirmation_plural": {
+        "label": "Delete records",
+        "message": "Are you sure you want to delete these records permanently?",
+        "warning": "This action can not be undone!"
+    },
+    "delete_licence": {
+        "label": "Delete licence",
+        "message": "Are you sure you want to delete this licence permanently?"
+    },
+    "depth": {
+        "label": "Depth"
+    },
+    "descendent": {
+        "label": "Descendent"
+    },
+    "description": {
+        "input": "Enter a description",
+        "label": "Description"
+    },
+    "design": {
+        "description": "Logo and icon.",
+        "label": "Design"
+    },
+    "desktop": {
+        "label": "Desktop"
+    },
+    "desktop_enabled": {
+        "description": "Activates the watermark on devices",
+        "label": "Enabled on devices"
+    },
+    "details": {
+        "label": "Details"
+    },
+    "device": {
+        "label": "Device",
+        "not_installed": "Device not installed",
+        "unconfigured_time": "Device time misconfigured",
+        "view_details": "View device details",
+        "with_incidences": "Device with pending incidents",
+        "with_reinstall": "Device with pending reinstallation",
+        "without_reinstall": "The device cannot be reinstalled"
+    },
+    "device_type": {
+        "label": "Device Type"
+    },
+    "diagnosed": {
+        "by": "Diagnosed by",
+        "label": "Diagnosed",
+        "no": "Not diagnosed"
+    },
+    "diagnostic": {
+        "label": "Diagnostic"
+    },
+    "diagnostic_date": {
+        "label": "Diagnostic date"
+    },
+    "diagnostics": {
+        "label": "Diagnostics",
+        "select": "Select a diagnostic"
+    },
+    "different_than_faces_grouping": "This option is only available for grouping by faces",
+    "digital": {
+        "label": "Digital"
+    },
+    "digitals": {
+        "label": "Digitals"
+    },
+    "dimension": {
+        "label": "Dimension"
+    },
+    "dimensions": {
+        "description": "Filter to group inventory by dimensions.",
+        "label": "Dimensions",
+        "select": "Select a dimension"
+    },
+    "direct_sale": {
+        "label": "Direct sale"
+    },
+    "direct_sales": {
+        "label": "Direct sales"
+    },
+    "direction": {
+        "label": "Direction"
+    },
+    "disable": {
+        "label": "Disable"
+    },
+    "disable_activity": {
+        "detail": "The activity cannot be used in any management.",
+        "label": "Disable activity"
+    },
+    "disable_input": {
+        "detail": "The input cannot be filled in any form.",
+        "label": "Disable input"
+    },
+    "disable_licence": {
+        "detail": "The licence may not be used in any management.",
+        "label": "Disable licence"
+    },
+    "disable_role": "By disabling the role, the user will not be able to access the platform.",
+    "disabled": {
+        "all_faces": "is disabled in all faces",
+        "integration_all_faces": "Integration disabled on all faces",
+        "label": "Disabled",
+        "licence": "Disabled licence",
+        "no_children": "No child tags"
+    },
+    "disapprove": {
+        "click_here": "Click here to disapprove",
+        "dialog_title": "You are about to disapprove this art",
+        "information": "The art will have a pending state after this action. Then, it will be possible to reject it or to approve it again.",
+        "label": "Disapprove"
+    },
+    "discard_changes": {
+        "confirm": "Discard changes",
+        "label": "Discard changes",
+        "message": "Are you sure you want to discard the changes?",
+        "warning": "This action cannot be undone!"
+    },
+    "disconnection": "Disconnection",
+    "discount": {
+        "label": "Discount",
+        "maximum": "Maximum discount"
+    },
+    "discount_categories": {
+        "label": "Discount categories",
+        "select": "Select a discount category"
+    },
+    "discount_category": {
+        "label": "Discount category"
+    },
+    "discount_increment": {
+        "label": "Discount/Increment"
+    },
+    "discounts": {
+        "label": "Discounts",
+        "select": "Select a discount"
+    },
+    "disk": {
+        "label": "Disk"
+    },
+    "disk_limit": {
+        "label": "Disk limit"
+    },
+    "display": {
+        "label": "Display",
+        "select": "Select a display"
+    },
+    "distribution": {
+        "all_faces": "to all assigned faces",
+        "all_faces_occupied": "All faces are occupied or there are no more arts to assign",
+        "automatic": {
+            "description": "Allows distributing dates and amounts automatically.",
+            "label": "Automatic distribution"
+        },
+        "criteria": "Distribution criteria",
+        "face": "Face distribution",
+        "incompatibilities": {
+            "autofit": "Insert these arts with lower sale value if required sale value is not available",
+            "autofit_description": "If the required sale value for the art is not available in some day, then the art will be inserted with a proportionally lower sale value, so it can fit with the availability",
+            "ignore_days": "Just insert these arts where the required sale value is available",
+            "ignore_days_description": "If the required sale value for the art is not available in some day, then the reproduction schedule will be modified to avoid the reproduction of the art on that day",
+            "message": "There are some days that does not have enough availability to insert every art required. Would you like to continue?.",
+            "not_save": "Avoid insertion of these arts",
+            "not_save_description": "If the required sale value for the art is not available in some day, then the art will not be inserted in the face",
+            "title": "Some days are incompatible with the required sale value"
+        },
+        "label": "Distribution",
+        "low_sale_value": "There are no {{ type }} available due to the low {{ type_per_day }} value",
+        "no_arts_assigned": "No faces has an assigned art",
+        "sale_value_is_not_enough": "The face can only accept {{ length}} arts due to the low {{ type }} value",
+        "type": {
+            "aspect_ratio": "By aspect ratio",
+            "city": "By city",
+            "dimension": "By dimension",
+            "element_type": "By element type",
+            "face": "By face",
+            "route": "By route",
+            "select": "Select distribution type",
+            "state": "By state",
+            "tag": "By tag",
+            "unit_type": "By unit type"
+        },
+        "with": "with distribution",
+        "with_arts": "that has at least one art",
+        "with_certain_art": "that has the art",
+        "with_certain_art_name": "whose name is",
+        "without": "without distribution",
+        "without_arts": "that has no arts",
+        "without_distribution": "The art is no longer distributed on the face",
+        "without_exception": "without exception"
+    },
+    "distribution_type": {
+        "add": "Add another distribution type to these faces",
+        "default_detail": "This will be used to assign the distribution type when assigning faces to campaigns.",
+        "equitable": "Assign a equitable value to each distribution type",
+        "label": "Distribution type",
+        "modifying_faces": "Assigning a distribution types to the faces",
+        "no_faces_to_modify": "There are no faces that fullfilled the when filter",
+        "quick_actions": " Quick assignment of distribution type",
+        "select": "Select a distribution type",
+        "ungrouped": "Ungrouped by distribution type",
+        "want_to_assign": "I want to assign the type of distribution"
+    },
+    "distribution_types": {
+        "deletable": "Deletable",
+        "deletable_description": "Arts that can be removed from your programming",
+        "editable": "Editable",
+        "editable_description": "Arts that can be modified or relocated within your programming",
+        "immutable": "Immutable",
+        "immutable_description": "Arts that cannot be modified or removed from their programming",
+        "label": "Distribution types",
+        "length_higher_than_zero": "The value of the distribution types selected must be greater than zero",
+        "selectable_in_programmatic_campaigns": "Only editable distribution types can be selected in programmatic campaigns",
+        "sum_mismatch": "The sum of the distribution types must be equal to {{ value }}"
+    },
+    "distributions": {
+        "creating": "Creating distributions",
+        "deleting": "Deleting distributions",
+        "with_error": "Distributions with error"
+    },
+    "division": {
+        "add_required": "It is necessary to add at least one division.",
+        "max_reached": "The maximum number of allowed divisions has been reached.",
+        "min_reached": "The minimum number of divisions has been reached."
+    },
+    "divisions": {
+        "created": "Created divisions",
+        "created_successfully": "All divisions have been successfully created.",
+        "label": "Divisions",
+        "loading": "Load of divisions"
+    },
+    "do_this": {
+        "label": "Do this"
+    },
+    "documents": {
+        "label": "Documents"
+    },
+    "domain": {
+        "label": "Domain",
+        "placeholder": "Enter your domain"
+    },
+    "download": {
+        "arts": "Arts download",
+        "label": "Download",
+        "report": "Download report"
+    },
+    "download_our_app": {
+        "label": "Download our app"
+    },
+    "download_our_monitoring_app": {
+        "label": "Download our monitoring app"
+    },
+    "download_report": {
+        "label": "Download report"
+    },
+    "downloaded": "Downloaded",
+    "drag": {
+        "label": "Drag"
+    },
+    "drag_and_drop": {
+        "item": "Drag this element to change position"
+    },
+    "drop_or_click_here": {
+        "file": "Drag or click here to upload your file",
+        "files": "Drag or click here to upload your files"
+    },
+    "duration": {
+        "activity": "Activity duration",
+        "break": "Break duration",
+        "label": "Duration",
+        "licence": "Licence duration",
+        "only_editable_when_no_campaigns": "The duration can only be edited when the art is not assigned to any campaign.",
+        "suggested": "Suggested duration",
+        "task": "Task duration",
+        "work_order": "WO Duration"
+    },
+    "duration_in_seconds": {
+        "label": "Duration in seconds"
+    },
+    "ecommerce": {
+        "description": "Name, domain, analytics, payment gateway, design, map boundaries and configuration.",
+        "label": "Ecommerce"
+    },
+    "edit": {
+        "label": "Edit"
+    },
+    "editors": {
+        "label": "Editors"
+    },
+    "efficiency": {
+        "label": "Efficiency"
+    },
+    "element_type": {
+        "change_warning": {
+            "information": "By changing the element type, some current settings may not be compatible with the newly selected type. Are you sure you want to proceed with this change?",
+            "warning": "You are about to change the element type! This may affect the current configuration of the unit and its faces."
+        },
+        "label": "Element type",
+        "select": "Select an element type"
+    },
+    "element_types": {
+        "label": "Element types",
+        "select": "Select an element type"
+    },
+    "email": {
+        "copy": "Copy emails",
+        "incorrect": "Wrong email, please try again.",
+        "invalid": "Please enter a valid email",
+        "label": "Email",
+        "sign_in": "Enter your email address to access the system"
+    },
+    "email_opportunity_creation": {
+        "description": "Upon confirmation, an email with the content of the opportunity will be sent to users with the category configured to notify.",
+        "label": "Creation Email Dispatch",
+        "question": "Do you want to send the email?"
+    },
+    "email_revocer": {
+        "email_check": "Check your inbox and click the link for",
+        "email_send": "A confirmation email has been sent to"
+    },
+    "emails": {
+        "label": "Emails",
+        "placeholder": "Enter an email"
+    },
+    "empty": {
+        "label": "Empty"
+    },
+    "enable": {
+        "label": "Enable"
+    },
+    "enabled": {
+        "label": "Enabled",
+        "screen": "When enabled, this configuration can be used in licences."
+    },
+    "end": {
+        "label": "End"
+    },
+    "end_date": {
+        "label": "End date",
+        "placeholder": "Enter a date"
+    },
+    "end_time": {
+        "label": "End time"
+    },
+    "ensure_action": {
+        "action": "This action cannot be undone!",
+        "confirmation": "I am sure",
+        "information": "Please note that the action you are about to take cannot be undone. Are you sure you want to proceed?",
+        "label": "Confirmation required"
+    },
+    "enter_end_option": {
+        "label": "Final option",
+        "placeholder": "Enter a final option"
+    },
+    "enter_start_option": {
+        "label": "Initial option",
+        "placeholder": "Enter an initial option"
+    },
+    "environment": {
+        "change": "Change of environment",
+        "change_description": "The development environment is used only by programmers, the testing environment for training, and the production environment is your real environment.",
+        "change_development": "Switch to Development",
+        "change_production": "Switch to Production",
+        "change_warning": "You are about to change your environment! ",
+        "current": "Current environment",
+        "development": "Development",
+        "production": "Production",
+        "select": "Select the environment to which you want to change.",
+        "testing": "Testing"
+    },
+    "error": {
+        "description": "Something unexpected happened",
+        "integration": {
+            "not_found": {
+                "label": " Please check the URL.",
+                "message": "The requested resource could not be found. Please verify the URL and try again."
+            },
+            "rate_limited": {
+                "label": "Too many requests",
+                "message": "You have exceeded the allowed number of requests. Please try again later."
+            },
+            "title": "Integration error",
+            "unauthorized": {
+                "label": "Please check your credentials/tokens.",
+                "message": "You are not authorized to access this resource. Please check your credentials y/o tokens or contact integration support for assistance."
+            },
+            "validation": {
+                "label": "Please check the data you sent.",
+                "message": "There was an error validating the data you sent. Please review the data and try again."
+            }
+        },
+        "label": "Error",
+        "notification_sent": "Our staff has been notified, thank you for your understanding.",
+        "request": {
+            "400": {
+                "label": "Error in the entered information",
+                "message": "There was an error with the entered data, please verify it and try again."
+            },
+            "404": {
+                "label": "Information not found",
+                "message": "We couldn't find the requested information, please check the data and try again."
+            },
+            "422": {
+                "label": "Error processing the information",
+                "message": "We couldn't process the information, please review the data and try again."
+            },
+            "503": {
+                "label": "Service unavailable",
+                "message": "The service is currently unavailable, please try again later."
+            },
+            "504": {
+                "label": "Request timeout",
+                "message": "The request timed out, please try again later."
+            }
+        },
+        "unauthorized": "Not authorized. Please check your credentials"
+    },
+    "error_401": {
+        "action": "Recover it now by resetting your password.",
+        "information": "If it wasn't you, contact the support area.",
+        "label": "You have been logged in from another browser or device."
+    },
+    "error_404": {
+        "description": "The page you requested could not be found.",
+        "label": "Ooops... 404!"
+    },
+    "escalate_to_work_order": {
+        "label": "Escalate to work order"
+    },
+    "escalated": {
+        "label": "Escalated"
+    },
+    "estimated_time": {
+        "finished": "The process has finished",
+        "label": "This process may take several minutes"
+    },
+    "exhibited": {
+        "label": "Exhibited",
+        "no": "Not exhibited"
+    },
+    "exhibiteds": {
+        "label": "Exhibiteds",
+        "no": "Not exhibiteds"
+    },
+    "exhibition": {
+        "label": "Exhibition"
+    },
+    "expand_all": {
+        "label": "Expand all"
+    },
+    "experience": {
+        "label": "Experience"
+    },
+    "experiences": {
+        "description": "Add user experiences about your service",
+        "label": "Experiences"
+    },
+    "expired": {
+        "label": "Expired"
+    },
+    "expired_date": {
+        "hint": "Only available when start date is after today",
+        "label": "Expired date"
+    },
+    "expiring": {
+        "to": "Expiring"
+    },
+    "export": {
+        "label": "Export"
+    },
+    "external": {
+        "label": "External"
+    },
+    "face": {
+        "arts_minimum_duration": "Minimum number of seconds that can be displayed on one side",
+        "cost": "Operational value per day, not shown to the advertiser",
+        "disable": {
+            "detail": "The face will not be available for any management.",
+            "label": "Disable face"
+        },
+        "disabled": "Disabled face",
+        "guaranteed_reproductions": "Number of plays that the media owner guarantees to display as a minimum",
+        "has_arts_assigned": "This face has arts assigned. Unassign them before deleting.",
+        "impacts_per_hour": "Number of people who view an artwork per hour",
+        "label": "Face",
+        "modified": "modified faces",
+        "no_route_configured": "The face does not belong to any route",
+        "not_created_yet": "The face did not exists at this date",
+        "price": "Selling value per day, shown to the advertiser",
+        "relocate": "Relocate",
+        "select_sidebar": "Select a face in the sidebar",
+        "unassign": "Unassign face",
+        "with_incidence": "Face with incidence"
+    },
+    "face_lock_types": {
+        "approval_first": {
+            "description": "Faces will be locked when the opportunity is approved",
+            "label": "First on approval"
+        },
+        "label": "Face lock type",
+        "priority_deal": {
+            "description": "Allows selecting locked and occupied static faces",
+            "label": "High priority"
+        },
+        "reservation_order": {
+            "description": "Faces will be locked when they are assigned to an opportunity for the first time",
+            "label": "First on reservation"
+        },
+        "select": "Select a Face lock type"
+    },
+    "face_operation": {
+        "assign": "The selected distribution type will be assigned to all faces. The distribution type can be modified in the list of assigned faces.",
+        "label": "Face operation"
+    },
+    "face_type": {
+        "label": "Face Type"
+    },
+    "face_types": {
+        "label": "Face Types",
+        "select": "Select a face type"
+    },
+    "faces": {
+        "art_persistance": "Face with persistent art",
+        "assign": "Assign faces",
+        "assigned": "Assigned faces",
+        "availability": "Faces availability",
+        "creating": "Creating faces",
+        "deleting": "Deleting faces",
+        "digital": "Digital faces",
+        "digital_with_collision": "Digital faces with collisions",
+        "digital_without_arts": "Digital faces without arts",
+        "label": "Faces",
+        "locations": "Faces Locations",
+        "new_assign": "Add a new face",
+        "no_availables": "No available faces",
+        "sales": "Number of faces",
+        "searching": "Searching faces...",
+        "select": "Select a face",
+        "selectable": "Selectable faces",
+        "static": "Static faces",
+        "static_with_collision": "Static faces with collisions",
+        "static_without_arts": "Static faces without arts",
+        "total": "Total faces",
+        "unassigned": "Unassigned faces",
+        "updating": "Updating faces",
+        "used_in_opportunities": "Opportunities requesting for this face",
+        "with_collision": "Faces with collisions",
+        "with_distribution": "Faces with distribution",
+        "with_error": "Faces with error",
+        "with_licence": "Faces with licence",
+        "with_restrictions": {
+            "label": "Faces with restrictions",
+            "message": "There are selected faces that have restrictions in the selected date range."
+        },
+        "without_arts": "Faces without arts",
+        "without_availability": {
+            "label": "Faces without availability",
+            "message": "There are selected faces that are not available in the selected date range."
+        }
+    },
+    "failed": {
+        "label": "Failed"
+    },
+    "fast_filter": {
+        "label": "Fast filter"
+    },
+    "favorite": {
+        "label": "Favorite",
+        "task_description": "This favorite parameter serves as a shortcut to automatically select activities when performing operational work with the app."
+    },
+    "fields": {
+        "label": "Fields"
+    },
+    "file": {
+        "download": "Download file",
+        "error": "An error occurred while uploading the file. Try again.",
+        "label": "File",
+        "max_per_day": "Maximum files per day",
+        "max_size": "Maximum file size allowed: {{ value }}",
+        "not_allowed": "The file type {{ value }} is not allowed.",
+        "select": "Select a file",
+        "size_limit": "The file you want to upload exceeds the size limit allowed ({{ value }})",
+        "upload": "Upload file",
+        "uploaded": "It has been uploaded {{value}} files ",
+        "uploading": "Uploading {{value}} files "
+    },
+    "file_name": {
+        "label": "File name",
+        "placeholder": "Enter a file name"
+    },
+    "file_type": {
+        "label": "File type"
+    },
+    "file_types": {
+        "allowed": "Allowed file types",
+        "label": "File types",
+        "select": "Select file types"
+    },
+    "file_url": {
+        "label": "File URL",
+        "placeholder": "Enter a file URL"
+    },
+    "files": {
+        "all": "Allow all file types",
+        "error": "An error occurred while uploading the files. Try again.",
+        "label": "Files",
+        "selected": "Selected files",
+        "success": "The files have been uploaded successfully."
+    },
+    "files_lifetime_days": {
+        "label": "File Retention Time"
+    },
+    "filter": {
+        "by": "Filter {{value}} by",
+        "label": "Filter"
+    },
+    "filter_by": "Filter by",
+    "filters": {
+        "details": "Filters details",
+        "label": "Filters"
+    },
+    "finalized": {
+        "by": "Finalized by",
+        "label": "Finalized"
+    },
+    "finalizeds": {
+        "label": "Finalizeds"
+    },
+    "finish": {
+        "label": "Finish"
+    },
+    "finish_edition": {
+        "label": "Finish edition"
+    },
+    "flow_rules": {
+        "days_to_expire": "Total days to expire",
+        "description": "If after counting {{ days }} days from the Start flow date {{ startFlow }}, this opportunity is not approved in the Confirm flow {{ endFlow }}, then the opportunity will expire, releasing its reserved faces and notifying the opportunities that move to priority 1. If the opportunity is approved in the Confirm flow {{ endFlow }}, the affected opportunities will be notified that they must change the affected faces.",
+        "end_opportunity_types_flows_id": "Select the expiration count flow",
+        "remove_message": "Are you sure you want to permanently delete this rules?",
+        "remove_title": "Delete rules",
+        "remove_warning": "This action cannot be undone!",
+        "select": "Select a flow",
+        "start_opportunity_types_flows_id": "Select the start count flow",
+        "tooltip_disabled": "Add flows to continue"
+    },
+    "flows": {
+        "actions": {
+            "category_not_match": " approve, observe, or reject this flow",
+            "fill_form": "fill this form",
+            "update_arts": "approve, reject or replace this art"
+        },
+        "approve_message": "You are about to approve the flow {{ value }}. This action cannot be undone. Are you sure you want to proceed?",
+        "approved": "This flow has been approved.",
+        "approved_all_previous": "You must approve all previous flows to edit this flow",
+        "cannot_delete_with_children": "You cannot delete a flow is a dependance of another flow",
+        "creator_too": "the opportunity creator and",
+        "description": "Flows that can be created.",
+        "disabled_action": "Only {{ creator_too }} the user category {{value}} can {{ action }}.",
+        "empty": "The flow has no forms and no approval type.",
+        "fullfilled_new_flow_first": "You must select a new flow or delete the new flow added before",
+        "invalid_connnection": "That dependance it is not possible",
+        "is_media_owner_action": "Only the media owner can approve, observe, or reject this flow.",
+        "is_not_pending": "You can only approve, observe or reject a pending or an observed opportunity.",
+        "label": "Flows",
+        "no_all_forms_filled": "Not all forms in the flow have been completed.",
+        "no_flows": "At the time this opportunity was created, the opportunity type {{value}} did not have flows associated with it. Create a new opportunity to see the flows added to the opportunity type {{value}}",
+        "no_forms": "At the time this opportunity was created, this flow did not contain any forms.",
+        "nobody_can": "No one can approve, watch, or reject this flow. Review the flow settings.",
+        "observe_reject": "You are about to {{ action }} the flow {{ value }}, please fill in the required information to confirm this action.",
+        "observed": "The flow {{ value }} has been observed.",
+        "only_pending": "You can only modify a pending flow",
+        "pending": "This flow is pending approval.",
+        "rejected": "The flow {{ value }} has been rejected.",
+        "see_configuration": "View flow configuration",
+        "select": "Select a flow"
+    },
+    "forgot_password": {
+        "action": "Send reset link",
+        "detail": "Fill the form to reset your password",
+        "label": "Forgot password?"
+    },
+    "form_categories": {
+        "description": "Organize forms by categories",
+        "label": "Form categories"
+    },
+    "form_inputs": {
+        "audio": {
+            "description": "Allows recording an audio",
+            "label": "Audio"
+        },
+        "check": {
+            "description": "Allows selecting an option",
+            "label": "Check"
+        },
+        "date": {
+            "description": "Allows adding a date",
+            "label": "Date"
+        },
+        "datetime": {
+            "description": "Allows adding a date and time",
+            "label": "Date and time"
+        },
+        "description": "Sections of the form",
+        "file": {
+            "description": "Allows uploading a file",
+            "label": "File"
+        },
+        "gps": {
+            "description": "Allows adding a location",
+            "label": "GPS"
+        },
+        "image": {
+            "description": "Allows uploading an image",
+            "label": "Image"
+        },
+        "label": "Form inputs",
+        "multi_select": {
+            "description": "Allows adding a selector with multiple options",
+            "label": "Multi-select"
+        },
+        "number": {
+            "description": "Allows adding a numeric value",
+            "label": "Number"
+        },
+        "progress": {
+            "description": "Allows adding a progress bar",
+            "label": "Progress"
+        },
+        "select": {
+            "description": "Allows adding a selector",
+            "label": "Select"
+        },
+        "semaphore": {
+            "description": "Allows adding a semaphore",
+            "label": "Semaphore"
+        },
+        "text": {
+            "description": "Allows adding a text value",
+            "label": "Text"
+        },
+        "time": {
+            "description": "Allows adding a time",
+            "label": "Time"
+        },
+        "video": {
+            "description": "Allows uploading a video",
+            "label": "Video"
+        }
+    },
+    "format": {
+        "invalid": "Format required: {{ value }}",
+        "label": "Format",
+        "select": "Select a format"
+    },
+    "forms": {
+        "can_edit": "Can edit the form",
+        "cannot_complete": "Only user category {{ value }} can complete this form",
+        "cannot_edit": "Only {{ value }} can edit the form",
+        "category": "Form category",
+        "close": "Close forms",
+        "creator_too": "the creator and sales executive",
+        "description": "Used in creating flows",
+        "incomplete_fields": "There are incomplete fields in the forms.",
+        "invalid": "The data entered is invalid",
+        "label": "Forms",
+        "no_dirty": "There are no changes to save",
+        "not_all_filled": "There are uncompleted forms",
+        "select": "Select form",
+        "show": "Show forms",
+        "user_category": "the user category {{ value }}"
+    },
+    "frames": {
+        "label": "Frames"
+    },
+    "from": {
+        "label": "From"
+    },
+    "fullscreen": "Fullscreen",
+    "gender": {
+        "label": "Gender"
+    },
+    "genders": {
+        "female": "Female",
+        "male": "Male",
+        "select": "Select a gender"
+    },
+    "general": {
+        "description": "Show date of capture.",
+        "label": "General"
+    },
+    "general_board_settings": {
+        "description": "Sales target and file quality.",
+        "limit_amount_label": "Enter a limit amount"
+    },
+    "general_pop_settings": {
+        "description": "Default instruction, file retention time, and watermark."
+    },
+    "general_status_notification": {
+        "label": "General status notification"
+    },
+    "general_task_settings": {
+        "description": "Show capture date, notifications and default options."
+    },
+    "generals": {
+        "label": "Generals"
+    },
+    "generate": {
+        "label": "Generate"
+    },
+    "generated": {
+        "label": "Generated"
+    },
+    "generated_date": {
+        "label": "Generated date"
+    },
+    "go_to": "Go to {{value}}",
+    "google_id": {
+        "label": "Google ID",
+        "placeholder": "Enter a Google ID"
+    },
+    "greater_than": {
+        "label": "Greater than",
+        "value": "The value must be greater than {{value}}."
+    },
+    "grid": {
+        "label": "Grid"
+    },
+    "group": {
+        "label": "Group",
+        "select": "Select a group"
+    },
+    "grouped": {
+        "label": "Grouped"
+    },
+    "grouping": {
+        "label": "Grouping"
+    },
+    "grouping_type": {
+        "detailed": "Detailed",
+        "grouped": "Grouped",
+        "grouped_by": "Grouped by",
+        "label": "Group by",
+        "select": "Select a grouping type",
+        "single": "Single"
+    },
+    "guaranteed_reproductions": {
+        "label": "Guaranteed reproductions",
+        "per_day": "Guaranteed reproductions per day",
+        "per_hour": "Guaranteed reproductions per hour"
+    },
+    "guaranteed_reproductions_per_day": {
+        "description": "{{ reproductions }} reproductions over a period of {{ rangeDate }}, results in an average of {{ averageReproductions }} total reproductions",
+        "label": "Guaranteed reproductions per day"
+    },
+    "height": {
+        "label": "Height"
+    },
+    "hello": {
+        "person": "Hello {{ value }}"
+    },
+    "hidden": {
+        "label": "Hidden"
+    },
+    "hidden_items": {
+        "label": "Hidden items"
+    },
+    "hide": {
+        "detail": "Choose the columns to display",
+        "error": "Hide errors",
+        "label": "Hide"
+    },
+    "hide_activity": {
+        "detail": "The activity will be hidden in the reports.",
+        "label": "Hide activity"
+    },
+    "hide_input": {
+        "detail": "The input will be hidden in the forms",
+        "label": "Hide input"
+    },
+    "hide_licence": {
+        "detail": "The licence will be hidden in the reports.",
+        "label": "Hide licence"
+    },
+    "high": {
+        "label": "High"
+    },
+    "history": {
+        "label": "History",
+        "of_states": "History of states"
+    },
+    "home": {
+        "label": "Home"
+    },
+    "hour": {
+        "label": "Hour"
+    },
+    "house_ads": {
+        "label": "House Ads"
+    },
+    "hsl_error": {
+        "label": "An error occurred. Please try refreshing the page."
+    },
+    "html": {
+        "label": "Html"
+    },
+    "icon": {
+        "label": "Icon",
+        "suggestion": "Suggested size: 32px 32px (1:1) Format: PNG",
+        "upload": "Upload icon"
+    },
+    "ignore_availability": {
+        "label": "Ignore Availability"
+    },
+    "illuminated": {
+        "details": "Press button to toggle lighting.",
+        "label": "Illumination",
+        "off": "Not illuminated",
+        "on": "Illuminated"
+    },
+    "image": {
+        "final": "Final image",
+        "initial": "Initial image",
+        "label": "Image"
+    },
+    "images": {
+        "label": "Images",
+        "max_per_day": "Maximum number of images per day",
+        "select": "Select images",
+        "total": "Total images",
+        "visualizated": "Visualized images"
+    },
+    "impact": {
+        "description": "If enabled, the diagnosis will be taken into account in the graphs and reports; if disabled, it will not be taken into account in the graphs and reports.",
+        "label": "Impact"
+    },
+    "impact_availability": {
+        "description": "Whether or not it affects the availability of faces",
+        "label": "Affects availability",
+        "no": "It does not affect the availability"
+    },
+    "impacts": {
+        "description": "{{ impacts }} impacts per day, over a period of {{ rangeDate }}, results in{{ totalImpacts }} total impacts",
+        "details": "Click to see the number of impacts for each day of the campaign",
+        "estimaded": "Estimated impacts",
+        "insert": "Insert the number of impacts per day",
+        "label": "Impacts",
+        "per_day": "Impacts per day",
+        "per_hour": "Impacts per hour",
+        "total": "Total impacts"
+    },
+    "impacts_kpi": {
+        "label": "Impacts KPI",
+        "no": "Does not impact",
+        "yes": "If it impacts"
+    },
+    "impacts_per_day": {
+        "description": "{{ impactsPerHour }} impacts per hour. In {{ duration }}, that is {{ impactsPerDay }} impacts per day. Over {{ rangeDate }}, they total {{ totalImpacts }} impacts."
+    },
+    "import": {
+        "excel_errors": {
+            "campaigns_generated": "The campaigns has been generated",
+            "correct_file_description": "The excel file has been imported successfully",
+            "duplicates": {
+                "description": "The value {{value}} is duplicated.",
+                "label": "Duplicated values"
+            },
+            "empty_cells": {
+                "description": "In column {{column}}, the cells {{value}} are empty.",
+                "label": "Empty cells"
+            },
+            "generating_campaigns": "The campaigns are being generated",
+            "incorrect_template": {
+                "label": "Wrong template"
+            },
+            "not_acceptable_values": {
+                "description": "Invalid values in cell {{column}}. {{value}}",
+                "label": "Not acceptable values"
+            },
+            "not_availables": {
+                "description": "In the column {{column}}, the value {{value}} is not available.",
+                "label": "Values not available"
+            },
+            "not_found": {
+                "description": "In the column {{column}}, the value {{value}} was not found.",
+                "label": "Values not found"
+            },
+            "wrong_values": {
+                "description": "Wrong value in cell {{column}}. {{value}}",
+                "label": "Wrong values"
+            }
+        },
+        "history": "Import history",
+        "importation": "Imports",
+        "label": "Import",
+        "new": "New import"
+    },
+    "impression": {
+        "label": "Impacts",
+        "range": "Impacts range"
+    },
+    "in": {
+        "label": "In"
+    },
+    "in_days": {
+        "label": "in days"
+    },
+    "in_out": {
+        "label": "In/Out"
+    },
+    "in_process": {
+        "label": "In process"
+    },
+    "in_progress": "Coming soon...",
+    "in_times": {
+        "label": "in hours"
+    },
+    "inactive": {
+        "label": "Inactive"
+    },
+    "inbound": {
+        "label": "Inbound",
+        "total": "Total receipts"
+    },
+    "inbounds": {
+        "label": "Inbounds"
+    },
+    "incidence": {
+        "created": "Incidence created successfully",
+        "label": "Incidence",
+        "last": "Last incidence"
+    },
+    "incidence_categories": {
+        "label": "Incidence Categories"
+    },
+    "incidence_category": {
+        "default": "It will be used to assign the category to incidents that do not have one assigned.",
+        "label": "Incidence Category",
+        "select": "Select an incidence category"
+    },
+    "incidence_type": {
+        "label": "Incidence type",
+        "select": "Select an incidence type"
+    },
+    "incidence_types": {
+        "label": "Incidence types"
+    },
+    "incidences": {
+        "answer_time": "Top 5 response time",
+        "close_all": "Close all incidences",
+        "closed": "Incidence closed successfully",
+        "escalated": "Escalations to WO",
+        "generate": "Generate incidence",
+        "label": "Incidences",
+        "last": "Last incidences",
+        "new_vs_closed": "New incidents vs closed",
+        "pending": "Pending incidents"
+    },
+    "incompatible_time": {
+        "label": "Incompatible time"
+    },
+    "increment": {
+        "label": "Increment"
+    },
+    "index": {
+        "label": "Index"
+    },
+    "indoor": {
+        "label": "Indoor"
+    },
+    "info_to_check": {
+        "label": "Information to check"
+    },
+    "information_links": {
+        "description": "Link to Complaint Book, link to Terms and Conditions, link to Privacy Policy.",
+        "label": "Information links"
+    },
+    "initial_number": {
+        "label": "Start from number"
+    },
+    "inputs": {
+        "label": "Inputs"
+    },
+    "installation_reports": {
+        "label": "Installation Reports"
+    },
+    "installations": {
+        "label": "Installations"
+    },
+    "installed": {
+        "label": "Installed"
+    },
+    "instruction": {
+        "default": {
+            "detail": "It will be used to assign certification captures made from the devices.",
+            "label": "Default instruction",
+            "not_deletable": "Cannot delete the default instruction"
+        },
+        "label": "Instruction",
+        "pop_default": "Default instruction for any pop operation",
+        "select": "Select an instruction"
+    },
+    "instructions": {
+        "assigned": "Assigned instructions",
+        "board": "Board Instructions",
+        "description": "Parameters to consider when capturing certifications.",
+        "label": "Instructions",
+        "pop": "PoP Instructions",
+        "select": "Select instructions",
+        "unassigned": "Unassigned instructions"
+    },
+    "integration": {
+        "code": "Integration code",
+        "configurations": "Integration configurations",
+        "label": "Integration",
+        "sales_last_day": "With sales in the last day",
+        "sales_last_hour": "With sales in the last hour",
+        "sales_over_day": "Without sales for more than 1 day",
+        "with_errors": "with error of integration",
+        "with_sales": "with sales",
+        "without_connection": "Without connection",
+        "without_sales": "without sales today",
+        "without_sales_today": "without sales today"
+    },
+    "integrations": {
+        "4yousee": "4yousee",
+        "admooh": "adMooH",
+        "admooh_description": "Offers a comprehensive solution for both advertisers and media owners.",
+        "adsmovil_ooh": "Adsmovil OOH",
+        "adsmovil_ooh_description": "Automates data and uses advanced location-based segmentation in digital out-of-home advertising.",
+        "beeyond": "Beeyond",
+        "beeyond_description": "Offers a comprehensive solution for both advertisers and media owners.",
+        "board": "Board",
+        "description": "Integrations with DSP for programmatic, commercial CRMs, audience measurement, ERPs, others.",
+        "disabled": {
+            "description": "When an integration is disabled, it will stop sending new data to the Playlists that use that integration."
+        },
+        "hivestack": "Hivestack",
+        "hivestack_description": "Enabling the automated buying and selling of ads on digital screens.",
+        "integrate": "Integrate",
+        "integrated": "Integrated",
+        "invian": "Invian",
+        "ivc": "IVC",
+        "ivc_description": "Audits and certifies media metrics, ensuring transparency in advertising.",
+        "label": "Integrations",
+        "latin_ad": "LatinAd",
+        "latin_ad_description": "Offers programmatic technology to manage and optimize digital out-of-home advertising.",
+        "magnite": "Magnite",
+        "magnite_description": "Helps monetize ad inventory across various formats.",
+        "mercadooh": "Mercadooh",
+        "outcon": "OutCon",
+        "outcon_description": "Enabling integrated access to the best DOOH inventory.",
+        "place_exchange": "Place Exchange",
+        "place_exchange_description": "Facilitates the programmatic buying of DOOH ads.",
+        "pop": "Pop",
+        "select": "Select an integration",
+        "services": "Integration with other internal or external services.",
+        "spotchart": "Spotchart",
+        "tooltip": {
+            "already_added": "Integration already added",
+            "third_party_disabled": "Integration disabled"
+        },
+        "viiamanager": "Invian",
+        "viooh": "Viooh",
+        "viooh_description": "Global programmatic platform for digital out-of-home advertising.",
+        "vistar_media": "Vistar Media",
+        "vistar_media_description": "Programmatic platform for buying and selling digital out-of-home advertising."
+    },
+    "internal": {
+        "label": "Internal"
+    },
+    "internet_protocol": {
+        "invalid": "IP is invalid"
+    },
+    "interval": {
+        "label": "Interval",
+        "pop": "Each time interval generates a capture"
+    },
+    "invalid_field": {
+        "label": "The field is invalid"
+    },
+    "invalid_streaming_url": {
+        "label": "The URL provided is not a valid"
+    },
+    "inventory": {
+        "customization": "Inventory customization",
+        "label": "Inventory"
+    },
+    "invian": {
+        "last_installation": "Last Invian installation",
+        "last_update": "Last Invian update",
+        "status": "Invian status",
+        "version": "Invian version"
+    },
+    "ip": {
+        "label": "IP"
+    },
+    "is": {
+        "label": "is"
+    },
+    "item": {
+        "add": "Add Item",
+        "label": "Item",
+        "select": "Select an item"
+    },
+    "items": {
+        "description": "Business text, displayed in reports.",
+        "label": "Items"
+    },
+    "job": {
+        "label": "Job"
+    },
+    "language": {
+        "label": "Language",
+        "select": "Select a language"
+    },
+    "languages": {
+        "default": "Default language",
+        "en": "English",
+        "es": "Spanish",
+        "label": "Languages",
+        "pt": "Portuguese"
+    },
+    "last_beat": "Last connection",
+    "last_change": "Last {{value}} changes",
+    "last_connection": {
+        "label": "Last connection"
+    },
+    "last_installation": {
+        "label": "Last installation"
+    },
+    "last_password_change": "Last password change",
+    "last_update": {
+        "label": "Last update"
+    },
+    "lastname": {
+        "label": "Lastname"
+    },
+    "lat_long": {
+        "incorrect_range": "Latitude must be between -90 and 90, and longitude between -180 and 180.",
+        "invalid": "The latitude or longitude is not a valid number.",
+        "invalid_format": "The location must be in the format 'latitude,longitude'."
+    },
+    "layout": {
+        "assign": "Assign Layout",
+        "label": "Layout",
+        "overflow": "The selected layout exceeds the size of the player",
+        "unassign": "Unassign Layout"
+    },
+    "layout_style": {
+        "description": "Choose the layout style you like best for the web page. Each style has its own look.",
+        "label": "Layout style"
+    },
+    "layouts": {
+        "label": "Layouts",
+        "select": "Select a layout"
+    },
+    "lenght": {
+        "label": "Length"
+    },
+    "less_than": {
+        "label": "Less than",
+        "value": "The value must be less than {{value}}."
+    },
+    "licence": {
+        "disabled": {
+            "health": "App is not installed",
+            "live": "Face must be digital",
+            "mercadooh": "Face must be digital",
+            "screen": "Face must have a camera",
+            "smart_player": "App is not installed",
+            "task": "Unit must have a route",
+            "vehicles": "Coming soon"
+        },
+        "information": "Licence information",
+        "label": "Licence",
+        "pop_not_found": "This face does not have a ViiA PoP Licence",
+        "select": "Select a licence",
+        "smart_player_not_found": "This face does not have a ViiA Smart Player licence",
+        "task_add_licence": "Add ViiA Task Licence",
+        "task_not_found": "This unit does not have a ViiA Task Licence "
+    },
+    "licences": {
+        "label": "Licences",
+        "with_distribution": "Licences with distribution"
+    },
+    "light": {
+        "label": "Light"
+    },
+    "limit": {
+        "label": "Limit"
+    },
+    "limits": {
+        "description": "Content limit and days of separation from campaign start date",
+        "label": "Limits",
+        "set": "Set limits"
+    },
+    "list": {
+        "label": "List"
+    },
+    "list_price": {
+        "label": "List price"
+    },
+    "listing": {
+        "label": "Listing"
+    },
+    "loading": {
+        "label": "Loading..."
+    },
+    "location": {
+        "label": "Location"
+    },
+    "locations": {
+        "select": "Select a location"
+    },
+    "lock": {
+        "belong_to_approval_request": "This face belongs to a opportunity that is already approved on the days of the selected date range.",
+        "by_approval": {
+            "description": "This face is locked due to the following opportunity has been approved",
+            "label": "Locked by approval"
+        },
+        "by_reservation": {
+            "description": "This face is locked due to the following opportunity has reserved it",
+            "label": "Locked by reservation"
+        },
+        "click_to_lock": "Click to reserve",
+        "click_to_unlock": "Click to unlock",
+        "label": "Opportunities and blockers",
+        "locked": "Locked",
+        "reserved": "Reserved",
+        "unlocked": "Unlocked"
+    },
+    "logo": {
+        "suggestion": "Suggested size: 120px 32px (15:4) Format: PNG",
+        "upload": "Upload logo"
+    },
+    "logo_url": {
+        "label": "Logo URL",
+        "placeholder": "Enter a URL"
+    },
+    "logs": {
+        "label": "Logs"
+    },
+    "low": {
+        "label": "Low"
+    },
+    "lower_limit": {
+        "label": "Lower limit"
+    },
+    "manual": {
+        "description": "Manually generated incidences",
+        "label": "Manual",
+        "pop": "When enabled, status monitoring is not performed. The web or mobile is used to take screenshots."
+    },
+    "map": {
+        "label": "Map"
+    },
+    "maps": {
+        "definition": "Marker type.",
+        "label": "Maps",
+        "unit_details": "Set the position and zoom of the map. This image will be used in reports."
+    },
+    "mark_as_resolved": {
+        "label": "Mark as resolved",
+        "no": "Mark as unresolved"
+    },
+    "marker_type": {
+        "label": "Marker type"
+    },
+    "material": {
+        "input_output": "{{ value }} of materials",
+        "label": "Material",
+        "select": "Select a material"
+    },
+    "material_categories": {
+        "description": "Families or assemblies, grouping of materials according to their characteristics.",
+        "label": "Material Categories"
+    },
+    "material_category": {
+        "label": "Material Category"
+    },
+    "materials": {
+        "assigned": "Assigned materials",
+        "description": "Repuestos o insumos utilizados en las órdenes de trabajo.",
+        "inbound_outbound": "Inbound/Outbound of Materials",
+        "label": "Materials",
+        "select": "Select a material",
+        "unassigned": "Unassigned materials"
+    },
+    "materials_reception": {
+        "label": "Materials reception"
+    },
+    "max": {
+        "short": "Max"
+    },
+    "max_date": {
+        "label": "The maximum date is {{value}}"
+    },
+    "max_date_range": {
+        "label": "The maximum range of days is {{ value }}"
+    },
+    "max_length": {
+        "characters": "Use {{value}} characters maximum.",
+        "decimal_digits": "Use a maximum of {{value}} decimal digits.",
+        "digits": "Use a maximum of {{value}} digits.",
+        "integer_digits": "Use a maximum of {{value}} integer digits.",
+        "items": "Exceeds the maximum quantity of 1000 items",
+        "label": "Maximum length",
+        "rows": "The maximum number is {{value}} rows.",
+        "value": "The maximum value is {{value}}",
+        "video_duration": "The duration cannot be longer than the original duration of the video"
+    },
+    "max_quantity_activities": {
+        "label": "Maximum quantity of activities"
+    },
+    "max_quantity_rows": {
+        "label": "Maximum quantity of rows"
+    },
+    "max_value": {
+        "label": "Maximum value",
+        "value": "The maximum value is {{value}}."
+    },
+    "maximize": {
+        "label": "Maximize"
+    },
+    "measure": {
+        "label": "Measure"
+    },
+    "measures": {
+        "centimeters": "Centimeters (cm)",
+        "feet": "Feet (ft)",
+        "inches": "Inches (in)",
+        "label": "Measures",
+        "meters": "Meters (m)",
+        "millimeters": "Milimeters (mm)"
+    },
+    "media_error": {
+        "label": "An error occurred while playing the video."
+    },
+    "media_owner": {
+        "label": "Media owner",
+        "select": "Select a media owner"
+    },
+    "medium": {
+        "label": "Medium"
+    },
+    "mercadooh": {
+        "complete_data": "It is necessary to complete the basic information to fill in this information."
+    },
+    "message": {
+        "label": "Message",
+        "placeholder": "Enter a message"
+    },
+    "method": {
+        "label": "Method"
+    },
+    "methods": {
+        "label": "Methods"
+    },
+    "metrics": {
+        "label": "Metrics"
+    },
+    "min_date": {
+        "label": "The minimum date is {{value}}"
+    },
+    "min_length": {
+        "characters": "Use {{value}} characters minimum.",
+        "label": "Minimum length",
+        "lowercase_letters": "At least {{value}} lowercase letter.",
+        "numbers": "At least {{value}} number.",
+        "special_characters": "At least {{value}} special character.",
+        "uppercase_letters": "At least {{value}} uppercase letter.",
+        "value": "The minimum value is {{value}}"
+    },
+    "min_time": {
+        "value": "The minimum value is {{value}}"
+    },
+    "min_value": {
+        "label": "Minimum value",
+        "value": "The minimum value is {{value}}."
+    },
+    "minimum_purchase": {
+        "label": "Minimum purchase"
+    },
+    "mixed": {
+        "label": "Mixed"
+    },
+    "mobile": {
+        "label": "Mobile"
+    },
+    "mobile_enabled": {
+        "description": "Activates the watermark on mobile devices",
+        "label": "Enabled on mobile"
+    },
+    "mobile_type": {
+        "label": "Mobile Type"
+    },
+    "model": {
+        "label": "Model",
+        "select": "Select a model"
+    },
+    "monetization": {
+        "label": "Monetization"
+    },
+    "monitoring": {
+        "label": "Monitoring"
+    },
+    "monitors": {
+        "label": "Monitors"
+    },
+    "more_information": {
+        "label": "More information"
+    },
+    "my_organization": {
+        "label": "My organization"
+    },
+    "my_profile": {
+        "label": "My profile"
+    },
+    "name": {
+        "input": "Enter a name",
+        "label": "Name",
+        "placeholder": "Insert a name"
+    },
+    "navigation": {
+        "label": "Navigation",
+        "nucleooh": {
+            "campaigns": "Access to the campaigns module",
+            "description": "Access to the navigation items of an advertiser's contacts.",
+            "mercadooh": "Access to the Mercadooh module",
+            "opportunities": "Access to the opportunities module",
+            "requests": "Access to the requests module"
+        }
+    },
+    "negotiated_price": {
+        "label": "Negotiated price"
+    },
+    "network_error": {
+        "label": "A network error has occurred."
+    },
+    "never": {
+        "label": "Never"
+    },
+    "new": {
+        "label": "New"
+    },
+    "new_licence": {
+        "label": "New licence"
+    },
+    "next": {
+        "day": "Go to the next day",
+        "final_day": "Go to the last day",
+        "label": "Next",
+        "max_day": "There is no information in the following days",
+        "save": "Save and next"
+    },
+    "no": {
+        "label": "No"
+    },
+    "no_data_available": "No data available",
+    "no_data_nucleooh": {
+        "campaigns": {
+            "description": "Request your media owners to create campaigns",
+            "label": "Your media owners haven't created campaigns"
+        },
+        "opportunities": {
+            "description": "Request your media owners to create opportunities",
+            "label": "Your media owners haven't created opportunities"
+        },
+        "requests": {
+            "description": "Request your media owners to create requests or create a request",
+            "label": "Your media owners haven't created requests"
+        }
+    },
+    "no_live_access": {
+        "no_streaming": "This face does not have the real-time streaming service enabled.",
+        "request": "Request the media owner to enable the service.",
+        "request_vli": "Request the media owner to enable the service on their faces.",
+        "unavailable": "The media owner {{ value }} does not have the real-time streaming service enabled for the faces of their campaign.",
+        "without_vli": "There are no faces with the real-time streaming service enabled."
+    },
+    "no_media_owners": {
+        "campaigns": {
+            "description": "Request your media owners to change their Nucleooh settings in order to visualize their campaigns",
+            "label": "You don't have access to your media owners' campaigns"
+        },
+        "opportunities": {
+            "description": "Request your media owners to change their Nucleooh settings in order to visualize their opportunities",
+            "label": "You don't have access to your media owners' opportunities"
+        },
+        "requests": {
+            "description": "Request your media owners to change their Nucleooh settings in order to visualize their requests",
+            "label": "You don't have access to your media owners' requests"
+        }
+    },
+    "no_registers": {
+        "label": "No registers"
+    },
+    "no_required": "No required",
+    "no_screenshot": {
+        "label": "Failed to capture image."
+    },
+    "no_where_filter": {
+        "action": "This action is going to affect all the faces.",
+        "information": "If you are sure to proceed, click on the red button below."
+    },
+    "not_allowed": {
+        "label": "Not allowed"
+    },
+    "not_connection": {
+        "description": "Connection could not be established. Please try again later.",
+        "label": "No connection"
+    },
+    "not_installed": {
+        "label": "Not installed"
+    },
+    "not_require": {
+        "label": "Not require"
+    },
+    "nothing_change": {
+        "label": "There were no changes"
+    },
+    "notification_type_for_affected_faces": {
+        "description": "Determines how to send notifications for requests affected by changes to other requests.",
+        "label": "Notification type for affected faces"
+    },
+    "notification_types": {
+        "label": "Notification types"
+    },
+    "notifications": {
+        "all": "All",
+        "campaigns": {
+            "affected_by_campaign": "that has been affected by an approved campaign",
+            "division": "has divided the",
+            "of_the_campaign": "of the campaign",
+            "of_your_campaign": "of your campaign",
+            "sending_details": "has sent you the campaign details"
+        },
+        "cities": "Select a user category type for each city.",
+        "description": "User category to be notified by email when sales are made.",
+        "element_types": "Select a user category type for each element type.",
+        "general_status_notification": "Select a user category and a schedule to automatically notify you of the overall status of your inventory.",
+        "incidence_types": "Types of incidents that will trigger a notification.",
+        "label": "Notifications",
+        "last_notifications": "Last {{value}} notifications",
+        "mark_all_as_read": "Mark all as read",
+        "mark_as_read": "Mark as read",
+        "mark_as_read_and_notify": "Mark as read and notify",
+        "mark_as_unread": "Mark as unread",
+        "no": "No notifications",
+        "notification_types": "The notification type determines the grouping criterion for units to send notifications. Select a user category for each incidence type.",
+        "nucleooh": "Determines which category of user will receive request approval notifications.",
+        "only_mark_as_read": "Only mark as read",
+        "opportunities": {
+            "affected_faces": "Affected faces",
+            "affecting": "which affects",
+            "approved": "approved",
+            "has_a": "has an",
+            "of_your_opportunity": "of your opportunity"
+        },
+        "requests": {
+            "affected_faces": "Affected faces",
+            "affecting": "which affects",
+            "approved": "approved",
+            "has_a": "has an",
+            "of_your_request": "of your request"
+        },
+        "routes": "Select a user category type for each route.",
+        "unit_types": "Select a user category type for each unit type.",
+        "unread": "Unread",
+        "when_have_notifications": "When you have notifications, they will appear here."
+    },
+    "notifications_categories": {
+        "conversion": "Receive notifications about the conversion of opportunities",
+        "label": "Notify new opportunities and their conversion to campaign",
+        "new_opportunities": "Receive notifications about new opportunities"
+    },
+    "notify": {
+        "label": "Notify"
+    },
+    "notify_creator": {
+        "description": "By checking the box, the opportunity creator will be notified.",
+        "label": "Notify creator"
+    },
+    "notify_on_order_creation": {
+        "description": "When checking, the user will be notified when a work order is created, whether for licences, routes or campaigns.",
+        "label": "Notify when creating a work order"
+    },
+    "notify_on_order_finalization": {
+        "description": "When checking, the user will be notified when a work order is finalized.",
+        "label": "Notify when finalizing a work order"
+    },
+    "notify_state_change": {
+        "label": "Notify state change to"
+    },
+    "now": {
+        "label": "Now"
+    },
+    "nuit": {
+        "label": "Tributary code"
+    },
+    "number_images_allowed": "Number of images allowed",
+    "object_fit": {
+        "contain": "Contain",
+        "cover": "Cover",
+        "label": "Image fit",
+        "select": "Select an image fit"
+    },
+    "observation": {
+        "input": "Enter an observation",
+        "label": "Observation",
+        "pending_incidence": "When there is a pending incidence, its file or description will be added as an additional observation.",
+        "placeholder": "Insert an observation"
+    },
+    "observations": {
+        "label": "Observations",
+        "view": "View observations"
+    },
+    "observe": {
+        "label": "Observe"
+    },
+    "observe_reason": {
+        "label": "Observe reason"
+    },
+    "observed": {
+        "label": "Observed"
+    },
+    "observed_by": "Observed by",
+    "occupation": {
+        "label": "Occupation"
+    },
+    "occupied": {
+        "color": "Occupied color ",
+        "label": "Occupied",
+        "see_which_arts": "See face usage details"
+    },
+    "of_screen": {
+        "label": "of face used"
+    },
+    "offline": {
+        "label": "Offline"
+    },
+    "ok": {
+        "label": "Ok"
+    },
+    "online": {
+        "label": "Online"
+    },
+    "only_integer": "The value must be an integer.",
+    "only_number": "The value must be a number",
+    "operation": {
+        "label": "Operation",
+        "select": "Select an operation"
+    },
+    "operation_type": {
+        "label": "Operation Type"
+    },
+    "operation_types": {
+        "audit": "Campaigns will be audited with the selected types of operations.",
+        "label": "Operation Types",
+        "select": "Select an operation type"
+    },
+    "operations": {
+        "label": "Operations"
+    },
+    "opportunities": {
+        "approved": "Approved opportunities",
+        "by": {
+            "average_approval": "Average approval time by flow",
+            "closure_reason": "Closure reason proportion",
+            "converted": "Campaign conversion percentage",
+            "period": "Opportunities by time period",
+            "status": "Status proportion",
+            "summary": "Summary of opportunities per user",
+            "time": "Time of approval of flows",
+            "type": "Opportunity type proportion"
+        },
+        "label": "Opportunities",
+        "my": "My opportunities",
+        "notification_type_for_affected_faces": "Determines when expired and expiring opportunities will be notified.",
+        "reminder_schedule": "Determines the time at which pending or soon-to-be-started opportunities will be notified.",
+        "type_description": {
+            "approval_art": "Allows to approve or reject the arts of the opportunity."
+        }
+    },
+    "opportunities_closure_reason": {
+        "default": "Determines the default closing reason for opportunities.",
+        "description": "Reasons used when rejecting opportunities.",
+        "label": "Reason for missing the opportunity",
+        "select": "Select a closing reason"
+    },
+    "opportunity": {
+        "add_only_sale_executives": "Only sale executives can create opportunities",
+        "already_approved": "You cannot edit this opportunity because it has already been approved.",
+        "already_expired": "You cannot edit this opportunity because it has already expired.",
+        "already_rejected": "You cannot edit this opportunity because it has already been rejected.",
+        "creator_is_not_sale_executive": "The opportunity creator is not a sales executive. Assign a sales executive to this opportunity to continue.",
+        "creator_is_sale_executive": "The creator of this opportunity is a sales executive, therefore they will be assigned as the sales executive of the campaign to be created.",
+        "duplicate": "Duplicate opportunity",
+        "expired": "Opportunity expired",
+        "has_been_duplicated": "Opportunity {{ value }} has been duplicated",
+        "label": "Opportunity",
+        "no_arts": "The opportunity has no arts assigned. Please assign arts to be able to approve this flow.",
+        "not_creator": "Only the opportunity creator, editors, and the sales executive can edit their information.",
+        "observed": "Opportunity observed",
+        "rejected": "Opportunity rejected"
+    },
+    "opportunity_type": {
+        "label": "Opportunity type"
+    },
+    "opportunity_types": {
+        "description": "Types of opportunities that can be created.",
+        "has_opportunities": "This opportunity type has opportunities associated with it. So, you can not delete flows",
+        "label": "Opportunity Types",
+        "label_default": "Default opportunity type",
+        "new_added_flows": "The new flows added will not be added to the existing opportunities",
+        "select": "Select an opportunity type",
+        "to_advertisers_quotes": {
+            "description": "Type of opportunities assigned to the opportunities that the advertiser will create.",
+            "label": "Opportunity type for advertiser"
+        }
+    },
+    "option": {
+        "add": "Add an option",
+        "input": "Enter an option",
+        "label": "Option",
+        "select": "Select an option"
+    },
+    "options": {
+        "add": "Add Options",
+        "label": "Options"
+    },
+    "order": {
+        "by": "Order by",
+        "label": "Order"
+    },
+    "ordering": {
+        "label": "Ordering"
+    },
+    "organization": {
+        "label": "Organization"
+    },
+    "organization_information": {
+        "description": "Name, Country, Address and other information about my organization.",
+        "label": "Organization information"
+    },
+    "origin": {
+        "external": "The <strong>external origin</strong> occurs when the material comes from the advertiser.",
+        "internal": "The <strong>internal origin</strong> occurs when the material comes from the organization.",
+        "label": "Origin",
+        "programmatic": "Programmatic origin",
+        "select": "Select an origin"
+    },
+    "original": {
+        "label": "Original"
+    },
+    "os": {
+        "label": "OS"
+    },
+    "others": {
+        "label": "Others"
+    },
+    "out_of_availability": {
+        "label": "The required sale value exceeds the availability of the face."
+    },
+    "outbound": {
+        "label": "Outbound",
+        "total": "Total dispatches"
+    },
+    "outbounds": {
+        "label": "Outbounds"
+    },
+    "outdoor": {
+        "label": "Outdoor"
+    },
+    "outputs": {
+        "label": "Outputs"
+    },
+    "oversell": {
+        "label": "Overbooking"
+    },
+    "oversell_warning": {
+        "description": "The default value is {{ value }}. See face configurations.",
+        "label": "Exceeds in {{ value }}"
+    },
+    "overview": {
+        "label": "Overview"
+    },
+    "pagination": {
+        "first_page": "First page",
+        "items_per_page": "Items per page",
+        "last_page": "Last page",
+        "next_page": "Next page",
+        "of_label": "of",
+        "previous_page": "Previous page"
+    },
+    "partial": {
+        "availability": "Faces who are available on some days of the campaign",
+        "label": "Parcial"
+    },
+    "password": {
+        "confirm": "Confirm password",
+        "current": "Current password",
+        "incorrect": "Incorrect password, please try again.",
+        "label": "Password",
+        "match": "Both passwords must match",
+        "new": "New password",
+        "requirements": "Minimum 8 characters. Must include numbers, letters and special characters."
+    },
+    "past_availability": {
+        "label": "Past availability"
+    },
+    "paste": {
+        "label": "Paste"
+    },
+    "payment": {
+        "code": "Transaction code",
+        "customization": "Payment customization",
+        "label": "Payment",
+        "total_amount": "Total payment amount"
+    },
+    "payment_gateway": {
+        "description": "Payment method, public key and private key.",
+        "label": "Payment gateway"
+    },
+    "payment_method": {
+        "label": "Payment method",
+        "select": "Select a Payment method"
+    },
+    "pending": {
+        "label": "Pending"
+    },
+    "pending_by": "Pending approval by",
+    "pendings": {
+        "label": "Pendings"
+    },
+    "per_day": {
+        "label": "per day"
+    },
+    "percentage": {
+        "description": "Represents the average percentage of total available face time per day occupied by face arts",
+        "details": "Click to see the screen percentage per every day of the campaign",
+        "insert": "Insert the percentage of screen per day",
+        "label": "Percentage",
+        "per_day": "Screen percentage per day",
+        "range": "Percentage range"
+    },
+    "percentages": {
+        "label": "Percentages"
+    },
+    "period": {
+        "label": "Period"
+    },
+    "period_type": {
+        "label": "Period type",
+        "select": "Select a period type"
+    },
+    "period_types": {
+        "label": "Period Types"
+    },
+    "periods": {
+        "label": "Periods",
+        "not_found": "No configured period was found."
+    },
+    "permissions": {
+        "label": "Permissions"
+    },
+    "person": {
+        "details": "Filter by person name",
+        "label": "Person",
+        "not_sales_executive": "User does not have the sales executive category",
+        "select": "Select a person"
+    },
+    "personal_information": "Personal information",
+    "personalization": {
+        "label": "Personalization"
+    },
+    "personalize": {
+        "label": "Personalize"
+    },
+    "petition": {
+        "api": "API request",
+        "label": "Request",
+        "per_day": "Requests per day",
+        "platform": "Requests by platform",
+        "user": "Summary by user"
+    },
+    "petitions": {
+        "label": "Requests"
+    },
+    "phone": {
+        "invalid": "Phone number can only have numbers, spaces and or + sign at the beginning",
+        "label": "Phone"
+    },
+    "photo": {
+        "label": "Photo"
+    },
+    "platform": {
+        "label": "Platform"
+    },
+    "platforms": {
+        "label": "Platforms"
+    },
+    "player": {
+        "dimensions": "Player vs dimensions",
+        "efficiency": "Player efficiency",
+        "face": "Player vs face",
+        "last_update": "Last player update",
+        "screenshots": "Player vs screenshots",
+        "version": "Player version"
+    },
+    "playlist": {
+        "deletable": {
+            "sold": "Programmatic art was exhibited",
+            "unsold": "Programmatic art was expected to be exhibited"
+        },
+        "immutable": {
+            "sold": "Exhibited art",
+            "unsold": "Unexhibited art"
+        },
+        "label": "Playlist",
+        "rebuild": "Rebuild playlist",
+        "rebuild_message": "Are you sure you want to rebuild the playlist?",
+        "rebuild_past_date": "Cannot rebuild playlist from past dates",
+        "summary": {
+            "compliance_rate": "Indicator that reflects the contrast between what was scheduled and what was actually exhibited in a playlist",
+            "exhibiteds": "Total of arts exhibited, according to the playlist schedule",
+            "no_exhibiteds": "Total of arts not exhibited, according to the playlist schedule",
+            "scheduleds": "Total of arts that have not yet been exhibited, according to the playlist schedule",
+            "total": "Total of scheduled arts in the playlist"
+        },
+        "sync_hours": "Synchronized hours",
+        "view": "View playlist"
+    },
+    "playlist_sort_type": {
+        "campaigns": {
+            "details": "Allows scheduling only direct sales campaigns, excluding House Ads. This increases the share of direct sales while keeping programmatic sales enabled.",
+            "label": "Campaigns only"
+        },
+        "label": "Playlist sort type",
+        "ooh": {
+            "details": "This option randomly inserts House Ads creatives among direct and programmatic sales creatives.",
+            "label": "OOH"
+        },
+        "retail": {
+            "details": "This option inserts the House Ads creatives at the end of the direct and programmatic sales creatives.",
+            "label": "Retail"
+        },
+        "select": "Select a playlist sort type"
+    },
+    "playlog": {
+        "label": "Playlog"
+    },
+    "poi": {
+        "hide": "Hide points of interest",
+        "show": "Show points of interest"
+    },
+    "port": {
+        "label": "Port"
+    },
+    "position": {
+        "bottom": "Bottom",
+        "enter": "Insert Position",
+        "invalid": "New position is invalid",
+        "label": "Position",
+        "layout": "Position of the secondary art relative to the player or main art",
+        "left": "Left",
+        "new": "Reposition",
+        "player": "Position of the player relative to the display",
+        "right": "Right",
+        "same": "The inserted position is the same as the current position.",
+        "select": "Select a position",
+        "top": "Top"
+    },
+    "position_desk": {
+        "lower_left": "Lower left",
+        "lower_right": "Lower right",
+        "upper_left": "Upper left",
+        "upper_right": "Upper right"
+    },
+    "pre_expiry_hours": {
+        "label": "Hours before expiration"
+    },
+    "prefix": {
+        "label": "Prefix"
+    },
+    "presentation": {
+        "label": "Presentation",
+        "select": "Select a presentation"
+    },
+    "preview": {
+        "display": "Display preview",
+        "face": "Face preview",
+        "label": "Preview",
+        "player": "Player preview"
+    },
+    "preview_images": {
+        "logos_icons": "Preview of logos and icons with selected colors",
+        "upload": "Upload preview"
+    },
+    "previewer": {
+        "select": "Hover over an option to preview"
+    },
+    "previous": {
+        "day": "Go to the previous day",
+        "final_day": "Go to the first day",
+        "min_day": "There is no information in the previous days"
+    },
+    "price": {
+        "faces": "Price per day of the faces",
+        "label": "Price",
+        "per_day": "Price per day",
+        "range": "Price range"
+    },
+    "prices": {
+        "label": "Prices"
+    },
+    "prices_costs": {
+        "label": "Prices and costs"
+    },
+    "priority": {
+        "description": "Level of importance or urgency of the work order.",
+        "label": "Priority"
+    },
+    "privacity": {
+        "label": "Privacity"
+    },
+    "privacy_policies_url": {
+        "label": "Privacy Policy url",
+        "placeholder": "Enter a privacy policy url"
+    },
+    "private_key": {
+        "label": "Private key",
+        "placeholder": "Enter a Private key"
+    },
+    "problems_found": {
+        "label": "{{value}} problems found"
+    },
+    "proccesor": {
+        "label": "Proccesor"
+    },
+    "product_services": {
+        "label": "Product or services"
+    },
+    "products": {
+        "quantity": "Products quantity"
+    },
+    "profile": {
+        "change_photo": "Change profile photo",
+        "label": "Profile"
+    },
+    "programmatic": {
+        "efficiency": "Programmatic efficiency",
+        "label": "Programmatic",
+        "not_enough_events": "Every art has to have at leat one schedule",
+        "not_programmatic": "Non programmatic",
+        "summary": {
+            "compliance_rate": "Indicator that reflects the percentage of programmatic plays over the total deletable arts.",
+            "not_programmatic": "Total plays from non-programmatic sources.",
+            "programmatic": "Total plays from programmatic sources.",
+            "total": "Total deletable arts in the playlog"
+        }
+    },
+    "programmatic_dsp": {
+        "description": "Facilitates the automated sale of ad inventory through DSP platforms, optimizing monetization and ad reach in digital and DOOH media.",
+        "label": "Programmatic DSP"
+    },
+    "programmatic_sale": {
+        "label": "Programmatic sale"
+    },
+    "programmatic_sales": {
+        "label": "Programmatic sales"
+    },
+    "programmatic_ssp": {
+        "description": "Manages and optimizes the automated sale of advertising inventory through SSP, maximizing revenue across digital and DOOH environments.",
+        "label": "Programmatic SSP"
+    },
+    "programmed": {
+        "description": "Included in playlist",
+        "label": "Programmed",
+        "not": {
+            "description": "Not included in playlist",
+            "label": "Not programmed"
+        }
+    },
+    "programming": {
+        "dates": "Scheduling dates",
+        "label": "Scheduling days"
+    },
+    "programming_with_times": {
+        "dates": "Scheduling dates and times",
+        "label": "Scheduling days and times"
+    },
+    "proof_animate_type": {
+        "description": "Animation type for the check counter in the application",
+        "label": "Animation type",
+        "select": "Select an animation type"
+    },
+    "proof_grouping_type": {
+        "detailed": {
+            "description": "Shows all photographs of each face, considers the date range and the selected campaign, showing the last certification for each art.",
+            "label": "Ungrouped/Digital"
+        },
+        "grouped": {
+            "description": "Shows the last photograph of each face, considers the date range and the selected campaign, showing the last certification of the art.",
+            "label": "Grouped/Static"
+        }
+    },
+    "proofs": {
+        "detailed": "Allows uploading one check per art.",
+        "grouped": "Allows uploading multiple checks per art.",
+        "label": "Proofs"
+    },
+    "public_key": {
+        "label": "Public key",
+        "placeholder": "Enter a Public key"
+    },
+    "published": {
+        "label": "Published"
+    },
+    "quality": {
+        "description": "Allows you to select the quality in which your files will be uploaded and/or viewed",
+        "image": "Image quality",
+        "label": "Quality",
+        "select": "Select a quality",
+        "video": "Video quality"
+    },
+    "quality_art": {
+        "description": "Allows you to select the quality in which your art will be uploaded and/or viewed",
+        "label": "Quality art"
+    },
+    "quantity": {
+        "label": "Quantity"
+    },
+    "quick_arts_actions": {
+        "arts_to_assign": "The selected art will be assigned to {{ value }} faces.",
+        "arts_to_replace": "The selected art will be replace in {{ value }} faces.",
+        "arts_to_schedule": "The selected art will be scheduled in {{ value }} faces.",
+        "arts_to_unassign": "The selected art will be unassigned from {{ value }} faces.",
+        "has_changes_not_saved": "Saved the changes made to be able to use the quick actions",
+        "label": "Quick arts actions",
+        "no_arts_to_assign": "The selected art can not be assigned to any face",
+        "no_arts_to_replace": "The selected art can not be assigned to any face",
+        "no_arts_to_schedule": "The selected art can not be scheduled in the selected hours",
+        "no_arts_to_unassign": "The selected art is not assigned to any face"
+    },
+    "ram": {
+        "used": "RAM used"
+    },
+    "ram_limit": {
+        "label": "Ram limit"
+    },
+    "random": {
+        "label": "Random"
+    },
+    "range": {
+        "label": "Range"
+    },
+    "range_dates": {
+        "invalid_hour": "The end hour must be greater than the start hour",
+        "label": "Date range",
+        "long": "Date range is too long.",
+        "maximum_12_months": "The date range is too large, the maximum range is 12 months.",
+        "select": "Select date range"
+    },
+    "ranges": {
+        "invalid": "The value {{min}} should be lower than {{max}}"
+    },
+    "re_record": {
+        "all": "Re-record all",
+        "label": "Re-record"
+    },
+    "reading": {
+        "label": "Reading"
+    },
+    "reason": {
+        "label": "Reason",
+        "select": "Select a reason"
+    },
+    "rebuild": {
+        "label": "Rebuild"
+    },
+    "recommended": {
+        "label": "Recommended"
+    },
+    "recover": "Recover",
+    "redirecting": {
+        "action": "You are now being redirected!",
+        "label": "Redirecting in {{value}}"
+    },
+    "reinstall": {
+        "label": "Reinstall"
+    },
+    "reject": {
+        "label": "Reject"
+    },
+    "reject_reason": {
+        "label": "Reject reason"
+    },
+    "rejected": {
+        "label": "Rejected"
+    },
+    "rejected_by": "Rejected by",
+    "remember_me": {
+        "label": "Remember me"
+    },
+    "reminder_schedule": {
+        "description": "Determines the time in which requests pending or close to starting will be notified.",
+        "label": "Reminder schedule"
+    },
+    "remote_order": {
+        "label": "Remote order",
+        "select": "Select a remote order"
+    },
+    "remote_orders": {
+        "label": "Remote orders"
+    },
+    "replace": {
+        "label": "Replace"
+    },
+    "replicate_to_board": {
+        "campaign": "This campaign will be replicated on ViiA Board.",
+        "description": "For campaigns with static faces, requiring ViiA Board installations, verifications and uninstallations.",
+        "label": "Replicate to ViiA board",
+        "synchronized": "Campaign replicated on ViiA Board",
+        "unsynchronized": "The campaign could not be replicated on ViiA Board.",
+        "with_digital_faces": "Campaign with digital faces"
+    },
+    "report": {
+        "available_to_advisor": "Report visible to the advertiser",
+        "consolidated": "Consolidated report",
+        "detailed": "Detailed report",
+        "download_details": "Visualizations",
+        "filename_warning": "It is advisable to enter a reference name. Otherwise, the filename will be used",
+        "generate": "Generate report",
+        "label": "Report",
+        "only_available_to_editor": "Only available to the media owner",
+        "pending": "Pending",
+        "private": "Private",
+        "public": "Public",
+        "publish": {
+            "action": "Publish",
+            "confirmation": "Are you sure you want to publish the report?",
+            "information": "Publishing the report will make it visible to the advertiser.",
+            "label": "Publish report"
+        },
+        "queue": {
+            "confirmation": "Would you like to go to the Report List?",
+            "information": "We’re preparing your report. Once the process is finished, you’ll be able to download the document from the Report List.",
+            "label": "Report in process"
+        },
+        "report_not_created": "Report has not been created",
+        "send_to_advertiser": "Sent to the advertiser",
+        "unpublish": {
+            "action": "Unpublish",
+            "confirmation": "Are you sure you want to unpublish the report?",
+            "information": "Unpublishing will only make the report visible to the media owner",
+            "label": "Unpublish report"
+        }
+    },
+    "report_date": {
+        "label": "Report date",
+        "placeholder": "Input a date"
+    },
+    "reports": {
+        "arts": "Arts report",
+        "availability": "Availability report",
+        "creating": "Creating report",
+        "description": "Service Reports",
+        "installations": "Installations report",
+        "label": "Reports",
+        "with_error": "Reports with error"
+    },
+    "reports_log": {
+        "label": "Reports log"
+    },
+    "reproductions": {
+        "details": "Click to see the number of reproductions for each day of the campaign",
+        "estimated": "Estimated reproductions",
+        "insert": "Insert the number of reproductions per day",
+        "label": "Reproductions",
+        "per_day": "Reproductions per day",
+        "per_hour": "Reproductions per hour",
+        "range": "Reproduction range",
+        "total": "Total reproductions",
+        "view": "View reproductions",
+        "without": "Without reproductions"
+    },
+    "request": {
+        "converted_campaign": "Request converted to campaign",
+        "creator": "Request by creator",
+        "label": "Request",
+        "no_pending_work_orders": "Request with no pending WO's",
+        "range_time": "Request by time range",
+        "state": "Request by state",
+        "type": "Request by type"
+    },
+    "request_closure_reason": {
+        "default": "Determines the default closing reason for requests.",
+        "description": "Reasons used when rejecting requests.",
+        "label": "Reason for closing requests",
+        "select": "Select a closing reason"
+    },
+    "request_types": {
+        "label": "Request types",
+        "nucleooh": "Request types allowed for an advertiser contacts."
+    },
+    "requested": {
+        "availability": "There are {{value}} left on this day to meet the requested value",
+        "label": "Required"
+    },
+    "requests": {
+        "advertiser_can_approve": "This request can be approved by the advertiser",
+        "already_approved": "You can not edit this request because it is already approved.",
+        "approve": {
+            "information": "You are about to approve this request. This action can not be undone. Are you sure to proceed?",
+            "label": "Aprove request"
+        },
+        "conversion": {
+            "campaigns": "Converted to campaign"
+        },
+        "convert_to_campaign": "Convert to a campaign",
+        "description": {
+            "approval_art": "The artwork approval request allows you to validate whether the arts for a campaign is valid before submitting it for publication. If the request is approved, it can be converted to a campaign, sending all the basic information, arts, faces, distribution and reports.",
+            "approval_campaign": "The campaign approval request allows you to validate the entire structure of a campaign, prior to its publication. If the request is approved, it can be converted to a campaign, sending all the basic information, arts, faces, distribution and reports.",
+            "business_proposal": "The business proposal request allows you to validate the business proposal of a campaign, prior to its publication. If the request is approved, it can be converted to a campaign, sending all the basic information, arts, faces, distribution and reports.",
+            "quote": "The quotes approval request allows you to validate the quotes of a campaign, prior to its publication. If the request is approved, it can be converted to a campaign, sending all the basic information, arts, faces, distribution and reports."
+        },
+        "expired": "Request expired",
+        "label": "Requests",
+        "media_owner_can_approve": "This request can be only approved by the media owner",
+        "media_owner_can_reject": "This request can be only rejected by the media owner",
+        "not_creator": "You can not edit this request because you are not the creator.",
+        "not_creator_basic_info": "The basic information can be only edited by the creator of the request.",
+        "not_editable": "You can not edit this request",
+        "observe": "Observe request",
+        "observe_message": "You are about to observe this request. Are you sure to proceed?",
+        "observed": "Request observed",
+        "reject": "Reject request",
+        "reject_message": "You are about to reject this request. This action can not be undone. Are you sure to proceed?",
+        "rejected": "Request rejected",
+        "requires_approval": "It cannot be converted into a campaign without being approved",
+        "see_affected_arts": "See affected arts",
+        "see_affected_faces": "See affected faces",
+        "type": {
+            "approval_art": "Arts approval",
+            "approval_campaign": "Campaign approval",
+            "business_proposal": "Business proposal approval",
+            "label": "Request type",
+            "quote": "Quotes approval"
+        }
+    },
+    "require": {
+        "can_not_disable_hide": "If the input is required, it can not be disabled or hidden.",
+        "can_not_require": "If the input is hidden or disabled, it can not be required.",
+        "label": "Require"
+    },
+    "require_activity": {
+        "detail": "The activity will be required to complete the work order. If the activity is not completed, the work order will not be finalized.",
+        "label": "Require activity"
+    },
+    "require_input": {
+        "detail": "The input will be required to complete the form.",
+        "label": "Require input"
+    },
+    "required": {
+        "label": "Required"
+    },
+    "required_field": "Required field.",
+    "requires_contacting_support_change": "Contacting support is required for this change.",
+    "requires_unassing_activities": "Requires unassigning activities",
+    "requires_unassing_flow": "Requires being unassigned from flows",
+    "requires_unassing_form": "Requires being unassigned from forms",
+    "requires_unassing_opportunity": "Requires being unassigned from opportunity types",
+    "requires_users": "Requires a user",
+    "reset": {
+        "label": "Reset"
+    },
+    "reset_password": {
+        "action": "Save new password",
+        "detail": "Create a new password for your account",
+        "failed": "Error in password reset",
+        "failed_detail": "The time limit for resetting your password has expired.",
+        "label": "Reset your password",
+        "success": "Password reset successful",
+        "success_detail": "You have successfully reset your password. Please use your new password when logging in."
+    },
+    "resolution": {
+        "label": "Resolution"
+    },
+    "resource": {
+        "label": "Resource",
+        "select": "Select a resource"
+    },
+    "resource_monitoring": {
+        "label": "resource monitoring"
+    },
+    "resources": {
+        "label": "Resources"
+    },
+    "response": {
+        "label": "Response"
+    },
+    "response_code": {
+        "label": "Response code"
+    },
+    "responsible": {
+        "all_users": "All users can approve, observe or reject this flow",
+        "description": "All user with the category {{ value }} can approve, observe or reject this flow",
+        "flow": "Flow responsible",
+        "label": "Responsible",
+        "no_users": "There are no managers assigned to this flow. Please review the flow configuration.",
+        "of_flow": "Responsibles of the flow {{ value }}",
+        "placeholder": "Enter a responsible",
+        "see_flow": "See flow responsibles",
+        "select": "Select a responsible",
+        "select_as": "Select as responsible"
+    },
+    "responsible_type": {
+        "label": "Responsible type"
+    },
+    "restore": {
+        "label": "Restore"
+    },
+    "restriction": {
+        "label": "Restriction"
+    },
+    "restrictions": {
+        "assigned": "Assigned restrictions",
+        "label": "Restrictions",
+        "unassigned": "Unassigned restrictions"
+    },
+    "retry": {
+        "label": "Retry"
+    },
+    "return_to": "Return to",
+    "reused": {
+        "label": "Reused"
+    },
+    "revision": {
+        "label": "Revision",
+        "placeholder": "Enter a revision"
+    },
+    "roadmap": {
+        "label": "RoadMap"
+    },
+    "role": {
+        "label": "Role"
+    },
+    "role_administrator": {
+        "label": "Administrator role",
+        "not_deletable": "The administrator role cannot be deleted",
+        "not_editable": "The administrator role cannot be edited",
+        "not_selectable": "The administrator role cannot be selected"
+    },
+    "roles": {
+        "label": "Roles",
+        "select": "Select a Role"
+    },
+    "route": {
+        "faces": "Route for faces",
+        "label": "Route",
+        "units": "Route for units"
+    },
+    "routes": {
+        "assign_units_faces": "Assign",
+        "assigned": "Assigned routes",
+        "delete_faces": "To delete the route, you must unassign the faces first.",
+        "delete_units": "To delete the route, you must unassign the units first.",
+        "faces": "These are the routes used for processes involving work with faces, such as POP captures, assemblies, or installations, among others.",
+        "label": "Routes",
+        "limit_reached": "The maximum of 200 routes has been exceeded!",
+        "unassigned": "Unssigned routes",
+        "units": "These are the routes used for processes involving work with units, such as maintenance management, computer monitoring, among others."
+    },
+    "rtsp": {
+        "invalid": "RTSP should include the ip address and the port",
+        "placeholder": "Enter a RTSP"
+    },
+    "rule": {
+        "label": "Rule"
+    },
+    "rule_actions_error": {
+        "empty": "There are not conditions assigned",
+        "incompatible": "The conditions are not compatible"
+    },
+    "rules": {
+        "able_description": "Enable or disable the execution of this rule",
+        "label": "Rules",
+        "may_modified_value": "If there are rules configurated, some values may change.",
+        "this": "This rule is going to"
+    },
+    "sale_type": {
+        "label": "Sell type"
+    },
+    "sale_value": {
+        "max": {
+            "label": "The maximum value is {{value}}",
+            "manual_1": "Items with ",
+            "manual_2": " have a value above the maximum.",
+            "title": "Maximum values",
+            "upper": "The value exceeds the maximum limit"
+        },
+        "recommended": {
+            "different": "The recommended value is {{ value }}",
+            "label": "The recommended value is {{value}}",
+            "lower": "The value is below the recommended value",
+            "lower_manual_2": " have a value below the recommended.",
+            "manual_1": "Items with ",
+            "title": "Recommended values",
+            "upper": "The value is above the recommended value",
+            "upper_manual_2": " have a value above the recommended."
+        },
+        "warning_variation": "The values may vary depending on the duration of the arts",
+        "with": "with sale value"
+    },
+    "sales": {
+        "grouped": {
+            "type_unit": "Sales grouped by unit type"
+        }
+    },
+    "sales_executive": {
+        "chart": "Sales executive chart",
+        "continue_without_replace": "Continue without removing sales executives categories",
+        "label": "Sales Executive",
+        "replace_warning": "You are trying to remove a sales executive category and this user was assigned as a sales executive for the following campaigns. Thus to remove the sales executive category, you must assign a new sales executive to the following campaigns.",
+        "select": "Select a sales executive"
+    },
+    "sales_executives": {
+        "change_category": "Change category",
+        "change_category_span": "Make sure every campaign has a sales executive with the new category before changing it.",
+        "change_category_strong": "Changing the category for sales executive could have some undesired effects on the campaigns.",
+        "for_campaign": "Select the user categories that will be sales executives in the campaigns.",
+        "label": "Sales executives",
+        "not_deletable": "Sales executive category cannot be deleted"
+    },
+    "save": {
+        "and_notify": "Save and notify",
+        "label": "Save"
+    },
+    "saved_changes": {
+        "label": "Changes have been saved"
+    },
+    "schedule": {
+        "apply_to_all": "Apply to all arts of the face",
+        "art:": "Scheduling for art {{ art }} in {{ face }}",
+        "check_unit_face": "Check the schedule of the unit of the face.",
+        "configuration": "Reproduction schedule",
+        "description": "Incidences generated by the Calendar",
+        "label": "Schedule",
+        "new": "New schedule",
+        "no": "No programming",
+        "only_range_type": "Only range-type schedules can be selected",
+        "save_changes_to_custom": "Please save changes first to modify the programmation of the art.",
+        "schedule": "Schedule",
+        "schedule_art": {
+            "at": "at",
+            "on": "on"
+        },
+        "segment_duration": "The segment duration will be from {{ start }} to {{ end }}",
+        "segments_are_mandatory": "You need to have at least one segment.",
+        "select": "Select a schedule"
+    },
+    "scheduled": {
+        "label": "Scheduled"
+    },
+    "scheduleds": {
+        "label": "Scheduleds"
+    },
+    "schedules": {
+        "description": "Determine the notification schedule.",
+        "event": "Event",
+        "label": "Schedules",
+        "not_added": "If there is not an schedule, the licence will not be monitored.",
+        "select": "Select a schedule"
+    },
+    "screen": {
+        "description": "Incidences generated by Screen",
+        "label": "Screen"
+    },
+    "screen_percentage": {
+        "average_per_day": "Average percentage per day",
+        "label": "Screen percentage"
+    },
+    "search": "Search",
+    "security": {
+        "change_password": "Enter your current password and your new password to perform the update.",
+        "description": "Manage your password",
+        "label": "Security"
+    },
+    "see_more": {
+        "label": "Read more"
+    },
+    "segment": {
+        "add_segment": "Add Segment",
+        "fourteenth": "Segment (Fourteenth)",
+        "label": "Segment",
+        "placeholder": "Enter a segment",
+        "segments": "Segments",
+        "select": "Select a segment"
+    },
+    "segments": {
+        "filter": "Filter by segment",
+        "label": "Segments",
+        "regenerate_names": {
+            "description": "Converts all segment names to the format: (Period name) #(index)",
+            "label": "Regenerate names"
+        },
+        "regenerate_segments": {
+            "description": "Generate segments between the start date and the finish date selected. The segments will be generated according to the period type selected.",
+            "label": "Regenerate segments"
+        }
+    },
+    "select": {
+        "all": "Select all",
+        "label": "Select"
+    },
+    "select_category": "Categories allow users to appear in search filters, receive notifications or take on roles on the platform.",
+    "select_role": "The role allows users to have access to the modules of the platform.",
+    "selected": {
+        "label": "{{value}} selected"
+    },
+    "self_assigned": {
+        "description": "When creating a new user, this role will be assigned automatically.",
+        "label": "Self assigned"
+    },
+    "send_email": {
+        "label": "Send an email"
+    },
+    "send_notification": {
+        "success": "Notification sent successfully"
+    },
+    "sequence": {
+        "arts": "Ordered series of arts, displayed one after another.",
+        "label": "Sequence",
+        "name": "Sequence name"
+    },
+    "serial": {
+        "label": "Installation Serial"
+    },
+    "serie": {
+        "default": "Default work order workshop",
+        "label": "Serie",
+        "select": "Select a workshop"
+    },
+    "series": {
+        "description": "Dependencies to which the inventory management pertains",
+        "editing_warning": "Editing the prefix, length, or start fields does not affect previously created work orders. If you want the change to affect existing orders, please contact support.",
+        "format_code": "The code format used for work orders will be",
+        "label": "Workshop",
+        "select": "Select a workshop"
+    },
+    "service": {
+        "label": "Service"
+    },
+    "services": {
+        "audiences": "ViiA Audiences",
+        "board": "Board",
+        "mercadooh": "Mercadooh",
+        "nucleooh": "Nucleooh",
+        "nucleooh_v2": "Nucleooh v2",
+        "smart_player": "ViiA Smart Player",
+        "smart_player_not_found": "Does not have the ViiA Smart Player service",
+        "viia_board": "ViiA Board",
+        "viia_health": "ViiA Health",
+        "viia_live": "ViiA Live",
+        "viia_manager": "Invian",
+        "viia_pop": "ViiA PoP",
+        "viia_pop_v1": "ViiA PoP v1",
+        "viia_screen": "ViiA Screen",
+        "viia_task": "ViiA Task",
+        "viia_vehicles": "ViiA Vehicles"
+    },
+    "setting": {
+        "label": "Setting"
+    },
+    "settings": {
+        "description": "General settings.",
+        "general_board": "Sales goals, operation types, image quality",
+        "general_nucleooh": "Approvals, notifications, schedules, navigation.",
+        "label": "Settings",
+        "of": "Settings of",
+        "select": "Select a setting"
+    },
+    "shedule_type": {
+        "label": "Shedule type",
+        "select": "Select a shedule type"
+    },
+    "show": {
+        "errors": "Show errors",
+        "label": "Show"
+    },
+    "show_capture_date": {
+        "description": "Allows you to display the date on the captured images",
+        "label": "Show capture date"
+    },
+    "sign_in": {
+        "advertiser": {
+            "description": "A call center that helps advertisers expedite the negotiation of spaces, approval of arts, sending of reports and much more.",
+            "title": "Welcome to NucleOOH"
+        },
+        "incorrect_user_password": "Wrong username or password, please try again.",
+        "label": "Sign in",
+        "media_owner": {
+            "description": "Remember that you can manage your inventory from wherever you are. Download our app:",
+            "title": "Comprehensive and automated"
+        }
+    },
+    "sign_out": {
+        "label": "Sign out",
+        "message": "You have signed out!"
+    },
+    "simple": {
+        "arts": "The art will appear in the loop individually.",
+        "label": "Simple"
+    },
+    "size": {
+        "label": "Size"
+    },
+    "slots": {
+        "description": "One-day availability segment",
+        "details": "Click to see the occupied slots on each day of the campaign",
+        "insert": "Insert the number of slots per day",
+        "label": "Slots",
+        "per_day": "Slots per día",
+        "total": "Total slots"
+    },
+    "slow_process": {
+        "description": "Please, wait a moment. This spinner will show how is the process going.",
+        "seconds": "This process may take a few seconds",
+        "while": "This process may take a while"
+    },
+    "social_media": {
+        "description": "Facebook, Instagram, Twitter, Youtube, Linkedin and TikTok.",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "label": "Social media",
+        "linkedin": "Linkedin",
+        "select": "Select a social media",
+        "tiktok": "TikTok",
+        "twitter": "Twitter",
+        "youtube": "Youtube"
+    },
+    "social_medias": {
+        "label": "Social medias"
+    },
+    "solved": {
+        "label": "Resolved"
+    },
+    "sort": {
+        "label": "Sort"
+    },
+    "start": {
+        "label": "Start"
+    },
+    "start_date": {
+        "label": "Start date",
+        "placeholder": "Enter a date"
+    },
+    "start_time": {
+        "label": "Start time"
+    },
+    "start_type": {
+        "campaign_end": "At the end of the exhibition",
+        "campaign_mid_point": "At the midpoint of the exhibition",
+        "first_publication": "On the first exhibition",
+        "label": "Start type",
+        "select": "Select a start type",
+        "user_specified_date": "Set date"
+    },
+    "state": {
+        "label": "State",
+        "select": "Select a state"
+    },
+    "states": {
+        "label": "States",
+        "select": "Select states"
+    },
+    "static": {
+        "label": "Static"
+    },
+    "statics": {
+        "label": "Statics"
+    },
+    "status": {
+        "label": "Status"
+    },
+    "status_by_hour": "Log status by hour",
+    "steps": {
+        "description": "Content that helps the user to understand the service.",
+        "label": "Banners"
+    },
+    "storage": {
+        "label": "Storage",
+        "used": "Storage used"
+    },
+    "street": {
+        "label": "Street"
+    },
+    "subject": {
+        "label": "Subject",
+        "placeholder": "Enter a subject"
+    },
+    "subsell_warning": {
+        "label": "{{ value }} missing"
+    },
+    "subtag": {
+        "label": "Subtag"
+    },
+    "subtags": {
+        "add": "Add subtag",
+        "label": "Subtags",
+        "select": "Select a subtag"
+    },
+    "subtitle": {
+        "label": "subtitle"
+    },
+    "suggested_value": {
+        "label": "The suggested value is {{ value }}"
+    },
+    "sum_mismatch": {
+        "label": "Arts values should be equal to {{shouldBe}}"
+    },
+    "summary": {
+        "label": "Summary"
+    },
+    "summary_ranking": {
+        "general": "General List",
+        "least_active": "Least Active",
+        "least_requests": "Least Requests",
+        "low": "Lowest Impact",
+        "most_active": "Most Active",
+        "most_requests": "Most Requests",
+        "tooltip": "Ranking",
+        "top": "Highest Impact"
+    },
+    "switched": {
+        "connecting": "Connecting",
+        "off": "Switched off",
+        "on": "Switched on"
+    },
+    "synced": {
+        "label": "Synced"
+    },
+    "synchronization_interval": {
+        "label": "Synchronization interval"
+    },
+    "system": {
+        "label": "System"
+    },
+    "tag": {
+        "add": "Add tag",
+        "child_only_assignment": "You can only assign subtags",
+        "label": "Tag"
+    },
+    "tags": {
+        "assigned": "Assigned tags",
+        "label": "Tags",
+        "select": "Select a tag",
+        "unassigned": "Unassigned tags"
+    },
+    "target_units_types": {
+        "description": "Represents the percentage of unit types",
+        "label": "Sales Target by Unit Types"
+    },
+    "targets_executives_sales": {
+        "description": "Represent the status of the unit type in the dashboard",
+        "label": "Sales Target by Sales Executive"
+    },
+    "task": {
+        "label": "Task"
+    },
+    "task_categories": {
+        "description": "Families or sets, which group tasks by their characteristics.",
+        "label": "Task Categories"
+    },
+    "task_category": {
+        "label": "Task Category"
+    },
+    "task_description_enabled": "When enabled, all users with this role will access the platform, and when disabled, they will not access the platform.",
+    "tasks": {
+        "assigned": "Assigned tasks",
+        "description": "Set of activities that are performed in service orders.",
+        "frequent": "Frequent Tasks",
+        "label": "Tasks",
+        "select": "Select a task",
+        "unassigned": "Unassigned tasks"
+    },
+    "temperature": {
+        "label": "Temperature"
+    },
+    "temperature_limit": {
+        "label": "Temperature limit"
+    },
+    "template": {
+        "download": "Download template",
+        "label": "Template",
+        "select": "Select a template"
+    },
+    "templates": {
+        "assigned": "Assigned templates",
+        "label": "Templates",
+        "select": "Select a template",
+        "unassigned": "Unassigned templates"
+    },
+    "terms_conditions_url": {
+        "label": "Terms and conditions url",
+        "placeholder": "Enter a terms and conditions url"
+    },
+    "text_in": {
+        "label": "Text in"
+    },
+    "theme": {
+        "label": "Theme"
+    },
+    "tier": {
+        "add": "Add tier",
+        "label": "Tier",
+        "new": "New tier",
+        "update": "Update tier"
+    },
+    "tier_criterion": {
+        "label": "Tier criterion",
+        "select": "Select a tier criterion"
+    },
+    "tiers": {
+        "label": "Tiers"
+    },
+    "time_between_alarms": {
+        "label": "Time between alarms"
+    },
+    "time_system": {
+        "day": "Day",
+        "days": "Days",
+        "hours": "Hours",
+        "last_month": "Last month",
+        "last_two_week": "Last two weeks",
+        "last_week": "Last week",
+        "last_year": "Last year",
+        "minutes": "Minutes",
+        "month": "Month",
+        "months": "Months",
+        "next_month": "Next month",
+        "next_week": "Next week",
+        "quarter": "Quarter",
+        "seconds": "Seconds",
+        "today": "Today",
+        "week": "Week",
+        "weekdays": {
+            "fr": "Fr",
+            "friday": "Friday",
+            "mo": "Mo",
+            "monday": "Monday",
+            "sa": "Sa",
+            "saturday": "Saturday",
+            "su": "Su",
+            "sunday": "Sunday",
+            "th": "Th",
+            "thursday": "Thursday",
+            "tu": "Tu",
+            "tuesday": "Tuesday",
+            "we": "We",
+            "wednesday": "Wednesday"
+        },
+        "weekdays_abbr": {
+            "friday": "F",
+            "monday": "M",
+            "saturday": "S",
+            "sunday": "S",
+            "thursday": "T",
+            "tuesday": "T",
+            "wednesday": "W"
+        },
+        "weeks": "Weeks",
+        "year": "Year",
+        "years": "Years"
+    },
+    "timer": {
+        "alert": "It is necessary to have more than one page to use the timer.",
+        "details": "Automatically advances to the next page according to the set time.",
+        "label": "Timer"
+    },
+    "times": {
+        "label": "Times"
+    },
+    "timestamp": {
+        "label": "Timestamp"
+    },
+    "timezone": {
+        "label": "Timezone",
+        "select": "Select a timezone"
+    },
+    "timezones": {
+        "default": "Default timezone",
+        "label": "Timezones"
+    },
+    "title": {
+        "label": "Title",
+        "placeholder": "Enter a title"
+    },
+    "to": {
+        "email": "To",
+        "label": "To"
+    },
+    "toolbar": {
+        "download": "Download",
+        "download_history": "Download history",
+        "exportToCSV": "Export to CSV",
+        "exportToPNG": "Export to PNG",
+        "exportToSVG": "Export to SVG",
+        "pan": "Panning",
+        "reset": "Reset Zoom",
+        "selection": "Selection",
+        "selectionZoom": "Selection Zoom",
+        "zoomIn": "Zoom In",
+        "zoomOut": "Zoom Out"
+    },
+    "total": {
+        "availability": "Faces who are available on every day of the campaign",
+        "label": "Total"
+    },
+    "total_records": "Total records",
+    "tracking": {
+        "label": "Tracking"
+    },
+    "transaction": {
+        "label": "Transaction"
+    },
+    "transaction_categories": {
+        "label": "Transaction Categories",
+        "select": "Select a transaction category"
+    },
+    "transaction_category": {
+        "label": "Transaction Category"
+    },
+    "transaction_type": {
+        "label": "Transaction type",
+        "select": "Select a transaction type"
+    },
+    "transactions": {
+        "error": "An error occurred while creating the transactions. Please try again.",
+        "label": "Transactions",
+        "success": "The transactions were created successfully."
+    },
+    "type": {
+        "label": "Type",
+        "select": "Select a type"
+    },
+    "type_licences": "Type of licences",
+    "type_list": {
+        "label": "Type list",
+        "select": "Select a type list"
+    },
+    "types_activities": {
+        "audio": "Audio",
+        "check": "Check",
+        "date": "Date",
+        "datetime": "Datetime",
+        "gps": "GPS",
+        "image": "Image",
+        "multi_select": "Multiple selection",
+        "number": "Number",
+        "progress": "Progress",
+        "select": "Selection",
+        "semaphore": "Semaphore",
+        "text": "Text",
+        "time": "Time",
+        "video": "Video"
+    },
+    "unassign": {
+        "label": "Unassign"
+    },
+    "unassigned": {
+        "label": "Not assigned"
+    },
+    "unavailable": {
+        "label": "Unavailable"
+    },
+    "undefined": {
+        "label": "Undefined"
+    },
+    "under_target": {
+        "label": "below the target"
+    },
+    "undo": {
+        "label": "Undo last action"
+    },
+    "ungrouped": {
+        "label": "Ungrouped"
+    },
+    "uninstalled": {
+        "label": "Uninstalled"
+    },
+    "unit": {
+        "element_type_update": "Unit element type update",
+        "label": "Unit",
+        "select": "Select a unit",
+        "updating": "Updating the unit",
+        "with_error": "Unit with error",
+        "without_device": "This unit does not have a device"
+    },
+    "unit_measure": {
+        "label": "Unit measure",
+        "select": "Select a unit of measure"
+    },
+    "unit_type": {
+        "different_location": "Unit type with different location",
+        "label": "Unit Type"
+    },
+    "unit_types": {
+        "assigned": "Assigned unit types",
+        "label": "Unit Types",
+        "select": "Select a unit type",
+        "unassigned": "Unassigned unit types"
+    },
+    "units": {
+        "assign": "Assign units",
+        "assigned": "Assigned units",
+        "label": "Units",
+        "total": "Total units",
+        "unassigned": "Unassigned units"
+    },
+    "unselect": {
+        "label": "Unselect"
+    },
+    "update_available": {
+        "action": "Click to update.",
+        "label": "Update available"
+    },
+    "update_date": {
+        "label": "Update date"
+    },
+    "updated": {
+        "error": "Ocorreu um erro ao atualizar",
+        "success": "Updated successfully"
+    },
+    "updated_by": {
+        "label": "Updated by"
+    },
+    "upgradeable": {
+        "description": "The device can be upgraded to a higher version.",
+        "label": "Upgradeable"
+    },
+    "upload_audio": {
+        "label": "Upload audio"
+    },
+    "upload_image": {
+        "label": "Upload image"
+    },
+    "upload_limit": {
+        "image": "Files can be images (up to 4MB)",
+        "image_video_zip": "Files can be images (up to 4MB), videos (up to 50MB), zip files (up to 50MB)",
+        "image_video_zip_2gb": "Files can be images (up to 5MB), videos (up to 2GB), or zip files (up to 5MB)",
+        "image_video_zip_5mb": "Files can be images, videos, and zip files up to 5MB",
+        "xlsx": "Files can be xlsx files"
+    },
+    "upload_video": {
+        "label": "Upload video"
+    },
+    "upper_limit": {
+        "label": "Upper limit"
+    },
+    "url": {
+        "invalid": "URL have to start with http:// or https://",
+        "label": "Url",
+        "placeholder": "Enter a URL"
+    },
+    "usage_of": "Usage of {{value}}%",
+    "user": {
+        "deleted": "Deleted user",
+        "label": "User",
+        "not_deletable": "Can only be deleted by the administrator user",
+        "select": "Select an user"
+    },
+    "user_administrator": {
+        "not_deletable": "The administrator user role cannot be deleted",
+        "not_editable": "The administrator user role cannot be edited"
+    },
+    "user_category": {
+        "select": "Select an user category"
+    },
+    "user_group": {
+        "label": "User Group",
+        "limit_one": "Limited to one group",
+        "requires_reassigning_management": "Requires reassignment responsibility"
+    },
+    "user_groups": {
+        "assigned": "Assigned user groups",
+        "description": "Set of users, who carry out the work orders.",
+        "label": "User Groups",
+        "unassigned": "Unssigned user groups"
+    },
+    "user_without_permissions": {
+        "label": "The user does not have permission to access this resource."
+    },
+    "users": {
+        "add_by_category": "Add all users from a user category",
+        "assigned": "Assigned users",
+        "categories": "User Categories",
+        "category": "User Category",
+        "label": "Users",
+        "select": "Select an user",
+        "top_work_orders": "Top users who completed the OT's",
+        "unassigned": "Unassigned users"
+    },
+    "validators": {
+        "label": "Validators"
+    },
+    "value": {
+        "label": "Value"
+    },
+    "vehicle_code": {
+        "label": "Vehicle code"
+    },
+    "verification": {
+        "label": "Verification"
+    },
+    "verified": {
+        "description": "Parameter that defines whether the installation will be inserted into the verification",
+        "label": "Verified"
+    },
+    "verified_date": {
+        "label": "Verified date"
+    },
+    "version": {
+        "label": "Version"
+    },
+    "video": {
+        "label": "Video"
+    },
+    "videos": {
+        "label": "Videos"
+    },
+    "view_as": {
+        "label": "View as"
+    },
+    "view_by": {
+        "label": "View by"
+    },
+    "view_details": {
+        "label": "View details"
+    },
+    "view_marker": {
+        "label": "View marker"
+    },
+    "view_price": {
+        "label": "View price"
+    },
+    "visibility": {
+        "label": "Visibility"
+    },
+    "visible": {
+        "label": "Visible"
+    },
+    "visualize": {
+        "label": "Visualize"
+    },
+    "vsp": {
+        "details": "ViiA Smart Player details",
+        "hide": "Hide VSP details",
+        "label": "ViiA Smart Player",
+        "view": "View VSP details"
+    },
+    "want": {
+        "label": "I want"
+    },
+    "warehouse": {
+        "label": "Warehouse",
+        "select": "Select a warehouse"
+    },
+    "warehouses": {
+        "label": "Warehouses"
+    },
+    "watermark": {
+        "description": "Turns on or off the display of the watermark",
+        "label": "Watermark"
+    },
+    "web": {
+        "label": "Web"
+    },
+    "web_enabled": {
+        "description": "Activates the watermark on web",
+        "label": "Enabled on web"
+    },
+    "web_type": {
+        "enabled": "Web Type"
+    },
+    "website": {
+        "label": "Website"
+    },
+    "when": {
+        "label": "When"
+    },
+    "white_list": {
+        "description": "Incidences generated by whitelisted apps",
+        "label": "White List"
+    },
+    "width": {
+        "label": "Width"
+    },
+    "with": {
+        "label": "with"
+    },
+    "with_arts": {
+        "label": "with {{ value }} arts"
+    },
+    "with_materials": {
+        "description": "Face has materials assigned.",
+        "label": "With materials"
+    },
+    "with_pix": {
+        "label": "Allow payment with PIX"
+    },
+    "without_permission": {
+        "action": "You do not have permissions for this action!",
+        "information": "You can ask your administrator for permission by adding your user category.",
+        "label": "Action denied"
+    },
+    "work_order": {
+        "cancelled": "Work order cancelled",
+        "close": "Close work order",
+        "finish": "Finish work order",
+        "go_to": "Go to work order",
+        "label": "Work Order",
+        "needs_have_started": "The work order needs to have started",
+        "short": "WO",
+        "start_date": "Start date of the WO"
+    },
+    "work_order_categories": {
+        "description": "Families or assemblies, which group work orders by their characteristics.",
+        "label": "Work Order Categories"
+    },
+    "work_order_category": {
+        "label": "Work Order Category"
+    },
+    "work_orders": {
+        "activities_progress": "Activities progress",
+        "can_not_edit": "The work order cannot be edited",
+        "cancel": "Cancel work orders",
+        "cancel_confirmation": "Are you sure you want to cancel {{ pending }} pending work orders for campaign: {{ name }}?",
+        "canceled": "The work order has been cancelled",
+        "canceleds": "Cancelled WO's",
+        "categories_distribution": "Work orders categories",
+        "city_distribution": "Work orders by city",
+        "created": "Work orders created successfully",
+        "delete_multiple": "Delete multiple WO's",
+        "delete_selected": "Delete selected WO's",
+        "finalized": "The work order has been finalized",
+        "finalizeds": "Finalized WO's",
+        "label": "Work orders",
+        "maps": "WO Map",
+        "no_unit_types_or_activities": "Must have at least one unit type and one activity",
+        "open_first": "The work order needs to be open first",
+        "pending": "The work order is pending",
+        "pendings": "Pending WO's",
+        "result": "Work orders results",
+        "result_short": "WO Results",
+        "results_per_groups": "Results per user group",
+        "results_per_user": "Results per user",
+        "select": "Select a work order",
+        "sort": {
+            "ascendent": "First face positions on the route for the WO",
+            "descendent": "Last face positions on the route for the WO",
+            "random": "Random face positions on the route for the WO"
+        },
+        "status": "Work orders Status",
+        "total": "Total WO's",
+        "units_distribution": "Work orders by unit type"
+    },
+    "workshop_serie": {
+        "label": "Workshop/Serie"
+    },
+    "workshops_series": {
+        "label": "Workshops/Series",
+        "select": "Select a workshop/serie"
+    },
+    "writing": {
+        "label": "Writing"
+    },
+    "yes": {
+        "label": "Yes"
+    }
+}

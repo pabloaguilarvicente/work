@@ -1,0 +1,80 @@
+<form [formGroup]="socialMediaForm">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Social media -->
+    <div class="mt-8 flex w-full flex-col gap-3">
+        <div class="flex gap-3">
+            <!-- Socia Media  -->
+            <div class="flex-1">
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'social_media.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'social_media'" [placeholder]="'social_media.select' | translate">
+                        @for (element of socialMediasList; track element.id) {
+                            <mat-option
+                                [value]="element"
+                                [disabled]="['id', socialMedias, element.id] | callback: validateExistence"
+                            >
+                                {{ element.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <!-- Url -->
+            <div class="flex-1">
+                <mat-form-field class="w-full" [floatLabel]="'always'">
+                    <mat-label>{{ 'url.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'url'"
+                        [name]="'url'"
+                        [placeholder]="'url.placeholder' | translate"
+                        invianTrim
+                    />
+                    <mat-error>
+                        @if (formControls['url'].hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                        @if (formControls!['url'].hasError('invalidUrl')) {
+                            <span>{{ 'url.invalid' | translate }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- button -->
+            <div class="my-auto w-10 flex-initial pt-2">
+                <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="!formControls['social_media'].value || !formControls['url'].value"
+                    [matTooltip]="'add' | translate"
+                    (click)="addSocialMedia()"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- table -->
+        <invian-table
+            [columns]="columns"
+            [dataSource]="socialMedias"
+            [showPaginator]="false"
+            [customColumns]="customColumns"
+            (deleteChange)="deleteSocialMedia($event)"
+        ></invian-table>
+    </div>
+</form>
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'id') {
+        {{ 'social_media.' + row.id | translate }}
+    }
+</ng-template>

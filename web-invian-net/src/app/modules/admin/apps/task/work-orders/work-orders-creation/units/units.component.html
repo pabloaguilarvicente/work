@@ -1,0 +1,75 @@
+<form [formGroup]="formGroup">
+    <div class="grid grid-cols-1 gap-x-2 md:grid-cols-2 lg:grid-cols-3">
+        <!-- views -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'filters.label' | translate }}</mat-label>
+            <mat-select
+                [placeholder]="'options.placeholder' | translate"
+                (selectionChange)="onViewChange()"
+                [formControlName]="'view'"
+            >
+                @for (view of views; track view.key) {
+                    <mat-option [value]="view.key">{{ view.label | translate }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        @switch (formGroup.controls['view'].value) {
+            @case ('licences') {
+                <!-- unit types -->
+                <invian-form-select-field
+                    class="w-full"
+                    [selectControl]="formGroup!.controls['unit_type']"
+                    [label]="'unit_type.label'"
+                    [placeholder]="'unit_types.select'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="unitTypesFilter.fieldConfig"
+                    [serviceParams]="unitTypesFilter.serviceParams"
+                    [lazy]="true"
+                ></invian-form-select-field>
+
+                <!-- cities -->
+                <invian-form-select-field
+                    class="w-full"
+                    [selectControl]="formGroup!.controls['city']"
+                    [label]="'city.label'"
+                    [placeholder]="'city.select'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="citiesTypesFilter.fieldConfig"
+                    [serviceParams]="citiesTypesFilter.serviceParams"
+                    [lazy]="true"
+                ></invian-form-select-field>
+            }
+        }
+    </div>
+</form>
+
+@switch (formGroup.controls['view'].value) {
+    <!-- licences -->
+    @case ('licences') {
+        <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+            <app-unassigned-units
+                class="w-full"
+                [selectedUnitType]="formGroup.controls['unit_type'].value"
+                [selectedCity]="formGroup.controls['city'].value"
+            ></app-unassigned-units>
+            <app-assigned-units class="w-full"></app-assigned-units>
+        </div>
+    }
+    <!-- routes -->
+    @case ('routes') {
+        <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+            <app-unassigned-routes class="w-full"></app-unassigned-routes>
+            <app-assigned-routes class="w-full"></app-assigned-routes>
+        </div>
+    }
+    <!-- campaigns -->
+    @case ('campaigns') {
+        <div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+            <app-unassigned-campaigns class="w-full"></app-unassigned-campaigns>
+            <app-assigned-campaigns class="w-full"></app-assigned-campaigns>
+        </div>
+    }
+}

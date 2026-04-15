@@ -1,0 +1,137 @@
+@if (data) {
+    <h2 class="text-secondary text-xl font-semibold">{{ 'edit.label' | translate }} {{ data.name }}</h2>
+} @else {
+    <h2 class="text-secondary text-xl font-semibold">{{ 'file.upload' | translate }}</h2>
+}
+
+<div class="mt-4 flex flex-auto flex-col items-center justify-center">
+    <!-- Upload files -->
+    @if (!data) {
+        <invian-upload
+            class="w-full"
+            [accept]="allowedTypes"
+            [clearable]="true"
+            [disabled]="loading"
+            [description]="'upload_limit.image_video_zip'"
+            [maxSize]="52_428_800"
+            [multiple]="true"
+            [showPreview]="false"
+            (fileChange)="onFileChange($event)"
+        ></invian-upload>
+    }
+
+    <div class="mt-4 flex max-h-120 w-full flex-col gap-2 overflow-y-auto">
+        <!-- Card -->
+        @if (file) {
+            <div class="group relative flex flex-1 flex-row items-center justify-center rounded-md">
+                <!-- Media -->
+                <invian-media-file
+                    class="block h-60 flex-1 overflow-hidden rounded-l-md bg-slate-200 dark:bg-slate-700"
+                    [path]="formGroup.controls['path'].value"
+                    [type]="formGroup.controls['type'].value | fileType"
+                >
+                </invian-media-file>
+
+                <!-- Content -->
+                <div class="mx-2 my-1 flex flex-1 flex-col justify-between">
+                    <form [formGroup]="formGroup" class="w-full flex-1">
+                        <!-- Campaign selector -->
+                        <invian-form-select-field
+                            class="w-full"
+                            [selectControl]="formGroup.controls['campaign']"
+                            [label]="'campaign.label'"
+                            [placeholder]="'campaign.select'"
+                            [cleanable]="true"
+                            [searchable]="true"
+                            [fieldConfig]="settingsCampaignFilter.fieldConfig"
+                            [serviceParams]="settingsCampaignFilter.serviceParams"
+                            [lazy]="true"
+                        ></invian-form-select-field>
+
+                        <!-- Custom report name  -->
+                        <mat-form-field [floatLabel]="'always'" class="w-full">
+                            <mat-label> {{ 'name.label' | translate }}</mat-label>
+                            <input matInput [formControlName]="'name'" />
+                            @if (formGroup!.controls['name'].hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+                    </form>
+
+                    <div class="flex flex-wrap items-center justify-start gap-x-4">
+                        <!-- type -->
+                        @if (formGroup.controls['type'].value | fileType) {
+                            <div
+                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                [ngClass]="formGroup.controls['type'].value | fileType | fileDecoration: 'tag'"
+                            >
+                                <mat-icon
+                                    class="text-inherit"
+                                    [svgIcon]="formGroup.controls['type'].value | fileType | fileDecoration: 'icon'"
+                                ></mat-icon>
+                                <span>
+                                  {{ formGroup.controls['type'].value | fileType }}
+                              </span>
+                            </div>
+                        }
+
+                        <!-- size -->
+                        <div class="flex items-center justify-center">
+                            <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                            <span class="text-secondary ml-1.5 text-md">
+                              {{ formGroup.controls['size'].value | fileSizes }}
+                          </span>
+                        </div>
+                    </div>
+
+                    @if (!data) {
+                        <div class="items-end justify-end sm:mt-8">
+                            <button
+                                class="mat-button-wrapper px-3"
+                                mat-button
+                                [color]="'error'"
+                                [disabled]="loading"
+                                (click)="onDeleteRow()"
+                            >
+                                @if (!loading) {
+                                    <span>{{ 'cancel.label' | translate }}</span>
+                                } @else {
+                                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                                }
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4 flex items-center justify-end gap-2">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            [type]="'button'"
+            [color]="'primary'"
+            [disabled]="loading"
+            (click)="onCancel()"
+            tabindex="-1"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            (click)="onSave()"
+            [disabled]="formGroup.invalid || loading"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

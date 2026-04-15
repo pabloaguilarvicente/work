@@ -1,0 +1,236 @@
+<div class="flex w-full flex-row justify-end gap-2 py-4">
+    <!-- View Mode -->
+    <div class="flex flex-wrap items-center justify-end">
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (viewMode === 'grid') {
+    <!-- Grid container -->
+
+    <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-transparent px-4 pb-4 xl:gap-x-8">
+        @if (loading) {
+            @for (i of skeleton; track $index) {
+                <article class="h-[384px] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-600"></article>
+            }
+        } @else {
+            <!-- Card -->
+            @for (row of dataSource; track row.id) {
+                <article
+                    class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                >
+                    <!-- Media -->
+                    <invian-media-file
+                        class="block h-60 w-full bg-white dark:bg-slate-700"
+                        [path]="row.art.path"
+                        [type]="row.art.type"
+                        [size]="'m'"
+                        [maximizable]="true"
+                        [mode]="'contain'"
+                    >
+                    </invian-media-file>
+
+                    <!-- Content -->
+                    <div class="flex flex-col gap-3 p-5 pb-4">
+                        <div class="flex flex-row items-center justify-between">
+                            <div class="flex flex-col">
+                                <p class="break-words text-2xl font-semibold leading-tight">{{ row.art.name }}</p>
+                                @if (row.created_at) {
+                                    <p class="text-secondary text-sm font-light">
+                                        {{ 'code.label' | translate }}:
+                                        <span> {{ row.art.media_id }}</span>
+                                    </p>
+                                }
+                            </div>
+                            <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <!-- type -->
+                            @if (row.art.type) {
+                                <div
+                                    class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                    [ngClass]="row.art.type | fileDecoration: 'tag'"
+                                >
+                                    <mat-icon
+                                        class="text-inherit"
+                                        [svgIcon]="row.art.type | fileDecoration: 'icon'"
+                                    ></mat-icon>
+                                    <span>{{ row.art.type + '.label' | translate }}</span>
+                                </div>
+                            }
+
+                            <!-- size -->
+                            @if (row.art.size) {
+                                <div
+                                    class="flex items-center justify-center gap-1"
+                                    [matTooltip]="'size.label' | translate"
+                                >
+                                    <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                    <span class="text-secondary text-md">{{ row.art.size | fileSizes }}</span>
+                                </div>
+                            }
+
+                            <!-- duration -->
+                            @if (
+                                row.art.duration !== null &&
+                                (row.art.type === 'video' || row.art.type === 'carousel' || row.art.type === 'sequence')
+                            ) {
+                                <div
+                                    class="flex items-center justify-center gap-1"
+                                    [matTooltip]="'duration.label' | translate"
+                                >
+                                    <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                    <span class="text-secondary text-md">{{ row.art.duration | duration }}</span>
+                                </div>
+                            }
+
+                            <!-- origin -->
+                            @if (row.art.origin) {
+                                <div class="flex w-1/2 flex-row items-center gap-1">
+                                    <mat-icon
+                                        [matTooltip]="'origin.label' | translate"
+                                        [svgIcon]="'heroicons_outline:globe-alt'"
+                                    ></mat-icon>
+                                    <p
+                                        [matTooltip]="'integrations.' + row.art.origin | translate"
+                                        class="text-secondary truncate text-md"
+                                    >
+                                        {{ 'integrations.' + row.art.origin | translate }}
+                                    </p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+
+    <!-- No data -->
+    @if (!loading && dataSource.length === 0) {
+        <div class="my-4 flex w-full flex-row items-center justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+} @else {
+    <!-- List container -->
+    <div class="flex flex-auto flex-col">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [dataSource]="dataSource"
+            (sortChange)="getSort($event)"
+            [showPaginator]="false"
+        ></invian-table>
+    </div>
+}
+
+<!-- Paginator -->
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="dataSource.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<!-- Template custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @switch (column) {
+        <!-- path -->
+        @case ('art.path') {
+            <invian-media-file
+                class="block h-10 w-10 bg-gray-200 dark:bg-card"
+                [path]="row.art.path"
+                [type]="row.art.type"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'contain'"
+            >
+            </invian-media-file>
+        }
+
+        <!-- Type -->
+        @case ('art.type') {
+            @if (row.art.type) {
+                <div
+                    class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+                    [ngClass]="row.art.type | fileDecoration: 'tag'"
+                >
+                    {{ row.art.type + '.label' | translate }}
+                </div>
+            }
+        }
+
+        <!-- size -->
+        @case ('art.size') {
+            @if (row.art.size) {
+                <p class="text-sm">
+                    {{ row.art.size | fileSizes }}
+                </p>
+            }
+        }
+
+        <!-- duration -->
+        @case ('art.duration') {
+            <p class="text-sm">
+                {{ row.art?.duration | duration }}
+            </p>
+        }
+
+        <!-- origin -->
+        @case ('art.origin') {
+            {{ 'integrations.' + row.art.origin | translate }}
+        }
+
+        <!-- Options -->
+        @case ('options') {
+            <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+        }
+    }
+</ng-template>
+
+<!-- Template options menu  -->
+<ng-template #optionsMenu let-row>
+    <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+        @if (row.art.type.toString() === 'carousel' || row.art.type.toString() === 'sequence') {
+            <button mat-menu-item (click)="goToDetails(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'view_details.label' | translate }}</span>
+            </button>
+        }
+        <button mat-menu-item (click)="copyToClipboard(row.art)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            {{ 'copy_to_clipboard.label' | translate }}
+        </button>
+        <button mat-menu-item (click)="download(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+            <span>{{ 'download.label' | translate }}</span>
+        </button>
+    </mat-menu>
+</ng-template>

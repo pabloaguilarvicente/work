@@ -1,0 +1,181 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['settings.label', 'warehouses.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'materials_reception.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'materials_reception.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="add()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-6">
+            <!-- Counter -->
+            <div class="flex flex-row gap-2 py-3"></div>
+
+            <!-- Filters -->
+            <div class="flex flex-row flex-wrap items-center justify-end gap-4 py-3">
+                <!-- Date filter -->
+                <invian-filter-date
+                    [title]="'start_date.label'"
+                    [clearable]="true"
+                    [showPeriods]="true"
+                    [showFastDate]="true"
+                    [showRangePicker]="true"
+                    [maxDate]="undefined"
+                    [restoreParams]="true"
+                    (rangeDatesChange)="onRangeDatesChange($event.range)"
+                ></invian-filter-date>
+
+                <!-- Filter Option Menus -->
+                <invian-filter-option-menus
+                    [columns]="filterColumns"
+                    [lazy]="true"
+                    [restoreParams]="true"
+                    (selectionChange)="onFilterSelected($event)"
+                ></invian-filter-option-menus>
+
+                <!-- Order columns -->
+                <invian-order-option-menu
+                    [columns]="columns"
+                    [sort]="sort"
+                    [restoreParams]="true"
+                    (sortChange)="getSort($event)"
+                ></invian-order-option-menu>
+
+                <!-- Hide columns -->
+                <invian-hide-option-menu
+                    [columns]="columns"
+                    [restoreParams]="true"
+                    (columnsChange)="getColumns($event)"
+                >
+                </invian-hide-option-menu>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [restoreParams]="true"
+            (totalChange)="resultsLength = $event"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event)"
+            (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+        ></invian-table>
+    </div>
+</div>
+
+<!-- Custom table columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @let campaignMaterials$ = campaignMaterials.get(row.id);
+    @let status$ = [row.total.faces_static, campaignMaterials$?.in] | callback: getStatus;
+
+    <!-- status -->
+    @if (column === 'status') {
+        <span
+            class="block h-4 w-4 rounded-full shadow-lg"
+            [ngClass]="[status$, 'circle'] | callback: getColorByStatus"
+            [matTooltip]="status$ + '.label' | translate"
+        ></span>
+    }
+
+    <!-- start date -->
+    @if (column === 'start_date') {
+        <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+    }
+
+    <!-- total arts -->
+    @if (column === 'total.arts' && campaignMaterials$) {
+        <invian-progress-bar
+            [color]="
+                status$ === 'pending'
+                    ? 'gray'
+                    : status$ === 'partial'
+                      ? 'warning'
+                      : status$ === 'total'
+                        ? 'success'
+                        : 'error'
+            "
+            [progress]="[row.total.faces_static, campaignMaterials$.in] | callback: getAdvance"
+            [matTooltip]="
+                ('arts.label' | translate) +
+                ': ' +
+                campaignMaterials$.in +
+                ' | ' +
+                ('faces.label' | translate) +
+                ': ' +
+                row.total.faces_static
+            "
+        ></invian-progress-bar>
+    }
+
+    <!-- total arts -->
+    @if (column === 'in_out' && campaignMaterials$) {
+        <p
+            [matTooltip]="
+                ('inputs.label' | translate) +
+                ': ' +
+                campaignMaterials$.in +
+                ' | ' +
+                ('outputs.label' | translate) +
+                ': ' +
+                campaignMaterials$.out
+            "
+        >
+            {{ campaignMaterials$.in }} / {{ campaignMaterials$.out }}
+        </p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            aria-label="options"
+            [matMenuTriggerFor]="menu"
+            (click)="$event.stopPropagation()"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- copy -->
+            <button mat-menu-item (click)="copyToClipboard(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                {{ 'copy_to_clipboard.label' | translate }}
+            </button>
+        </mat-menu>
+    }
+</ng-template>

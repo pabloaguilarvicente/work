@@ -1,0 +1,406 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ 'integrations.label' | translate }}
+</h1>
+
+<p class="text-hint mb-3">{{ data.licence.unit.name }} | {{ data.licence.face.type.name }}</p>
+
+<!-- Divider -->
+<div class="my-5 border-t"></div>
+
+<form [formGroup]="formGroup" class="flex flex-row items-center gap-3">
+    <div class="flex flex-1 flex-col">
+        <!-- integrations -->
+        <invian-form-select-field
+            [label]="'integrations.label' | translate"
+            [selectControl]="formGroup.controls['integrations_id']"
+            [placeholder]="'integrations.select'"
+            [fieldConfig]="integrationsSelectorConfig.fieldConfig"
+            [dataSource]="integrationsSelectorConfig.dataSource"
+            (selectionChange)="onIntegrationSelectionChange($event)"
+        ></invian-form-select-field>
+
+        <form [formGroupName]="'configurations'" class="flex flex-col">
+            @switch (integrationSelected?.id) {
+                <!-- HIVESTACK -->
+                @case (integrationIds.HIVESTACK) {
+                    <!-- screen_id -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Screen ID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'screen_id'" />
+                        @if (formGroup.get('configurations.screen_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- PLACE EXCHANGE -->
+                @case (integrationIds.PLACE_EXCHANGE) {
+                    <!-- ad_unit_name -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Ad Unit Name' | translate }}</mat-label>
+                        <input matInput [formControlName]="'ad_unit_name'" />
+                        @if (formGroup.get('configurations.ad_unit_name')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- OUTCON -->
+                @case (integrationIds.OUTCON) {
+                    <!-- internal_id -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Internal ID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'internal_id'" />
+                        @if (formGroup.get('configurations.internal_id')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- ADSMOVIL_OOH -->
+                @case (integrationIds.ADSMOVIL_OOH) {
+                    <!-- uuid -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Uuid' | translate }}</mat-label>
+                        <input matInput [formControlName]="'uuid'" />
+                        @if (formGroup.get('configurations.uuid')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- LATIN_AD -->
+                @case (integrationIds.LATIN_AD) {
+                    <!-- uuid -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Uuid' | translate }}</mat-label>
+                        <input matInput [formControlName]="'uuid'" />
+                        @if (formGroup.get('configurations.uuid')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- BEEYOND -->
+                @case (integrationIds.BEEYOND) {
+                    <div class="grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+                        <!-- UUID -->
+                        <mat-form-field>
+                            <mat-label>{{ 'UUID' }}</mat-label>
+                            <input matInput [formControlName]="'uuid'" />
+                            @if (formGroup.get('configurations.uuid')?.hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+                }
+
+                <!-- VIOOH -->
+                @case (integrationIds.VIOOH) {
+                    <!-- asset_uuid -->
+                    <mat-form-field>
+                        <mat-label>{{ 'Asset UUID' | translate }}</mat-label>
+                        <input matInput [formControlName]="'asset_uuid'" />
+                        @if (formGroup.get('configurations.asset_uuid')?.hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                }
+
+                <!-- VISTAR_MEDIA -->
+                @case (integrationIds.VISTAR_MEDIA) {
+                    <div class="grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+                        <!-- venue_id -->
+                        <mat-form-field>
+                            <mat-label> {{ 'Venue ID' | translate }}</mat-label>
+                            <input matInput [formControlName]="'venue_id'" name="venue_id" />
+                            @if (formGroup.get('configurations.venue_id')?.hasError('required')) {
+                                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                            }
+                        </mat-form-field>
+                    </div>
+                }
+            }
+        </form>
+    </div>
+
+    <!-- add button -->
+    <div class="my-auto w-10 flex-initial pt-2">
+        <button
+            mat-icon-button
+            type="button"
+            [disabled]="formGroup.invalid || loading.adding"
+            [matTooltip]="'add' | translate"
+            (click)="addIntegration()"
+        >
+            @if (!loading.adding) {
+                <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    </div>
+</form>
+
+<!-- Divider -->
+<div class="my-5 border-t"></div>
+
+@if (!loading.licences) {
+    <div class="overflow-y-auto overflow-x-hidden">
+        @for (item of licencesIntegrations; track item.id) {
+            @let integrationsFormGroups$ = integrationsFormGroups(item.id);
+
+            <div class="mb-2 flex flex-row items-center justify-between gap-2">
+                <div class="flex flex-row items-center gap-2">
+                    @if (!item.integration.enabled) {
+                        <mat-icon
+                            class="text-xs"
+                            [matTooltip]="'disabled.integration_all_faces' | translate"
+                            [svgIcon]="'heroicons_outline:no-symbol'"
+                        ></mat-icon>
+                    } @else {
+                        <img
+                            [src]="integrationsThirdPartyData[item.integration.third_party.id].icon_url"
+                            class="h-6 w-auto"
+                            alt="integration icon"
+                        />
+                    }
+
+                    <div class="text-lg font-medium">
+                        {{ integrationsThirdPartyData[item.integration.third_party.id].label | translate }}
+                    </div>
+
+                    @if (
+                        item.integration.third_party.id === integrationIds.HIVESTACK ||
+                        item.integration.third_party.id === integrationIds.PLACE_EXCHANGE ||
+                        item.integration.third_party.id === integrationIds.OUTCON ||
+                        item.integration.third_party.id === integrationIds.ADMOOH ||
+                        item.integration.third_party.id === integrationIds.ADSMOVIL_OOH ||
+                        item.integration.third_party.id === integrationIds.BEEYOND ||
+                        item.integration.third_party.id === integrationIds.VIOOH
+                    ) {
+                        <button
+                            mat-icon-button
+                            class="disabled:pointer-events-auto"
+                            [matTooltip]="'configuration.validate' | translate"
+                            [disabled]="integrationsFormGroups$.invalid || loading.test.has(item.id)"
+                            (click)="testIntegration(item, integrationsFormGroups$)"
+                        >
+                            <mat-icon
+                                class="text-primary-500"
+                                [ngClass]="{ 'animate-spin': loading.test.has(item.id) }"
+                                [svgIcon]="'heroicons_outline:arrow-path'"
+                            ></mat-icon>
+                        </button>
+
+                        @if (testResults.has(item.id)) {
+                            @switch (testResults.get(item.id)) {
+                                @case ('ok') {
+                                    <div class="flex flex-row items-center gap-1 text-success-500">
+                                        <mat-icon class="text-inherit" [svgIcon]="'heroicons_outline:check'"></mat-icon>
+                                        {{ 'configuration.correct' | translate }}
+                                    </div>
+                                }
+
+                                @case ('error') {
+                                    <ng-template #tooltipTemplate>
+                                        <div>
+                                            <h3 class="font-bold">{{ 'error.integration.title' | translate }}</h3>
+                                            <p class="whitespace-pre-wrap break-words break-all">
+                                                {{ testErrorMessages.get(item.id) }}
+                                            </p>
+                                        </div>
+                                    </ng-template>
+
+                                    <div
+                                        class="flex flex-row items-center gap-1 text-error-500"
+                                        invianTooltip
+                                        [tooltipTemplate]="tooltipTemplate"
+                                        [tooltipType]="'error'"
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="'heroicons_outline:x-mark'"
+                                        ></mat-icon>
+                                        {{ 'configuration.incorrect' | translate }}
+                                    </div>
+                                }
+                            }
+                        }
+                    }
+                </div>
+
+                @if (integrationsFormGroups$) {
+                    <!-- delete button -->
+                    <button
+                        mat-icon-button
+                        type="button"
+                        [disabled]="integrationsFormGroups$.disabled || loading.deleting.has(item.id)"
+                        [matTooltip]="'delete.label' | translate"
+                        (click)="deleteIntegration(item.id)"
+                    >
+                        @if (!loading.deleting.has(item.id)) {
+                            <mat-icon [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                        } @else {
+                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                        }
+                    </button>
+                }
+            </div>
+
+            @if (integrationsFormGroups$) {
+                <form [formGroup]="integrationsFormGroups$">
+                    <form [formGroupName]="'configurations'" class="flex flex-col">
+                        @switch (item.integration.third_party.id) {
+                            <!-- HIVESTACK -->
+                            @case (integrationIds.HIVESTACK) {
+                                <!-- screen_id -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Screen ID' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'screen_id'" />
+                                    @if (
+                                        integrationsFormGroups$.get('configurations.screen_id')?.hasError('required')
+                                    ) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- PLACE EXCHANGE -->
+                            @case (integrationIds.PLACE_EXCHANGE) {
+                                <!-- ad_unit_name -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Ad Unit Name' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'ad_unit_name'" />
+                                    @if (
+                                        integrationsFormGroups$.get('configurations.ad_unit_name')?.hasError('required')
+                                    ) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- OUTCON -->
+                            @case (integrationIds.OUTCON) {
+                                <!-- ad_unit_name -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Internal ID' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'internal_id'" />
+                                    @if (
+                                        integrationsFormGroups$.get('configurations.internal_id')?.hasError('required')
+                                    ) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- ADSMOVIL_OOH -->
+                            @case (integrationIds.ADSMOVIL_OOH) {
+                                <!-- uuid -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Uuid' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'uuid'" />
+                                    @if (integrationsFormGroups$.get('configurations.uuid')?.hasError('required')) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- LATIN_AD -->
+                            @case (integrationIds.LATIN_AD) {
+                                <!-- uuid -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Uuid' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'uuid'" />
+                                    @if (integrationsFormGroups$.get('configurations.uuid')?.hasError('required')) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- BEEYOND -->
+                            @case (integrationIds.BEEYOND) {
+                                <div class="grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+                                    <!-- UUID -->
+                                    <mat-form-field>
+                                        <mat-label>{{ 'UUID' }}</mat-label>
+                                        <input matInput [formControlName]="'uuid'" />
+                                        @if (formGroup.get('configurations.uuid')?.hasError('required')) {
+                                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            }
+
+                            <!-- VIOOH -->
+                            @case (integrationIds.VIOOH) {
+                                <!-- asset_uuid -->
+                                <mat-form-field>
+                                    <mat-label>{{ 'Asset UUID' | translate }}</mat-label>
+                                    <input matInput [formControlName]="'asset_uuid'" />
+                                    @if (
+                                        integrationsFormGroups$.get('configurations.asset_uuid')?.hasError('required')
+                                    ) {
+                                        <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                    }
+                                </mat-form-field>
+                            }
+
+                            <!-- VISTAR_MEDIA -->
+                            @case (integrationIds.VISTAR_MEDIA) {
+                                <div class="grid grid-cols-1 gap-x-2 sm:grid-cols-2">
+                                    <!-- venue_id -->
+                                    <mat-form-field>
+                                        <mat-label> {{ 'Venue ID' | translate }}</mat-label>
+                                        <input matInput [formControlName]="'venue_id'" name="venue_id" />
+                                        @if (
+                                            integrationsFormGroups$.get('configurations.venue_id')?.hasError('required')
+                                        ) {
+                                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                                        }
+                                    </mat-form-field>
+                                </div>
+                            }
+                        }
+                    </form>
+                </form>
+            }
+
+            <!-- Divider -->
+            <div class="my-5 border-t"></div>
+        }
+    </div>
+} @else {
+    @for (i of [0, 1]; track $index) {
+        <div class="grid grid-cols-2 gap-2 pb-10">
+            <div class="h-7 animate-pulse rounded bg-slate-300 dark:bg-slate-600"></div>
+            <div class="col-span-2 grid grid-cols-2 gap-x-2">
+                <div class="h-16 animate-pulse rounded bg-slate-300 dark:bg-slate-600"></div>
+                <div class="h-16 animate-pulse rounded bg-slate-300 dark:bg-slate-600"></div>
+            </div>
+        </div>
+    }
+}
+
+<!-- action buttons -->
+<div class="mt-2 flex w-full flex-row items-end justify-end gap-2">
+    <button mat-stroked-button type="button" [disabled]="loading.updating" (click)="onCloseDialog()">
+        {{ (!integrationsFormGroup.dirty ? 'close.label' : 'cancel.label') | translate }}
+    </button>
+
+    @if (integrationsFormGroup.dirty) {
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="loading.updating || integrationsFormGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!loading.updating) {
+                <span>{{ 'save.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    }
+</div>

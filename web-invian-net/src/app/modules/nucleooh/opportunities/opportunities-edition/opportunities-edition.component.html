@@ -1,0 +1,201 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="opportunity?.name ?? ''"
+        [returnLink]="['/nucleooh/opportunities']"
+        [returnLabel]="'opportunities.label'"
+    >
+        <!-- Custom chipStatus -->
+        <div class="mr-auto mt-8">
+            @if (opportunity && opportunity.status) {
+                <ng-template #chipStatus>
+                    @switch (opportunity.status) {
+                        @case ('pending') {
+                            <span
+                                class="mt-1 rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-950 dark:text-gray-500"
+                            >
+                                {{ 'pending.label' | translate }}
+                            </span>
+                        }
+                        @case ('observed') {
+                            <span
+                                class="mt-1 rounded-full bg-warning-50 px-3 py-1 text-center text-sm font-bold text-warning-600 dark:bg-warning-800 dark:text-warning-500"
+                            >
+                                {{ 'observed.label' | translate }}
+                            </span>
+                        }
+                        @case ('approved') {
+                            <span
+                                class="mt-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-800 dark:text-success-500"
+                            >
+                                {{ 'approved.label' | translate }}
+                            </span>
+                        }
+                        @case ('rejected') {
+                            <span
+                                class="mt-1 rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-800 dark:text-error-500"
+                            >
+                                {{ 'rejected.label' | translate }}
+                            </span>
+                        }
+                        @case ('expired') {
+                            <span
+                                class="mt-1 rounded-full bg-slate-700 px-3 py-1 text-center text-sm font-bold text-slate-100 dark:bg-slate-500 dark:text-slate-100"
+                            >
+                                {{ 'expired.label' | translate }}
+                            </span>
+                        }
+                    }
+                </ng-template>
+            }
+        </div>
+        @if (profileService.profile.id !== opportunity?.generated?.id && opportunity?.status === 'pending') {
+            <fuse-alert class="mr-4" [type]="'warning'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                <p>{{ 'opportunity.not_creator' | translate }}</p>
+            </fuse-alert>
+        }
+
+        @if (!loading && opportunity?.status === 'approved') {
+            <fuse-alert class="mr-4" [type]="'warning'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                <p>{{ 'opportunity.already_approved' | translate }}</p>
+            </fuse-alert>
+        }
+
+        @if (!loading && opportunity?.status === 'rejected') {
+            <fuse-alert class="mr-4" [type]="'error'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'opportunity.rejected' | translate }}</span>
+                <p>{{ opportunity?.observation }}</p>
+            </fuse-alert>
+        }
+
+        @if (!loading && opportunity?.status === 'observed') {
+            <fuse-alert class="mr-4" [type]="'warning'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'opportunity.observed' | translate }}</span>
+                <p>{{ opportunity?.observation }}</p>
+            </fuse-alert>
+        }
+
+        @if (!loading && opportunity?.status === 'expired') {
+            <fuse-alert class="mr-4" [type]="'error'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'opportunity.expired' | translate }}</span>
+                <p>{{ opportunity?.observation }}</p>
+            </fuse-alert>
+        }
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading) {
+            <mat-tab-group
+                class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                (selectedTabChange)="onTabChange($event)"
+            >
+                <!-- Flows -->
+                <!-- <mat-tab [label]="'flows.label' | translate">
+                    <nucleooh-opportunities-flows></nucleooh-opportunities-flows>
+                </mat-tab> -->
+
+                <!-- basic_information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <nucleooh-opportunities-basic-information
+                        #basicInformation
+                    ></nucleooh-opportunities-basic-information>
+                </mat-tab>
+
+                <!-- arts -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'arts.label' | translate }}</span>
+                            @if (opportunitySettings.fullfilled.arts && opportunitySettings.fullfilled.arts > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ opportunitySettings.fullfilled.arts | numbers }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+                    @if (lazyLoaded['arts']) {
+                        <nucleooh-opportunities-arts />
+                    }
+                </mat-tab>
+
+                <!-- faces -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'faces.label' | translate }}</span>
+                            @if (opportunitySettings.fullfilled.faces && opportunitySettings.fullfilled.faces > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ opportunitySettings.fullfilled.faces | numbers }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (lazyLoaded['faces']) {
+                        <nucleooh-opportunities-faces />
+                    }
+                </mat-tab>
+
+                <!-- distribution -->
+                <mat-tab [label]="'distribution.label' | translate">
+                    @if (lazyLoaded['distribution']) {
+                        <nucleooh-opportunities-distribution />
+                    }
+                </mat-tab>
+
+                <!-- reports -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'documents.label' | translate }}</span>
+                            @if (opportunitySettings.fullfilled.reports && opportunitySettings.fullfilled.reports > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ opportunitySettings.fullfilled.reports | numbers }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (lazyLoaded['reports']) {
+                        <nucleooh-opportunities-reports />
+                    }
+                </mat-tab>
+
+                <!-- notifications -->
+                <!-- <mat-tab [label]="'notifications.label' | translate">
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'notifications.label' | translate }}</span>
+                        <span
+                            *ngIf="opportunitySettings.fullfilled.notifications && opportunitySettings.fullfilled.notifications > 0"
+                            class="px-2 py-1 text-sm rounded-full bg-primary-100 text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >{{ opportunitySettings.fullfilled.notifications }}</span
+                        >
+                    </span>
+                </ng-template>
+
+                <ng-container>
+                    <request-notifications />
+                </ng-container>
+            </mat-tab> -->
+            </mat-tab-group>
+        } @else {
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+    </div>
+</div>

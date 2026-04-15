@@ -1,0 +1,72 @@
+<!-- Title -->
+<div class="text-secondary flex gap-1 font-bold">
+    <p [matTooltip]="'users.top_work_orders' | translate">{{ 'TOP' }} 5 {{ 'users.label' | translate | uppercase }}</p>
+    @if (resultLength) {
+        <p class="text-hint">({{ listUsers.length + ' ' + ('users.label' | translate | lowercase) }})</p>
+    }
+</div>
+
+<!-- Divider -->
+<div class="my-2 border-t"></div>
+
+<!-- no_data_available -->
+@if (!resultLength) {
+    <div class="flex h-full w-full flex-row items-center justify-center">
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            <p>{{ 'no_data_available' | translate }}</p>
+        </fuse-alert>
+    </div>
+}
+
+<!-- chart -->
+@if (resultLength) {
+    <div class="flex h-full w-full items-center px-4 pb-8">
+        <div class="my-auto w-full">
+            @for (item of listUsers; track $index) {
+                <div class="my-2 w-full">
+                    <div class="flex h-9 w-full items-center">
+                        <div
+                            class="h-full rounded-l-full bg-primary-400 dark:bg-primary-700"
+                            [matTooltip]="item.name + ' ' + item.lastname"
+                        >
+                            <invian-user
+                                class="h-10 w-10 overflow-hidden rounded-full"
+                                [id]="item.id"
+                                [name]="item.name"
+                                [lastname]="item.lastname"
+                                [path]="
+                                    item.avatar_url === 'invian-sources/images/profile.png'
+                                        ? undefined
+                                        : item.avatar_url
+                                "
+                                [size]="'xs'"
+                                [maximizable]="true"
+                            ></invian-user>
+                        </div>
+                        <div
+                            [ngStyle]="{ width: (item.width > 0 ? item.width : 0) + '%' }"
+                            [matTooltip]="
+                                item.name +
+                                ' ' +
+                                item.lastname +
+                                ' ' +
+                                item.percent +
+                                '% (' +
+                                item.total_orders +
+                                ' ' +
+                                ('work_order.short' | translate) +
+                                ')'
+                            "
+                            class="flex h-full items-center rounded-r-full bg-primary-400 dark:bg-primary-700"
+                        >
+                            <div class="mr-1 truncate">
+                                <p class="my-auto pl-1">({{ item.percent }}%) {{ item.name }} {{ item.lastname }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

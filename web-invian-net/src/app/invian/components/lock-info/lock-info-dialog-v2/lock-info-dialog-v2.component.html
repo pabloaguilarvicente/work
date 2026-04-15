@@ -1,0 +1,179 @@
+<div class="mb-4 min-w-50 sm:min-w-50">
+    <h1 class="text-2xl font-bold">
+        @if (dataSource.length > 1) {
+            {{ dataSource.length }}
+        }
+        {{ 'faces.used_in_opportunities' | translate }}
+    </h1>
+    <h2 class="text-secondary">
+        {{ data.faceLocked[0].unit.name }} | {{ data.faceLocked[0].face.type.name }} |
+        {{ data.faceLocked[0].city.name }}
+    </h2>
+</div>
+
+<div class="flex flex-col items-start justify-center gap-4">
+    <!-- <div class="flex justify-between items-center flex-row w-full">
+        <span
+            *ngIf="data.faceLocked[0].type === 'approval'"
+            class="bg-error-50 text-error-600 dark:bg-error-950 dark:text-error-500 font-bold rounded-full px-2 py-1 w-auto mt-1 text-center text-sm mb-2"
+        >
+            {{ 'lock.by_approval.label' | translate }}
+        </span>
+        <span
+            *ngIf="data.faceLocked[0].type === 'reservation'"
+            class="bg-warning-50 text-warning-600 dark:bg-warning-950 dark:text-warning-500 font-bold rounded-full px-2 py-1 w-auto mt-1 text-center text-sm mb-2"
+        >
+            {{ 'lock.by_reservation.label' | translate }}
+        </span>
+
+        <p class="text-sm text-secondary" [matTooltip]="data.faceLocked[0].created_at | dates : 'DATETIME_01'">
+            {{ 'lock.locked' | translate }} {{ data.faceLocked[0].created_at | timeAgo }}
+        </p>
+    </div> -->
+
+    <div class="w-full justify-end">
+        <!-- Dates -->
+        <mat-form-field [formGroup]="formGroup" class="relative w-full min-w-60">
+            @if (timeInDays.length > 0) {
+                <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                    ({{ timeInDays }})
+                </p>
+            }
+            <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+            <mat-date-range-input [min]="data.faceLocked[0].face.created_at" [rangePicker]="rangePicker">
+                <input matStartDate formControlName="start_date" [placeholder]="'start_date.label' | translate" />
+                <input matEndDate formControlName="finish_date" [placeholder]="'end_date.label' | translate" />
+            </mat-date-range-input>
+
+            <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+            <mat-date-range-picker #rangePicker>
+                <mat-date-range-picker-actions>
+                    <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                    <button mat-raised-button color="primary" matDateRangePickerApply>
+                        {{ 'accept.label' | translate }}
+                    </button>
+                </mat-date-range-picker-actions>
+            </mat-date-range-picker>
+            @if (formGroup.controls['start_date'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="flex max-h-100 w-full flex-auto flex-col overflow-auto sm:overflow-y-auto">
+        <invian-table
+            class="h-full"
+            [loading]="loading"
+            [columns]="columns"
+            [sort]="sort"
+            [skeletonRows]="5"
+            [showPaginator]="false"
+            [customColumns]="customColumns"
+            [dataSource]="dataSource"
+            [selectable]="false"
+        ></invian-table>
+    </div>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.opportunity.status) {
+            @case ('pending') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'pending.label' | translate"
+                ></span>
+            }
+            @case ('approved') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></span>
+            }
+            @case ('rejected') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                    [matTooltip]="'rejected.label' | translate"
+                ></span>
+            }
+            @case ('observed') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                    [matTooltip]="'observed.label' | translate"
+                ></span>
+            }
+            @case ('expired') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-slate-700 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'expired.label' | translate"
+                ></span>
+            }
+        }
+    }
+
+    <!-- opportunity data -->
+    @if (column === 'opportunity') {
+        <div
+            [matTooltip]="
+                ('range_dates.label' | translate) +
+                ': ' +
+                (row.opportunity.start_date | dates: 'DATE_03') +
+                ' - ' +
+                (row.opportunity.finish_date | dates: 'DATE_03')
+            "
+            class="flex flex-col"
+            [ngClass]="{
+                'text-primary-500': row.opportunity.id === data.opportunity.id,
+            }"
+        >
+            <p class="font-semibold">{{ row.opportunity.name }}</p>
+            <p class="font-normal">{{ row.advertiser.name }}</p>
+        </div>
+    }
+
+    <!-- expired_date -->
+    @if (column === 'expired_date') {
+        <p class="text-sm">{{ row.opportunity.expired_at | dates: 'DATE_03' }}</p>
+        <p class="text-secondary text-sm">{{ row.opportunity.expired_at | timeAgo }}</p>
+    }
+
+    <!-- faces_lock_type -->
+    @if (column === 'faces_lock_type') {
+        <div class="flex flex-col">
+            <p class="text-sm">{{ row.opportunity.type?.name }}</p>
+            <p class="text-secondary text-sm">
+                {{
+                    row.opportunity.type?.options?.faces_lock_type
+                        ? ('face_lock_types.' + row.opportunity.type.options.faces_lock_type + '.label' | translate)
+                        : '-'
+                }}
+            </p>
+        </div>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- copy_to_clipboard -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            <!-- Go to the opportunity -->
+            @if (data.opportunity.id !== row.opportunity.id) {
+                <button mat-menu-item (click)="goToOpportunity(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:paper-airplane'"></mat-icon>
+                    <span>{{ 'go_to' | translate: { value: ('opportunity.label' | translate | lowercase) } }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

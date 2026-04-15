@@ -1,0 +1,109 @@
+<div class="flex w-full flex-col">
+    <div class="flex w-full flex-row items-center justify-between gap-2">
+        <!-- Copy and Paste options -->
+        <div class="flex shrink-0 flex-row items-center justify-start gap-0">
+            <button type="button" mat-icon-button (click)="copy()">
+                <mat-icon class="icon-size-4" svgIcon="mat_outline:content_copy"></mat-icon>
+            </button>
+            <button type="button" mat-icon-button (click)="paste()">
+                <mat-icon class="icon-size-4" svgIcon="mat_outline:content_paste"></mat-icon>
+            </button>
+        </div>
+        <!-- Title -->
+        <div class="flex w-50 flex-1 shrink-0 flex-row items-center justify-start gap-1 text-xl font-medium">
+            {{ currentShowedDate() | dates: 'MMMM, yyyy' }}
+        </div>
+        <!-- Navigation -->
+        <div class="flex shrink-0 flex-row items-center justify-start gap-1">
+            <button
+                type="button"
+                mat-icon-button
+                (click)="goToPreviousMonth()"
+                [disabled]="isLower(viewingDates.firstDate, eachDate()[0], true)"
+            >
+                <mat-icon svgIcon="mat_outline:keyboard_arrow_up"></mat-icon>
+            </button>
+            <button
+                type="button"
+                mat-icon-button
+                (click)="goToNextMonth()"
+                [disabled]="isHigher(viewingDates.lastDate, eachDate()[eachDate().length - 1], true)"
+            >
+                <mat-icon svgIcon="mat_outline:keyboard_arrow_down"></mat-icon>
+            </button>
+        </div>
+    </div>
+    <div class="grid w-full snap-y grid-cols-7 grid-rows-1 place-items-center gap-1 overflow-y-auto">
+        @for (weekday of allDays; track weekday) {
+            @if (totalDaysPerWeekday()[weekday] === 0) {
+                <button
+                    [disabled]="true"
+                    type="button"
+                    class="dark:bg-sklate-700 col-span-1 w-full cursor-not-allowed rounded-md border border-solid border-slate-200 bg-slate-200 px-2 py-1 font-semibold dark:border-slate-500 dark:bg-slate-500"
+                    (click)="selectWeekDay(weekday)"
+                >
+                    {{ 'time_system.weekdays.' + weekday | translate }}
+                </button>
+            } @else if (selectedDaysPerWeekday()[weekday].length === 0) {
+                <button
+                    type="button"
+                    matRipple
+                    class="col-span-1 w-full rounded-md border border-solid border-slate-500 bg-slate-200 px-2 py-1 text-slate-500 dark:border-slate-900 dark:bg-slate-600 dark:text-slate-400"
+                    (click)="selectWeekDay(weekday)"
+                >
+                    {{ 'time_system.weekdays.' + weekday | translate }}
+                </button>
+            } @else if (
+                selectedDaysPerWeekday()[weekday].length > 0 &&
+                selectedDaysPerWeekday()[weekday].length < totalDaysPerWeekday()[weekday]
+            ) {
+                <button
+                    type="button"
+                    matRipple
+                    class="col-span-1 w-full rounded-md border border-solid border-success-500 bg-success-100 px-2 py-1 text-success-500 dark:border-success-800 dark:bg-success-400 dark:text-success-800"
+                    (click)="selectWeekDay(weekday)"
+                >
+                    {{ 'time_system.weekdays.' + weekday | translate }}
+                </button>
+            } @else {
+                <button
+                    type="button"
+                    matRipple
+                    class="col-span-1 w-full rounded-md border border-solid border-success-500 bg-success-500 px-2 py-1 text-success-100 dark:border-success-900 dark:bg-success-900 dark:text-success-500"
+                    (click)="selectWeekDay(weekday)"
+                >
+                    {{ 'time_system.weekdays.' + weekday | translate }}
+                </button>
+            }
+        }
+    </div>
+
+    <div
+        class="mt-2 grid max-h-[calc(25px*6+4px*5)] w-full snap-y snap-mandatory grid-cols-7 place-items-center gap-1 overflow-y-auto scroll-smooth"
+        #scrollContainer
+    >
+        @for (date of eachDate(); let i = $index; track i) {
+            @let outOfRange = isLower(date, minDate()) || isHigher(date, maxDate());
+            @let disabled = belongsToAnExcludeWeekday(date) || excludeDates().has(date);
+            <button
+                type="button"
+                matRipple
+                class="scroll-snap-align-start col-span-1 flex size-6 min-h-[25px] items-center justify-center rounded-full border border-solid"
+                (click)="selectDate(date)"
+                [ngClass]="{
+                    'border-slate-500 bg-slate-200 p-2 text-slate-500 dark:border-slate-900 dark:bg-slate-600 dark:text-slate-400':
+                        !value().has(date) && !disabled && !outOfRange,
+                    'border-success-500 bg-success-100 text-success-500 dark:border-success-900 dark:bg-success-600 dark:text-success-900':
+                        isSelected(date) && !disabled && !outOfRange,
+                    'border-none border-transparent bg-transparent text-slate-300 opacity-50 dark:text-slate-500':
+                        outOfRange,
+                    'cursor-not-allowed border-none bg-slate-200 text-slate-600 opacity-50 dark:bg-slate-700 dark:text-slate-400':
+                        disabled,
+                }"
+                [disabled]="disabled || outOfRange || (value().size === 1 && value().has(date))"
+            >
+                {{ date | dates: 'dd' }}
+            </button>
+        }
+    </div>
+</div>

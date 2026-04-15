@@ -1,0 +1,264 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'art.label'"
+        [returnLink]="['/cms/arts']"
+        [returnLabel]="'arts.label'"
+    >
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <button
+                mat-flat-button
+                [color]="'primary'"
+                class="px-7"
+                [disabled]="!formsValid || loading || artsFormGroup.length === 0"
+                (click)="save()"
+            >
+                @if (!loading) {
+                    <mat-icon [svgIcon]="'mat_outline:save'"></mat-icon>
+                }
+
+                @if (!loading) {
+                    <span class="ml-2 mr-1">{{ 'save.label' | translate }}</span>
+                }
+
+                @if (loading) {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        </div>
+    </invian-header-details>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <form [formGroup]="formGroup" class="flex flex-col gap-4 sm:flex-row">
+                <div class="flex flex-1 flex-col">
+                    <!-- art type -->
+                    <invian-form-select-field
+                        class="w-full flex-1"
+                        [selectControl]="formGroup!.controls['type']"
+                        [label]="'type.label'"
+                        [placeholder]="'type.select'"
+                        [fieldConfig]="typeSettings.fieldConfig"
+                        [dataSource]="typeSettings.dataSource"
+                    ></invian-form-select-field>
+
+                    @if (formGroup.controls['type'].value !== 'simple') {
+                        <!-- name -->
+                        <mat-form-field class="w-full flex-1">
+                            @switch (formGroup.controls['type'].value) {
+                                @case ('carousel') {
+                                    <mat-label>{{ 'carousel.name' | translate }}</mat-label>
+                                }
+                                @case ('sequence') {
+                                    <mat-label>{{ 'sequence.name' | translate }}</mat-label>
+                                }
+                            }
+                            <input matInput [formControlName]="'name'" />
+                            <mat-error>
+                                @if (formGroup.controls['name'].hasError('required')) {
+                                    <span class="h-4">{{ 'required_field' | translate }}</span>
+                                }
+                                @if (formGroup.controls['name'].hasError('minlength')) {
+                                    <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                                }
+                                @if (formGroup.controls['name'].hasError('maxlength')) {
+                                    <span class="h-4">{{ 'max_length.characters' | translate: { value: 150 } }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+                    }
+                </div>
+
+                <!-- Upload files -->
+                <div class="flex flex-1 flex-row items-center gap-4">
+                    <invian-upload
+                        class="h-full"
+                        [accept]="allowedTypes"
+                        [clearable]="true"
+                        [disabled]="
+                            loading ||
+                            formGroup.controls['type'].invalid ||
+                            (formGroup.controls['name'].invalid && formGroup.controls['type'].value !== 'simple')
+                        "
+                        [description]="'upload_limit.image_video_zip'"
+                        [maxSize]="52_428_800"
+                        [multiple]="true"
+                        [showPreview]="false"
+                        (fileChange)="onFileChange($event)"
+                    ></invian-upload>
+
+                    <!-- <button mat-icon-button class="bg-primary-500" [matTooltip]="'add' | translate" (click)="addArt()">
+                        <mat-icon class="text-white" [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                    </button> -->
+                </div>
+            </form>
+
+            <!-- Cards -->
+            <div class="mx-auto mt-6 flex flex-wrap justify-center bg-transparent">
+                @if (formGroup.controls['type'].value !== 'simple') {
+                    <div
+                        cdkDropList
+                        class="flex w-full max-w-200 flex-col gap-4"
+                        [cdkDropListData]="artsFormGroup"
+                        (cdkDropListDropped)="drop($event)"
+                    >
+                        @for (artFormGroup of artsFormGroup; track $index; let i = $index) {
+                            <div class="flex-1" cdkDrag>
+                                <!-- Card -->
+                                <ng-container
+                                    *ngTemplateOutlet="artCard; context: { $implicit: artFormGroup, index: i }"
+                                >
+                                </ng-container>
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (formGroup.controls['type'].value === 'simple') {
+                    <div class="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+                        @for (artFormGroup of artsFormGroup; track $index; let i = $index) {
+                            <!-- Card -->
+                            <ng-container *ngTemplateOutlet="artCard; context: { $implicit: artFormGroup, index: i }">
+                            </ng-container>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Art card -->
+<ng-template #artCard let-art let-index="index">
+    <div
+        class="group bg-card relative w-full overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700 sm:grid sm:grid-cols-2 sm:grid-rows-1"
+    >
+        <!-- Media -->
+        <invian-media-file
+            class="block h-60 w-full overflow-hidden rounded-l-md bg-gray-200 dark:bg-card"
+            [path]="art.controls['path'].value"
+            [type]="art.controls['file'].value?.type | fileType"
+            [maximizable]="true"
+        >
+        </invian-media-file>
+
+        <!-- Content -->
+        <div class="m-6 flex flex-col justify-between">
+            <div>
+                <form [formGroup]="art" class="flex flex-col gap-2">
+                    <div class="flex flex-row items-start gap-2">
+                        <!-- name -->
+                        <mat-form-field class="flex-1" [subscriptSizing]="'dynamic'">
+                            <mat-label>{{ 'name.label' | translate }}</mat-label>
+                            <input matInput [formControlName]="'name'" (click)="$event.stopPropagation()" />
+                            <mat-error>
+                                @if (art.controls['name'].hasError('required')) {
+                                    <span class="h-4">{{ 'required_field' | translate }}</span>
+                                }
+                                @if (art.controls['name'].hasError('minlength')) {
+                                    <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- duration -->
+                        <!-- <mat-form-field class="flex-1" [subscriptSizing]="'dynamic'">
+                            <mat-label>{{ 'duration.label' | translate }}</mat-label>
+                            <input matInput [formControlName]="'duration'" (click)="$event.stopPropagation()" />
+                            <p matSuffix>(s)</p>
+                            <mat-error>
+                                @if (art.controls['duration'].hasError('required')) {
+                                    <span class="h-4">{{ 'required_field' | translate }}</span>
+                                }
+                                @if (art.controls['duration'].hasError('max')) {
+                                    <span class="h-4">{{ 'max_length.video_duration' | translate }}</span>
+                                }
+                                @if (art.controls['duration'].hasError('min')) {
+                                    <span class="h-4">{{ 'min_value.value' | translate: { value: 1 } }}</span>
+                                }
+                            </mat-error>
+                        </mat-form-field> -->
+                    </div>
+
+                    <!-- description -->
+                    <!-- <mat-form-field class="flex-1" [subscriptSizing]="'dynamic'">
+                        <mat-label>{{ 'description.label' | translate }}</mat-label>
+                        <textarea
+                            matInput
+                            [formControlName]="'description'"
+                            [rows]="1"
+                            cdkTextareaAutosize
+                            (click)="$event.stopPropagation()"
+                        ></textarea>
+                        <mat-error>
+                            @if (art.controls['description'].hasError('required')) {
+                                <span class="h-4">{{ 'required_field' | translate }}</span>
+                            }
+                            @if (art.controls['description'].hasError('minlength')) {
+                                <span class="h-4">{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field> -->
+                </form>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <!-- type -->
+                    @if (art.controls['file'].value?.type) {
+                        <div
+                            class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                            [ngClass]="art.controls['file'].value.type | fileType | fileDecoration: 'tag'"
+                        >
+                            <mat-icon
+                                class="text-inherit"
+                                [svgIcon]="art.controls['file'].value.type | fileType | fileDecoration: 'icon'"
+                            ></mat-icon>
+                            <span>
+                                {{ art.controls['file'].value.type | fileType }}
+                            </span>
+                        </div>
+                    }
+
+                    <!-- size -->
+                    @if (art.controls['file'].value?.size) {
+                        <div class="flex items-center justify-center">
+                            <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                            <span class="text-secondary ml-1.5 text-md">
+                                {{ art.controls['file'].value.size | fileSizes }}
+                            </span>
+                        </div>
+                    }
+
+                    <!-- duration -->
+                    @if (
+                        art.controls['duration'].value &&
+                        art.controls['file'].value?.type &&
+                        (art.controls['file'].value.type | fileType) === 'video'
+                    ) {
+                        <div
+                            class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                            [matTooltip]="'duration.label' | translate"
+                        >
+                            {{ art.controls['duration'].value | duration: { format: 'short' } }}
+                        </div>
+                    }
+                </div>
+
+                <!-- delete button -->
+                <div class="-mx-3 mt-4 flex justify-start">
+                    <button
+                        mat-button
+                        class="mat-button-wrapper px-3"
+                        [color]="'error'"
+                        [disabled]="loading"
+                        (click)="delete(index)"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

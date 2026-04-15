@@ -1,0 +1,78 @@
+<form [formGroup]="formGroup" class="flex w-full flex-row flex-wrap gap-2">
+    <div class="flex h-full flex-[2] flex-col gap-2">
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- name -->
+            <mat-form-field [floatLabel]="'always'" class="min-w-50 flex-1">
+                <mat-label> {{ 'name.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'name'" [placeholder]="'name.input' | translate" />
+                <mat-error>
+                    @if (formGroup.controls['name'].errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- cost -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label> {{ 'cost.label' | translate }}</mat-label>
+                <input matInput type="number" class="hide-arrows-input" [formControlName]="'amount'" />
+                <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+                <mat-error>
+                    @if (formGroup.controls['amount'].errors; as errors) {
+                        {{ errors | validationError }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- description -->
+        <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea
+                matInput
+                [formControlName]="'description'"
+                [placeholder]="'description.input' | translate"
+                [rows]="4"
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="4"
+                cdkAutosizeMaxRows="10"
+            ></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (formGroup.controls['description'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+</form>
+
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- Cancel -->
+    <button
+        mat-stroked-button
+        class="flex min-w-24 items-center"
+        [color]="'primary'"
+        [disabled]="formGroup.disabled || !formGroup.dirty"
+        (click)="cancel()"
+    >
+        <p>{{ 'cancel.label' | translate }}</p>
+    </button>
+
+    <!-- Save -->
+    <button
+        mat-flat-button
+        class="flex min-w-24 items-center"
+        [color]="'primary'"
+        [disabled]="formGroup.invalid || !formGroup.dirty || loading"
+        (click)="submit()"
+    >
+        @if (!formGroup.disabled) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

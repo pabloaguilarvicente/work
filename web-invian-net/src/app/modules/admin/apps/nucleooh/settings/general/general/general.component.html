@@ -1,0 +1,350 @@
+<form [formGroup]="formGroup">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="text-3xl font-bold leading-none tracking-tight">
+                {{ 'general.label' | translate }}
+            </div>
+            <div class="text-secondary mt-0.5 font-medium">
+                {{ 'settings.general_nucleooh' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <form [formGroupName]="'request'">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'approvals.label' | translate }}</div>
+            <div class="text-secondary">{{ 'approvals.details' | translate }}</div>
+        </div>
+
+        <!-- Approvals Categories -->
+        <form [formGroupName]="'approval_categories'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- Arts Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.approval_art' | translate }}</mat-label>
+                <mat-select [formControlName]="'approval_art'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.approval_categories.approval_art')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Campaign Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.approval_campaign' | translate }}</mat-label>
+                <mat-select [formControlName]="'approval_campaign'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.approval_categories.approval_campaign')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Quote Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.quote' | translate }}</mat-label>
+                <mat-select [formControlName]="'quote'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.approval_categories.quote')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Business Proposal -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.business_proposal' | translate }}</mat-label>
+                <mat-select [formControlName]="'business_proposal'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.approval_categories.business_proposal')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </form>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'notifications.label' | translate }}</div>
+            <div class="text-secondary">{{ 'notifications.nucleooh' | translate }}</div>
+        </div>
+
+        <!-- Notifications Categories -->
+        <form [formGroupName]="'notifications_categories'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- Arts Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.approval_art' | translate }}</mat-label>
+                <mat-select [formControlName]="'approval_art'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.notifications_categories.approval_art')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Campaign Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.approval_campaign' | translate }}</mat-label>
+                <mat-select [formControlName]="'approval_campaign'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.notifications_categories.approval_campaign')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Quote Approval -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.quote' | translate }}</mat-label>
+                <mat-select [formControlName]="'quote'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.notifications_categories.quote')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Business Proposal -->
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'requests.type.business_proposal' | translate }}</mat-label>
+                <mat-select [formControlName]="'business_proposal'" [placeholder]="'users.category' | translate">
+                    @for (category of usersCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name | translate }}
+                        </mat-option>
+                    }
+                </mat-select>
+                @if (formGroup.get('request.notifications_categories.business_proposal')?.hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </form>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'reminder_schedule.label' | translate }}</div>
+            <div class="text-secondary">{{ 'reminder_schedule.description' | translate }}</div>
+        </div>
+
+        <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- Notifications Schedules -->
+            <invian-form-select-field
+                class="w-full"
+                [selectControl]="formGroup.get('request.notifications_schedules_id')"
+                [label]="'schedules.label'"
+                [placeholder]="'schedules.select'"
+                [fieldConfig]="schedulesSelector.fieldConfig"
+                [serviceParams]="schedulesSelector.serviceParams"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </div>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'notification_type_for_affected_faces.label' | translate }}</div>
+            <div class="text-secondary">{{ 'notification_type_for_affected_faces.description' | translate }}</div>
+        </div>
+
+        <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- grouping_type -->
+            <invian-form-select-field
+                class="w-full"
+                [selectControl]="formGroup.get('request.notification_type_for_affected_faces')"
+                [label]="'grouping_type.label'"
+                [placeholder]="'grouping_type.select'"
+                [fieldConfig]="notificationTypeForAffectedFaces.fieldConfig"
+                [dataSource]="notificationTypeForAffectedFaces.dataSource"
+            ></invian-form-select-field>
+        </div>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'request_closure_reason.label' | translate }}</div>
+            <div class="text-secondary">{{ 'request_closure_reason.default' | translate }}</div>
+        </div>
+
+        <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- request_closure_reason -->
+            <invian-form-select-field
+                class="w-full"
+                [selectControl]="formGroup.get('request.default_closure_id')"
+                [label]="'request_closure_reason.label'"
+                [placeholder]="'request_closure_reason.select'"
+                [fieldConfig]="clousureReasonSelectorConfig.fieldConfig"
+                [serviceParams]="clousureReasonSelectorConfig.serviceParams"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </div>
+    </form>
+
+    <!-- Advertiser Contact -->
+    <form [formGroupName]="'advertiser_contact'" class="mt-8 w-full">
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'navigation.label' | translate }}</div>
+            <div class="text-secondary">{{ 'navigation.nucleooh.description' | translate }}</div>
+        </div>
+
+        <!-- Navigations -->
+        <form [formGroupName]="'navigations'" class="mt-8 flex flex-col gap-y-4">
+            <!-- Campaigns -->
+            <div class="flex items-center justify-between">
+                <mat-slide-toggle [formControlName]="'campaigns'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+                <div class="flex-auto">
+                    <div class="font-medium leading-6">
+                        {{ 'campaigns.label' | translate }}
+                    </div>
+                    <div class="text-secondary text-md">
+                        {{ 'navigation.nucleooh.campaigns' | translate }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mercadooh -->
+            <div class="flex items-center justify-between">
+                <mat-slide-toggle [formControlName]="'mercadooh'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+                <div class="flex-auto">
+                    <div class="font-medium leading-6">
+                        {{ 'services.mercadooh' | translate }}
+                    </div>
+                    <div class="text-secondary text-md">
+                        {{ 'navigation.nucleooh.mercadooh' | translate }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- requests -->
+            <div class="flex items-center justify-between">
+                <mat-slide-toggle [formControlName]="'requests'" [color]="'primary'" class="mr-4"></mat-slide-toggle>
+                <div class="flex-auto">
+                    <div class="font-medium leading-6">
+                        {{ 'requests.label' | translate }}
+                    </div>
+                    <div class="text-secondary text-md">
+                        {{ 'navigation.nucleooh.requests' | translate }}
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'request_types.label' | translate }}</div>
+            <div class="text-secondary">{{ 'request_types.nucleooh' | translate }}</div>
+        </div>
+
+        <!-- Requests Types -->
+        <form [formGroupName]="'requests'">
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-2">
+                <!-- allowed_types -->
+                <invian-form-select-field
+                    class="w-full"
+                    [selectControl]="formGroup.get('advertiser_contact.requests.allowed_types')"
+                    [label]="'allowed_types.label'"
+                    [placeholder]="'allowed_types.select'"
+                    [multiple]="true"
+                    [fieldConfig]="requestTypesSelector.fieldConfig"
+                    [dataSource]="requestTypesSelector.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </form>
+    </form>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!formGroup.dirty || formGroup.disabled"
+            (click)="onCancel()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

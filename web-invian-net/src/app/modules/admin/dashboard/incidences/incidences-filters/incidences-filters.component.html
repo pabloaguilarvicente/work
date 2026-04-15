@@ -1,0 +1,53 @@
+<div class="flex flex-row flex-wrap items-center justify-end gap-4">
+    <!-- impacts_kpi -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.controls['indicator']"
+        [label]="'impacts_kpi.label'"
+        [cleanable]="true"
+        [fieldConfig]="settingsImpactsFilter.fieldConfig"
+        [dataSource]="settingsImpactsFilter.dataSource"
+        (selectionChange)="onSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- categories -->
+    @if (restoreKey === 'list') {
+        <invian-filter-simple-menus
+            [selectControl]="formGroup.controls['categories']"
+            [label]="'incidence_category.label'"
+            [cleanable]="true"
+            [searchable]="true"
+            [multiple]="true"
+            [fieldConfig]="categorySelectorConfig.fieldConfig"
+            [serviceParams]="categorySelectorConfig.serviceParams"
+            (selectionChange)="onSelectionChange()"
+        ></invian-filter-simple-menus>
+    }
+
+    <!-- diagnosed -->
+    <invian-filter-simple-menus
+        [selectControl]="formGroup.controls['users']"
+        [label]="'diagnosed.label'"
+        [cleanable]="true"
+        [multiple]="true"
+        [searchable]="true"
+        [fieldConfig]="settingsUserFilter.fieldConfig"
+        [serviceParams]="settingsUserFilter.serviceParams"
+        (selectionChange)="onSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- capture_date -->
+    <invian-filter-date
+        [title]="'capture_date.label' | translate"
+        [fastDateDefault]="'time_system.last_year'"
+        [rangeDateDefault]="defaultRangeDateSelected"
+        (rangeDatesChange)="onRangeDatesChange($event.range)"
+    ></invian-filter-date>
+
+    <!-- filters -->
+    <invian-filter-option-menus
+        [formGroup]="formGroup"
+        [columns]="filterColumns"
+        (selectionChange)="onSelectionChange()"
+        [lazy]="true"
+    ></invian-filter-option-menus>
+</div>

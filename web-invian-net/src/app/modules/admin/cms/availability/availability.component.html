@@ -1,0 +1,250 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-y-auto bg-slate-100 dark:bg-slate-900 dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb class="bg-card" [items]="['cms.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <header
+        class="bg-card flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-4 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'availability.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <invian-export [reference]="exportReference" [filters]="exportFilters"></invian-export>
+        </div>
+    </header>
+
+    <main class="p-6">
+        <div
+            class="bg-card flex h-full min-h-[327px] w-full flex-auto flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+        >
+            <div id="chart" class="flex h-full w-full flex-col items-center justify-center">
+                <div class="mb-2 mt-2 flex w-full flex-col flex-wrap items-center justify-between gap-4 px-2">
+                    <div class="flex w-full flex-wrap items-center justify-start gap-2 sm:justify-end">
+                        <!-- Advanced filters -->
+                        <invian-filter-option-menus
+                            [formGroup]="advanceFormGroup"
+                            [columns]="filterColumns"
+                            [lazy]="true"
+                            [restoreParams]="true"
+                            (selectionChange)="onFilterMenuChange($event)"
+                        ></invian-filter-option-menus>
+
+                        <!-- Tags filters -->
+                        <invian-filter-option-menus
+                            [formGroup]="tagFormGroup"
+                            [label]="'tags.label'"
+                            [hideLabelIcon]="true"
+                            [columns]="tagsFilterColumns"
+                            [lazy]="true"
+                            [restoreParams]="tagsRestoreParams"
+                            [restoreKey]="'tagsFilterKey'"
+                            (selectionChange)="onTagsFilterChange($event)"
+                        ></invian-filter-option-menus>
+
+                        <!-- Campaign -->
+                        <invian-filter-simple-menus
+                            [selectControl]="formGroup.controls['campaign_id']"
+                            [label]="'campaigns.label'"
+                            [cleanable]="true"
+                            [searchable]="true"
+                            [restoreParams]="true"
+                            [togglePosition]="'after'"
+                            [fieldConfig]="campaignSelectorConfig.fieldConfig"
+                            [serviceParams]="campaignSelectorConfig.serviceParams"
+                            (selectionChange)="onCampaignChange($event)"
+                        ></invian-filter-simple-menus>
+
+                        <!-- Faces -->
+                        <invian-filter-simple-menus
+                            [selectControl]="formGroup.controls['face_id']"
+                            [label]="'faces.label'"
+                            [cleanable]="true"
+                            [searchable]="true"
+                            [restoreParams]="false"
+                            [togglePosition]="'after'"
+                            [lazy]="false"
+                            [fieldConfig]="facesSelectorConfig.fieldConfig"
+                            [serviceParams]="facesSelectorConfig.serviceParams"
+                            (selectionChange)="onFaceChange()"
+                        ></invian-filter-simple-menus>
+
+                        <!-- Filter date -->
+                        <invian-filter-date
+                            #filterDate
+                            [fastDateDefault]="formGroup.controls['fastDateFilter'].value ?? undefined"
+                            [rangeDateDefault]="
+                                !formGroup.controls['fastDateFilter'].value
+                                    ? { start: dateRange.start, end: dateRange.end }
+                                    : undefined
+                            "
+                            [formatLabel]="formatLabel"
+                            [showPeriods]="true"
+                            [title]="'range_dates.label' | translate"
+                            [fastDateRangesMap]="fastDateRanges"
+                            [valueType]="'string'"
+                            [restoreParams]="true"
+                            [maxDate]="maxDate"
+                            [maxRange]="maxRange"
+                            (rangeDatesChange)="onRangeDatesChange($event)"
+                        ></invian-filter-date>
+                    </div>
+                    <div class="flex w-full flex-col items-start justify-start gap-4 sm:flex-row sm:items-center">
+                        <!-- date shift -->
+                        <div class="flex w-full flex-row items-center justify-between gap-2 sm:w-auto sm:min-w-60">
+                            <button mat-icon-button (click)="decrementTimeRange()">
+                                <mat-icon [svgIcon]="'heroicons_outline:chevron-left'"></mat-icon>
+                            </button>
+
+                            <button mat-icon-button (click)="incrementTimeRange()">
+                                <mat-icon [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
+                            </button>
+
+                            <p
+                                class="text-2xl font-normal"
+                                [matTooltip]="
+                                    (dateRange.start | dates: 'DATE_03') + ' - ' + (dateRange.end | dates: 'DATE_03')
+                                "
+                            >
+                                {{ formattedCurrentDateRange }}
+                            </p>
+                        </div>
+
+                        <!-- locks -->
+                        <invian-form-select-field
+                            class="w-60"
+                            [selectControl]="formGroup.controls['typeOption']"
+                            [subscriptSizing]="'dynamic'"
+                            [fieldConfig]="availabilityOptionSelectorConfig.fieldConfig"
+                            [dataSource]="availabilityOptionSelectorConfig.dataSource"
+                            (selectionChange)="changeAvailabilityOption($event.id)"
+                        >
+                        </invian-form-select-field>
+
+                        <!-- types -->
+                        @if (formGroup.controls['typeOption'].value !== 'lock') {
+                            <invian-form-select-field
+                                class="w-60"
+                                [selectControl]="formGroup.controls['chartLabelFormat']"
+                                [subscriptSizing]="'dynamic'"
+                                [fieldConfig]="typeSelectorConfig.fieldConfig"
+                                [dataSource]="typeSelectorConfig.dataSource"
+                                (selectionChange)="changeChartLabelFormat($event.id)"
+                            >
+                            </invian-form-select-field>
+                        }
+
+                        <!-- No available color -->
+                        @if (formGroup.controls['typeOption'].value !== 'lock') {
+                            <div class="flex flex-row items-center gap-2">
+                                <p>{{ 'available.color' | translate }}:</p>
+                                <button
+                                    class="h-5 w-5 rounded-full border border-error-300 bg-error-500"
+                                    [ngClass]="{ 'ring-4 ring-primary-500': selectedColor === 'red' }"
+                                    [matTooltip]="'available.color' | translate"
+                                    (click)="changeAvailableColor('red')"
+                                >
+                                    <!-- No content -->
+                                </button>
+                                <button
+                                    class="h-5 w-5 rounded-full border border-slate-300 bg-slate-200 dark:bg-slate-800"
+                                    [ngClass]="{ 'ring-4 ring-primary-500': selectedColor === 'gray' }"
+                                    [matTooltip]="'available.color' | translate"
+                                    (click)="changeAvailableColor('gray')"
+                                >
+                                    <!-- No content -->
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (showTooLargeRangeError) {
+                    <fuse-alert class="my-2" [type]="'warning'" [appearance]="'soft'">
+                        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                        {{
+                            'max_date_range.label'
+                                | translate
+                                    : {
+                                          value: 12 + ' ' + ('time_system.months' | translate | lowercase),
+                                      }
+                        }}
+                    </fuse-alert>
+                }
+
+                <div class="relative mt-4 flex h-full w-full items-center justify-center">
+                    @if (!loading) {
+                        @if (chartOptions && chartOptions.series) {
+                            <!-- chart -->
+                            @if (chartOptions.series.length > 0) {
+                                <apx-chart
+                                    #chart
+                                    class="h-full w-full"
+                                    [chart]="chartOptions.chart!"
+                                    [colors]="chartOptions.colors!"
+                                    [dataLabels]="chartOptions.dataLabels!"
+                                    [grid]="chartOptions.grid!"
+                                    [legend]="chartOptions.legend!"
+                                    [plotOptions]="chartOptions.plotOptions!"
+                                    [series]="chartOptions.series!"
+                                    [stroke]="chartOptions.stroke!"
+                                    [tooltip]="chartOptions.tooltip!"
+                                    [xaxis]="chartOptions.xaxis!"
+                                    [yaxis]="chartOptions.yaxis!"
+                                    [title]="chartOptions.title!"
+                                    [theme]="chartOptions.theme!"
+                                    [states]="chartOptions.states!"
+                                ></apx-chart>
+                            }
+
+                            <!-- no data available -->
+                            @if (chartOptions.series.length === 0) {
+                                <div class="my-4 flex w-full flex-row items-center justify-center">
+                                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                    <p class="ml-1 text-sm font-bold text-slate-400">
+                                        {{ 'no_data_available' | translate }}
+                                    </p>
+                                </div>
+                            }
+                        }
+                    } @else {
+                        <!-- loading -->
+                        <div
+                            class="absolute left-1/2 top-1/2 z-50 grid h-full w-full -translate-x-1/2 -translate-y-1/2 place-content-center backdrop-blur-sm"
+                        >
+                            <mat-progress-spinner [diameter]="70" [mode]="'indeterminate'"></mat-progress-spinner>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- paginator -->
+            <mat-paginator
+                class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+                [ngClass]="{ hidden: unitFaces.length === 0, 'animate-pulse': loading }"
+                [disabled]="loading"
+                showFirstLastButtons
+                [length]="resultsLength"
+                [pageSize]="pageSizeService.getPageSize() | async"
+                [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+                (page)="onPageChange($event)"
+            ></mat-paginator>
+        </div>
+    </main>
+</div>

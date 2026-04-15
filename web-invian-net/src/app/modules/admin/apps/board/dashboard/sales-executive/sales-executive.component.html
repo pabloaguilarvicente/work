@@ -1,0 +1,100 @@
+<div
+    class="bg-card flex min-h-[327px] flex-auto flex-col rounded-2xl border border-slate-300 p-4 shadow dark:border-slate-700"
+>
+    <!-- header -->
+    <div class="flex flex-col justify-between gap-4 sm:flex-row">
+        <h3 class="text-secondary text-xl font-medium">{{ 'sales_executive.chart' | translate }}</h3>
+
+        <!-- action buttons -->
+        <div class="flex flex-row gap-2">
+            <button
+                mat-button
+                [ngClass]="{
+                    'bg-primary-500 text-white': visibleData === 'total_amount',
+                    'border border-solid border-slate-300 text-primary-500 dark:border-slate-600':
+                        visibleData !== 'total_amount',
+                }"
+                (click)="visibleData = 'total_amount'"
+            >
+                {{ currency?.name }}
+            </button>
+            <button
+                mat-button
+                [ngClass]="{
+                    'bg-primary-500 text-white': visibleData === 'campaigns',
+                    'border border-solid border-slate-300 text-primary-500 dark:border-slate-600':
+                        visibleData !== 'campaigns',
+                }"
+                (click)="visibleData = 'campaigns'"
+            >
+                {{ 'campaigns.label' | translate }}
+            </button>
+
+            <button
+                mat-button
+                [ngClass]="{
+                    'bg-primary-500 text-white': visibleData === 'units_faces',
+                    'border border-solid border-slate-300 text-primary-500 dark:border-slate-600':
+                        visibleData !== 'units_faces',
+                }"
+                (click)="visibleData = 'units_faces'"
+            >
+                {{ 'faces.label' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!-- chart -->
+    @if (chartOptions && !emptyData) {
+        <div class="relative mb-6 flex w-full flex-col items-center justify-center">
+            <apx-chart
+                class="h-auto w-full flex-auto"
+                [chart]="chartOptions.chart!"
+                [colors]="chartOptions.colors!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [grid]="chartOptions.grid!"
+                [labels]="chartOptions.labels!"
+                [legend]="chartOptions.legend!"
+                [plotOptions]="chartOptions.plotOptions!"
+                [series]="chartOptions.series!"
+                [states]="chartOptions.states!"
+                [stroke]="chartOptions.stroke!"
+                [tooltip]="chartOptions.tooltip!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+                [theme]="chartOptions.theme!"
+            ></apx-chart>
+
+            <div class="grid w-full" [style.gridTemplateColumns]="'repeat(' + data.length + ', 1fr)'">
+                <!-- Avatars -->
+                @for (person of data; track $index) {
+                    <div class="flex flex-col items-center justify-center">
+                        <invian-media-file
+                            class="flex h-10 w-10 overflow-hidden rounded-full"
+                            [path]="person.avatar_url!"
+                            [maximizable]="true"
+                            [type]="'image'"
+                            [size]="'xs'"
+                            [mode]="'avatar'"
+                        >
+                        </invian-media-file>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="mt-10 flex w-full flex-col items-center justify-center">
+        @if (emptyData) {
+            <fuse-alert class="my-4" [type]="'warning'" [appearance]="'soft'">
+                <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                @if (emptyData === 'no_segment') {
+                    <span>{{ 'segment.select' | translate }}</span>
+                }
+                @if (emptyData === 'no_data') {
+                    <span>{{ 'no_data_available' | translate }}</span>
+                }
+            </fuse-alert>
+        }
+    </div>
+</div>

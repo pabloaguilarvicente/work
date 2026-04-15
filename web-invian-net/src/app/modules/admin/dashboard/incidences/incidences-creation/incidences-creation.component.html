@@ -1,0 +1,514 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'incidence.label'"
+        [returnLink]="['/dashboard/incidences']"
+        [returnLabel]="'incidences.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Form -->
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+            <!-- Form Fields -->
+            <div class="flex flex-col gap-x-8 sm:flex-row">
+                <!-- category -->
+                <invian-form-select-field
+                    class="flex-1"
+                    [selectControl]="formGroup.controls['categories_id']"
+                    [label]="'incidence_category.label'"
+                    [placeholder]="'incidence_category.select'"
+                    [searchable]="true"
+                    [fieldConfig]="categorySelectorConfig.fieldConfig"
+                    [serviceParams]="categorySelectorConfig.serviceParams"
+                    [lazy]="true"
+                ></invian-form-select-field>
+
+                <!-- unit selector -->
+                <invian-form-select-field
+                    class="flex-1"
+                    [selectControl]="formGroup.controls['units_id']"
+                    [label]="'unit.label'"
+                    [placeholder]="'unit.select'"
+                    [searchable]="true"
+                    [fieldConfig]="unitSelectorConfig.fieldConfig"
+                    [serviceParams]="unitSelectorConfig.serviceParams"
+                    [lazy]="true"
+                    (selectionChange)="onUnitChange($event?.id)"
+                ></invian-form-select-field>
+            </div>
+
+            @if (lastIncidence && lastIncidence.status === 'pending') {
+                <fuse-alert class="pb-6 pt-4" [type]="'warning'" [appearance]="'outline'">
+                    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                    <p>{{ 'observation.pending_incidence' | translate }}</p>
+                </fuse-alert>
+            }
+
+            <div class="flex flex-col gap-x-8 sm:flex-row">
+                <!-- description -->
+                <mat-form-field class="flex-1">
+                    <mat-label>{{ 'description.label' | translate }}</mat-label>
+                    <textarea matInput [formControl]="descriptionFormControl" [rows]="3" cdkTextareaAutosize></textarea>
+                    <mat-hint class="font-semibold text-slate-400">
+                        {{ descriptionFormControl.value?.length || 0 }} / {{ 250 }}
+                    </mat-hint>
+                    <mat-error>
+                        @if (descriptionFormControl.hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (descriptionFormControl.hasError('minlength')) {
+                            <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                        }
+                        @if (descriptionFormControl.hasError('maxlength')) {
+                            <span>{{ 'max_length.characters' | translate: { value: 250 } }}</span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Upload Image  -->
+                <invian-upload
+                    class="h-30 flex-1 pt-6"
+                    [accept]="allowedTypes"
+                    [disabled]="loading.general"
+                    [showOverlay]="true"
+                    [reset]="resetChange"
+                    (fileChange)="onFileChange($event)"
+                ></invian-upload>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex items-center justify-end gap-4">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="!formGroup.dirty || loading.general"
+                    (click)="cancel()"
+                >
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    class="flex min-w-24 items-center"
+                    [disabled]="disableSave"
+                    (click)="save()"
+                >
+                    @if (!loading.general) {
+                        <span>{{ 'save.label' | translate }}</span>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+
+            <!-- Last Incidence -->
+            <div class="mt-8 flex w-full flex-col">
+                @if (!loading.lastIncidence) {
+                    @if (lastIncidence) {
+                        <!-- Warning -->
+                        <fuse-alert
+                            class="mb-3"
+                            [type]="fuseAlertTypeMap[lastIncidence.status]"
+                            [appearance]="'border'"
+                        >
+                            <span fuseAlertTitle>
+                                {{ 'incidence.last' | translate }}
+
+                                @switch (lastIncidence.status) {
+                                    @case ('finalized') {
+                                        <span
+                                            class="mt-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                                        >
+                                            {{ 'finalized.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('pending') {
+                                        <span
+                                            class="mt-1 rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                                        >
+                                            {{ 'pending.label' | translate }}
+                                        </span>
+                                    }
+                                    @case ('escalated') {
+                                        <span
+                                            class="mt-1 rounded-full bg-warning-50 px-3 py-1 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+                                        >
+                                            {{ 'escalated.label' | translate }}
+                                        </span>
+                                    }
+                                }
+                            </span>
+
+                            <div class="flex flex-row gap-4">
+                                <!-- image url -->
+                                <invian-media-file
+                                    class="h-20 w-20 shrink-0 overflow-hidden"
+                                    [path]="
+                                        lastIncidence.image_url ||
+                                        'viia-manager/service/vsc/flaticon_incidencias/' + lastIncidence.type + '.svg'
+                                    "
+                                    [maximizable]="lastIncidence.image_url ? true : false"
+                                    [type]="'image'"
+                                    [size]="lastIncidence.image_url ? 'm' : undefined"
+                                    [mode]="'contain'"
+                                >
+                                </invian-media-file>
+
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex flex-col items-center gap-x-12 gap-y-4 sm:flex-row">
+                                        <div class="flex flex-col">
+                                            <div class="pb-1 font-medium">
+                                                {{ 'incidence_category.label' | translate }}
+                                            </div>
+                                            <div>{{ lastIncidence.category.name }}</div>
+                                        </div>
+
+                                        <div class="flex flex-col items-start">
+                                            <div class="font-medium">{{ 'type.label' | translate }}</div>
+                                            <div class="flex flex-row rounded bg-slate-100 px-2 py-1 dark:bg-slate-700">
+                                                <mat-icon
+                                                    class="mr-1"
+                                                    [svgIcon]="incidencesTypeData[lastIncidence.type].icon"
+                                                ></mat-icon>
+                                                <p>{{ lastIncidence.type + '.label' | translate }}</p>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            mat-icon-button
+                                            class="text-hint"
+                                            [matTooltip]="'copy_to_clipboard.label' | translate"
+                                            (click)="copyToClipboard()"
+                                        >
+                                            <mat-icon [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <!-- captured -->
+                                    @if (lastIncidence.captured) {
+                                        <div class="flex flex-row items-center gap-4">
+                                            <!-- Avatar -->
+                                            <invian-user
+                                                class="h-10 w-10"
+                                                [id]="lastIncidence.captured.by.id"
+                                                [name]="lastIncidence.captured.by.name"
+                                                [lastname]="lastIncidence.captured.by.lastname"
+                                                [path]="lastIncidence.captured.by.avatar_url"
+                                            ></invian-user>
+
+                                            <div class="flex min-w-0 flex-col">
+                                                <!-- Person -->
+                                                <p class="truncate font-medium leading-tight">
+                                                    {{ 'captured.by' | translate }}
+                                                    <span
+                                                        [matTooltip]="
+                                                            lastIncidence.captured.by.name +
+                                                            ' ' +
+                                                            lastIncidence.captured.by.lastname
+                                                        "
+                                                    >
+                                                        {{
+                                                            lastIncidence.captured.by.name +
+                                                                ' ' +
+                                                                lastIncidence.captured.by.lastname
+                                                        }}</span
+                                                    >
+                                                </p>
+
+                                                <!-- Date -->
+                                                <p
+                                                    [matTooltip]="lastIncidence.captured.at | dates: 'DATETIME_06'"
+                                                    class="text-secondary truncate leading-5"
+                                                >
+                                                    {{ lastIncidence.captured.at | timeAgo }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- diagnosed -->
+                                    @if (lastIncidence.diagnosed) {
+                                        <div class="flex flex-row items-center gap-4">
+                                            <!-- Avatar -->
+                                            @if (lastIncidence.diagnosed.by) {
+                                                <invian-user
+                                                    class="h-10 w-10"
+                                                    [id]="lastIncidence.diagnosed.by.id"
+                                                    [name]="lastIncidence.diagnosed.by.name"
+                                                    [lastname]="lastIncidence.diagnosed.by.lastname"
+                                                    [path]="lastIncidence.diagnosed.by.avatar_url"
+                                                ></invian-user>
+                                            }
+
+                                            <div class="flex min-w-0 flex-col gap-1">
+                                                <!-- diagnostic -->
+                                                @if (lastIncidence.diagnostic) {
+                                                    <p class="font-medium leading-tight">
+                                                        {{ 'diagnostic.label' | translate }}:
+                                                        <span class="font-normal">
+                                                            {{ lastIncidence.diagnostic.name }}
+                                                        </span>
+                                                    </p>
+                                                }
+
+                                                <!-- Person -->
+                                                @if (lastIncidence.diagnosed.by) {
+                                                    <p class="truncate font-medium leading-tight">
+                                                        {{ 'diagnosed.by' | translate }}
+                                                        <span
+                                                            [matTooltip]="
+                                                                lastIncidence.diagnosed.by.name +
+                                                                ' ' +
+                                                                lastIncidence.diagnosed.by.lastname
+                                                            "
+                                                        >
+                                                            {{
+                                                                lastIncidence.diagnosed.by.name +
+                                                                    ' ' +
+                                                                    lastIncidence.diagnosed.by.lastname
+                                                            }}</span
+                                                        >
+                                                    </p>
+                                                }
+
+                                                <!-- Date -->
+                                                @if (lastIncidence.diagnosed.at) {
+                                                    <p
+                                                        [matTooltip]="lastIncidence.diagnosed.at | dates: 'DATETIME_06'"
+                                                        class="text-secondary truncate leading-5"
+                                                    >
+                                                        {{ lastIncidence.diagnosed.at | timeAgo }}
+                                                    </p>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- finalized -->
+                                    @if (lastIncidence.finalized) {
+                                        <div class="flex flex-row items-center gap-4">
+                                            <!-- Avatar -->
+                                            @if (lastIncidence.finalized.by) {
+                                                <invian-user
+                                                    class="h-10 w-10"
+                                                    [id]="lastIncidence.finalized.by.id"
+                                                    [name]="lastIncidence.finalized.by.name"
+                                                    [lastname]="lastIncidence.finalized.by.lastname"
+                                                    [path]="lastIncidence.finalized.by.avatar_url"
+                                                ></invian-user>
+                                            }
+
+                                            <div class="flex min-w-0 flex-col">
+                                                <!-- Person -->
+                                                @if (lastIncidence.finalized.by) {
+                                                    <p class="truncate font-medium leading-tight">
+                                                        {{ 'finalized.by' | translate }}
+                                                        <span
+                                                            [matTooltip]="
+                                                                lastIncidence.finalized.by.name +
+                                                                ' ' +
+                                                                lastIncidence.finalized.by.lastname
+                                                            "
+                                                        >
+                                                            {{
+                                                                lastIncidence.finalized.by.name +
+                                                                    ' ' +
+                                                                    lastIncidence.finalized.by.lastname
+                                                            }}</span
+                                                        >
+                                                    </p>
+                                                }
+
+                                                <!-- Date -->
+                                                @if (lastIncidence.finalized.at) {
+                                                    <p
+                                                        [matTooltip]="lastIncidence.finalized.at | dates: 'DATETIME_06'"
+                                                        class="text-secondary truncate leading-5"
+                                                    >
+                                                        {{ lastIncidence.finalized.at | timeAgo }}
+                                                    </p>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- observations -->
+                            <div class="mt-4 flex flex-col gap-4">
+                                <p class="space-x-2">
+                                    <span class="text-xl font-bold leading-none tracking-tight">
+                                        {{ 'observations.label' | translate }}
+                                    </span>
+                                    @if (observations.length > 0) {
+                                        <span
+                                            class="rounded-full bg-primary-100 px-2 py-1 text-sm font-medium text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                        >
+                                            {{ observations.length | numbers }}
+                                        </span>
+                                    }
+                                </p>
+
+                                <!-- observations list -->
+                                @if (!loading.observations) {
+                                    <div class="flex flex-col gap-2">
+                                        @for (observation of observations; track $index) {
+                                            <div
+                                                class="flex flex-row items-center justify-between gap-4 overflow-auto rounded-lg border border-slate-300 px-2 dark:border-slate-700"
+                                            >
+                                                <div class="flex flex-row items-center gap-4">
+                                                    <!-- created -->
+                                                    <div class="flex flex-row items-center gap-4 py-4">
+                                                        <!-- Avatar -->
+                                                        <invian-user
+                                                            class="h-10 w-10"
+                                                            [id]="
+                                                                observation.created.by
+                                                                    ? observation.created.by.persons_id
+                                                                    : undefined
+                                                            "
+                                                            [name]="
+                                                                observation.created.by
+                                                                    ? observation.created.by.name
+                                                                    : 'Invian'
+                                                            "
+                                                            [lastname]="
+                                                                observation.created.by
+                                                                    ? observation.created.by.lastname
+                                                                    : ''
+                                                            "
+                                                            [path]="
+                                                                observation.created.by
+                                                                    ? observation.created.by.avatar_url
+                                                                    : undefined
+                                                            "
+                                                        ></invian-user>
+
+                                                        <div class="flex min-w-0 flex-col">
+                                                            @if (observation.description) {
+                                                                <p class="pb-1 font-medium leading-tight">
+                                                                    {{ 'description.label' | translate }}:
+                                                                    <span class="font-normal">
+                                                                        {{ observation.description }}
+                                                                    </span>
+                                                                </p>
+                                                            }
+
+                                                            <!-- Person -->
+                                                            <p class="truncate font-medium leading-tight">
+                                                                {{ 'created_by.label' | translate }}
+                                                                <span
+                                                                    [matTooltip]="
+                                                                        observation.created.by
+                                                                            ? observation.created.by.name +
+                                                                              ' ' +
+                                                                              observation.created.by.lastname
+                                                                            : 'Invian'
+                                                                    "
+                                                                >
+                                                                    {{
+                                                                        observation.created.by
+                                                                            ? observation.created.by.name +
+                                                                              ' ' +
+                                                                              observation.created.by.lastname
+                                                                            : 'Invian'
+                                                                    }}
+                                                                </span>
+                                                            </p>
+
+                                                            <!-- Date -->
+                                                            <p
+                                                                [matTooltip]="
+                                                                    observation.created.at | dates: 'DATETIME_06'
+                                                                "
+                                                                class="text-secondary truncate leading-5"
+                                                            >
+                                                                {{ observation.created.at | timeAgo }}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- file path -->
+                                                    @if (observation.path) {
+                                                        <invian-media-file
+                                                            class="block h-15 w-15 overflow-hidden"
+                                                            [path]="observation.path"
+                                                            [maximizable]="true"
+                                                            [size]="'m'"
+                                                            [mode]="'contain'"
+                                                        >
+                                                        </invian-media-file>
+                                                    }
+                                                </div>
+
+                                                <button
+                                                    class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                                                    mat-icon-button
+                                                    aria-label="options"
+                                                    [matMenuTriggerFor]="menu"
+                                                >
+                                                    <mat-icon
+                                                        [svgIcon]="'heroicons_outline:ellipsis-vertical'"
+                                                    ></mat-icon>
+                                                </button>
+                                                <mat-menu #menu="matMenu">
+                                                    <!-- copy -->
+                                                    <button
+                                                        mat-menu-item
+                                                        (click)="copyObservationToClipboard(observation)"
+                                                    >
+                                                        <mat-icon
+                                                            class="icon-size-5"
+                                                            [svgIcon]="'mat_outline:file_copy'"
+                                                        ></mat-icon>
+                                                        {{ 'copy_to_clipboard.label' | translate }}
+                                                    </button>
+
+                                                    <!-- download -->
+                                                    @if (observation.path) {
+                                                        <button mat-menu-item (click)="download(observation.path)">
+                                                            <mat-icon
+                                                                class="icon-size-5"
+                                                                [svgIcon]="'mat_outline:download'"
+                                                            ></mat-icon>
+                                                            <span>{{ 'file.download' | translate }}</span>
+                                                        </button>
+                                                    }
+                                                </mat-menu>
+                                            </div>
+                                        } @empty {
+                                            <div class="flex flex-row items-center">
+                                                <mat-icon
+                                                    [svgIcon]="'heroicons_outline:magnifying-glass-circle'"
+                                                ></mat-icon>
+                                                <p class="ml-1 text-sm font-bold text-slate-400">
+                                                    {{ 'no_data_available' | translate }}
+                                                </p>
+                                            </div>
+                                        }
+                                    </div>
+                                } @else {
+                                    <div class="flex flex-col gap-2">
+                                        @for (i of [1, 2, 3]; track $index) {
+                                            <div
+                                                class="h-18 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"
+                                            ></div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </fuse-alert>
+                    }
+                } @else {
+                    <!-- loading -->
+                    <div class="mb-3 h-[156px] animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

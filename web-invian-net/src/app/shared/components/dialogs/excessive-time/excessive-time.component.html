@@ -1,0 +1,41 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute -right-5 -top-5">
+        <button mat-icon-button [matDialogClose]="undefined">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center sm:flex-row sm:items-start">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-warn-100 text-warn-600 dark:bg-warn-600 dark:text-warn-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'heroicons_outline:exclamation-triangle'"></mat-icon>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left">
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'slow_process.while' | translate }}
+            </div>
+
+            <!-- Message -->
+            <div class="text-secondary">
+                {{ 'slow_process.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading spinner -->
+    <div class="relative mt-4 flex flex-1 items-center justify-center">
+        <mat-progress-spinner class="z-10" [color]="'primary'" [mode]="'determinate'" [value]="falseValue">
+        </mat-progress-spinner>
+        <div
+            class="bg-card absolute flex size-[100px] items-center justify-center rounded-full border-[12px] border-solid border-gray-100 dark:border-gray-700"
+        >
+            <span class="text-lg font-bold"> {{ falseValue.toFixed(0) }}%</span>
+        </div>
+    </div>
+</div>

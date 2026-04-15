@@ -1,0 +1,481 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-y-auto bg-slate-100 dark:bg-slate-900 dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb class="bg-card" [items]="['cms.label']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <header
+        class="bg-card flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-4 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'playlist.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+
+            <div class="ml-0.5 flex flex-row gap-2">
+                <!-- playlist arts -->
+                @if (arts.playlist.length > 0 && !loading.arts) {
+                    <button
+                        mat-button
+                        class="bg-hover h-6 min-h-6 rounded-full px-2"
+                        (click)="openDialogToViewArts('playlist')"
+                    >
+                        <span class="text-secondary text-sm font-medium">
+                            {{ arts.playlist.length }} {{ 'arts.label' | translate | lowercase }}
+                            {{ 'playlist.label' | translate | lowercase }}
+                        </span>
+                    </button>
+                }
+
+                <!-- playlog arts -->
+                @if (arts.playlog.length > 0 && !loading.arts) {
+                    <button
+                        mat-button
+                        class="bg-hover h-6 min-h-6 rounded-full px-2"
+                        (click)="openDialogToViewArts('playlog')"
+                    >
+                        <span class="text-secondary text-sm font-medium">
+                            {{ arts.playlog.length }} {{ 'arts.label' | translate | lowercase }}
+                            {{ 'playlog.label' | translate | lowercase }}
+                        </span>
+                    </button>
+                }
+
+                @if ((arts.playlist.length > 0 || arts.playlog.length > 0) && !loading.arts) {
+                    <button
+                        mat-button
+                        class="bg-hover h-6 min-h-6 rounded-full px-2"
+                        (click)="openDialogToViewArtsReproductions()"
+                    >
+                        <span class="text-secondary text-sm font-medium">
+                            {{ 'reproductions.view' | translate }}
+                        </span>
+                    </button>
+                }
+
+                @if (arts.playlog.length > 0 && !loading.arts) {
+                    <button
+                        mat-button
+                        class="h-6 min-h-6 rounded-full px-2"
+                        [ngClass]="{
+                            'bg-success-100 text-success-700 dark:bg-success-900 dark:text-success-300':
+                                syncHoursSummary.synced > 0 && syncHoursSummary.synced === syncHoursSummary.total,
+                            'bg-warn-100 text-warn-700 dark:bg-warn-900 dark:text-warn-300':
+                                syncHoursSummary.synced > 0 && syncHoursSummary.synced < syncHoursSummary.total,
+                            'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300':
+                                syncHoursSummary.synced === 0 && syncHoursSummary.total > 0,
+                            'bg-hover': syncHoursSummary.total === 0,
+                        }"
+                        (click)="openSyncHoursDialog()"
+                    >
+                        <span class="text-sm font-medium">
+                            {{ 'playlist.sync_hours' | translate }}
+                            @if (syncHoursSummary.total > 0) {
+                                ({{ syncHoursSummary.synced }}/{{ syncHoursSummary.total }})
+                            }
+                        </span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mb-4 ml-auto flex flex-row flex-wrap items-center gap-4">
+            @if (
+                !loading.playlist &&
+                !loading.licence &&
+                queryFormGroup.controls['face_id'].value &&
+                queryFormGroup.controls['date'].value
+            ) {
+                @let canRebuildPlaylist$ = canRebuildPlaylist();
+
+                @if (canRebuildPlaylist$ && canRebuildPlaylist$ !== 'playlist.rebuild_past_date') {
+                    <fuse-alert class="my-2 max-w-72" [type]="'warning'" [appearance]="'soft'">
+                        <span>{{ canRebuildPlaylist$ ?? '' | translate }}</span>
+                    </fuse-alert>
+                } @else {
+                    <button
+                        mat-icon-button
+                        class="hover:text-primary-500 disabled:pointer-events-auto"
+                        [matTooltip]="canRebuildPlaylist$ ?? 'playlist.rebuild' | translate"
+                        [disabled]="canRebuildPlaylist$ || loading.rebuildPlaylist"
+                        (click)="rebuildPlaylist()"
+                    >
+                        @if (!loading.rebuildPlaylist) {
+                            <mat-icon class="text-inherit" [svgIcon]="'mat_outline:restart_alt'"></mat-icon>
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                }
+            }
+
+            <!-- faces -->
+            <invian-filter-simple-menus
+                [selectControl]="queryFormGroup.controls['face_id']"
+                [label]="'licences.label'"
+                [cleanable]="false"
+                [searchable]="true"
+                [lazy]="false"
+                [togglePosition]="'after'"
+                [fieldConfig]="faceSelector.fieldConfig"
+                [serviceParams]="faceSelector.serviceParams"
+                (selectionChange)="onFacesChange()"
+            ></invian-filter-simple-menus>
+
+            <!-- date -->
+            <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-rounded fuse-mat-dense">
+                <input
+                    matInput
+                    [max]="maxDate"
+                    readonly
+                    [formControl]="dateFormControls"
+                    [matDatepicker]="picker"
+                    [placeholder]="'date.select' | translate"
+                    (dateChange)="onDateChange()"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+
+            <!-- Export -->
+            <invian-export
+                [reference]="'SMART_PLAYER_PLAYLIST'"
+                [metadata]="exportMetadata"
+                [data]="exportData"
+                [disabledWhen]="{
+                    'faces.select': !queryFormGroup.controls['face_id'].value,
+                    'licence.smart_player_not_found': !licence,
+                    'disabled.licence': !licence?.enabled,
+                    'date.select': !queryFormGroup.controls['date'].value,
+                    no_data_available: playlist.length === 0,
+                    'loading.label': loading.playlist,
+                }"
+            ></invian-export>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <div class="bg-card flex flex-auto flex-col">
+        <!-- Summary wrapped in expansion panel -->
+        <mat-accordion class="no-shadow bg-transparent" multi>
+            <mat-expansion-panel
+                [expanded]="true"
+                class="bg-slate-50 shadow-none dark:bg-slate-900 dark:text-slate-200"
+                (opened)="panelOpenState.set(true)"
+                (closed)="panelOpenState.set(false)"
+            >
+                <mat-expansion-panel-header class="rounded-t bg-slate-50 dark:bg-slate-900 dark:text-slate-200">
+                    <mat-panel-title class="px-4 text-lg font-bold">{{ 'summary.label' | translate }}</mat-panel-title>
+                </mat-expansion-panel-header>
+                <div
+                    class="grid w-full min-w-0 grid-cols-1 gap-6 bg-slate-50 px-4 pb-2 dark:bg-slate-900 dark:text-slate-200 sm:grid-cols-2 md:grid-cols-4"
+                >
+                    <!-- Licence detail -->
+                    @if (loading.licence || licence) {
+                        <div class="bg-card flex flex-auto flex-col overflow-hidden rounded-2xl p-6 shadow">
+                            <p class="text-lg font-bold">{{ 'licence.information' | translate }}</p>
+
+                            @if (loading.licence) {
+                                <div class="mt-2 flex flex-col gap-2">
+                                    @for (i of [1, 2, 3]; track $index) {
+                                        <div
+                                            class="h-4 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700"
+                                        ></div>
+                                    }
+                                </div>
+                            } @else if (licence) {
+                                <!-- Schedule -->
+                                @if (licence.schedule) {
+                                    <div class="mt-2 flex flex-row items-center justify-between gap-2">
+                                        <p class="leading-none text-gray-600 dark:text-slate-400">
+                                            {{ 'schedule.label' | translate }}
+                                        </p>
+                                        <button
+                                            class="text-start text-sm font-bold leading-none text-primary-500 hover:underline"
+                                            (click)="onSchedulesDialog()"
+                                        >
+                                            {{ licence.schedule.name }}
+                                        </button>
+                                    </div>
+                                }
+
+                                <!-- Playlist sort type -->
+                                <div class="mt-2 flex flex-row items-center justify-between gap-2">
+                                    <p class="leading-none text-gray-600 dark:text-slate-400">
+                                        {{ 'playlist_sort_type.label' | translate }}
+                                    </p>
+                                    <p class="text-sm font-bold leading-none">
+                                        {{ 'playlist_sort_type.' + licence.playlist_sort_type + '.label' | translate }}
+                                    </p>
+                                </div>
+
+                                <!-- Occupation percentage -->
+                                @if (loading.availability) {
+                                    <div
+                                        class="mt-3 h-4 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-700"
+                                    ></div>
+                                } @else if (occupationPercentage !== null) {
+                                    <div class="mt-3 flex flex-col gap-1">
+                                        <div class="flex flex-row items-center justify-between">
+                                            <p class="text-gray-600 dark:text-slate-400">
+                                                {{ 'occupation.label' | translate }}
+                                            </p>
+                                            <p class="text-sm font-bold">{{ occupationPercentage }}%</p>
+                                        </div>
+                                        <div
+                                            class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                                            [matTooltip]="occupationTooltip"
+                                            [matTooltipClass]="'whitespace-pre-line'"
+                                        >
+                                            <div
+                                                class="h-full rounded-full bg-success-500 transition-all"
+                                                [style.width.%]="occupationPercentage"
+                                            ></div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+
+                    <!-- player efficiency' -->
+                    <div class="bg-card flex flex-auto flex-col overflow-hidden rounded-2xl p-6 shadow">
+                        <p class="text-lg font-bold">{{ 'player.efficiency' | translate }}</p>
+
+                        <div class="flex flex-row items-center justify-between gap-2 text-gray-800">
+                            <p [matTooltip]="'playlist.summary.total' | translate">{{ 'total.label' | translate }}</p>
+                            <p class="font-bold">{{ summary.total | numbers }}</p>
+                        </div>
+
+                        <div class="grid grid-cols-3 items-center justify-between gap-2 text-success-800">
+                            <p class="text-left" [matTooltip]="'playlist.summary.exhibiteds' | translate">
+                                {{ 'exhibiteds.label' | translate }}
+                            </p>
+                            <p class="text-right font-bold">{{ summary.reproduced | numbers }}</p>
+                            <p class="text-right font-bold">
+                                {{ [summary.reproduced, summary.total] | callback: calculatePercentage }} %
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-3 items-center justify-between gap-2 text-error-800">
+                            <p class="text-left" [matTooltip]="'playlist.summary.no_exhibiteds' | translate">
+                                {{ 'exhibiteds.no' | translate }}
+                            </p>
+                            <p class="text-right font-bold">
+                                {{ summary.total - summary.scheduled - summary.reproduced | numbers }}
+                            </p>
+                            <p class="text-right font-bold">
+                                {{
+                                    [summary.total - summary.scheduled - summary.reproduced, summary.total]
+                                        | callback: calculatePercentage
+                                }}
+                                %
+                            </p>
+                        </div>
+
+                        @if (summary.scheduled > 0) {
+                            <div class="grid grid-cols-3 items-center justify-between gap-2 text-warning-800">
+                                <p class="text-left" [matTooltip]="'playlist.summary.scheduleds' | translate">
+                                    {{ 'scheduleds.label' | translate }}
+                                </p>
+                                <p class="text-right font-bold">{{ summary.scheduled | numbers }}</p>
+                                <p class="text-right font-bold">
+                                    {{ [summary.scheduled, summary.total] | callback: calculatePercentage }} %
+                                </p>
+                            </div>
+                        }
+
+                        <div class="flex flex-row items-center justify-between gap-2 text-primary-800">
+                            <p [matTooltip]="'playlist.summary.compliance_rate' | translate">
+                                {{ 'compliance_rate.label' | translate }}
+                            </p>
+                            <p class="font-bold">{{ summary.compliance_rate }}%</p>
+                        </div>
+                    </div>
+
+                    <!-- Monetization -->
+                    @if (summaryMonetization.length > 0) {
+                        <div class="bg-card flex flex-auto flex-col overflow-hidden rounded-2xl p-6 shadow">
+                            <p class="text-lg font-bold">{{ 'monetization.label' | translate }}</p>
+
+                            @for (item of summaryMonetization; track $index) {
+                                <div class="grid grid-cols-3 items-center justify-between gap-2">
+                                    <p class="text-left">
+                                        {{
+                                            (item.label === 'direct_sale' || item.label === 'house_ads'
+                                                ? item.label + '.label'
+                                                : 'integrations.' + item.label
+                                            ) | translate
+                                        }}
+                                    </p>
+                                    <p class="text-right font-bold">{{ item.value | numbers }}</p>
+                                    <p class="text-right font-bold">
+                                        {{ [item.value, playlog.length] | callback: calculatePercentage }} %
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- programmatic efficiency -->
+                        <div class="bg-card flex flex-auto flex-col overflow-hidden rounded-2xl p-6 shadow">
+                            <p class="text-lg font-bold">{{ 'programmatic.efficiency' | translate }}</p>
+
+                            <div class="flex flex-row items-center justify-between gap-2 text-gray-800">
+                                <p [matTooltip]="'programmatic.summary.total' | translate">
+                                    {{ 'total.label' | translate }}
+                                </p>
+                                <p class="font-bold">{{ effiency.total | numbers }}</p>
+                            </div>
+
+                            <div class="grid grid-cols-3 items-center justify-between gap-2 text-success-800">
+                                <p class="text-left" [matTooltip]="'programmatic.summary.programmatic' | translate">
+                                    {{ 'programmatic.label' | translate }}
+                                </p>
+                                <p class="text-right font-bold">{{ effiency.programmatic | numbers }}</p>
+                                <p class="text-right font-bold">
+                                    {{ [effiency.programmatic, effiency.total] | callback: calculatePercentage }} %
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-3 items-center gap-2 text-error-800">
+                                <p class="text-left" [matTooltip]="'programmatic.summary.not_programmatic' | translate">
+                                    {{ 'programmatic.not_programmatic' | translate }}
+                                </p>
+                                <p class="text-right font-bold">{{ effiency.not_programmatic | numbers }}</p>
+                                <p class="text-right font-bold">
+                                    {{ [effiency.not_programmatic, effiency.total] | callback: calculatePercentage }} %
+                                </p>
+                            </div>
+
+                            <div class="flex flex-row items-center justify-between gap-2 text-primary-800">
+                                <p [matTooltip]="'programmatic.summary.compliance_rate' | translate">
+                                    {{ 'compliance_rate.label' | translate }}
+                                </p>
+                                <p class="font-bold">{{ effiency.compliance_rate }}%</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </mat-expansion-panel>
+        </mat-accordion>
+
+        <!-- options -->
+        <div class="flex w-full flex-row flex-wrap items-start justify-between gap-4 px-8 py-4">
+            <mat-button-toggle-group
+                name="playlistView"
+                aria-label="Playlist View"
+                [hideSingleSelectionIndicator]="true"
+            >
+                <mat-button-toggle
+                    [checked]="selectedTabOption === 0"
+                    (click)="setView(0)"
+                    [ngClass]="{ 'dark:bg-slate-700': selectedTabOption === 0 }"
+                    [matTooltip]="
+                        ('last_update.label' | translate) + ' ' + (updateDate.playlist | dates: 'DATETIME_06')
+                    "
+                    value="playlist"
+                >
+                    {{ 'playlist.label' | translate }}
+                    @if (isPlaylistAutogenerated) {
+                        <span
+                            class="ml-1 rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                        >
+                            {{ 'autogenerated.label' | translate }}
+                        </span>
+                    }
+                </mat-button-toggle>
+                <mat-button-toggle
+                    [checked]="selectedTabOption === 1"
+                    (click)="setView(1)"
+                    [ngClass]="{ 'dark:bg-slate-700': selectedTabOption === 1 }"
+                    [matTooltip]="('last_update.label' | translate) + ' ' + (updateDate.playlog | dates: 'DATETIME_06')"
+                    value="playlog"
+                >
+                    {{ 'playlog.label' | translate }}
+                </mat-button-toggle>
+            </mat-button-toggle-group>
+
+            <!-- filters -->
+            <div class="flex flex-wrap justify-between gap-4 sm:visible md:w-auto">
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+
+                <!-- exhibition -->
+                @if (selectedTabOption === 0) {
+                    <invian-filter-simple-menus
+                        [selectControl]="filterFormGroup.controls['exhibition']"
+                        [label]="'exhibition.label'"
+                        [cleanable]="true"
+                        [fieldConfig]="exhibitionSelectedConfig.fieldConfig"
+                        [dataSource]="exhibitionSelectedConfig.dataSource"
+                        (selectionChange)="onExhibitionChange()"
+                    ></invian-filter-simple-menus>
+                }
+
+                <!-- programming -->
+                @if (selectedTabOption === 1) {
+                    <invian-filter-simple-menus
+                        [selectControl]="filterFormGroup.controls['programming']"
+                        [label]="'programming.label'"
+                        [cleanable]="true"
+                        [fieldConfig]="programmingSelectedConfig.fieldConfig"
+                        [dataSource]="programmingSelectedConfig.dataSource"
+                        (selectionChange)="onExhibitionChange()"
+                    ></invian-filter-simple-menus>
+                }
+
+                <!-- filters -->
+                <invian-filter-option-menus
+                    [formGroup]="filterFormGroup"
+                    [columns]="filterColumns"
+                    (selectionChange)="getFilters()"
+                ></invian-filter-option-menus>
+
+                <!-- playlist Hide columns -->
+                @if (selectedTabOption === 0) {
+                    <invian-hide-option-menu [columns]="playlistColumns" (columnsChange)="getPlaylistColumns($event)">
+                    </invian-hide-option-menu>
+                }
+
+                <!-- playlog Hide columns -->
+                @if (selectedTabOption === 1) {
+                    <invian-hide-option-menu [columns]="playlogColumns" (columnsChange)="getPlaylogColumns($event)">
+                    </invian-hide-option-menu>
+                }
+            </div>
+        </div>
+
+        <!-- table -->
+        <div>
+            @if (selectedTabOption === 0) {
+                <app-playlist-list
+                    [columns]="playlistColumns"
+                    [playlist]="playlist"
+                    [playlog]="playlog"
+                    [artList]="artList"
+                    [campaigns]="campaigns"
+                    [date]="dateFormControls.value"
+                    [filters]="filterForm"
+                    [loading]="loading.playlist"
+                    [search]="search"
+                ></app-playlist-list>
+            }
+
+            @if (selectedTabOption === 1) {
+                <app-playlog-list
+                    [columns]="playlogColumns"
+                    [playlog]="playlog"
+                    [playlist]="playlist"
+                    [artList]="artList"
+                    [campaigns]="campaigns"
+                    [filters]="filterForm"
+                    [loading]="loading.playlist"
+                    [search]="search"
+                ></app-playlog-list>
+            }
+        </div>
+    </div>
+</div>

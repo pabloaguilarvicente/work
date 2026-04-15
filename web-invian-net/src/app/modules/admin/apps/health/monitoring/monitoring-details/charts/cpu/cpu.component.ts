@@ -1,0 +1,212 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { LowerCasePipe, NgClass } from '@angular/common';
+import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { HealthUnitsService } from '@modules/admin/apps/health/monitoring/monitoring.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { ThemeService } from '@shared/services/theme.service';
+import { cloneDeep } from 'lodash-es';
+import { ChartComponent, NgApexchartsModule } from 'ng-apexcharts';
+import { Subject, takeUntil } from 'rxjs';
+
+@Component({
+    selector: 'health-units-details-charts-cpu',
+    templateUrl: './cpu.component.html',
+    styleUrls: ['./cpu.component.scss'],
+    imports: [NgClass, LowerCasePipe, MatTooltipModule, MatIconModule, TranslateModule, NgApexchartsModule],
+})
+export class CpuComponent implements OnDestroy {
+    @ViewChild('chart') chart!: ChartComponent;
+    public unitDevice?: any;
+
+    public chartOptions: any = {};
+    private originalSeries: any = {};
+    public monitoredValues = {
+        value: 0,
+        pdifference: 0,
+        ready: false,
+    };
+    private onDestroy = new Subject<void>();
+
+    /**
+     * Constructor
+     */
+    constructor(
+        private healthUnitsService: HealthUnitsService,
+        private themeService: ThemeService
+    ) {
+        this.chartOptions = {
+            series: [
+                {
+                    name: 'CPU',
+                    color: '#CEA500',
+                    data: [0, 0, 0, 0, 0, 0, 0],
+                },
+            ],
+            chart: {
+                type: 'area',
+                animations: {
+                    enabled: true,
+                    easing: 'linear',
+                    speed: 800,
+                    animateGradually: {
+                        enabled: true,
+                        delay: 150,
+                    },
+                    dynamicAnimation: {
+                        enabled: true,
+                        speed: 350,
+                    },
+                },
+                height: 150,
+                toolbar: {
+                    show: false,
+                },
+            },
+            fill: {
+                type: 'gradient',
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            legend: {
+                labels: {
+                    colors: 'var(--fuse-text-secondary)',
+                },
+                show: false,
+            },
+            stroke: {
+                width: 4,
+            },
+            markers: {
+                size: [4, 4],
+                hover: {
+                    size: 4,
+                },
+                strokeColors: ['#ffffff00'],
+                strokeWidth: 0,
+            },
+            grid: {
+                show: false,
+            },
+            yaxis: {
+                max: 100,
+                min: 0,
+                show: false,
+                tooltip: { enabled: false },
+                labels: {
+                    show: false,
+                    style: {
+                        colors: 'var(--fuse-text-secondary)',
+                        fontSize: '12px',
+                    },
+                },
+            },
+            xaxis: {
+                show: false,
+                categories: [],
+                tooltip: { enabled: false },
+                axisBorder: {
+                    show: false,
+                },
+                axisTicks: {
+                    show: false,
+                },
+                crosshairs: {
+                    show: false,
+                },
+                labels: {
+                    show: false,
+                    style: {
+                        colors: 'var(--fuse-text-secondary)',
+                    },
+                    datetimeFormatter: {
+                        year: 'yyyy',
+                        month: 'MMM yy',
+                        day: 'dd MMM',
+                        hour: 'HH:mm',
+                    },
+                },
+            },
+            title: {
+                align: 'left',
+            },
+            subtitle: {
+                align: 'left',
+            },
+            tooltip: {
+                intersect: false,
+                inverseOrder: false,
+                shared: false,
+                followCursor: false,
+                fillSeriesColor: false,
+                marker: {
+                    show: true,
+                },
+                onDatasetHover: {
+                    highlightDataSeries: false,
+                },
+                y: {
+                    formatter: function (value: any) {
+                        return value + '%';
+                    },
+                    show: false,
+                },
+
+                x: {
+                    format: 'MMM d, yyyy HH:mm:ss',
+                    show: false,
+                },
+                theme: this.themeService.isDarkTheme ? 'dark' : 'light',
+            },
+        };
+        this.originalSeries = cloneDeep(this.chartOptions);
+
+        this.healthUnitsService.onSetUnitDevice.pipe(takeUntil(this.onDestroy)).subscribe((unitDevice) => {
+            if (unitDevice) {
+                this.unitDevice = unitDevice;
+            }
+        });
+
+        this.healthUnitsService.onSetWsInfoDevice.pipe(takeUntil(this.onDestroy)).subscribe((socketUnitDevice) => {
+            if (this.unitDevice && socketUnitDevice) {
+                this.setMonitoredValues(socketUnitDevice);
+            }
+        });
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ LifeCycle Hooks methods
+    // -----------------------------------------------------------------------------------------------------
+
+    ngOnDestroy(): void {
+        this.onDestroy.next();
+        this.onDestroy.complete();
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ Private methods
+    // -----------------------------------------------------------------------------------------------------
+
+    private setMonitoredValues(socketUnitDevice: any): void {
+        const dataSeries = this.chartOptions.series[0].data;
+
+        this.monitoredValues.value = this.getPercentajeValues(this.unitDevice?.details?.cpu, socketUnitDevice.cpu);
+        this.monitoredValues.pdifference =
+            this.monitoredValues.value - parseInt(this.unitDevice.options.target_limit_cpu_perc);
+        this.monitoredValues.ready = true;
+        dataSeries.shift();
+        dataSeries.push(this.monitoredValues.value);
+
+        this.chart.updateSeries([{ data: [...dataSeries] }], false);
+    }
+
+    private getPercentajeValues(total: number, value: number): any {
+        if (total === undefined || !total || total === 0 || value === undefined || !value || value === 0) {
+            return 0;
+        } else {
+            return ((value / total) * 100).toFixed(0);
+        }
+    }
+}

@@ -1,0 +1,345 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    @if (mediaOwners.length > 0) {
+        <!-- Navigation -->
+        <invian-bread-crumb [items]="['services.nucleooh']"></invian-bread-crumb>
+
+        <!-- Header -->
+        <div
+            class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+        >
+            <!-- Title -->
+            <div class="flex flex-col">
+                <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                    {{ 'requests.label' | translate }}
+                    <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                        <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                    </button>
+                </div>
+                <div class="text-secondary ml-0.5 font-medium">
+                    {{ resultsLength | numbers }} {{ 'requests.label' | translate | lowercase }}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap items-start justify-end gap-4">
+                <!-- Search -->
+                @if (!noRequests) {
+                    <invian-search-option-menu
+                        [type]="'field'"
+                        [restoreParams]="true"
+                        (search)="getSearch($event)"
+                    ></invian-search-option-menu>
+                }
+
+                <!-- Button -->
+                <button
+                    mat-flat-button
+                    [routerLink]="'/nucleooh/requests/details'"
+                    [color]="'primary'"
+                    class="min-w-32 px-7"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+                </button>
+
+                <!-- Export -->
+                @if (!noRequests) {
+                    <invian-export
+                        [reference]="'NUCLEOOH_REQUEST'"
+                        [filters]="filtersSelected"
+                        [disabledWhen]="{
+                            'range_dates.select': !filtersSelected.ranges,
+                            'max_length.items': resultsLength > 1000,
+                        }"
+                    ></invian-export>
+                }
+            </div>
+        </div>
+
+        <!-- Main -->
+        @if (!noRequests) {
+            <div class="flex flex-auto flex-col">
+                <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-6 py-4">
+                    <div class="flex flex-row gap-2">
+                        @for (data of chartData; track $index) {
+                            <div
+                                class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                                [ngClass]="[data.status] | callback: getBackgroundColorStatus"
+                            >
+                                <p class="font-bold">{{ data.total | numbers }}</p>
+                                <p>{{ data.status + '.label' | translate }}</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="flex flex-row gap-2">
+                        <!-- Filter Date -->
+                        <invian-filter-date
+                            [title]="'created_date.label'"
+                            [maxDate]="undefined"
+                            [clearable]="true"
+                            [showPeriods]="false"
+                            [restoreParams]="true"
+                            (rangeDatesChange)="onRangeDatesChange($event.range)"
+                        ></invian-filter-date>
+
+                        <!-- Filter Option -->
+                        <invian-filter-option-menus
+                            [columns]="filterColumns"
+                            [restoreParams]="true"
+                            (selectionChange)="getSelection($event)"
+                        ></invian-filter-option-menus>
+
+                        <!-- order -->
+                        <invian-order-option-menu
+                            [columns]="columns"
+                            [sort]="sort"
+                            [restoreParams]="true"
+                            (sortChange)="getSort($event)"
+                        ></invian-order-option-menu>
+
+                        <!-- hide -->
+                        <invian-hide-option-menu
+                            [columns]="columns"
+                            [restoreParams]="true"
+                            (columnsChange)="getColumns($event)"
+                        ></invian-hide-option-menu>
+                    </div>
+                </div>
+
+                <invian-table
+                    [columns]="columns"
+                    [customColumns]="customColumns"
+                    [sort]="sort"
+                    [loading]="loading.table"
+                    [dataSource]="dataSource"
+                    [showPaginator]="false"
+                    (sortChange)="getSort($event)"
+                    (selecteChange)="onSelectRow($event.id)"
+                ></invian-table>
+
+                <mat-paginator
+                    showFirstLastButtons
+                    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+                    [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': loading.table }"
+                    [disabled]="loading.table"
+                    [length]="resultsLength"
+                    [pageSize]="pageSizeService.getPageSize() | async"
+                    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+                    (page)="onPageChange($event)"
+                ></mat-paginator>
+            </div>
+        }
+
+        <!-- No data -->
+        @if (noRequests) {
+            <div class="flex h-full flex-auto flex-col items-center justify-center">
+                <div
+                    class="flex items-center justify-center rounded-full bg-success-200 p-12 shadow-lg shadow-success-500/50"
+                >
+                    <mat-icon class="icon-size-24" svgIcon="heroicons_outline:archive-box"></mat-icon>
+                </div>
+                <div
+                    class="mt-12 text-center text-4xl font-extrabold leading-tight tracking-tight sm:mt-24 md:text-7xl md:leading-none"
+                >
+                    {{ 'no_data_nucleooh.requests.label' | translate }}
+                </div>
+                <div class="text-secondary mt-2 text-center text-lg font-medium tracking-tight md:text-xl">
+                    {{ 'no_data_nucleooh.requests.description' | translate }}
+                </div>
+            </div>
+        }
+    }
+
+    <!-- No media owners -->
+    @if (mediaOwners.length === 0) {
+        <div class="flex h-full flex-auto flex-col items-center justify-center">
+            <div
+                class="flex items-center justify-center rounded-full bg-success-200 p-12 shadow-lg shadow-success-500/50"
+            >
+                <mat-icon class="icon-size-24" svgIcon="heroicons_outline:lock-closed"></mat-icon>
+            </div>
+            <div
+                class="mt-12 text-center text-4xl font-extrabold leading-tight tracking-tight sm:mt-24 md:text-7xl md:leading-none"
+            >
+                {{ 'no_media_owners.requests.label' | translate }}
+            </div>
+            <div class="text-secondary mt-2 text-center text-lg font-medium tracking-tight md:text-xl">
+                {{ 'no_media_owners.requests.description' | translate }}
+            </div>
+        </div>
+    }
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.status) {
+            @case ('pending') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                    [matTooltip]="'pending.label' | translate"
+                ></span>
+            }
+            @case ('approved') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></span>
+            }
+            @case ('rejected') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                    [matTooltip]="'rejected.label' | translate"
+                ></span>
+            }
+            @case ('observed') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                    [matTooltip]="'observed.label' | translate"
+                ></span>
+            }
+            @case ('expired') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-slate-700 shadow-lg shadow-gray-500/50 dark:bg-slate-400"
+                    [matTooltip]="'expired.label' | translate"
+                ></span>
+            }
+        }
+    }
+
+    <!-- start_date -->
+    @if (column === 'start_date') {
+        <div class="max-w-[250px]">
+            <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+        </div>
+    }
+
+    <!-- type -->
+    @if (column === 'type') {
+        @switch (row.type) {
+            @case ('approval_art') {
+                <div
+                    [matTooltip]="'requests.type.approval_art' | translate"
+                    class="rounded-full bg-purple-50 px-3 py-1.5 text-center text-sm font-bold leading-none text-purple-600 dark:bg-purple-800 dark:text-purple-300"
+                >
+                    {{ 'requests.type.approval_art' | translate }}
+                </div>
+            }
+            @case ('approval_campaign') {
+                <div
+                    [matTooltip]="'requests.type.approval_campaign' | translate"
+                    class="rounded-full bg-info-50 px-3 py-1.5 text-center text-sm font-bold leading-none text-info-600 dark:bg-info-800 dark:text-info-300"
+                >
+                    {{ 'requests.type.approval_campaign' | translate }}
+                </div>
+            }
+
+            @case ('quote') {
+                <div
+                    [matTooltip]="'requests.type.quote' | translate"
+                    class="rounded-full bg-teal-50 px-3 py-1.5 text-center text-sm font-bold leading-none text-teal-600 dark:bg-teal-800 dark:text-teal-300"
+                >
+                    {{ 'requests.type.quote' | translate }}
+                </div>
+            }
+
+            @case ('business_proposal') {
+                <div
+                    [matTooltip]="'requests.type.business_proposal' | translate"
+                    class="rounded-full bg-pink-50 px-3 py-1.5 text-center text-sm font-bold leading-none text-pink-600 dark:bg-pink-800 dark:text-pink-300"
+                >
+                    {{ 'requests.type.business_proposal' | translate }}
+                </div>
+            }
+        }
+    }
+
+    <!-- campaigns_id_ref -->
+    @if (column === 'campaigns_id_ref') {
+        @if (row.campaigns_id_ref) {
+            <span
+                [matTooltip]="'requests.conversion.campaigns' | translate"
+                class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+            >
+                {{ 'campaign.label' | translate }}
+            </span>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            [disabled]="loading.request.has(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            @if (!loading.request.has(row.id)) {
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+        <mat-menu #menu="matMenu">
+            <!-- approve -->
+            @if (!row.campaigns_id_ref && row.status === 'pending') {
+                <button
+                    mat-menu-item
+                    [disabled]="row.type !== 'business_proposal'"
+                    [matTooltip]="
+                        row.type !== 'business_proposal' ? ('requests.media_owner_can_approve' | translate) : ''
+                    "
+                    (click)="onApprovedCampaign(row)"
+                >
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:check'"></mat-icon>
+                    <span>{{ 'requests.approve.label' | translate }}</span>
+                </button>
+            }
+
+            <!-- reject -->
+            @if (!row.campaigns_id_ref && row.status === 'pending') {
+                <button
+                    mat-menu-item
+                    [disabled]="row.type !== 'business_proposal'"
+                    [matTooltip]="
+                        row.type !== 'business_proposal' ? ('requests.media_owner_can_reject' | translate) : ''
+                    "
+                    (click)="onRejectCampaign(row)"
+                >
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:close'"></mat-icon>
+                    <span>{{ 'requests.reject' | translate }}</span>
+                </button>
+            }
+
+            <!-- go campaign -->
+            @if (row.campaigns_id_ref) {
+                <button mat-menu-item (click)="goToCampaign(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:arrow-right'"></mat-icon>
+                    <span>{{ 'go_to' | translate: { value: ('campaign.label' | translate | lowercase) } }}</span>
+                </button>
+            }
+
+            <!-- download -->
+            <button mat-menu-item (click)="generateReport(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+                <span>{{ 'download_report.label' | translate }}</span>
+            </button>
+
+            <!-- copy -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            <!-- delete -->
+            @if (row.status === 'pending') {
+                <button mat-menu-item (click)="openDialogToDelete(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    {{ 'delete.label' | translate }}
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

@@ -1,0 +1,455 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'appearance.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'color_mode.label' | translate }}</div>
+            <div class="text-secondary">
+                {{ 'color_mode.description' | translate }}
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-flow-col justify-start gap-3">
+            <!-- Auto -->
+            <div
+                class="bg-hover flex cursor-pointer items-center rounded-full py-3 pl-5 pr-6 ring-inset ring-primary"
+                [class.ring-2]="formControls['color_mode'].value === 'auto'"
+                [matTooltip]="'automatic.color_mode' | translate"
+                aria-hidden="true"
+                (click)="setScheme('auto')"
+            >
+                <div class="flex items-center overflow-hidden rounded-full">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:bolt'"></mat-icon>
+                </div>
+                <div
+                    class="ml-2 flex items-center font-medium leading-5"
+                    [class.text-secondary]="formControls['color_mode'].value !== 'auto'"
+                >
+                    {{ 'automatic.label' | translate }}
+                </div>
+            </div>
+            <!-- Dark -->
+            <div
+                class="bg-hover flex cursor-pointer items-center rounded-full py-3 pl-5 pr-6 ring-inset ring-primary"
+                [class.ring-2]="formControls['color_mode'].value === 'dark'"
+                aria-hidden="true"
+                (click)="setScheme('dark')"
+            >
+                <div class="flex items-center overflow-hidden rounded-full">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:moon'"></mat-icon>
+                </div>
+                <div
+                    class="ml-2 flex items-center font-medium leading-5"
+                    [class.text-secondary]="formControls['color_mode'].value !== 'dark'"
+                >
+                    {{ 'dark.label' | translate }}
+                </div>
+            </div>
+            <!-- Light -->
+            <div
+                class="bg-hover flex cursor-pointer items-center rounded-full py-3 pl-5 pr-6 ring-inset ring-primary"
+                [class.ring-2]="formControls['color_mode'].value === 'light'"
+                aria-hidden="true"
+                (click)="setScheme('light')"
+            >
+                <div class="flex items-center overflow-hidden rounded-full">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:sun'"></mat-icon>
+                </div>
+                <div
+                    class="ml-2 flex items-center font-medium leading-5"
+                    [class.text-secondary]="formControls['color_mode'].value !== 'light'"
+                >
+                    {{ 'light.label' | translate }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-10 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'layout_style.label' | translate }}</div>
+            <div class="text-secondary">
+                {{ 'layout_style.description' | translate }}
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-4 gap-3">
+            <!-- Classic -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('classic')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'classic'"
+                >
+                    <div class="w-8 bg-gray-100 dark:bg-gray-800">
+                        <div class="mx-1.5 mt-3 space-y-1">
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-1.5 flex h-full items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'classic'"
+                >
+                    Classic
+                </div>
+            </div>
+
+            <!-- Classy -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('classy')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'classy'"
+                >
+                    <div class="w-8 bg-gray-100 dark:bg-gray-800">
+                        <div class="mx-1 mt-1 flex items-center">
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="ml-auto h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="ml-0.5 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                        <div class="mx-auto mt-2.5 h-4 w-4 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="mx-1 mt-2 space-y-1">
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-2 flex h-full items-center justify-end">
+                                <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'classy'"
+                >
+                    Classy
+                </div>
+            </div>
+
+            <!-- Compact -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('compact')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'compact'"
+                >
+                    <div class="w-5 bg-gray-100 dark:bg-gray-800">
+                        <div class="mx-auto mt-2 h-3 w-3 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="mt-2 flex w-full flex-col items-center space-y-1">
+                            <div class="h-2.5 w-3 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-2.5 w-3 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-2.5 w-3 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-1.5 flex h-full items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'compact'"
+                >
+                    Compact
+                </div>
+            </div>
+
+            <!-- Dense -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('dense')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'dense'"
+                >
+                    <div class="w-4 bg-gray-100 dark:bg-gray-800">
+                        <div class="mx-auto mt-2 h-2 w-2 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="mt-2 flex w-full flex-col items-center space-y-1">
+                            <div class="h-2 w-2 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-2 w-2 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-2 w-2 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-1.5 flex h-full items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'dense'"
+                >
+                    Dense
+                </div>
+            </div>
+
+            <!-- Futuristic -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('futuristic')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'futuristic'"
+                >
+                    <div class="w-8 bg-gray-100 dark:bg-gray-800">
+                        <div class="flex h-full flex-auto flex-col space-y-1 px-1.5 py-3">
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="flex-auto"></div>
+                            <div class="h-1 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-1.5 flex h-full items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'futuristic'"
+                >
+                    Futuristic
+                </div>
+            </div>
+
+            <!-- Thin -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('thin')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'thin'"
+                >
+                    <div class="w-3 bg-gray-100 dark:bg-gray-800">
+                        <div class="mx-auto mt-2 h-1.5 w-1.5 rounded-sm bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="mt-2 flex w-full flex-col items-center space-y-1">
+                            <div class="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1.5 w-1.5 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col border-l">
+                        <div class="h-3 bg-gray-100 dark:bg-gray-800">
+                            <div class="mr-1.5 flex h-full items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'thin'"
+                >
+                    Thin
+                </div>
+            </div>
+
+            <div class="col-span-2"></div>
+
+            <!-- Centered -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('centered')">
+                <div
+                    class="flex h-20 overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'centered'"
+                >
+                    <div class="mx-2 my-1 flex flex-auto flex-col overflow-hidden rounded-md border">
+                        <div class="flex h-3 items-center bg-gray-100 dark:bg-gray-800">
+                            <div class="ml-1.5 flex">
+                                <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                            <div class="ml-auto mr-1.5 flex items-center justify-end">
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="ml-1 h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'centered'"
+                >
+                    Centered
+                </div>
+            </div>
+
+            <!-- Enterprise -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('enterprise')">
+                <div
+                    class="flex h-20 flex-col overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'enterprise'"
+                >
+                    <div class="flex h-3 items-center bg-gray-100 px-2 dark:bg-gray-800">
+                        <div class="h-2 w-2 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="ml-auto flex items-center justify-end space-x-1">
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex h-3 items-center space-x-1 border-b border-t bg-gray-100 px-2 dark:bg-gray-800">
+                        <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                    </div>
+                    <div class="mx-2 my-1 flex flex-auto flex-col overflow-hidden rounded border">
+                        <div class="flex flex-auto bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'enterprise'"
+                >
+                    Enterprise
+                </div>
+            </div>
+
+            <!-- Material -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('material')">
+                <div
+                    class="flex h-20 flex-col overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'material'"
+                >
+                    <div class="mx-2 my-1 flex flex-auto flex-col overflow-hidden rounded border">
+                        <div class="flex h-4 items-center bg-gray-100 px-2 dark:bg-gray-800">
+                            <div class="h-2 w-2 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="ml-auto flex items-center justify-end space-x-1">
+                                <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                                <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            </div>
+                        </div>
+                        <div class="flex h-2 items-center space-x-1 bg-gray-100 px-2 dark:bg-gray-800">
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                        <div class="flex flex-auto border-t bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'material'"
+                >
+                    Material
+                </div>
+            </div>
+
+            <!-- Modern -->
+            <div class="flex cursor-pointer flex-col" aria-hidden="true" (click)="setLayout('modern')">
+                <div
+                    class="flex h-20 flex-col overflow-hidden rounded-md border-2 hover:opacity-80"
+                    [class.border-primary]="formControls['layout_style'].value === 'modern'"
+                >
+                    <div class="flex h-4 items-center border-b bg-gray-100 px-2 dark:bg-gray-800">
+                        <div class="h-2 w-2 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        <div class="ml-2 flex h-3 items-center space-x-1">
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-3 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                        <div class="ml-auto flex items-center justify-end space-x-1">
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                            <div class="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-auto flex-col">
+                        <div class="flex flex-auto bg-gray-50 dark:bg-gray-900"></div>
+                    </div>
+                </div>
+                <div
+                    class="text-secondary mt-2 text-center text-md font-medium"
+                    [class.text-primary]="formControls['layout_style'].value === 'modern'"
+                >
+                    Modern
+                </div>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="mb-10 mt-11 border-t"></div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end">
+            <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!formGroup.dirty || formGroup.disabled"
+                (click)="cancel()"
+            >
+                {{ 'cancel.label' | translate }}
+            </button>
+
+            <button
+                mat-flat-button
+                type="button"
+                [color]="'primary'"
+                class="ml-4"
+                [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                (click)="submit()"
+            >
+                @if (!formGroup.disabled) {
+                    <p>{{ 'save.label' | translate }}</p>
+                } @else {
+                    <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                }
+            </button>
+        </div>
+    </div>
+</div>

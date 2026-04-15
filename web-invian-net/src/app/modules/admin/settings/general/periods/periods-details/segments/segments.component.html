@@ -1,0 +1,152 @@
+<div class="flex w-full flex-col items-center justify-center gap-2">
+    <div class="mb-4 flex w-full flex-row items-center justify-start gap-2">
+        @if (showGenerateNameButton) {
+            <button
+                [matTooltip]="'segments.regenerate_names.description' | translate"
+                mat-flat-button
+                [color]="'primary'"
+                [disabled]="loading"
+                (click)="generateNames()"
+            >
+                {{ 'segments.regenerate_names.label' | translate }}
+            </button>
+        }
+        @if (showGenerateSegmentsButton) {
+            <button
+                [matTooltip]="'segments.regenerate_segments.description' | translate"
+                mat-flat-button
+                [color]="'primary'"
+                [disabled]="loading"
+                (click)="generateSegments()"
+            >
+                {{ 'segments.regenerate_segments.label' | translate }}
+            </button>
+        }
+    </div>
+
+    @if (formGroupMap.size > 0) {
+        @for (segment of segments | mapToArray: 'values'; track $index; let index = $index) {
+            @if (formGroupMap.get(segment.id)) {
+                <form
+                    [formGroup]="formGroupMap.get(segment.id)!"
+                    class="flex w-full flex-row flex-wrap items-center justify-start gap-2"
+                >
+                    <div
+                        class="relative mb-2 grid h-[1px] w-full place-items-center border-t border-slate-300 bg-slate-300 font-semibold dark:border-slate-700 dark:bg-slate-700"
+                    >
+                        <p class="text-secondary bg-card absolute left-4 top-0 -translate-y-1/2 px-3">
+                            {{ 'segment.label' | translate }} {{ index + 1 }}
+                        </p>
+                    </div>
+
+                    <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                        <mat-label> {{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" [placeholder]="'name.input' | translate" />
+                        <mat-error>
+                            @if (formGroupMap.get(segment.id)!.controls['name'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- Dates -->
+                    <mat-form-field class="relative min-w-50 flex-1" [floatLabel]="'always'">
+                        @if (timeInDays.get(segment.id!)!.length > 0) {
+                            <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                                ({{ timeInDays.get(segment.id!) }})
+                            </p>
+                        }
+                        <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+                        <mat-date-range-input [min]="minMax.min" [max]="minMax.max" [rangePicker]="rangePicker">
+                            <input
+                                matStartDate
+                                formControlName="start_date"
+                                [placeholder]="'start_date.label' | translate"
+                            />
+                            <input
+                                matEndDate
+                                formControlName="finish_date"
+                                [placeholder]="'end_date.label' | translate"
+                            />
+                        </mat-date-range-input>
+
+                        <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+                        <mat-date-range-picker #rangePicker>
+                            <mat-date-range-picker-actions>
+                                <button mat-button matDateRangePickerCancel>
+                                    {{ 'cancel.label' | translate }}
+                                </button>
+                                <button mat-raised-button [color]="'primary'" matDateRangePickerApply>
+                                    {{ 'accept.label' | translate }}
+                                </button>
+                            </mat-date-range-picker-actions>
+                        </mat-date-range-picker>
+                        <mat-error>
+                            @if (formGroupMap.get(segment.id)!.controls['start_date'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </form>
+            }
+        }
+    } @else {
+        <!-- loadingSegments -->
+        @for (i of [0, 1, 2]; track $index) {
+            <div class="mb-2 h-26 w-full flex-col">
+                <div
+                    class="relative mb-4 grid h-[1px] w-full animate-pulse place-items-center border-t border-slate-300 bg-slate-300 font-semibold dark:border-slate-700 dark:bg-slate-700"
+                >
+                    <div class="bg-card absolute left-4 top-0 h-5 w-20 -translate-y-1/2 px-3">
+                        <div class="h-5 w-18 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                    </div>
+                </div>
+
+                <div class="flex h-full w-full flex-row gap-2">
+                    <div class="flex h-full flex-1 flex-col items-start justify-start gap-2">
+                        <div class="h-6 w-20 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                        <div class="h-13 w-full min-w-20 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                    </div>
+
+                    <div class="flex h-full flex-1 flex-col items-start justify-start gap-2">
+                        <div class="flex w-full flex-row items-center justify-between">
+                            <div class="h-6 w-20 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                            <div class="h-6 w-20 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                        </div>
+                        <div class="h-13 w-full min-w-20 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@if (mode === 'create') {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            [disabled]="!formsValid || loading"
+            class="flex min-w-24 items-center"
+            (click)="onGoBackOrCancel()"
+        >
+            <p>{{ 'back.label' | translate }}</p>
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            [disabled]="!formsValid || loading"
+            (click)="onSaveOrFinish()"
+        >
+            @if (!loading) {
+                <p>{{ 'finish.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+}

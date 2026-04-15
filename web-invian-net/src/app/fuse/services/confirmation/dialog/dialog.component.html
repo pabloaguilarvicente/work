@@ -1,0 +1,99 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    @if (data.dismissible) {
+        <div class="absolute right-0 top-0 pr-4 pt-4">
+            <button mat-icon-button [matDialogClose]="undefined">
+                <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+            </button>
+        </div>
+    }
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center p-8 pb-6 sm:flex-row sm:items-start sm:pb-8">
+        <!-- Icon -->
+        @if (data.icon?.show) {
+            <div
+                class="flex h-10 w-10 flex-0 items-center justify-center rounded-full sm:mr-4"
+                [ngClass]="{
+                    'bg-primary-100 text-primary-600 dark:bg-primary-600 dark:text-primary-50':
+                        data.icon?.color === 'primary',
+                    'bg-accent-100 text-accent-600 dark:bg-accent-600 dark:text-accent-50':
+                        data.icon?.color === 'accent',
+                    'bg-warn-100 text-warn-600 dark:bg-warn-600 dark:text-warn-50': data.icon?.color === 'warn',
+                    'bg-gray-100 text-gray-600 dark:bg-gray-600 dark:text-gray-50': data.icon?.color === 'basic',
+                    'bg-info-100 text-info-600 dark:bg-info-600 dark:text-info-50': data.icon?.color === 'info',
+                    'bg-success-100 text-success-500 dark:bg-success-500 dark:text-success-50':
+                        data.icon?.color === 'success',
+                    'bg-warning-100 text-warning-500 dark:bg-warning-500 dark:text-warning-50':
+                        data.icon?.color === 'warning',
+                    'bg-error-100 text-error-600 dark:bg-error-600 dark:text-error-50': data.icon?.color === 'error',
+                }"
+            >
+                <mat-icon class="text-current" [svgIcon]="data.icon?.name || ''"></mat-icon>
+            </div>
+        }
+
+        @if (data.title || data.message) {
+            <div
+                class="mt-4 flex flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:pr-8 sm:text-left"
+            >
+                <!-- Title -->
+                @if (data.title) {
+                    <div class="text-xl font-medium leading-6" [innerHTML]="data.title | translate"></div>
+                }
+
+                <!-- Message -->
+                @if (data.message) {
+                    <div class="text-secondary" [innerHTML]="data.message | translate"></div>
+                }
+
+                <!-- Template -->
+                @if (data.template) {
+                    <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{ $implicit: data.template }"
+                    ></ng-container>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Actions -->
+    @if (data.actions?.confirm?.show || data.actions?.cancel?.show) {
+        <div
+            class="flex items-center justify-center space-x-3 bg-gray-50 px-6 py-4 dark:bg-black dark:bg-opacity-10 sm:justify-end"
+        >
+            <!-- Cancel -->
+            @if (data.actions?.cancel?.show) {
+                <button mat-stroked-button [matDialogClose]="'cancelled'">
+                    {{ data.actions?.cancel?.label || '' | translate }}
+                </button>
+            }
+
+            <!-- Confirm -->
+            @if (data.actions?.confirm?.show) {
+                <button mat-flat-button [color]="data.actions?.confirm?.color" [matDialogClose]="'confirmed'">
+                    {{ data.actions?.confirm?.label || '' | translate }}
+                </button>
+            }
+        </div>
+    }
+</div>
+
+<ng-template #template let-data>
+    <p>
+        @for (item of data; track trackByFn($index, item)) {
+            @switch (item.label) {
+                @case ('span') {
+                    <span [ngClass]="item.class">{{ item.text | translate: item.translation_values }} </span>
+                }
+                @case ('strong') {
+                    <strong [ngClass]="item.class">{{ item.text | translate }} </strong>
+                }
+                @case ('a') {
+                    <a [ngClass]="item.class" [href]="item.href">{{ item.text | translate }} </a>
+                }
+            }
+        }
+    </p>
+</ng-template>

@@ -1,0 +1,130 @@
+<div class="flex flex-row items-center justify-center gap-1">
+    <div class="flex flex-col-reverse items-start justify-between gap-1">
+        @for (fad of formGroupKeyName(); track fad) {
+            <div class="flex flex-col items-start justify-between">
+                <p [matTooltip]="fad.name" class="w-max max-w-64 truncate text-md font-semibold">
+                    {{ fad.name }}
+                </p>
+
+                <div class="flex flex-row items-center justify-center gap-2">
+                    @if (!loading) {
+                        @if (type() === 'days' || type() === 'days_with_times') {
+                            <invian-day-selector
+                                [multiple]="true"
+                                [min]="1"
+                                [excludeDays]="excludeDays"
+                                [range]="{
+                                    start: minDate(),
+                                    end: maxDate(),
+                                }"
+                                [readonly]="disabled()"
+                                [selectControl]="formGroup.get(fad.key)"
+                                (daysSelected)="onDayChange($event, fad.key)"
+                            >
+                            </invian-day-selector>
+
+                            @if (distribution().arts && distribution().arts!.length > 0 && isTimes()) {
+                                <button
+                                    class="disabled:pointer-events-auto"
+                                    type="button"
+                                    mat-icon-button
+                                    (click)="openDialog(fad.key)"
+                                >
+                                    <mat-icon svgIcon="mat_outline:more_time"></mat-icon>
+                                </button>
+                            }
+                        }
+                        @if (type() === 'dates' || type() === 'dates_with_times') {
+                            <button
+                                #menuTrigger="matMenuTrigger"
+                                #tooltip="matTooltip"
+                                class="pointer-events-auto flex flex-row space-x-1"
+                                [matMenuTriggerFor]="menu"
+                                [matTooltip]="'click_to_see_details.label' | translate"
+                                (click)="tooltip.hide(); openMenuDebounce(menuTrigger)"
+                            >
+                                @for (weekday of allDays; track weekday) {
+                                    @if (
+                                        faceArtWithselectedPerWeekDays[fad.key]?.get(weekday) === 'disabled' ||
+                                        belongToExcludeDays(weekday)
+                                    ) {
+                                        <span
+                                            class="dark:bg-sklate-700 col-span-1 w-full cursor-not-allowed rounded-md border border-solid border-slate-200 bg-slate-200 px-2 py-1 font-semibold opacity-50 dark:border-slate-500 dark:bg-slate-500"
+                                        >
+                                            {{ 'time_system.weekdays.' + weekday | translate }}
+                                        </span>
+                                    } @else if (faceArtWithselectedPerWeekDays[fad.key]?.get(weekday) === 'none') {
+                                        <span
+                                            matRipple
+                                            class="col-span-1 w-full rounded-md border border-solid border-slate-500 bg-slate-200 px-2 py-1 text-slate-500 dark:border-slate-900 dark:bg-slate-600 dark:text-slate-400"
+                                        >
+                                            {{ 'time_system.weekdays.' + weekday | translate }}
+                                        </span>
+                                    } @else if (faceArtWithselectedPerWeekDays[fad.key]?.get(weekday) === 'partial') {
+                                        <span
+                                            matRipple
+                                            class="col-span-1 w-full rounded-md border border-solid border-success-500 bg-success-100 px-2 py-1 text-success-500 dark:border-success-800 dark:bg-success-400 dark:text-success-800"
+                                        >
+                                            {{ 'time_system.weekdays.' + weekday | translate }}
+                                        </span>
+                                    } @else {
+                                        <span
+                                            matRipple
+                                            class="col-span-1 w-full rounded-md border border-solid border-success-500 bg-success-500 px-2 py-1 text-success-100 dark:border-success-900 dark:bg-success-900 dark:text-success-500"
+                                        >
+                                            {{ 'time_system.weekdays.' + weekday | translate }}
+                                        </span>
+                                    }
+                                }
+                            </button>
+
+                            <mat-menu class="mat-menu-content-p-0" #menu="matMenu" yPosition="below" xPosition="after">
+                                <form class="mb-2 p-2 pt-1" [formGroup]="formGroup">
+                                    <invian-programmatic-calendar
+                                        (click)="$event.stopPropagation()"
+                                        [minDate]="minDateInput()"
+                                        [maxDate]="maxDateInput()"
+                                        [excludeWeekdays]="exclude!.days!"
+                                        [excludeDates]="excludeDates()"
+                                        [restoreScroll]="restoreScroll"
+                                        [formControlName]="fad.key"
+                                        [readonly]="disabled()"
+                                        (selectionChange)="onProgrammaticCalendarChange($event, fad.key)"
+                                    ></invian-programmatic-calendar>
+                                </form>
+                            </mat-menu>
+
+                            @if (distribution().arts && distribution().arts!.length > 0 && isTimes()) {
+                                <button
+                                    class="disabled:pointer-events-auto"
+                                    type="button"
+                                    mat-icon-button
+                                    (click)="openDialog(fad.key)"
+                                >
+                                    <mat-icon svgIcon="mat_outline:more_time"></mat-icon>
+                                </button>
+                            }
+                        }
+                    } @else {
+                        <div class="flex flex-row items-center justify-start gap-2">
+                            @if (type() === 'days' || type() === 'days_with_times') {
+                                @for (a of [0, 1, 2, 3, 4, 5, 6]; track a) {
+                                    <div
+                                        class="aspect-square h-5 w-5 animate-pulse rounded-full bg-slate-300 p-3.5 dark:bg-slate-700"
+                                    ></div>
+                                }
+                            }
+                            @if (type() === 'dates' || type() === 'dates_with_times') {
+                                @for (a of [0, 1, 2, 3, 4, 5, 6]; track a) {
+                                    <div
+                                        class="aspect-square h-5 w-5 animate-pulse rounded-sm bg-slate-300 p-3.5 dark:bg-slate-700"
+                                    ></div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

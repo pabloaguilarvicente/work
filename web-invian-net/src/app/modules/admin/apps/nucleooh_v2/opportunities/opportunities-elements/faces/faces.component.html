@@ -1,0 +1,308 @@
+<div class="mb-4 flex w-full flex-col items-center justify-center gap-4 md:flex-row md:items-start md:justify-between">
+    <mat-button-toggle-group
+        class="flex w-full flex-col overflow-hidden rounded md:w-auto md:flex-row"
+        aria-label="Button toggle to select assigned faces or unassigned faces"
+        [hideSingleSelectionIndicator]="true"
+    >
+        <!-- assigned -->
+        <mat-button-toggle
+            [disabled]="!opportunitySettings.editable.faces"
+            [checked]="viewFaceType === 'assigned'"
+            value="assigned"
+            [ngClass]="{ 'dark:bg-slate-700': viewFaceType === 'assigned' }"
+            (click)="onViewFaceTypeChanged('assigned')"
+        >
+            {{ 'faces.assigned' | translate }}
+            @if (resultsLength.assigned > 0) {
+                <span
+                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                >
+                    {{ resultsLength.assigned }}
+                </span>
+            }
+        </mat-button-toggle>
+
+        @if (opportunitySettings.editable.faces) {
+            <!-- unassigned -->
+            <mat-button-toggle
+                [checked]="viewFaceType === 'unassigned'"
+                value="unassigned"
+                [ngClass]="{ 'dark:bg-slate-700': viewFaceType === 'unassigned' }"
+                (click)="onViewFaceTypeChanged('unassigned')"
+            >
+                {{ 'faces.unassigned' | translate }}
+                @if (resultsLength.unassigned > 0) {
+                    <span
+                        class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                    >
+                        {{ resultsLength.unassigned }}
+                    </span>
+                }
+            </mat-button-toggle>
+        }
+    </mat-button-toggle-group>
+
+    <!-- View Mode -->
+    <div
+        class="flex w-full flex-col items-center gap-3 md:w-auto md:flex-row md:justify-between"
+        [matTooltip]="
+            formGroup.get('grouping_type')?.value === 'faces' ? '' : ('different_than_faces_grouping' | translate)
+        "
+    >
+        <!-- search -->
+        @if (formGroup.get('grouping_type')?.value === 'faces' && viewMode !== 'map') {
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="viewFaceType === 'unassigned' ? search.unassigned : search.assigned"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+        }
+
+        <div class="flex flex-row">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+
+            <!-- grid -->
+            <button
+                mat-icon-button
+                [matTooltip]="'grid.label' | translate"
+                [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                (click)="viewMode = 'grid'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+
+            <!-- list -->
+            <button
+                mat-icon-button
+                [matTooltip]="'list.label' | translate"
+                [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                (click)="viewMode = 'list'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+
+            <!-- map -->
+            <button
+                mat-icon-button
+                [matTooltip]="'map.label' | translate"
+                [disabled]="viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value !== 'faces'"
+                (click)="viewMode = 'map'"
+            >
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'map' }"
+                    [svgIcon]="'heroicons_outline:map'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Faces Filter -->
+<form
+    [formGroup]="formGroup"
+    class="mb-4 flex w-full flex-row flex-wrap items-end justify-center gap-3 sm:justify-start"
+    [ngClass]="{ hidden: !opportunitySettings.editable.faces }"
+>
+    <!-- distribution face -->
+    @if (viewMode !== 'map' && opportunitySettings.editable.faces && viewFaceType === 'assigned') {
+        <invian-form-select-field
+            class="w-full max-w-xs sm:w-50"
+            [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+            [label]="'distribution.face' | translate"
+            [selectControl]="formGroup.controls['face_distribution_type']"
+            [subscriptSizing]="'dynamic'"
+            [placeholder]="'distribution.select'"
+            [fieldConfig]="faceDistributionTypesSelectorConfig.fieldConfig"
+            [dataSource]="faceDistributionTypesSelectorConfig.dataSource"
+            (selectionChange)="onFaceSettingsChanged()"
+        ></invian-form-select-field>
+    }
+
+    <!-- Grouping Types Selector -->
+    @if (viewMode !== 'map' && opportunitySettings.editable.faces && viewFaceType === 'unassigned') {
+        <invian-form-select-field
+            class="w-full max-w-xs sm:w-50"
+            [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+            [label]="'grouping_type.label' | translate"
+            [selectControl]="formGroup.controls['grouping_type']"
+            [subscriptSizing]="'dynamic'"
+            [placeholder]="'grouping_type.select'"
+            [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+            [dataSource]="groupingTypesSelectorConfig.dataSource"
+            (selectionChange)="onFaceSettingsChanged()"
+        ></invian-form-select-field>
+    }
+
+    <!-- visualize -->
+    @if (
+        (viewMode !== 'map' && viewFaceType === 'assigned') ||
+        (viewFaceType === 'unassigned' && formGroup.get('grouping_type')?.value === 'faces')
+    ) {
+        <mat-form-field
+            class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense invian-mat-rounded-l w-full max-w-xs sm:min-w-50 sm:max-w-56 sm:flex-1"
+            [subscriptSizing]="'dynamic'"
+        >
+            <mat-label> {{ 'visualize.label' | translate }}</mat-label>
+            <mat-select
+                class="rounded-l-full"
+                [formControlName]="'sale_type'"
+                (selectionChange)="onFaceSettingsChanged()"
+            >
+                <mat-option [value]="'slots'">{{ 'slots.per_day' | translate }}</mat-option>
+                <mat-option [value]="'reproductions'">{{ 'reproductions.per_day' | translate }}</mat-option>
+                <mat-option [value]="'impacts'">{{ 'impacts.per_day' | translate }}</mat-option>
+                @if (viewFaceType === 'assigned') {
+                    <mat-option [value]="'percentage'">{{ 'percentage.per_day' | translate }}</mat-option>
+                }
+                <mat-option [value]="'price'">{{ 'price.per_day' | translate }} ({{ currency }}) </mat-option>
+            </mat-select>
+        </mat-form-field>
+    }
+
+    <!-- Distribution type quick actions button -->
+    @if (viewFaceType === 'assigned' && opportunitySettings.editable.faces && resultsLength.assigned > 0) {
+        <div class="ml-auto flex flex-row gap-1 self-end">
+            <button mat-flat-button [color]="'primary'" type="button" (click)="onDistributeDistributionType()">
+                <mat-icon [svgIcon]="'heroicons_outline:adjustments-vertical'"></mat-icon>
+                {{ 'distribution_type.quick_actions' | translate }}
+            </button>
+        </div>
+    }
+
+    @if (viewFaceType === 'unassigned') {
+        <div class="flex w-full max-w-xs flex-row justify-start gap-2 sm:w-50">
+            <!-- Availability Type Selector -->
+            @if (opportunitySettings.editable.faces) {
+                <invian-form-select-field
+                    class="w-full max-w-xs sm:w-50"
+                    [label]="'availability_type.label' | translate"
+                    [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+                    [selectControl]="formGroup.controls['availability_type']"
+                    [subscriptSizing]="'dynamic'"
+                    [placeholder]="'availability_type.select'"
+                    [fieldConfig]="availabilityTypeSelectorConfig.fieldConfig"
+                    [dataSource]="availabilityTypeSelectorConfig.dataSource"
+                    (selectionChange)="onFaceSettingsChanged()"
+                ></invian-form-select-field>
+            }
+        </div>
+    }
+
+    <div
+        class="mt-3 flex w-full flex-1 flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-end"
+        [ngClass]="{ hidden: viewFaceType === 'assigned' }"
+    >
+        <div
+            class="flex w-full flex-1 flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-end"
+            [ngClass]="{ hidden: viewMode === 'map' }"
+        >
+            <!-- filter range price -->
+            @if (limitsForRanges['price'].min !== limitsForRanges['price'].max) {
+                <invian-filter-range
+                    [label]="'price.per_day' | translate"
+                    [unit]="currency"
+                    [type]="'range'"
+                    [restoreKey]="'prices_range'"
+                    [cleanable]="true"
+                    [min]="limitsForRanges['price'].min"
+                    [max]="limitsForRanges['price'].max"
+                    (selectionChange)="onRangeSelected($event)"
+                >
+                </invian-filter-range>
+            }
+
+            <!-- filter range impression -->
+            @if (limitsForRanges['impacts'].min !== limitsForRanges['impacts'].max) {
+                <invian-filter-range
+                    [label]="'impacts.per_day' | translate"
+                    [unitLabel]="'impression.label' | translate"
+                    [unit]="'K'"
+                    [type]="'range'"
+                    [min]="limitsForRanges['impacts'].min"
+                    [max]="limitsForRanges['impacts'].max"
+                    [restoreKey]="'impacts_range'"
+                    [cleanable]="true"
+                    (selectionChange)="onRangeSelected($event)"
+                />
+            }
+
+            <!-- filter range reproduction -->
+            @if (limitsForRanges['reproductions'].min !== limitsForRanges['reproductions'].max) {
+                <invian-filter-range
+                    [cleanable]="true"
+                    [unitLabel]="'reproductions.label' | translate"
+                    [label]="'reproductions.per_day' | translate"
+                    [type]="'range'"
+                    [min]="limitsForRanges['reproductions'].min"
+                    [max]="limitsForRanges['reproductions'].max"
+                    [restoreKey]="'reproductions_range'"
+                    (selectionChange)="onRangeSelected($event)"
+                />
+            }
+        </div>
+
+        <!-- advanced filters -->
+        @if (filterColumns.length > 0) {
+            <invian-filter-option-menus
+                class="mx-auto sm:ml-auto"
+                [lazy]="true"
+                [columns]="filterColumns"
+                (selectionChange)="onFilterSelected($event)"
+            />
+        }
+    </div>
+</form>
+
+<!-- Faces Assigned -->
+<opportunities-faces-assigned
+    [hidden]="viewFaceType === 'unassigned'"
+    [viewMode]="viewMode"
+    [opportunity]="opportunity"
+    [search]="search.assigned"
+    [reloadDistributionType]="reloadDistributionType"
+    [opportunitySettings]="opportunitySettings"
+    [faceSettings]="faceSettings"
+></opportunities-faces-assigned>
+
+<!-- Faces Unassigned -->
+@if (
+    opportunitySettings.editable.faces &&
+    unassignedFacesHasBeenLoaded &&
+    formGroup.get('grouping_type')?.value === 'faces'
+) {
+    <opportunities-faces-unassigned
+        [hidden]="viewFaceType === 'assigned'"
+        [viewMode]="viewMode"
+        [opportunity]="opportunity"
+        [search]="search.unassigned"
+        [opportunitySettings]="opportunitySettings"
+        [faceSettings]="faceSettings"
+        [filters]="filters"
+        (loadData)="resultsLength.unassigned = $event"
+    ></opportunities-faces-unassigned>
+}
+
+<!-- Faces Unassigned Grouped -->
+@if (
+    opportunitySettings.editable.faces &&
+    unassignedFacesHasBeenLoaded &&
+    formGroup.get('grouping_type')?.value !== 'faces'
+) {
+    <opportunities-faces-grouped
+        [hidden]="viewFaceType === 'assigned'"
+        [groupBy]="formGroup.get('grouping_type')?.value"
+        [availabilityType]="formGroup.get('availability_type')?.value"
+        [opportunity]="opportunity"
+        [filters]="filters"
+        (loadData)="resultsLength.unassigned = $event"
+    ></opportunities-faces-grouped>
+}

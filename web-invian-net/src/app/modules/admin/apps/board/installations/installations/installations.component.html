@@ -1,0 +1,726 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_board', 'installations.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'installations.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength }} {{ 'installations.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <div
+                class="flex flex-row items-center justify-center gap-2"
+                [matTooltip]="
+                    (!currentSegmentData.segmentValue.currentValue
+                        ? 'segment.select'
+                        : resultsLength > 1000
+                          ? 'max_length.items'
+                          : ''
+                    ) | translate
+                "
+            >
+                <button
+                    mat-flat-button
+                    class="flex flex-row items-center justify-center gap-2"
+                    [ngClass]="{
+                        'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300':
+                            currentSegmentData.segmentValue.currentValue && !exportLoading,
+                    }"
+                    [disabled]="!currentSegmentData.segmentValue.currentValue || exportLoading"
+                    [matMenuTriggerFor]="exportMenu"
+                >
+                    @if (!exportLoading) {
+                        <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    }
+
+                    @if (!exportLoading) {
+                        <span>{{ 'export.label' | translate }}</span>
+                    }
+
+                    @if (exportLoading) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+
+                <mat-menu #exportMenu="matMenu">
+                    <!-- report arts -->
+                    <button mat-menu-item (click)="generateReport('arts')">
+                        <span>{{ 'reports.arts' | translate }}</span>
+                    </button>
+
+                    <!-- report installations -->
+                    <button mat-menu-item (click)="generateReport('installations')">
+                        <span>{{ 'reports.installations' | translate }}</span>
+                    </button>
+                    <!-- report availabilities -->
+                    <button mat-menu-item (click)="generateReport('availabilities')">
+                        <span>{{ 'reports.availability' | translate }}</span>
+                    </button>
+                </mat-menu>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <!-- filters -->
+        <div
+            class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 px-4 py-2 dark:bg-slate-900 sm:px-6 sm:py-3 lg:px-8"
+        >
+            <!-- expand all -->
+            @if (!loading && resultsLength > 0) {
+                <button
+                    mat-icon-button
+                    [matTooltip]="(expandedAll ? 'collapse_all.label' : 'expand_all.label') | translate"
+                    (click)="toggleExpandAll()"
+                >
+                    <mat-icon
+                        [svgIcon]="expandedAll ? 'heroicons_outline:eye' : 'heroicons_outline:eye-slash'"
+                    ></mat-icon>
+                </button>
+            }
+
+            <!-- Periods & Segments filter -->
+            <button
+                [matMenuTriggerFor]="menu"
+                [matTooltip]="'segments.filter' | translate"
+                mat-stroked-button
+                [color]="'primary'"
+                class="min-w-10"
+                [ngClass]="{
+                    'bg-primary-500 text-white': currentSegmentData.segmentValue.currentValue,
+                    'text-primary-500': !currentSegmentData.segmentValue.currentValue,
+                }"
+            >
+                @if (!currentSegmentData.segmentValue.currentValue) {
+                    <span>{{ 'segments.filter' | translate }}</span>
+                }
+
+                @if (currentSegmentData.segmentValue.currentValue?.name) {
+                    <span>{{ currentSegmentData.segmentValue.currentValue?.name }}</span>
+                }
+            </button>
+            <mat-menu #menu="matMenu" class="max-w-256 rounded-2xl px-4 pb-1 pt-4">
+                <!-- Periods selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['periods']"
+                    [label]="'periods.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="periodSelectorConfig.fieldConfig"
+                    [serviceParams]="periodSelectorConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onPeriodChange($event?.id)"
+                >
+                </invian-form-select-field>
+
+                <!-- Segments selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['segments']"
+                    [label]="'segments.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="segmentsFieldConfig.fieldConfig"
+                    [serviceParams]="segmentsFieldConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onSegmentChange($event)"
+                >
+                </invian-form-select-field>
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <div class="flex flex-1 flex-row justify-end gap-2">
+                        <button
+                            mat-stroked-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            (click)="onCancelSegment()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+                        <button
+                            mat-flat-button
+                            [disabled]="!formGroup.controls['segments'].dirty || formGroup.controls['segments'].invalid"
+                            [color]="'primary'"
+                            (click)="onAcceptSegment()"
+                        >
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </mat-menu>
+
+            <!-- campaigns -->
+            <invian-filter-simple-menus
+                [selectControl]="formGroup.controls['campaign_id']"
+                [label]="'campaigns.label'"
+                [fieldConfig]="campaignSelectorConfig.fieldConfig"
+                [serviceParams]="campaignSelectorConfig.serviceParams"
+                [cleanable]="true"
+                [searchable]="true"
+                [lazy]="false"
+                [restoreParams]="true"
+                [togglePosition]="'after'"
+                (selectionChange)="onCampaignChange()"
+            ></invian-filter-simple-menus>
+
+            <!-- filters -->
+            <invian-filter-option-menus
+                [formGroup]="formGroup"
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                [saveCompleteFormValues]="false"
+                (selectionChange)="onFilterSelected()"
+            />
+        </div>
+
+        <div class="flex w-full flex-col overflow-y-auto">
+            <table
+                mat-table
+                matSort
+                [dataSource]="dataSource"
+                [matSortActive]="sort.active"
+                [matSortDirection]="sort.direction"
+                class="h-full w-full border-b border-solid border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+                multiTemplateDataRows
+            >
+                <ng-container matColumnDef="status">
+                    <!-- Status: pending, approved, finalized, observed -->
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'status.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        @if (row.art && !row.installation?.installed) {
+                            <div
+                                class="block h-4 w-4 rounded-full bg-slate-700"
+                                [matTooltip]="'pending.label' | translate"
+                            ></div>
+                        }
+
+                        @if (row.installation?.installed && !row.installation?.verified) {
+                            <div
+                                class="block h-4 w-4 rounded-full bg-blue-500"
+                                [matTooltip]="'installed.label' | translate"
+                            ></div>
+                        }
+
+                        @if (row.installation?.verified && !row.installation?.uninstalled) {
+                            <div
+                                class="block h-4 w-4 rounded-full bg-success-500"
+                                [matTooltip]="'verified.label' | translate"
+                            ></div>
+                        }
+
+                        @if (row.installation?.uninstalled) {
+                            <div
+                                class="block h-4 w-4 rounded-full bg-gray-300"
+                                [matTooltip]="'uninstalled.label' | translate"
+                            ></div>
+                        }
+                    </td>
+                </ng-container>
+
+                <!-- unit name -->
+                <ng-container matColumnDef="unit.name">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'unit.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        <div [matTooltip]="row.unit.name + '|' + row.type_face.name">
+                            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+                            <span class="text-secondary font-light"> {{ row.type_face.name }} </span>
+                        </div>
+                    </td>
+                </ng-container>
+
+                <!-- unit face -->
+                <ng-container matColumnDef="advertiser.name">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'advertiser.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        {{ row.advertiser.name }}
+                    </td>
+                </ng-container>
+
+                <!-- campaign -->
+                <ng-container matColumnDef="campaign.name">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'campaign.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        {{ row.campaign.name }}
+                    </td>
+                </ng-container>
+
+                <!-- city -->
+                <ng-container matColumnDef="city.name">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'city.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        {{ row.city.name }}
+                    </td>
+                </ng-container>
+
+                <!-- route -->
+                <ng-container matColumnDef="route.name">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'route.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        {{ row.route.name }}
+                    </td>
+                </ng-container>
+
+                <!-- campaign date range -->
+                <ng-container matColumnDef="campaign.start_date">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'range_dates.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        <invian-progress-date
+                            [startDate]="row.campaign.start_date"
+                            [finishDate]="row.campaign.finish_date"
+                        ></invian-progress-date>
+                    </td>
+                </ng-container>
+
+                <!-- art icon -->
+                <ng-container matColumnDef="art.image_url">
+                    <th
+                        class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                        mat-header-cell
+                        mat-sort-header
+                        *matHeaderCellDef
+                    >
+                        {{ 'art.label' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let row">
+                        @if (row.art.status === 'new') {
+                            <mat-icon
+                                [matTooltip]="'new.label' | translate"
+                                svgIcon="mat_outline:assignment_turned_in"
+                            ></mat-icon>
+                        }
+
+                        @if (row.art.status === 'reused') {
+                            <mat-icon
+                                [matTooltip]="'reused.label' | translate"
+                                svgIcon="mat_outline:assignment_late"
+                            ></mat-icon>
+                        }
+                    </td>
+                </ng-container>
+
+                <!-- expanded detail -->
+                <ng-container matColumnDef="expandedDetail">
+                    <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
+                        <div
+                            class="flex flex-row justify-evenly overflow-hidden"
+                            [@detailExpand]="licenceExpanded.get(element) ? 'expanded' : 'collapsed'"
+                        >
+                            @if (!element.art && !element.installation) {
+                                {{ 'no_data_available' | translate }}
+                            }
+
+                            @if (element.art) {
+                                <div class="flex flex-col items-center justify-center">
+                                    <p class="text-center text-lg font-medium">
+                                        {{ 'art.label' | translate }}
+                                    </p>
+                                    <div class="flex flex-col gap-2 p-5">
+                                        <!-- Media -->
+                                        <invian-media-file
+                                            class="block h-60 w-full bg-white dark:bg-slate-700"
+                                            [path]="element.art.image_url"
+                                            [type]="'image'"
+                                            [size]="'m'"
+                                            [maximizable]="true"
+                                            [mode]="'contain'"
+                                        >
+                                        </invian-media-file>
+
+                                        @if (element.art.received) {
+                                            <div class="flex flex-row items-center justify-center gap-2">
+                                                @if (
+                                                    element.art.received.id &&
+                                                    element.art.received.name &&
+                                                    element.art.received.lastname
+                                                ) {
+                                                    <invian-user
+                                                        class="h-10 w-10"
+                                                        [matTooltip]="
+                                                            (element.art.received.name ?? '-') +
+                                                            ' ' +
+                                                            element.art.received.lastname
+                                                        "
+                                                        [id]="element.art.received.id"
+                                                        [name]="element.art.received.name ?? '-'"
+                                                        [lastname]="element.art.received.lastname"
+                                                        [path]="
+                                                            element.art.received.avatar_url ===
+                                                            'invian-sources/images/profile.png'
+                                                                ? undefined
+                                                                : element.art.received.avatar_url
+                                                        "
+                                                        [size]="'xs'"
+                                                    ></invian-user>
+                                                }
+
+                                                <span
+                                                    [matTooltip]="element.art.received.at | dates: 'DATETIME_01'"
+                                                    [matTooltipPosition]="'above'"
+                                                    class="text-date"
+                                                >
+                                                    {{ element.art.received.at | timeAgo }}</span
+                                                >
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            @if (element.installation?.installed) {
+                                <div class="flex flex-col items-center justify-center">
+                                    <p class="text-center text-lg font-medium">
+                                        {{ 'installations.label' | translate }}
+                                    </p>
+                                    <div class="flex flex-col gap-2 p-5">
+                                        <div class="relative">
+                                            <invian-media-file
+                                                class="block h-60 w-full bg-white dark:bg-slate-700"
+                                                [path]="element.installation?.installed.image_url"
+                                                [type]="'image'"
+                                                [size]="'m'"
+                                                [maximizable]="true"
+                                                [mode]="'contain'"
+                                            >
+                                            </invian-media-file>
+
+                                            <!-- Delete button for installed -->
+                                            @if (
+                                                !element.installation.verified &&
+                                                getCurrentSegment(
+                                                    element.campaign.start_date,
+                                                    element.campaign.finish_date
+                                                )
+                                            ) {
+                                                <button
+                                                    mat-icon-button
+                                                    class="absolute right-0 top-0"
+                                                    [matTooltip]="'delete.label' | translate"
+                                                    (click)="
+                                                        $event.stopPropagation();
+                                                        deleteDialog('installed', element.installation.id, element)
+                                                    "
+                                                >
+                                                    <mat-icon>clear</mat-icon>
+                                                </button>
+                                            }
+                                        </div>
+
+                                        <div class="flex flex-row items-center justify-center gap-2">
+                                            @if (
+                                                element.installation.installed.id &&
+                                                element.installation.installed.name &&
+                                                element.installation.installed.lastname
+                                            ) {
+                                                <invian-user
+                                                    class="h-10 w-10"
+                                                    [matTooltip]="
+                                                        element.installation.installed.name +
+                                                        ' ' +
+                                                        element.installation.installed.lastname
+                                                    "
+                                                    [id]="element.installation.installed.id"
+                                                    [name]="element.installation.installed.name"
+                                                    [lastname]="element.installation.installed.lastname"
+                                                    [path]="
+                                                        element.installation.installed.avatar_url ===
+                                                        'invian-sources/images/profile.png'
+                                                            ? undefined
+                                                            : element.installation.installed.avatar_url
+                                                    "
+                                                    [size]="'xs'"
+                                                ></invian-user>
+                                            }
+
+                                            <span
+                                                [matTooltip]="
+                                                    element?.installation?.installed.at | dates: 'DATETIME_01'
+                                                "
+                                                [matTooltipPosition]="'above'"
+                                                class="text-center"
+                                            >
+                                                {{ element.installation?.installed.at | timeAgo }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (element.installation?.verified) {
+                                <div class="flex flex-col items-center justify-center">
+                                    <p class="text-center text-lg font-medium">
+                                        {{ 'verification.label' | translate }}
+                                    </p>
+                                    <div class="flex flex-col gap-2 p-5">
+                                        <div class="relative">
+                                            <invian-media-file
+                                                class="block h-60 w-full bg-white dark:bg-slate-700"
+                                                [path]="element.installation?.verified.image_url"
+                                                [type]="'image'"
+                                                [size]="'m'"
+                                                [maximizable]="true"
+                                                [mode]="'contain'"
+                                            >
+                                            </invian-media-file>
+
+                                            <!-- Delete button for verified -->
+                                            @if (
+                                                !element.installation.uninstalled &&
+                                                getCurrentSegment(
+                                                    element.campaign.start_date,
+                                                    element.campaign.finish_date
+                                                )
+                                            ) {
+                                                <button
+                                                    mat-icon-button
+                                                    class="absolute right-0 top-0"
+                                                    [matTooltip]="'delete.label' | translate"
+                                                    (click)="
+                                                        $event.stopPropagation();
+                                                        deleteDialog('verified', element.installation.id, element)
+                                                    "
+                                                >
+                                                    <mat-icon>clear</mat-icon>
+                                                </button>
+                                            }
+                                        </div>
+
+                                        <div class="flex flex-row items-center justify-center gap-2">
+                                            @if (
+                                                element.installation.verified.id &&
+                                                element.installation.verified.name &&
+                                                element.installation.verified.lastname
+                                            ) {
+                                                <invian-user
+                                                    class="h-10 w-10"
+                                                    [matTooltip]="
+                                                        element.installation.verified.name +
+                                                        ' ' +
+                                                        element.installation.verified.lastname
+                                                    "
+                                                    [id]="element.installation.verified.id"
+                                                    [name]="element.installation.verified.name"
+                                                    [lastname]="element.installation.verified.lastname"
+                                                    [path]="
+                                                        element.installation.verified.avatar_url ===
+                                                        'invian-sources/images/profile.png'
+                                                            ? undefined
+                                                            : element.installation.verified.avatar_url
+                                                    "
+                                                    [size]="'xs'"
+                                                ></invian-user>
+                                            }
+
+                                            <span
+                                                [matTooltip]="element?.installation?.verified.at | dates: 'DATETIME_01'"
+                                                [matTooltipPosition]="'above'"
+                                                class="text-center"
+                                            >
+                                                {{ element.installation?.verified.at | timeAgo }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (element.installation?.uninstalled) {
+                                <div class="flex flex-col items-center justify-center">
+                                    <p class="text-center text-lg font-medium">
+                                        {{ 'uninstallation.label' | translate }}
+                                    </p>
+                                    <div class="flex flex-col gap-2 p-5">
+                                        <div class="relative">
+                                            <invian-media-file
+                                                class="block h-60 w-full bg-white dark:bg-slate-700"
+                                                [path]="element.installation?.uninstalled.image_url"
+                                                [type]="'image'"
+                                                [size]="'m'"
+                                                [maximizable]="true"
+                                                [mode]="'contain'"
+                                            >
+                                            </invian-media-file>
+
+                                            <!-- Delete button for uninstalled -->
+                                            @if (
+                                                getCurrentSegment(
+                                                    element.campaign.start_date,
+                                                    element.campaign.finish_date
+                                                )
+                                            ) {
+                                                <button
+                                                    mat-icon-button
+                                                    class="absolute right-0 top-0"
+                                                    [matTooltip]="'delete.label' | translate"
+                                                    (click)="
+                                                        $event.stopPropagation();
+                                                        deleteDialog('uninstalled', element.installation.id, element)
+                                                    "
+                                                >
+                                                    <mat-icon>clear</mat-icon>
+                                                </button>
+                                            }
+                                        </div>
+
+                                        <div class="flex flex-row items-center justify-center gap-2">
+                                            @if (
+                                                element.installation.uninstalled.id &&
+                                                element.installation.uninstalled.name &&
+                                                element.installation.uninstalled.lastname
+                                            ) {
+                                                <invian-user
+                                                    class="h-10 w-10"
+                                                    [matTooltip]="
+                                                        element.installation.uninstalled.name +
+                                                        ' ' +
+                                                        element.installation.uninstalled.lastname
+                                                    "
+                                                    [id]="element.installation.uninstalled.id"
+                                                    [name]="element.installation.uninstalled.name"
+                                                    [lastname]="element.installation.uninstalled.lastname"
+                                                    [path]="
+                                                        element.installation.uninstalled.avatar_url ===
+                                                        'invian-sources/images/profile.png'
+                                                            ? undefined
+                                                            : element.installation.uninstalled.avatar_url
+                                                    "
+                                                    [size]="'xs'"
+                                                ></invian-user>
+                                            }
+
+                                            <span
+                                                [matTooltip]="
+                                                    element?.installation?.uninstalled.at | dates: 'DATETIME_01'
+                                                "
+                                                [matTooltipPosition]="'above'"
+                                                class="text-center"
+                                            >
+                                                {{ element.installation?.uninstalled.at | timeAgo }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </td>
+                </ng-container>
+
+                <!-- no data -->
+                <ng-container matColumnDef="noData">
+                    <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                        <div class="flex w-full flex-row items-center justify-center">
+                            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                        </div>
+                    </th>
+                </ng-container>
+
+                <!-- loading -->
+                <ng-container matColumnDef="loading">
+                    <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                        <div class="timeline-wrapper w-full">
+                            @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track $index) {
+                                <div class="timeline-item border-b border-slate-200 px-2">
+                                    <div class="animated-background"></div>
+                                </div>
+                            }
+                        </div>
+                    </th>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr
+                    mat-row
+                    [hidden]="loading"
+                    *matRowDef="let row; columns: displayedColumns"
+                    class="cursor-pointer"
+                    [class.hidden]="loading"
+                    (click)="$event.stopPropagation(); expandRow(row)"
+                ></tr>
+
+                <tr mat-row [hidden]="loading" *matRowDef="let row; columns: ['expandedDetail']" class="h-0"></tr>
+
+                <tr mat-footer-row *matFooterRowDef="['noData']" [hidden]="resultsLength > 0 || loading"></tr>
+
+                <tr mat-footer-row *matFooterRowDef="['loading']" [hidden]="!loading"></tr>
+            </table>
+
+            <mat-paginator
+                [length]="resultsLength"
+                [pageSize]="pageSize"
+                [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+                showFirstLastButtons
+            >
+            </mat-paginator>
+        </div>
+    </div>
+</div>

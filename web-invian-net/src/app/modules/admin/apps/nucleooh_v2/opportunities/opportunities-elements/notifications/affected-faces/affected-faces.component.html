@@ -1,0 +1,56 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ 'notifications.requests.affected_faces' | translate }}
+</h1>
+
+<h3 class="text-hint mb-3">{{ data.opportunity.name }}</h3>
+
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="dataSource"
+    [selectable]="false"
+    [loading]="loading"
+    [showPaginator]="false"
+    [skeletonRows]="3"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- element type -->
+    @if (column === 'type_element') {
+        <p>{{ row.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.type_face.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.type_face.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name') {
+        <div class="flex flex-col">
+            <p>{{ row.type_measure.area }} {{ row.type_measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.type_measure.aspect_ratio }} | {{ row.type_measure.width }} x {{ row.type_measure.height }}
+                {{ row.type_measure.unit }}
+            </p>
+        </div>
+    }
+</ng-template>
+
+<!-- paginator -->
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="data.ids.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>

@@ -1,0 +1,100 @@
+<header class="relative">
+    <!-- Dismiss button-->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'notify.label' | translate }}</h1>
+    </div>
+</header>
+
+<!-- Content -->
+<form [formGroup]="formGroup" class="mt-4 flex flex-col">
+    <div class="flex flex-row items-center justify-between gap-2">
+        <!-- Emails -->
+        <invian-chips-autocomplete
+            class="flex-1"
+            [formControlName]="'emails'"
+            [label]="'emails.label'"
+            [placeholder]="'emails.placeholder'"
+            [fieldConfig]="emailsSelectorConfig.fieldConfig"
+            [serviceParams]="emailsSelectorConfig.serviceParams"
+            [dataSource]="emailsSelectorConfig.dataSource"
+            [cleanable]="true"
+        ></invian-chips-autocomplete>
+
+        <!-- Add category button -->
+        <invian-filter-simple-menus
+            [selectControl]="categoryControl"
+            [label]="'users.categories'"
+            [hideLabelText]="true"
+            [svgIcon]="'heroicons_outline:user-group'"
+            [matTooltip]="'users.add_by_category' | translate"
+            [fieldConfig]="categorySelectorConfig.fieldConfig"
+            [serviceParams]="categorySelectorConfig.serviceParams"
+            [multiple]="true"
+            [cleanable]="true"
+            [showSelection]="false"
+            (selectionChange)="onCategorySelectionChange($event)"
+        ></invian-filter-simple-menus>
+    </div>
+
+    <!-- Subject -->
+    <mat-form-field>
+        <mat-label>{{ 'subject.label' | translate }}</mat-label>
+        <input matInput [formControlName]="'subject'" [placeholder]="'subject.placeholder' | translate" />
+        <mat-error>
+            @if (formGroup.controls['subject'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+
+    <!-- Message -->
+    <mat-form-field>
+        <mat-label> {{ 'message.label' | translate }}</mat-label>
+        <textarea
+            matInput
+            [formControlName]="'message'"
+            [placeholder]="'message.placeholder' | translate"
+            [rows]="2"
+            cdkTextareaAutosize
+        ></textarea>
+        <mat-hint class="font-semibold text-slate-400">
+            {{ formGroup.controls['message'].value?.length || 0 }} / {{ 500 }}
+        </mat-hint>
+        <mat-error>
+            @if (formGroup.controls['message'].errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+</form>
+
+<!-- Action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-start">
+    <!-- Cancel -->
+    <button mat-stroked-button matDialogClose type="button">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- Cancel -->
+    <button mat-stroked-button [matDialogClose]="true" type="button" class="ml-auto">
+        {{ 'notifications.only_mark_as_read' | translate }}
+    </button>
+
+    <!-- Submit -->
+    <button
+        mat-flat-button
+        type="button"
+        [color]="'primary'"
+        [disabled]="formGroup.invalid || !formGroup.dirty"
+        (click)="submit()"
+    >
+        {{ 'notifications.mark_as_read_and_notify' | translate }}
+    </button>
+</div>

@@ -1,0 +1,57 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    (totalChange)="loadData.emit($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- date range -->
+    @if (column === 'campaign.start_date') {
+        <invian-progress-date
+            [startDate]="row.campaign?.start_date"
+            [finishDate]="row.campaign?.finish_date"
+        ></invian-progress-date>
+    }
+
+    <!-- advance -->
+    @if (column === 'advance') {
+        <invian-progress-bar
+            [progress]="[row] | callback: getAdvance"
+            [matTooltip]="
+                ('total.label' | translate) +
+                ': ' +
+                (row.summary?.total ?? 0) +
+                ' | ' +
+                ('finalizeds.label' | translate) +
+                ': ' +
+                (row.summary?.finalized ?? 0)
+            "
+        ></invian-progress-bar>
+    }
+
+    <!-- cancelled -->
+    @if (column === 'options') {
+        <div
+            [matTooltip]="
+                (row.status === 'cancelled'
+                    ? 'work_orders.canceleds'
+                    : row.summary.pending === 0
+                      ? 'request.no_pending_work_orders'
+                      : 'work_orders.cancel'
+                ) | translate
+            "
+        >
+            <button
+                mat-icon-button
+                [disabled]="row.status === 'cancelled' || row.summary.pending === 0"
+                (click)="openDialogToConfirm(row)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+            </button>
+        </div>
+    }
+</ng-template>

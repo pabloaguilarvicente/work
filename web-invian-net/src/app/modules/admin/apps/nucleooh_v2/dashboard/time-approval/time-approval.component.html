@@ -1,0 +1,45 @@
+<div class="text-secondary flex items-center justify-between font-bold">
+    <p>{{ 'opportunities.by.time' | translate | uppercase }}</p>
+    <invian-filter-simple-menus
+        [selectControl]="opportunityTypeControl"
+        [label]="'opportunity_types.label'"
+        [multiple]="false"
+        [searchable]="true"
+        [cleanable]="true"
+        [fieldConfig]="opportunityTypeSelectorConfig.fieldConfig"
+        [serviceParams]="opportunityTypeSelectorConfig.serviceParams"
+        (selectionChange)="accept()"
+    ></invian-filter-simple-menus>
+</div>
+
+<div class="flex h-full min-h-72 flex-auto flex-col">
+    @if (loading) {
+        <div class="h-72 min-w-3/4 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+    } @else {
+        @if (resultLength > 0 && chartOptions) {
+            <apx-chart
+                #chart
+                [chart]="chartOptions.chart!"
+                [colors]="chartOptions.colors!"
+                [dataLabels]="chartOptions.dataLabels!"
+                [grid]="chartOptions.grid!"
+                [labels]="chartOptions.labels!"
+                [legend]="chartOptions.legend!"
+                [plotOptions]="chartOptions.plotOptions!"
+                [series]="chartOptions.series!"
+                [states]="chartOptions.states!"
+                [stroke]="chartOptions.stroke!"
+                [tooltip]="chartOptions.tooltip!"
+                [xaxis]="chartOptions.xaxis!"
+                [yaxis]="chartOptions.yaxis!"
+            ></apx-chart>
+        }
+
+        @if (resultLength === 0) {
+            <div class="flex flex-1 flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    }
+</div>

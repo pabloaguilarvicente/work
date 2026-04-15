@@ -1,0 +1,165 @@
+<form [formGroup]="formGroup" class="flex w-full flex-row flex-wrap gap-2">
+    <div class="flex h-full flex-[2] flex-col gap-2">
+        <!-- Name -->
+        <mat-form-field class="flex-1" [floatLabel]="'always'">
+            <mat-label> {{ 'name.label' | translate }}</mat-label>
+            <input matInput [formControlName]="'name'" [placeholder]="'name.input' | translate" />
+            @if (formGroup.controls['name'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- Operation Selector -->
+            <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                <mat-label> {{ 'operation.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'types_operations_id'"
+                    [placeholder]="'operation.select' | translate"
+                />
+                @if (formGroup.controls['types_operations_id'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Dates -->
+            <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                @if (timeInDays.length > 0) {
+                    <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+                        ({{ timeInDays }})
+                    </p>
+                }
+                <mat-label>{{ 'range_dates.label' | translate }}</mat-label>
+                <mat-date-range-input [rangePicker]="rangePicker">
+                    <input matStartDate formControlName="start_date" [placeholder]="'start_date.label' | translate" />
+                    <input matEndDate formControlName="finish_date" [placeholder]="'end_date.label' | translate" />
+                </mat-date-range-input>
+
+                <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+                <mat-date-range-picker #rangePicker>
+                    <mat-date-range-picker-actions>
+                        <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                        <button mat-raised-button [color]="'primary'" matDateRangePickerApply>
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </mat-date-range-picker-actions>
+                </mat-date-range-picker>
+                @if (formGroup.controls['start_date'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </div>
+
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- Contract code -->
+            <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                <mat-label> {{ 'contract_code.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'contract_code'" [placeholder]="'contract_code.input' | translate" />
+                @if (formGroup.controls['contract_code'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Price -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label> {{ 'negotiated_price.label' | translate }}</mat-label>
+                <input matInput onlyNumbers [formControlName]="'amount'" />
+                <span matTextPrefix>{{ currencyCode }}&nbsp;</span>
+                @if (formGroup.controls['amount'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </div>
+
+        <!-- Description -->
+        <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea
+                matInput
+                [formControlName]="'description'"
+                [placeholder]="'description.input' | translate"
+                [rows]="4"
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="4"
+                cdkAutosizeMaxRows="10"
+            ></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 1000 }}
+            </mat-hint>
+            @if (formGroup.controls['description'].hasError('minlength')) {
+                <mat-error>
+                    {{ 'min_length.characters' | translate: { value: 3 } }}
+                </mat-error>
+            }
+            @if (formGroup.controls['description'].hasError('maxlength')) {
+                <mat-error>
+                    {{ 'max_length.characters' | translate: { value: 1000 } }}
+                </mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    @if (false) {
+        <div class="flex h-full flex-1 flex-col gap-2">
+            <!-- Clients Selector -->
+            <mat-form-field class="flex-1" [floatLabel]="'always'">
+                <mat-label> {{ 'media_owner.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'clients_id'" [placeholder]="'media_owner.select' | translate" />
+                @if (formGroup.controls['clients_id'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Sales Executive Selector -->
+            <mat-form-field class="flex-1" [floatLabel]="'always'">
+                <mat-label> {{ 'sales_executive.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'responsable'"
+                    [placeholder]="'sales_executive.select' | translate"
+                />
+                <invian-media-file
+                    class="mr-2 h-10 w-10"
+                    matTextPrefix
+                    [path]="responsablePhoto"
+                    [type]="'image'"
+                    [size]="'s'"
+                    [maximizable]="false"
+                    [mode]="'avatar'"
+                    >$&nbsp;</invian-media-file
+                >
+                @if (formGroup.controls['responsable'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- Origin Selector -->
+            <mat-form-field class="min-w-50 flex-1">
+                <mat-label> {{ 'origin.label' | translate }}</mat-label>
+                <input readonly matInput [formControlName]="'origin'" />
+                @if (formGroup.controls['origin'].hasError('required')) {
+                    <mat-error>
+                        {{ 'required_field' | translate }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <!-- <invian-creator-updater-info [creatorUpdater]="creatorUpdater"> </invian-creator-updater-info> -->
+        </div>
+    }
+</form>

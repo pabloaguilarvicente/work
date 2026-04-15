@@ -1,0 +1,184 @@
+<div class="mb-4 flex w-full flex-row items-center justify-end gap-2">
+    <div class="hidden sm:visible sm:flex sm:gap-1">
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+
+        <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+
+        <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+            <mat-icon
+                class="text-hint"
+                [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                [svgIcon]="'heroicons_outline:squares-2x2'"
+            ></mat-icon>
+        </button>
+
+        <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+            <mat-icon
+                class="text-hint"
+                [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                [svgIcon]="'heroicons_outline:list-bullet'"
+            ></mat-icon>
+        </button>
+
+        <button mat-icon-button [matTooltip]="'map.label' | translate" (click)="viewMode = 'map'">
+            <mat-icon
+                class="text-hint"
+                [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'map' }"
+                [svgIcon]="'heroicons_outline:map'"
+            ></mat-icon>
+        </button>
+    </div>
+</div>
+
+<!-- <ng-container *ngIf="showFaces">
+    <invian-table [sort]="sort" [columns]="columns" [serviceParams]="serviceParams"></invian-table
+></ng-container> -->
+
+@switch (viewMode) {
+    @case ('list') {
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <div class="bg-card flex flex-1 flex-col">
+                <!-- table -->
+                <invian-table
+                    [selectable]="false"
+                    [columns]="columns"
+                    [customColumns]="customColumns"
+                    [sort]="sort"
+                    [dataSource]="filteredCampaignFaces"
+                    [loading]="loading"
+                    (sortChange)="getSort($event)"
+                    [showPaginator]="false"
+                ></invian-table>
+            </div>
+        </div>
+    }
+    @case ('grid') {
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 xl:gap-x-8">
+            @if (loading) {
+                @for (i of skeletonItems; track i) {
+                    <article class="h-[384px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+                }
+            }
+
+            @if (!loading && filteredCampaignFaces.length > 0) {
+                <!-- Card -->
+                @for (licence of filteredCampaignFaces; track licence.id; let index = $index) {
+                    <article class="bg-card flex flex-col overflow-hidden rounded-2xl border shadow hover:shadow-lg">
+                        <!-- Media -->
+                        <invian-media-file
+                            class="block h-60 w-full bg-gray-200 dark:bg-card"
+                            [path]="licence.licence.face.image_url || ''"
+                            [type]="'image'"
+                            [size]="'l'"
+                            [maximizable]="true"
+                            [cacheable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                            <!-- licence -->
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="flex flex-col">
+                                    <!-- name -->
+                                    <div class="flex flex-row items-center">
+                                        <h2 class="flex-shrink-1 text-2xl font-bold leading-7">
+                                            {{ licence.licence.unit.name }}
+                                        </h2>
+                                    </div>
+
+                                    <!-- face type -->
+                                    <p class="text-secondary text-base">
+                                        <span> {{ licence.licence.face.type.name }}</span>
+                                    </p>
+                                </div>
+
+                                <!-- aspect_ratio -->
+                                <span
+                                    [matTooltip]="'aspect_ratio.label' | translate"
+                                    class="dark:text-info-primary rounded-full bg-primary-50 px-3 py-1 text-center text-sm font-bold text-primary-600 dark:bg-primary-950"
+                                >
+                                    {{ licence.licence.aspect_ratio.width }}
+                                    :{{ licence.licence.aspect_ratio.height }}
+                                </span>
+                            </div>
+
+                            <!-- face_type -->
+                            @if (licence.licence.unit) {
+                                <div class="text-secondary inline-flex w-full flex-row text-left">
+                                    <h3 class="text-lg font-semibold">
+                                        {{ ('face_type.label' | translate) + ': ' }}&nbsp;
+                                    </h3>
+                                    <p>
+                                        {{ licence.licence.unit.type.name }}
+                                    </p>
+                                </div>
+                            }
+
+                            <!-- element_type -->
+                            <div class="text-secondary inline-flex w-full flex-row text-left">
+                                <h3 class="text-lg font-semibold">
+                                    {{ ('element_type.label' | translate) + ': ' }}&nbsp;
+                                </h3>
+                                <p>
+                                    {{ licence.licence.face.type_element + '.label' | translate }}
+                                </p>
+                            </div>
+
+                            <!-- city -->
+                            <div class="flex w-full flex-row items-center justify-start gap-1">
+                                <mat-icon
+                                    [matTooltip]="'city.label' | translate"
+                                    [svgIcon]="'heroicons_outline:globe-alt'"
+                                ></mat-icon>
+                                <p class="text-secondary truncate text-md">
+                                    {{ licence.licence.unit.city.name }}
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                }
+            }
+
+            @if (!loading && filteredCampaignFaces.length === 0) {
+                <div class="flex h-full w-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+        </div>
+    }
+    @case ('map') {
+        <div class="min-h-120 w-full items-center justify-center">
+            @if (loading) {
+                <div class="block h-120 w-full animate-pulse bg-slate-300 dark:bg-slate-600"></div>
+            } @else {
+                <invian-units-map
+                    class="block h-120 w-full"
+                    [infoWindowsSettings]="infoWindowsSettings"
+                    [serviceParams]="serviceParamsMap"
+                    [formatterToFace]="formatterToFace"
+                ></invian-units-map>
+            }
+        </div>
+    }
+}
+
+<!-- paginator -->
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: filteredCampaignFaces.length === 0 || viewMode === 'map', 'animate-pulse': loading }"
+    showFirstLastButtons
+    [disabled]="loading"
+    [length]="campaignFaces.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+</ng-template>

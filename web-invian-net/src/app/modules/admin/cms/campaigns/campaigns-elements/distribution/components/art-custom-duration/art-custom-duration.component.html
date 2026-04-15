@@ -1,0 +1,40 @@
+@if (row() && row()!.face.type_element === 'digital' && row()!.face.setting.arts_minimum_duration) {
+    @if (row()?.arts && row()!.arts!.length > 0) {
+        <form [formGroup]="formGroup" class="mb-10 flex flex-col-reverse">
+            @for (art of row()!.arts; track art.date.id) {
+                @if (formGroup.controls[art.date.id + '']) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense fuse my-1 w-full max-w-60">
+                        <mat-label [matTooltip]="art.art.name">
+                            {{ art.art.name }}
+                        </mat-label>
+                        <input
+                            type="number"
+                            [matTooltip]="getArtMinimumDurationTooltip(art) | translate"
+                            class="min-w-24"
+                            matInput
+                            [formControlName]="art.date.id + ''"
+                        />
+                        <span matSuffix>s</span>
+                        @if (formGroup.controls[art.date.id + ''].hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        } @else if (formGroup.controls[art.date.id + ''].hasError('min')) {
+                            <mat-error>
+                                {{
+                                    'arts_minimum_duration.is'
+                                        | translate: { value: formGroup.controls[art.date.id + ''].errors?.['min'].min }
+                                }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                }
+            }
+        </form>
+    } @else {
+        <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense fuse my-1 w-full max-w-60">
+            <input type="number" class="min-w-24" matInput [formControl]="whenEmptyFormControl" />
+            <span matSuffix>s</span>
+        </mat-form-field>
+    }
+}

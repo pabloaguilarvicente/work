@@ -1,0 +1,57 @@
+<!-- body -->
+<div class="flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'faces.unassigned' | translate }}
+        </h2>
+
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="loading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [serviceParams]="serviceParams"
+        [selectable]="false"
+    ></invian-table>
+</div>
+
+<!-- Custom columns-->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- add -->
+    @if (column === 'add') {
+        <div [matTooltip]="'add' | translate">
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                [disabled]="itemsLoading.has(row.id)"
+                (click)="assign(row.id)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        </div>
+    }
+
+    <!-- element type -->
+    @if (column === 'type_element') {
+        <div class="flex flex-col">
+            <p>{{ row.type_element + '.label' | translate }}</p>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'type_measure') {
+        <div class="flex flex-col">
+            <p>{{ row.type_measure.area }} {{ row.type_measure.unit }}<sup>2</sup></p>
+            <p class="text-hint text-sm leading-3">
+                {{ row.type_measure.aspect_ratio }} | {{ row.type_measure.width }} x {{ row.type_measure.height }}
+                {{ row.type_measure.unit }}
+            </p>
+        </div>
+    }
+</ng-template>

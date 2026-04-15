@@ -1,0 +1,71 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 pr-2 pt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-auto flex-col items-center p-8 pb-2 sm:flex-row sm:items-start">
+        <!-- Icon -->
+        <div
+            class="flex h-10 w-10 flex-0 items-center justify-center rounded-full bg-error-100 text-error-600 dark:bg-error-600 dark:text-error-50 sm:mr-4"
+        >
+            <mat-icon class="text-current" [svgIcon]="'mat_outline:thumb_down_alt'"></mat-icon>
+        </div>
+
+        <form
+            [formGroup]="formGroup"
+            class="mt-4 flex w-full flex-col items-center space-y-1 text-center sm:mt-0 sm:items-start sm:text-left"
+        >
+            <!-- Title -->
+            <div class="text-xl font-medium leading-6">
+                {{ 'reject.label' | translate }}
+            </div>
+
+            <!-- Description -->
+            <div class="text-secondary pb-2">
+                {{
+                    'flows.observe_reject'
+                        | translate
+                            : {
+                                  action: 'reject.label' | translate | lowercase,
+                                  value: data.flow.flow.name,
+                              }
+                }}
+            </div>
+
+            <!-- Advertisers Selector -->
+            <invian-form-select-field
+                class="mt-4 w-full"
+                [label]="'reason.label'"
+                [selectControl]="formGroup.controls['closure_categories_id']"
+                [placeholder]="'reason.select'"
+                [searchable]="true"
+                [fieldConfig]="closureReasonSelectorConfig.fieldConfig"
+                [serviceParams]="closureReasonSelectorConfig.serviceParams"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </form>
+    </div>
+
+    <!-- action buttons -->
+    <div mat-dialog-actions class="flex flex-row justify-end px-8 pb-4">
+        <!-- cancel -->
+        <button mat-stroked-button matDialogClose type="button">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="button"
+            [color]="'primary'"
+            [disabled]="formGroup.invalid || !formGroup.dirty"
+            (click)="submit()"
+        >
+            {{ 'reject.label' | translate }}
+        </button>
+    </div>
+</div>

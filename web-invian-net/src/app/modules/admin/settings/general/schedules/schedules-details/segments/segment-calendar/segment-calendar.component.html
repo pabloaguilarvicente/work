@@ -1,0 +1,42 @@
+<ng-template #currentTimeMarkerTemplate></ng-template>
+
+<mwl-calendar-week-view
+    [viewDate]="viewDate"
+    [class]="'bg-card dark:border-b dark:bg-transparent dark:shadow-none'"
+    [hourSegments]="1"
+    [snapDraggedEvents]="true"
+    [events]="events"
+    [refresh]="refresh"
+    [currentTimeMarkerTemplate]="currentTimeMarkerTemplate"
+    [headerTemplate]="customHeader"
+    (hourSegmentClicked)="onHourSegmentClicked($event)"
+    (eventTimesChanged)="onEventTimesChanged($event)"
+>
+</mwl-calendar-week-view>
+
+<!-- custom header -->
+<ng-template #customHeader let-days="days">
+    <div class="cal-day-headers">
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[0].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[1].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[2].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[3].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[4].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[5].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+        <div class="cal-header">
+            {{ 'time_system.weekdays.' + (days[6].date | date: 'EEEE' | lowercase)! | translate }}
+        </div>
+    </div>
+</ng-template>

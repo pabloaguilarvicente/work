@@ -1,0 +1,83 @@
+<div class="flex w-full flex-auto flex-row gap-6">
+    <!-- faces sales -->
+    <div
+        class="bg-card flex flex-1 flex-col items-center justify-center rounded-2xl border border-slate-300 p-2 shadow dark:border-slate-700"
+    >
+        <h3 class="text-secondary text-xl font-medium">{{ 'faces.sales' | translate }}</h3>
+
+        <div class="relative mb-6 flex max-w-360 flex-auto flex-col">
+            @if (chartsOptions['sales'] && !emptyData['sales']) {
+                <apx-chart
+                    class="h-auto w-full flex-auto"
+                    [chart]="chartsOptions['sales'].chart!"
+                    [colors]="chartsOptions['sales'].colors!"
+                    [dataLabels]="chartsOptions['sales'].dataLabels!"
+                    [grid]="chartsOptions['sales'].grid!"
+                    [labels]="chartsOptions['sales'].labels!"
+                    [legend]="chartsOptions['sales'].legend!"
+                    [plotOptions]="chartsOptions['sales'].plotOptions!"
+                    [series]="chartsOptions['sales'].series!"
+                    [states]="chartsOptions['sales'].states!"
+                    [stroke]="chartsOptions['sales'].stroke!"
+                    [tooltip]="chartsOptions['sales'].tooltip!"
+                    [xaxis]="chartsOptions['sales'].xaxis!"
+                    [yaxis]="chartsOptions['sales'].yaxis!"
+                    [theme]="chartsOptions['sales'].theme!"
+                ></apx-chart>
+            }
+
+            @if (emptyData['sales']) {
+                <fuse-alert class="my-4" [type]="'warning'" [appearance]="'soft'">
+                    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                    @if (emptyData['sales'] === 'no_segment') {
+                        <span>{{ 'segment.select' | translate }}</span>
+                    }
+                    @if (emptyData['sales'] === 'no_data') {
+                        <span>{{ 'no_data_available' | translate }}</span>
+                    }
+                </fuse-alert>
+            }
+        </div>
+    </div>
+
+    <!-- operations -->
+    <div
+        class="bg-card flex flex-1 flex-col items-center justify-center rounded-2xl border border-slate-300 p-2 shadow dark:border-slate-700"
+    >
+        <h3 class="text-secondary text-xl font-medium">{{ 'operations.label' | translate }}</h3>
+
+        <div class="relative mb-6 flex max-w-360 flex-auto flex-col items-center justify-center">
+            @if (chartsOptions['operations'] && !emptyData['operations']) {
+                <apx-chart
+                    class="h-auto w-full flex-auto"
+                    [chart]="chartsOptions['operations'].chart!"
+                    [colors]="chartsOptions['operations'].colors!"
+                    [dataLabels]="chartsOptions['operations'].dataLabels!"
+                    [grid]="chartsOptions['operations'].grid!"
+                    [labels]="chartsOptions['operations'].labels!"
+                    [legend]="chartsOptions['operations'].legend!"
+                    [plotOptions]="chartsOptions['operations'].plotOptions!"
+                    [series]="chartsOptions['operations'].series!"
+                    [states]="chartsOptions['operations'].states!"
+                    [stroke]="chartsOptions['operations'].stroke!"
+                    [tooltip]="chartsOptions['operations'].tooltip!"
+                    [xaxis]="chartsOptions['operations'].xaxis!"
+                    [yaxis]="chartsOptions['operations'].yaxis!"
+                    [theme]="chartsOptions['operations'].theme!"
+                ></apx-chart>
+            }
+
+            @if (emptyData['operations']) {
+                <fuse-alert class="my-4" [type]="'warning'" [appearance]="'soft'">
+                    <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                    @if (emptyData['operations'] === 'no_segment') {
+                        <span>{{ 'segment.select' | translate }}</span>
+                    }
+                    @if (emptyData['operations'] === 'no_data') {
+                        <span>{{ 'no_data_available' | translate }}</span>
+                    }
+                </fuse-alert>
+            }
+        </div>
+    </div>
+</div>

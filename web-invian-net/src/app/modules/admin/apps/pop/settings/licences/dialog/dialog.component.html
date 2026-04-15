@@ -1,0 +1,243 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'settings.label' | translate }}
+</h1>
+
+<form class="flex w-full flex-col gap-2 pt-3" [formGroup]="formGroup">
+    <!-- Manual  -->
+    <div class="mb-4 flex items-center">
+        <mat-slide-toggle [formControlName]="'manual'" [color]="'primary'" class="mr-4" (click)="manualSelect()">
+        </mat-slide-toggle>
+
+        <div class="flex-auto">
+            <div class="font-medium leading-6">
+                {{ 'manual.label' | translate }}
+            </div>
+            <div class="text-secondary text-md">
+                {{ 'manual.pop' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- capture_type  -->
+    <invian-form-select-field
+        class="flex items-center justify-between"
+        [selectControl]="formGroup.controls['capture_type']"
+        [label]="'capture_type.label'"
+        [placeholder]="'capture_type.select' | translate"
+        [fieldConfig]="captureTypes.fieldConfig"
+        [dataSource]="captureTypes.dataSource"
+        (selectionChange)="onCaptureTypeChange($event.id)"
+    ></invian-form-select-field>
+
+    @if (!formGroup.controls['manual'].value) {
+        <!-- interval -->
+        @if (formGroup.controls['capture_type'].value === 'interval') {
+            <!-- capture_type_details_images -->
+            <mat-form-field class="flex items-center justify-between">
+                <mat-label> {{ 'captures.images_in_seconds' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'capture_type_details_images'"
+                    [name]="'capture_type_details_images'"
+                    type="number"
+                    class="hide-arrows-input"
+                />
+                <span matTextSuffix>
+                    {{ 'time_system.seconds' | translate }}
+                </span>
+                <mat-error>
+                    @if (formGroup.controls['capture_type_details_images'].hasError('required')) {
+                        <span>
+                            {{ 'required_field' | translate }}
+                        </span>
+                    } @else if (formGroup.controls['capture_type_details_images'].hasError('isInteger')) {
+                        <span>
+                            {{ 'only_integer' | translate }}
+                        </span>
+                    } @else if (formGroup.controls['capture_type_details_images'].hasError('min')) {
+                        <span>
+                            {{ 'min_value.value' | translate: { value: 5 } }}
+                        </span>
+                    } @else if (formGroup.controls['capture_type_details_images'].hasError('max')) {
+                        <span>
+                            {{ 'max_value.value' | translate: { value: 180 } }}
+                        </span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <form [formGroupName]="'options'" class="flex flex-col">
+                <!-- max_files_per_day -->
+                <mat-form-field class="flex items-center justify-between">
+                    <mat-label>{{ 'images.max_per_day' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'max_files_per_day'"
+                        [name]="'max_files_per_day'"
+                        type="number"
+                        class="hide-arrows-input"
+                    />
+                    <mat-error>
+                        @if (formGroup.get('options.max_files_per_day')?.hasError('required')) {
+                            <span>
+                                {{ 'required_field' | translate }}
+                            </span>
+                        } @else if (formGroup.get('options.max_files_per_day')?.hasError('isInteger')) {
+                            <span>
+                                {{ 'only_integer' | translate }}
+                            </span>
+                        } @else if (formGroup.get('options.max_files_per_day')?.hasError('min')) {
+                            <span>
+                                {{ 'min_value.value' | translate: { value: 1 } }}
+                            </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </form>
+        }
+
+        <!-- cms -->
+        @if (formGroup.controls['capture_type'].value === 'cms') {
+            <div class="flex flex-row">
+                <mat-checkbox
+                    [formControlName]="'capture_type_details_images_checkbox'"
+                    [color]="'primary'"
+                    (change)="onChangeSelected('images', $event.checked)"
+                >
+                </mat-checkbox>
+
+                <!-- capture_type_details_images -->
+                <mat-form-field class="flex flex-1 items-center justify-between">
+                    <mat-label> {{ 'captures.images_per_day' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'capture_type_details_images'"
+                        [name]="'capture_type_details_images'"
+                        type="number"
+                        class="hide-arrows-input"
+                    />
+                    <span matTextSuffix>
+                        {{ 'images.label' | translate }}
+                    </span>
+                    <mat-error>
+                        @if (formGroup.controls['capture_type_details_images'].hasError('isInteger')) {
+                            <span>
+                                {{ 'only_integer' | translate }}
+                            </span>
+                        } @else if (formGroup.controls['capture_type_details_images'].hasError('min')) {
+                            <span>
+                                {{ 'min_value.value' | translate: { value: 1 } }}
+                            </span>
+                        } @else if (formGroup.controls['capture_type_details_images'].hasError('max')) {
+                            <span>
+                                {{ 'max_value.value' | translate: { value: 10 } }}
+                            </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="flex flex-row">
+                <mat-checkbox
+                    [formControlName]="'capture_type_details_videos_checkbox'"
+                    [color]="'primary'"
+                    (change)="onChangeSelected('videos', $event.checked)"
+                >
+                </mat-checkbox>
+
+                <!-- capture_type_details_videos -->
+                <mat-form-field class="flex flex-1 items-center justify-between">
+                    <mat-label>{{ 'captures.videos_per_day' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'capture_type_details_videos'"
+                        [name]="'capture_type_details_videos'"
+                        type="number"
+                        class="hide-arrows-input"
+                    />
+                    <span matTextSuffix>{{ 'videos.label' | translate }}</span>
+                    <mat-error>
+                        @if (formGroup.controls['capture_type_details_videos'].hasError('isInteger')) {
+                            <span>
+                                {{ 'only_integer' | translate }}
+                            </span>
+                        } @else if (formGroup.controls['capture_type_details_videos'].hasError('min')) {
+                            <span>
+                                {{ 'min_value.value' | translate: { value: 1 } }}
+                            </span>
+                        } @else if (formGroup.controls['capture_type_details_videos'].hasError('max')) {
+                            <span>
+                                {{ 'max_value.value' | translate: { value: 10 } }}
+                            </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        }
+
+        <!-- quality -->
+        <div class="flex flex-col">
+            <!-- image  -->
+            <invian-form-select-field
+                class=""
+                [selectControl]="formGroup.get('options.quality.desktop.image')"
+                [label]="'quality.image'"
+                [placeholder]="'quality.select' | translate"
+                [fieldConfig]="qualityTypes.fieldConfig"
+                [dataSource]="qualityTypes.dataSource"
+            ></invian-form-select-field>
+
+            <!-- video  -->
+            <invian-form-select-field
+                class=""
+                [selectControl]="formGroup.get('options.quality.desktop.video')"
+                [label]="'quality.video'"
+                [placeholder]="'quality.select' | translate"
+                [fieldConfig]="qualityTypes.fieldConfig"
+                [dataSource]="qualityTypes.dataSource"
+            ></invian-form-select-field>
+        </div>
+    }
+
+    <!-- schedule  -->
+    <invian-form-select-field
+        class="w-full"
+        [selectControl]="formGroup.controls['schedules_id']"
+        [label]="'schedule.label'"
+        [placeholder]="'schedule.select' | translate"
+        [hint]="
+            !formGroup.get('schedules_id')?.value && formGroup.get('manual')?.value === false
+                ? ('schedules.not_added' | translate)
+                : ''
+        "
+        [searchable]="true"
+        [fieldConfig]="schedules.fieldConfig"
+        [serviceParams]="schedules.serviceParams"
+        [dataSource]="schedules.dataSource"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <div mat-dialog-actions class="flex flex-row justify-end">
+        <button mat-stroked-button type="button" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button
+            mat-flat-button
+            type="submit"
+            [disabled]="
+                (formGroup.invalid ||
+                    !formGroup.dirty ||
+                    (formGroup.controls['capture_type'].value === 'cms'
+                        ? !formGroup.controls['capture_type_details_images'].value &&
+                          !formGroup.controls['capture_type_details_videos'].value
+                        : false)) &&
+                !formGroup.controls['manual'].value
+            "
+            [color]="'primary'"
+            (click)="save()"
+        >
+            {{ 'save.label' | translate }}
+        </button>
+    </div>
+</form>

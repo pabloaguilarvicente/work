@@ -1,0 +1,118 @@
+<h1 class="mb-3 text-xl font-medium leading-6">{{ 'escalate_to_work_order.label' | translate }}</h1>
+
+<div>
+    <!-- Warning -->
+    @if (viiaTaskLicence === null && !loading) {
+        <fuse-alert class="mb-3" [type]="'warning'" [appearance]="'soft'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            {{ 'licence.task_not_found' | translate }} <br />
+            <a
+                class="justify-left flex cursor-pointer flex-row items-center text-md hover:underline"
+                aria-hidden="true"
+                (click)="goToViiaTask()"
+            >
+                {{ 'licence.task_add_licence' | translate }}
+                <mat-icon [svgIcon]="'heroicons_outline:external-link'"></mat-icon
+                >
+            </a>
+        </fuse-alert>
+    }
+
+    <form [formGroup]="formGroup" class="w-full pt-3">
+        <!-- Categoria -->
+        <invian-form-select-field
+            class="ml-1 min-w-50 flex-1"
+            [selectControl]="formGroup.controls['categories']"
+            [label]="'category.label'"
+            [placeholder]="'categories.select'"
+            [searchable]="true"
+            [fieldConfig]="categoriesSelectorConfig.fieldConfig"
+            [serviceParams]="categoriesSelectorConfig.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Taller -->
+        <invian-form-select-field
+            class="ml-1 min-w-50 flex-1"
+            [selectControl]="formGroup.controls['series']"
+            [label]="'workshop_serie.label'"
+            [placeholder]="'workshops_series.select'"
+            [searchable]="true"
+            [fieldConfig]="seriesSelectorConfig.fieldConfig"
+            [serviceParams]="seriesSelectorConfig.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Responsable type -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'responsible_type.label' | translate }}</mat-label>
+            <mat-select
+                [formControlName]="'responsable_type'"
+                [placeholder]="'responsable_type.select' | translate"
+                (selectionChange)="selectedUser = null"
+            >
+                @for (option of responsableTypes; track option.value) {
+                    <mat-option [value]="option.value">
+                        {{ option.label | translate }}
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <!-- Grupo  -->
+        @if (formGroup.get('responsable_type')?.value === 'groups') {
+            <mat-form-field
+                class="w-full"
+                [floatLabel]="'always'"
+            >
+                <mat-label>{{ 'group.label' | translate }}</mat-label>
+                <mat-select [formControlName]="'groups'" [placeholder]="'group.select' | translate">
+                    @for (group of groups; track group.id) {
+                        <mat-option [value]="group.id">
+                            {{ group.name }}
+                        </mat-option>
+                    }
+                </mat-select>
+
+                @if (loading.groups) {
+                    <mat-spinner matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+                }
+            </mat-form-field>
+        }
+
+        <!-- Usuario  -->
+        @if (formGroup.get('responsable_type')?.value === 'users') {
+            <invian-form-select-field
+                [label]="'user.label' | translate"
+                [selectControl]="formGroup.get('users')"
+                [placeholder]="'users.select'"
+                [fieldConfig]="userSelectorConfig.fieldConfig"
+                [dataSource]="userSelectorConfig.dataSource"
+                [loading]="loading.users"
+                (selectionChange)="selectedUser = $event"
+            ></invian-form-select-field>
+        }
+    </form>
+</div>
+
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <button mat-stroked-button type="button" [disabled]="loading.save" (click)="cancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formGroup.dirty || formGroup.invalid || loading.save || viiaTaskLicence === null"
+        (click)="save()"
+    >
+        @if (!loading.save) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+
+
+</div>

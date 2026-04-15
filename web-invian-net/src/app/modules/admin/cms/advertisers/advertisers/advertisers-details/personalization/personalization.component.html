@@ -1,0 +1,129 @@
+<div class="flex flex-col gap-4">
+    <h3 class="text-xl">{{ 'payment.customization' | translate }}</h3>
+
+    <!-- Payment -->
+    <form [formGroup]="paymentFormGroup" class="flex flex-row gap-4">
+        <!-- type -->
+        <invian-form-select-field
+            class="flex-1"
+            [label]="'type.label' | translate"
+            [selectControl]="paymentFormGroup.controls['type']"
+            [placeholder]="'type.select'"
+            [fieldConfig]="typeSelectorConfig.fieldConfig"
+            [dataSource]="typeSelectorConfig.dataSource"
+        ></invian-form-select-field>
+
+        <!-- value -->
+        <mat-form-field class="flex-1">
+            <mat-label> {{ 'value.label' | translate }}</mat-label>
+            <input matInput type="number" [formControlName]="'value'" />
+            <span matTextSuffix>&nbsp;%</span>
+            <mat-error>
+                @if (paymentFormGroup.controls['value'].errors; as errors) {
+                    {{ errors | validationError }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </form>
+
+    <div class="mb-5 mt-4 border-t"></div>
+
+    <h3 class="text-xl">{{ 'inventory.customization' | translate }}</h3>
+
+    <div class="flex flex-row items-center gap-4">
+        <!-- Distribution type -->
+        <invian-form-select-field
+            class="flex-1"
+            [label]="'distribution_type.label' | translate"
+            [selectControl]="distributionTypeFormControl"
+            [placeholder]="'distribution_type.select'"
+            [fieldConfig]="distributionTypeSelectorConfig.fieldConfig"
+            [dataSource]="distributionTypeSelectorConfig.dataSource"
+        ></invian-form-select-field>
+
+        <!-- Action button -->
+        <div class="flex-1">
+            <button
+                mat-icon-button
+                type="button"
+                [disabled]="!distributionTypeFormControl.value"
+                [matTooltip]="'add' | translate"
+                (click)="addDistributionType()"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Inventory -->
+    <form [formGroup]="inventoryFormGroup">
+        @for (item of inventoryFormKeys; track $index) {
+            <div class="flex flex-row items-center gap-4">
+                <!-- Distribution Type -->
+                <div class="flex-1">
+                    <div class="mb-5 mt-6 rounded-md border border-slate-300 px-4 py-[13px]">
+                        {{ getDistibutionType(item)?.name }}
+                    </div>
+                </div>
+
+                <div class="flex flex-1 flex-row items-center gap-4">
+                    <!-- Value -->
+                    <mat-form-field class="flex-1">
+                        <mat-label> {{ 'value.label' | translate }}</mat-label>
+                        <input matInput type="number" [formControlName]="item" (change)="distributePercentages(item)" />
+                        <span matTextSuffix>&nbsp;%</span>
+                        <mat-error>
+                            @if (inventoryFormGroup.controls[item].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- Action button -->
+                    <button
+                        mat-icon-button
+                        type="button"
+                        [matTooltip]="'delete.label' | translate"
+                        (click)="removeDistributionType(item)"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    </button>
+                </div>
+            </div>
+        }
+    </form>
+
+    <!-- action buttons -->
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="(!paymentFormGroup.dirty && !inventoryFormGroup.dirty) || loading.submitting"
+            (click)="onCancel()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- save -->
+        <button
+            mat-flat-button
+            type="submit"
+            class="flex min-w-24 items-center"
+            [color]="'primary'"
+            [disabled]="
+                (!paymentFormGroup.dirty && !inventoryFormGroup.dirty) ||
+                paymentFormGroup.invalid ||
+                inventoryFormGroup.invalid ||
+                loading.submitting
+            "
+            (click)="onSave()"
+        >
+            @if (!loading.submitting) {
+                <span> {{ 'save.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    </div>
+</div>

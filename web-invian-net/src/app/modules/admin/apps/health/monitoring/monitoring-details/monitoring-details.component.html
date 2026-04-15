@@ -1,0 +1,82 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="actualData?.unit?.name ?? ''"
+        [returnLink]="['/apps/health/status']"
+        [returnLabel]="'monitoring.label'"
+    >
+        <ng-template #chipStatus>
+            <span
+                class="mt-1 rounded-full px-3 py-1 text-center text-sm font-bold"
+                [ngClass]="{
+                    'bg-warning-50 text-warning-600 dark:bg-warning-800 dark:text-warning-500': loadingSocket,
+                    'bg-error-50 text-error-600 dark:bg-error-800 dark:text-error-500':
+                        !loadingSocket && !deviceDetails,
+                    'bg-success-50 text-success-600 dark:bg-success-800 dark:text-success-500':
+                        !loadingSocket && deviceDetails,
+                }"
+            >
+                {{
+                    (loadingSocket ? 'switched.connecting' : !deviceDetails ? 'switched.off' : 'switched.on')
+                        | translate
+                }}
+            </span>
+        </ng-template>
+
+        <div class="flex flex-row flex-wrap items-center justify-end gap-4 py-4">
+            <!-- Filter Date -->
+            <invian-filter-date (rangeDatesChange)="onRangeDatesChange($event.range)"></invian-filter-date>
+        </div>
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col bg-slate-100 px-6 pb-6 pt-9 dark:bg-slate-900 md:pb-12">
+        <mat-tab-group
+            #tabGroup
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+            (selectedTabChange)="selectedTab($event.index)"
+            (selectedIndexChange)="onTabChange($event)"
+        >
+            <mat-tab [label]="'dashboard.label' | translate">
+                <health-unit-charts></health-unit-charts>
+            </mat-tab>
+
+            <mat-tab [label]="'basic_information.label' | translate">
+                <health-units-basic-info></health-units-basic-info>
+            </mat-tab>
+
+            <mat-tab [label]="'settings.label' | translate">
+                @if (lazyOpened['settings']) {
+                    <!-- Button -->
+                    <div class="flex flex-row justify-end pb-4">
+                        <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="openDialog()">
+                            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-1 flex-col justify-center gap-4 md:flex-row">
+                        <health-units-white-list class="w-full"></health-units-white-list>
+                        <health-units-black-list class="w-full"></health-units-black-list>
+                    </div>
+                }
+            </mat-tab>
+
+            <mat-tab [label]="'remote_orders.label' | translate">
+                @if (lazyOpened['remoteOrders']) {
+                    <div class="flex flex-row justify-end pb-4">
+                        <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="openDialog()">
+                            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-col justify-center gap-4">
+                        <health-units-remote-orders [unitDevice]="actualData"></health-units-remote-orders>
+                    </div>
+                }
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

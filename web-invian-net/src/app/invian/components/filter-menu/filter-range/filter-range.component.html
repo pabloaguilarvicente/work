@@ -1,0 +1,174 @@
+<button
+    mat-stroked-button
+    [color]="'primary'"
+    #menuTrigger="matMenuTrigger"
+    [matMenuTriggerFor]="filterMenu"
+    [disabled]="disabled"
+    [ngClass]="{ 'bg-primary-500 text-white': currentValue }"
+>
+    @if (!currentValue) {
+        <p>{{ label }}</p>
+    } @else {
+        <p class="font-semibold">
+            {{ 'from.label' | translate }} {{ formGroupRange.get('from')?.value ?? 0 | numbers }}
+
+            @if (unit) {
+                <span> {{ unit }} </span>
+            }
+
+            {{ 'to.label' | translate | lowercase }}
+
+            @if (type === 'range') {
+                {{ formGroupRange.get('to')?.value ?? 0 | numbers }}
+
+                @if (unit) {
+                    <span> {{ unit }} </span>
+                }
+            }
+
+            @if (type === 'basic') {
+                {{ formGroupBasic.get('normal')?.value ?? 0 | numbers }}
+
+                @if (unit) {
+                    <span> {{ unit }} </span>
+                }
+            }
+
+            @if (unitLabel) {
+                {{ unitLabel }}
+            }
+        </p>
+    }
+</button>
+
+<mat-menu #filterMenu="matMenu" class="min-w-72 rounded-2xl">
+    @if (type === 'basic') {
+        <form
+            class="mt-4 flex flex-col gap-3 overflow-hidden px-5 pb-3"
+            [formGroup]="formGroupBasic"
+            aria-hidden="true"
+            (click)="$event.stopPropagation()"
+        >
+            <div class="flex flex-row items-center justify-between">
+                <div class="font-semibold">{{ label }}</div>
+                @if (cleanable && currentValue) {
+                    <button mat-icon-button class="group icon-size-6" (click)="onDeleteRange()">
+                        <mat-icon [svgIcon]="'heroicons_outline:trash'" class="group-hover:!text-error-500"></mat-icon>
+                    </button>
+                }
+            </div>
+
+            <mat-slider
+                class="w-[95%]"
+                [color]="'primary'"
+                discrete
+                [min]="min"
+                [max]="max"
+                [displayWith]="formatLabel"
+            >
+                <input [formControlName]="'normal'" matSliderThumb />
+            </mat-slider>
+
+            <mat-form-field [formGroup]="formGroupBasicInputs" class="w-full">
+                <mat-label>{{ 'to.label' | translate }}</mat-label>
+                @if (unit) {
+                    <p matPrefix>{{ unit }}</p>
+                }
+                <input matInput readonly [value]="[formGroupBasic.get('normal')?.value ?? 0] | callback: formatLabel" />
+            </mat-form-field>
+        </form>
+    }
+
+    @if (type === 'range') {
+        <form
+            class="mt-4 flex flex-col gap-3 overflow-hidden px-5 pb-3"
+            [formGroup]="formGroupRange"
+            aria-hidden="true"
+            (click)="$event.stopPropagation()"
+        >
+            <div class="flex flex-row items-center justify-between">
+                <div class="font-semibold">{{ label }}&nbsp;</div>
+                @if (cleanable && currentValue) {
+                    <button mat-icon-button class="group icon-size-6" (click)="onDeleteRange()">
+                        <mat-icon [svgIcon]="'heroicons_outline:trash'" class="group-hover:!text-error-500"></mat-icon>
+                    </button>
+                }
+            </div>
+
+            <mat-slider
+                class="w-[95%]"
+                [color]="'primary'"
+                discrete
+                [min]="min"
+                [max]="max"
+                [displayWith]="formatLabel"
+            >
+                <input [formControlName]="'from'" matSliderStartThumb />
+                <input [formControlName]="'to'" matSliderEndThumb />
+            </mat-slider>
+
+            <form [formGroup]="formGroupRangeInputs" class="flex flex-row items-center justify-center gap-2">
+                <!-- from -->
+                <mat-form-field class="flex-1" [subscriptSizing]="'fixed'">
+                    <mat-label>{{ 'from.label' | translate }}</mat-label>
+                    @if (unit) {
+                        <p matSuffix>{{ unit }}&nbsp;</p>
+                    }
+                    <input matInput [formControlName]="'from'" />
+                    @if (formGroupRangeInputs.controls['to'].hasError('min')) {
+                        <mat-error>
+                            {{ 'min_value.value' | translate: { value: min } }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- to -->
+                <mat-form-field class="flex-1" [subscriptSizing]="'fixed'">
+                    <mat-label>{{ 'to.label' | translate }}</mat-label>
+                    @if (unit) {
+                        <p matSuffix>{{ unit }}&nbsp;</p>
+                    }
+                    <input matInput [formControlName]="'to'" />
+                    @if (formGroupRangeInputs.controls['to'].hasError('max')) {
+                        <mat-error>
+                            {{ 'max_value.value' | translate: { value: max } }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+            </form>
+
+            @if (formGroupRangeInputs.hasError('invalidNumberRange')) {
+                <mat-error>
+                    {{
+                        'ranges.invalid'
+                            | translate
+                                : {
+                                      min: 'from.label' | translate,
+                                      max: 'to.label' | translate,
+                                  }
+                    }}
+                </mat-error>
+            }
+        </form>
+    }
+
+    <!-- actions button -->
+    <div class="flex flex-row items-center justify-end gap-3">
+        <!-- cancel -->
+        <button mat-stroked-button (click)="cancel()">{{ 'cancel.label' | translate }}</button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            [disabled]="
+                (!formGroupBasic.dirty && !formGroupRange.dirty) ||
+                (type === 'basic' && formGroupBasicInputs.invalid) ||
+                (type === 'range' && formGroupRangeInputs.invalid)
+            "
+            (click)="accept()"
+        >
+            {{ 'accept.label' | translate }}
+        </button>
+    </div>
+</mat-menu>

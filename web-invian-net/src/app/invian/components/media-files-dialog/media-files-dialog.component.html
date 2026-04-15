@@ -1,0 +1,32 @@
+@switch (data.type) {
+    <!-- image -->
+    @case (fileTypes.image) {
+        <img
+            [src]="imageUrl || 'images/no-image/no-image.svg'"
+            (error)="imageUrl = ''"
+            (load)="changeImageSize()"
+            alt="image"
+            class="h-full w-full object-contain"
+        />
+    }
+
+    <!-- audio -->
+    @case (fileTypes.audio) {
+        <audio controls>
+            <source [src]="data.video_url" type="audio/mpeg" />
+            <source [src]="data.video_url" type="audio/ogg" />
+        </audio>
+    }
+
+    <!-- video -->
+    @case (fileTypes.video) {
+        <video controls autoplay [muted]="true" loop alt="video">
+            <source [src]="data.video_url" type="video/mp4" />
+        </video>
+    }
+
+    <!-- html -->
+    @case (fileTypes.html) {
+        <iframe [src]="data.safe_url" frameborder="0" alt="html"></iframe>
+    }
+}

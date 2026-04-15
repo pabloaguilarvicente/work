@@ -1,0 +1,21 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    (totalChange)="loadData.emit($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- advance -->
+    @if (column === 'summary.finalized') {
+        <invian-progress-bar [progress]="(row.summary.finalized / row.summary.total) * 100"></invian-progress-bar>
+    }
+
+    <!-- date range -->
+    @if (column === 'start_date') {
+        <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+    }
+</ng-template>

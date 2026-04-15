@@ -1,0 +1,40 @@
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'units.assigned' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="filteredDataSource"
+        [selectable]="false"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+        (deleteChange)="unassign($event)"
+    ></invian-table>
+</div>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <!-- next -->
+    <button mat-flat-button [disabled]="!resultsLength" type="submit" [color]="'primary'" (click)="goForward()">
+        {{ 'next.label' | translate }}
+    </button>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type_element -->
+    @if (column === 'unit.type_element') {
+        <p>{{ row.unit.type_element + '.label' | translate }}</p>
+    }
+</ng-template>

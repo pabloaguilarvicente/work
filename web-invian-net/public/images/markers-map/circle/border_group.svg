@@ -1,0 +1,26 @@
+<svg data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+    <circle
+        cx="16"
+        cy="16"
+        r="14.98"
+        style="fill: #ffffff; stroke: #fdab3d; stroke-miterlimit: 10; stroke-width: 2px"
+    />
+    <circle
+        cx="15.92"
+        cy="9.6"
+        r="4.22"
+        style="fill: #ffffff; stroke: #fdab3d; stroke-miterlimit: 10; stroke-width: 2px"
+    />
+    <circle
+        cx="21.65"
+        cy="19.74"
+        r="4.22"
+        style="fill: #ffffff; stroke: #fdab3d; stroke-miterlimit: 10; stroke-width: 2px"
+    />
+    <circle
+        cx="10.35"
+        cy="19.55"
+        r="4.22"
+        style="fill: #ffffff; stroke: #fdab3d; stroke-miterlimit: 10; stroke-width: 2px"
+    />
+</svg>

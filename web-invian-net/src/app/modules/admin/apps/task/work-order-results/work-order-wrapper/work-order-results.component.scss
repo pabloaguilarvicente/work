@@ -1,0 +1,9 @@
+.custom-tab-group-padding {
+    ::ng-deep .mat-mdc-tab-body-content {
+        padding: 0 !important;
+    }
+
+    ::ng-deep .mat-mdc-tab-body-wrapper {
+        overflow: inherit !important;
+    }
+}

@@ -1,0 +1,340 @@
+<mat-drawer-container class="h-full w-full" [hasBackdrop]="false">
+    <!-- list -->
+    <mat-drawer #drawer class="w-[500px] overflow-visible" [autoFocus]="false" [opened]="true" [mode]="'side'">
+        <!-- list -->
+        <div class="relative flex h-full w-full flex-1 flex-col gap-y-0 overflow-hidden">
+            <!-- filters -->
+            <div
+                class="absolute left-0 top-0 flex h-18 w-full flex-row items-center justify-between gap-3 overflow-hidden border-b bg-white px-2 py-3 dark:bg-slate-900"
+            >
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event!)"></invian-search-option-menu>
+
+                <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="openAssignFacesDialog()">
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                    @if (route.type === 'faces') {
+                        <span class="ml-2 mr-1">{{ 'faces.assign' | translate }}</span>
+                    }
+                    @if (route.type === 'units') {
+                        <span class="ml-2 mr-1">{{ 'units.assign' | translate }}</span>
+                    }
+                </button>
+            </div>
+
+            <!-- Faces table -->
+            @if (viewMode === 'faces') {
+                <div class="mt-18 h-full gap-y-0 overflow-y-auto">
+                    <table
+                        mat-table
+                        class="w-full"
+                        cdkDropList
+                        [dataSource]="filterDataSourceByFaces"
+                        [trackBy]="trackByFn"
+                        [cdkDropListData]="filterDataSourceByFaces.connect() | async"
+                        (cdkDropListDropped)="onListDropFaces($event)"
+                    >
+                        <!-- position -->
+                        <ng-container matColumnDef="position">
+                            <th mat-header-cell *matHeaderCellDef>#</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{ element.position }}
+                            </td>
+                        </ng-container>
+
+                        <!-- unit name -->
+                        <ng-container matColumnDef="unit.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm">{{ 'unit.label' | translate }}</th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element.unit?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- face_type -->
+                        <ng-container matColumnDef="type_face.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm leading-tight">
+                                {{ 'face_type.label' | translate }}
+                            </th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element.type_face?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- unit_type -->
+                        <ng-container matColumnDef="type_unit.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm leading-tight">
+                                {{ 'unit_type.label' | translate }}
+                            </th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element.type_unit?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- city name -->
+                        <ng-container matColumnDef="city.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm">{{ 'city.label' | translate }}</th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element.city?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- options -->
+                        <ng-container matColumnDef="options">
+                            <th mat-header-cell *matHeaderCellDef></th>
+                            <td mat-cell *matCellDef="let element">
+                                <div class="flex flex-row items-center">
+                                    <mat-icon
+                                        [matTooltip]="'drag_and_drop.item' | translate"
+                                        class="mr-5 icon-size-5"
+                                        [svgIcon]="'mat_solid:drag_handle'"
+                                    ></mat-icon>
+                                    <button
+                                        mat-icon-button
+                                        aria-label="options"
+                                        [matMenuTriggerFor]="menu"
+                                        [disabled]="loading || idsLoading.has(element.id)"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        <mat-icon [svgIcon]="'more_vert'"></mat-icon>
+                                    </button>
+                                    <mat-menu #menu="matMenu">
+                                        <button mat-menu-item (click)="openRelocationDialog(element)">
+                                            <mat-icon class="icon-size-5" [svgIcon]="'compare_arrows'"></mat-icon>
+                                            <span>{{ 'face.relocate' | translate }}</span>
+                                        </button>
+                                        <button mat-menu-item (click)="onUnassignedFace(element)">
+                                            <mat-icon class="icon-size-5" [svgIcon]="'delete'"></mat-icon>
+                                            <span>{{ 'unassign.label' | translate }}</span>
+                                        </button>
+                                    </mat-menu>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- no data -->
+                        <ng-container matColumnDef="noData">
+                            <td mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                                <div class="flex w-full flex-row items-center justify-center">
+                                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                    <p class="ml-1 text-sm font-bold text-slate-400">
+                                        {{ 'no_data_available' | translate }}
+                                    </p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- loading -->
+                        <ng-container matColumnDef="loading">
+                            <td mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                                <div class="timeline-wrapper w-full">
+                                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track $index) {
+                                        <div class="timeline-item border-b border-slate-200 px-2">
+                                            <div class="animated-background"></div>
+                                        </div>
+                                    }
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- no data -->
+                        <tr
+                            mat-row
+                            *matFooterRowDef="['noData']"
+                            [hidden]="filterDataSourceByFaces.data.length !== 0 || loading"
+                        ></tr>
+
+                        <!-- loading -->
+                        <tr
+                            mat-row
+                            *matFooterRowDef="['loading']"
+                            [hidden]="filterDataSourceByFaces.data.length !== 0 || !loading"
+                        ></tr>
+
+                        <!-- header -->
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+                        <!-- row -->
+                        <tr
+                            mat-row
+                            cdkDrag
+                            class="h-12 cursor-grab"
+                            [cdkDragData]="row"
+                            *matRowDef="let row; columns: displayedColumns"
+                        ></tr>
+                    </table>
+                </div>
+            }
+
+            <!-- Units table -->
+            @if (viewMode === 'units') {
+                <div class="mt-18 h-full gap-y-0 overflow-y-auto">
+                    <table
+                        mat-table
+                        class="flex-1"
+                        cdkDropList
+                        [dataSource]="filterDataSourceByUnits"
+                        [trackBy]="trackByFn"
+                        [cdkDropListData]="filterDataSourceByUnits.connect() | async"
+                        (cdkDropListDropped)="onListDropUnits($event)"
+                    >
+                        <!-- position -->
+                        <ng-container matColumnDef="position">
+                            <th mat-header-cell *matHeaderCellDef>#</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{ element.position }}
+                            </td>
+                        </ng-container>
+
+                        <!-- unit name -->
+                        <ng-container matColumnDef="unit.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm">{{ 'unit.label' | translate }}</th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element.unit?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- unit_type -->
+                        <ng-container matColumnDef="type_unit.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm leading-tight">
+                                {{ 'unit_type.label' | translate }}
+                            </th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element?.unit.type?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- city name -->
+                        <ng-container matColumnDef="city.name">
+                            <th mat-header-cell *matHeaderCellDef class="text-sm">{{ 'city.label' | translate }}</th>
+                            <td mat-cell *matCellDef="let element" class="text-sm leading-tight">
+                                {{ element?.unit.city?.name }}
+                            </td>
+                        </ng-container>
+
+                        <!-- options -->
+                        <ng-container matColumnDef="options">
+                            <th mat-header-cell *matHeaderCellDef></th>
+                            <td mat-cell *matCellDef="let element">
+                                <div class="flex flex-row items-center">
+                                    <mat-icon
+                                        [matTooltip]="'drag_and_drop.item' | translate"
+                                        class="mr-5 icon-size-5"
+                                        [svgIcon]="'mat_solid:drag_handle'"
+                                    ></mat-icon>
+                                    <button
+                                        mat-icon-button
+                                        aria-label="options"
+                                        [matMenuTriggerFor]="menu"
+                                        [disabled]="loading || idsLoading.has(element.id)"
+                                        (click)="$event.stopPropagation()"
+                                    >
+                                        <mat-icon [svgIcon]="'more_vert'"></mat-icon>
+                                    </button>
+                                    <mat-menu #menu="matMenu">
+                                        <button mat-menu-item (click)="openRelocationDialog(element)">
+                                            <mat-icon class="icon-size-5" [svgIcon]="'compare_arrows'"></mat-icon>
+                                            <span>{{ 'face.relocate' | translate }}</span>
+                                        </button>
+                                        <button mat-menu-item (click)="onUnassignedUnit(element)">
+                                            <mat-icon class="icon-size-5" [svgIcon]="'delete'"></mat-icon>
+                                            <span>{{ 'unassign.label' | translate }}</span>
+                                        </button>
+                                    </mat-menu>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- no data -->
+                        <ng-container matColumnDef="noData">
+                            <td mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                                <div class="flex w-full flex-row items-center justify-center">
+                                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                                    <p class="ml-1 text-sm font-bold text-slate-400">
+                                        {{ 'no_data_available' | translate }}
+                                    </p>
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- loading -->
+                        <ng-container matColumnDef="loading">
+                            <td mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                                <div class="timeline-wrapper w-full">
+                                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                                        <div class="timeline-item border-b border-slate-200 px-2">
+                                            <div class="animated-background"></div>
+                                        </div>
+                                    }
+                                </div>
+                            </td>
+                        </ng-container>
+
+                        <!-- no data -->
+                        <tr
+                            mat-row
+                            *matFooterRowDef="['noData']"
+                            [hidden]="filterDataSourceByUnits.data.length !== 0 || loading"
+                        ></tr>
+
+                        <!-- loading -->
+                        <tr
+                            mat-row
+                            *matFooterRowDef="['loading']"
+                            [hidden]="filterDataSourceByUnits.data.length !== 0 || !loading"
+                        ></tr>
+
+                        <!-- header -->
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+                        <!-- row -->
+                        <tr
+                            mat-row
+                            cdkDrag
+                            class="h-12 cursor-grab"
+                            [cdkDragData]="row"
+                            *matRowDef="let row; columns: displayedColumns"
+                        ></tr>
+                    </table>
+                </div>
+            }
+
+            <!-- paginator -->
+            <mat-paginator
+                showFirstLastButtons
+                class="w-full rounded-b-2xl"
+                [pageSize]="pageSizeService.getPageSize() | async"
+                [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+                (page)="setPageSize($event)"
+            >
+            </mat-paginator>
+        </div>
+
+        <!-- close drawer -->
+        @if (drawer?.opened) {
+            <button
+                id="close-drawer"
+                mat-icon-button
+                class="absolute -right-5 top-1/2 -translate-y-1/2 translate-x-1/2 transform rounded-none rounded-r-lg bg-slate-200 dark:bg-slate-700"
+                (click)="drawer.toggle()"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:chevron-left'"></mat-icon>
+            </button>
+        }
+    </mat-drawer>
+
+    <mat-drawer-content>
+        <div class="relative h-180 w-full">
+            <!-- map -->
+            <routes-location-map [route]="route!"></routes-location-map>
+
+            <!-- open drawer -->
+            @if (!drawer?.opened) {
+                <button
+                    mat-icon-button
+                    class="absolute left-0 top-1/2 -translate-x-0 -translate-y-1/2 transform rounded-none rounded-r-lg bg-slate-200 dark:bg-slate-700"
+                    (click)="drawer.toggle()"
+                >
+                    <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+                </button>
+            }
+        </div>
+    </mat-drawer-content>
+</mat-drawer-container>

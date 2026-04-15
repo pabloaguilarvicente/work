@@ -1,0 +1,125 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="campaign?.name ?? ''"
+        [returnLink]="['/nucleooh/campaigns']"
+        [returnLabel]="'campaigns.label'"
+    >
+        <!-- Custom chipStatus -->
+        @if (campaign?.status) {
+            @switch (computedStatus) {
+                @case ('finalized') {
+                    <span
+                        class="mt-1 rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                    >
+                        {{ 'finalized.label' | translate }}
+                    </span>
+                }
+                @case ('pending') {
+                    <span
+                        class="mt-1 rounded-full bg-info-50 px-3 py-1 text-center text-sm font-bold text-info-600 dark:bg-info-950 dark:text-info-500"
+                    >
+                        {{ 'pending.label' | translate }}
+                    </span>
+                }
+                @case ('published') {
+                    <span
+                        class="mt-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-800 dark:text-success-500"
+                    >
+                        {{ 'in_process.label' | translate }}
+                    </span>
+                }
+            }
+        }
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading && campaign) {
+            <mat-tab-group
+                class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                (selectedTabChange)="onTabChange($event)"
+            >
+                <!-- basic_information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <campaigns-basic-information #basicInformation [campaign]="campaign" />
+                </mat-tab>
+
+                <!-- arts -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'arts.label' | translate }}</span>
+                            @if (resultsLength['arts'] > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >{{ resultsLength['arts'] }}</span
+                                >
+                            }
+                        </span>
+                    </ng-template>
+                    <campaigns-arts #arts [campaign]="campaign" (fullfilled)="onFullfilled($event)" />
+                </mat-tab>
+
+                <!-- faces -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'faces.assigned' | translate }}</span>
+                            @if (resultsLength['faces'] > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >{{ resultsLength['faces'] }}</span
+                                >
+                            }
+                        </span>
+                    </ng-template>
+
+                    <campaigns-faces [campaign]="campaign" (fullfilled)="onFullfilled($event)" />
+                </mat-tab>
+
+                <!-- distribution -->
+                <mat-tab [label]="'distribution.label' | translate">
+                    @if (lazyLoaded['distribution']) {
+                        <campaigns-distribution [campaign]="campaign" />
+                    }
+                </mat-tab>
+
+                <!-- reports -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'reports.label' | translate }}</span>
+                            @if (resultsLength['reports'] > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >{{ resultsLength['reports'] }}</span
+                                >
+                            }
+                        </span>
+                    </ng-template>
+                    @if (lazyLoaded['reports']) {
+                        <campaigns-reports [campaign]="campaign" (fullfilled)="onFullfilled($event)" />
+                    }
+                </mat-tab>
+
+                <!-- live -->
+                @if (computedStatus === 'published') {
+                    <mat-tab [label]="'Streaming'">
+                        @if (lazyLoaded['live']) {
+                            <campaigns-live [campaign]="campaign" />
+                        }
+                    </mat-tab>
+                }
+            </mat-tab-group>
+        } @else {
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+    </div>
+</div>

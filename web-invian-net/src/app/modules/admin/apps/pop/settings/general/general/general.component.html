@@ -1,0 +1,266 @@
+<form [formGroup]="formGroup">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                {{ 'general.label' | translate }}
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ 'general_pop_settings.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="mt-8 grid w-full grid-cols-4 gap-x-6 gap-y-3">
+        <!-- default_instructions_id  -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['default_instructions_id']"
+            [label]="'instruction.pop_default'"
+            [placeholder]="'instruction.select' | translate"
+            [searchable]="true"
+            [fieldConfig]="defaultInstructions.fieldConfig"
+            [serviceParams]="defaultInstructions.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- files_lifetime_days -->
+        <mat-form-field class="col-span-4 mb-4 flex items-center justify-between">
+            <mat-label>{{ 'files_lifetime_days.label' | translate }}</mat-label>
+            <input
+                matInput
+                [formControlName]="'files_lifetime_days'"
+                [name]="'files_lifetime_days'"
+                type="number"
+                class="hide-arrows-input"
+            />
+            <mat-hint class="text-hint text-md font-normal">
+                {{ 'requires_contacting_support_change' | translate }}
+            </mat-hint>
+        </mat-form-field>
+
+        <!-- proof_animate_type  -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['proof_animate_type']"
+            [label]="'proof_animate_type.description'"
+            [placeholder]="'proof_animate_type.select' | translate"
+            [fieldConfig]="proofAnimateTypes.fieldConfig"
+            [dataSource]="proofAnimateTypes.dataSource"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <div [formGroupName]="'watermark'" class="flex w-full flex-col">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'watermark.label' | translate }}</div>
+            <div class="text-secondary">{{ 'watermark.description' | translate }}</div>
+        </div>
+
+        <!-- desktop -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'desktop.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'desktop'" class="flex flex-row flex-wrap justify-between">
+                <!-- enabled -->
+                <div class="mb-4 flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between">
+                    <mat-slide-toggle class="min-w-50" [formControlName]="'enabled'" [color]="'primary'" class="mr-4">
+                    </mat-slide-toggle>
+                    <div class="min-w-50 flex-auto">
+                        <div class="font-medium leading-6">
+                            {{ 'desktop_enabled.label' | translate }}
+                        </div>
+                        <div class="text-secondary text-md">
+                            {{ 'desktop_enabled.description' | translate }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- date_type  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('watermark.desktop.type')"
+                    [label]="'date_type.label'"
+                    [placeholder]="'date_type.select' | translate"
+                    [fieldConfig]="visualizationTypes.fieldConfig"
+                    [dataSource]="visualizationTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+
+        <!-- mobile -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'mobile.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'mobile'" class="flex flex-row flex-wrap justify-between">
+                <!-- enabled -->
+                <div class="mb-4 flex min-w-72 flex-1 items-center justify-between">
+                    <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="mr-4">
+                    </mat-slide-toggle>
+                    <div class="flex-auto">
+                        <div class="font-medium leading-6">
+                            {{ 'mobile_enabled.label' | translate }}
+                        </div>
+                        <div class="text-secondary text-md">
+                            {{ 'mobile_enabled.description' | translate }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- date_type  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 items-center justify-between"
+                    [selectControl]="formGroup.get('watermark.mobile.type')"
+                    [label]="'date_type.label'"
+                    [placeholder]="'date_type.select' | translate"
+                    [fieldConfig]="visualizationTypes.fieldConfig"
+                    [dataSource]="visualizationTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+
+        <!-- web -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'web.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'web'" class="flex flex-row flex-wrap justify-between">
+                <!-- enabled -->
+                <div class="mb-4 flex min-w-72 flex-1 items-center justify-between">
+                    <mat-slide-toggle [formControlName]="'enabled'" [color]="'primary'" class="mr-4">
+                    </mat-slide-toggle>
+                    <div class="flex-auto">
+                        <div class="font-medium leading-6">
+                            {{ 'web_enabled.label' | translate }}
+                        </div>
+                        <div class="text-secondary text-md">
+                            {{ 'web_enabled.description' | translate }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- date_type  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 items-center justify-between"
+                    [selectControl]="formGroup.get('watermark.web.type')"
+                    [label]="'date_type.label'"
+                    [placeholder]="'date_type.select' | translate"
+                    [fieldConfig]="visualizationTypes.fieldConfig"
+                    [dataSource]="visualizationTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="my-10 border-t"></div>
+
+    <div [formGroupName]="'quality'" class="flex w-full flex-col">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">{{ 'quality.label' | translate }}</div>
+            <div class="text-secondary">{{ 'quality.description' | translate }}</div>
+        </div>
+
+        <!-- mobile -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'mobile.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'mobile'" class="flex flex-row flex-wrap justify-between gap-6">
+                <!-- image  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.mobile.image')"
+                    [label]="'quality.image'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+
+                <!-- video  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.mobile.video')"
+                    [label]="'quality.video'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+
+        <!-- web -->
+        <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+            <div class="text-secondary mb-2 text-xl font-semibold">
+                {{ 'web.label' | translate }}
+            </div>
+
+            <div [formGroupName]="'web'" class="flex flex-row flex-wrap justify-between gap-6">
+                <!-- image  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.web.image')"
+                    [label]="'quality.image'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+
+                <!-- video  -->
+                <invian-form-select-field
+                    class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                    [selectControl]="formGroup.get('quality.web.video')"
+                    [label]="'quality.video'"
+                    [placeholder]="'quality.select' | translate"
+                    [fieldConfig]="qualityTypes.fieldConfig"
+                    [dataSource]="qualityTypes.dataSource"
+                ></invian-form-select-field>
+            </div>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-4">
+        <!-- cancel -->
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="formGroup.disabled"
+            (click)="formGroup.dirty ? [getSettings(), formGroup.markAsPristine()] : null"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- submit -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

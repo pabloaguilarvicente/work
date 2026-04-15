@@ -1,0 +1,21 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'details.label' | translate }}
+</h1>
+
+@if (filters.campaign.licence.unit?.name) {
+    <div class="flex flex-col gap-2">
+        <div class="flex flex-row gap-2">
+            <p class="text-hint">{{ 'unit.label' | translate }}</p>
+            <p>
+                {{ filters.campaign.licence.unit?.name }} <span>({{ filters.campaign.licence.type_face }})</span>
+            </p>
+        </div>
+
+        @if (filters.campaign.licence.restrictions?.length > 0) {
+            <div class="flex flex-row gap-2">
+                <p class="text-hint">{{ 'restrictions.label' | translate }}</p>
+                <p class="text-warn">{{ filters.campaign.licence.restrictions.join(', ') }}</p>
+            </div>
+        }
+    </div>
+}

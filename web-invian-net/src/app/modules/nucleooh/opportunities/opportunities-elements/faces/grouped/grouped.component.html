@@ -1,0 +1,225 @@
+@if (!hidden) {
+    <form [formGroup]="optionsFG" class="mb-4 flex w-full flex-row flex-wrap items-start justify-start gap-2">
+        <!-- Availability Type Selector -->
+        <mat-form-field
+            [subscriptSizing]="'dynamic'"
+            [floatLabel]="'always'"
+            class="fuse-mat-rounded fuse-mat-emphasized-affix fuse-mat-dense w-50"
+        >
+            <mat-label>{{ 'availability_type.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'availability_type'" [multiple]="false">
+                <mat-select-trigger>
+                    @if (optionsFG.controls['availability_type'].value.toString() === 'total') {
+                        <p class="truncate leading-5">
+                            {{ 'total.label' | translate }}
+                        </p>
+                    }
+
+                    @if (optionsFG.controls['availability_type'].value.toString() === 'partially') {
+                        <p class="truncate leading-5">
+                            {{ 'partial.label' | translate }}
+                        </p>
+                    }
+                </mat-select-trigger>
+
+                @for (item of availabilityDataSource; track item.id) {
+                    <mat-option [value]="item.id">
+                        <div class="my-2 flex flex-row items-center gap-4">
+                            <div class="flex w-full flex-col overflow-hidden">
+                                <p class="leading-5">
+                                    {{ item.name | translate }}
+                                </p>
+                                <p class="text-hint leading-5">
+                                    {{ item.description | translate }}
+                                </p>
+                            </div>
+                        </div>
+                    </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <!-- Grouping Types Selector -->
+        <invian-form-select-field
+            class="w-50"
+            [label]="'grouping_type.label' | translate"
+            [panelClass]="'fuse-mat-rounded fuse-mat-dense'"
+            [selectControl]="optionsFG.controls['grouping_type']"
+            [subscriptSizing]="'dynamic'"
+            [placeholder]="'grouping_type.select'"
+            [fieldConfig]="groupingTypesSelectorConfig.fieldConfig"
+            [dataSource]="groupingTypesSelectorConfig.dataSource"
+        ></invian-form-select-field>
+
+        @if (opportunitySettings?.mode === 'create') {
+            <invian-filter-simple-menus
+                [selectControl]="optionsFG.controls['client']"
+                [label]="'media_owner.label'"
+                [cleanable]="true"
+                [fieldConfig]="clientsFilter.fieldConfig"
+                [dataSource]="clientsFilter.dataSource"
+                (selectionChange)="onMediaOwnerChange($event)"
+            ></invian-filter-simple-menus>
+        }
+    </form>
+
+    <invian-table
+        [selectable]="false"
+        [columns]="columns"
+        [sort]="sort"
+        [loading]="loading"
+        [customColumns]="customColumns"
+        [dataSource]="groupedFaces"
+        (sortChange)="getSort($event)"
+        [showPaginator]="true"
+    ></invian-table>
+}
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'name') {
+        <p>{{ row.name + '.label' | translate }}</p>
+    }
+
+    @if (column === 'availability') {
+        @if ((availabilityType === 'total' ? row.availables : row.partially_availables) === 0) {
+            <div
+                [matTooltip]="
+                    ('available.label' | translate) +
+                    ': ' +
+                    (availabilityType === 'total' ? row.availables : row.partially_availables)
+                "
+                class="mt-1 w-24 cursor-pointer rounded-full bg-error-50 px-2 text-center text-sm font-bold dark:bg-error-950"
+            >
+                <span class="text-error-600 dark:text-error-500">0 / </span>
+                <span class="text-slate-600 dark:text-slate-500">{{ row.total | numbers }}</span>
+            </div>
+        }
+        @if ((availabilityType === 'total' ? row.availables : row.partially_availables) > 0) {
+            <div
+                [matTooltip]="
+                    ('available.label' | translate) +
+                    ': ' +
+                    (availabilityType === 'total' ? row.availables : row.partially_availables)
+                "
+                class="mt-1 w-24 cursor-pointer rounded-full bg-success-50 px-2 text-center text-sm font-bold dark:bg-success-950"
+            >
+                <span class="text-success-600 dark:text-success-500">
+                    {{ (availabilityType === 'total' ? row.availables : row.partially_availables) | numbers }} /
+                </span>
+                <span class="text-slate-600 dark:text-slate-500">{{ row.total | numbers }}</span>
+            </div>
+        }
+    }
+
+    @if (column === 'add') {
+        <form [formGroup]="formGroup" class="flex flex-row gap-2">
+            <mat-form-field class="relative py-1" [subscriptSizing]="'dynamic'">
+                <input
+                    matInput
+                    class="hide-arrows-input text-center"
+                    [matTooltip]="formGroup.get(row.id + '')?.disabled ? ('faces.no_availables' | translate) : ''"
+                    type="number"
+                    [formControlName]="row.id + ''"
+                />
+
+                @if (formGroup.get(row.id + '')?.hasError('min')) {
+                    <mat-error class="min-w-50">
+                        {{
+                            'min_value.value'
+                                | translate
+                                    : {
+                                          value: 0,
+                                      }
+                        }}
+                    </mat-error>
+                }
+
+                @if (formGroup.get(row.id + '')?.hasError('max')) {
+                    <mat-error class="min-w-50">
+                        {{
+                            'max_value.value'
+                                | translate
+                                    : {
+                                          value: formGroup.get(row.id + '')?.errors?.['max'].max,
+                                      }
+                        }}
+                    </mat-error>
+                }
+            </mat-form-field>
+        </form>
+    }
+</ng-template>
+
+@if (!hidden) {
+    <div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+        <!-- Creation Mode -->
+        @if (opportunitySettings && opportunitySettings.mode === 'create') {
+            @if (!hasChanges()) {
+                <button
+                    mat-stroked-button
+                    [color]="'primary'"
+                    matStepperPrevious
+                    [disabled]="loading"
+                    (click)="stepperService.back('faces')"
+                >
+                    {{ 'back.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    matStepperNext
+                    [disabled]="loading"
+                    (click)="stepperService.next('faces')"
+                >
+                    @if (!loading) {
+                        <span> {{ 'next.label' | translate }}</span>
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            } @else {
+                <button mat-stroked-button [color]="'primary'" [disabled]="loading || saveLoading" (click)="onCancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    [disabled]="loading || formGroup.invalid || saveLoading"
+                    (click)="onSave()"
+                >
+                    <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+                </button>
+            }
+        }
+
+        <!-- Update Mode -->
+        @if (opportunitySettings && opportunitySettings.mode === 'update') {
+            <button
+                mat-stroked-button
+                [color]="'primary'"
+                [disabled]="!hasChanges() || saveLoading"
+                (click)="onCancel()"
+            >
+                {{ 'cancel.label' | translate }}
+            </button>
+            <button
+                mat-flat-button
+                [color]="'primary'"
+                [disabled]="!hasChanges() || formGroup.invalid || saveLoading"
+                (click)="onSave()"
+            >
+                <ng-container *ngTemplateOutlet="saveBtn"></ng-container>
+            </button>
+        }
+    </div>
+}
+
+<ng-template #saveBtn>
+    @if (!loading) {
+        <span>
+            {{ 'save.label' | translate }}
+        </span>
+    } @else {
+        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+    }
+</ng-template>

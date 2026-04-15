@@ -1,0 +1,452 @@
+<!-- default media owner -->
+<div class="h-full w-full" [hidden]="hideDefaultContainers.mediaOwner">
+    <!-- Rings -->
+    <svg
+        class="pointer-events-none absolute inset-0"
+        width="100%"
+        height="100%"
+        viewBox="0 0 960 540"
+        preserveAspectRatio="xMidYMax slice"
+    >
+        <defs>
+            <linearGradient id="degraded-1" x1="-284" x2="284" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#1deee9" />
+                <stop offset="1" stop-color="#0d68ec" />
+            </linearGradient>
+            <linearGradient xlink:href="#degraded-1" id="degraded-2" x1="676" x2="1244" y1="540" y2="540" />
+        </defs>
+        <g fill="none" stroke-width="100" opacity="0.4">
+            <circle r="234" cx="50" cy="0" stroke="url(#degraded-1)" />
+            <circle r="234" cx="900" cy="540" stroke="url(#degraded-2)" />
+        </g>
+    </svg>
+
+    <!-- Information -->
+    <div [@zoomIn] class="flex h-full w-full flex-row items-center justify-center">
+        <div
+            class="z-90 h-[420px] w-full max-w-[650px] rounded-2xl bg-white/30 px-8 py-8 text-black backdrop-blur-xl backdrop-opacity-80"
+        >
+            <div class="w-full max-w-[450px]">
+                <div class="text-start text-3xl">Gestión Out of Home</div>
+                <div class="text-5xl font-medium">{{ 'sign_in.media_owner.title' | translate }}</div>
+                <div class="text-2xl font-thin">{{ 'sign_in.media_owner.description' | translate }}</div>
+            </div>
+
+            <!-- app links -->
+            <div
+                class="absolute z-9999 mx-auto mt-4 flex w-full flex-col flex-wrap items-center gap-3 md:mx-0 md:flex-row"
+            >
+                @for (app of apps; track app.id) {
+                    <a
+                        [href]="app.url"
+                        target="_blank"
+                        rel="app link"
+                        [attr.aria-label]="app.label"
+                        class="flex max-h-18 w-full max-w-40 flex-row items-center justify-center rounded-lg border-2 bg-black px-2 py-2"
+                    >
+                        @if (app.id === 'play_store') {
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 274">
+                                <path
+                                    fill="#FFD900"
+                                    d="M188.813 178.875c32.46-17.823 57.067-31.404 59.188-32.46c6.785-3.608 13.792-13.158 0-20.576c-4.453-2.333-28.428-15.491-59.188-32.46l-42.642 43.065l42.642 42.43Z"
+                                />
+                                <path
+                                    fill="#F43249"
+                                    d="M146.171 136.444L10.394 273.287c3.187.422 6.785-.423 11.027-2.755c8.906-4.875 103.318-56.434 167.392-91.647l-42.642-42.441Z"
+                                />
+                                <path
+                                    fill="#00EE76"
+                                    d="m146.171 136.444l42.642-42.853S30.971 7.45 21.421 2.365C17.823.234 13.791-.399 10.183.234l135.988 136.21Z"
+                                />
+                                <path
+                                    fill="#00D3FF"
+                                    d="M146.171 136.444L10.183.234C4.664 1.51 0 6.386 0 16.358v240.805c0 9.127 3.609 15.701 10.394 16.335l135.777-137.054Z"
+                                />
+                            </svg>
+                        }
+
+                        @if (app.id === 'apple_store') {
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                                <path
+                                    fill="#ffffff"
+                                    d="M17.05 20.28c-.98.95-2.05.8-3.08.35c-1.09-.46-2.09-.48-3.24 0c-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8c1.18-.24 2.31-.93 3.57-.84c1.51.12 2.65.72 3.4 1.8c-3.12 1.87-2.38 5.98.48 7.13c-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25c.29 2.58-2.34 4.5-3.74 4.25z"
+                                />
+                            </svg>
+                        }
+
+                        <span class="ml-2 text-slate-100">
+                            <p class="text-base font-medium">{{ 'available_in.label' | translate }}</p>
+                            <p class="text-base font-bold">{{ app.title }}</p>
+                        </span>
+                    </a>
+                }
+
+                @if (applicationUrl) {
+                    <a
+                        [href]="applicationUrl"
+                        target="_blank"
+                        rel="app link"
+                        [attr.aria-label]="'invian'"
+                        class="flex max-h-18 w-full max-w-40 flex-row items-center justify-center rounded-lg border-2 bg-black px-2 py-2"
+                    >
+                        <img [src]="'invian/logos/logo.png'" class="h-10 w-10 object-contain" alt="logo" />
+
+                        <span class="ml-2 text-slate-100">
+                            <p class="text-md font-medium">{{ 'download.label' | translate }}</p>
+                            <p class="text-xl font-bold">{{ 'integrations.invian' | translate }}</p>
+                        </span>
+                    </a>
+                }
+            </div>
+
+            <div class="absolute left-44 top-36 z-999 h-full w-full">
+                <img class="object-fit w-120" src="images/home/panels.png" alt="" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- default advertiser -->
+<div class="h-full w-full" [hidden]="hideDefaultContainers.advertiser">
+    <!-- Circles -->
+    <svg
+        class="pointer-events-none absolute inset-0"
+        width="100%"
+        height="100%"
+        viewBox="0 0 960 540"
+        preserveAspectRatio="xMidYMax slice"
+    >
+        <defs>
+            <linearGradient
+                id="degraded-3"
+                x1="807.64"
+                x2="900.62"
+                y1="354.93"
+                y2="515.97"
+                gradientUnits="userSpaceOnUse"
+            >
+                <stop offset="0" stop-color="#1deee9" />
+                <stop offset="1" stop-color="#0d68ec" />
+            </linearGradient>
+            <linearGradient xlink:href="#degraded-3" id="degraded-4" x1="200.41" x2="270.29" y1="22.74" y2="143.79" />
+        </defs>
+        <circle cx="852.34" cy="432.34" r="107.66" fill="url(#degraded-3)" opacity=".35" />
+        <circle cx="234" cy="80.93" r="80.93" fill="url(#degraded-4)" opacity=".35" />
+    </svg>
+
+    <!-- Information -->
+    <div [@zoomIn] class="flex h-full w-full flex-row items-center justify-center">
+        <div
+            class="z-90 h-[420px] w-full max-w-[650px] rounded-2xl bg-white/30 px-8 py-8 text-black backdrop-blur-xl backdrop-opacity-80"
+        >
+            <div class="w-full max-w-[450px]">
+                <div class="text-start text-4xl">{{ 'sign_in.advertiser.title' | translate }}</div>
+                <div class="text-2xl font-thin">{{ 'sign_in.advertiser.description' | translate }}</div>
+            </div>
+
+            <!-- app links -->
+            <div class="absolute left-44 top-44 z-999 h-full w-full">
+                <img class="object-fit w-120" src="images/home/request.png" alt="" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- content container -->
+@if (posts.length > 0 && hideDefaultContainers.mediaOwner && hideDefaultContainers.advertiser) {
+    <div [ngClass]="{ hidden: isLoading }" class="absolute left-0 top-0 z-99 w-full">
+        <button (click)="previousAnimation()" mat-icon-button class="m-2" aria-label="previous">
+            <mat-icon
+                [ngClass]="{
+                    'text-black': currentBlogStyle?.color === 'black',
+                    'text-white':
+                        currentBlogStyle?.color !== 'black' || type === 'basic-blog' || type === 'modern-blog',
+                }"
+                [svgIcon]="'heroicons_solid:chevron-left'"
+                class="icon-size-5"
+            ></mat-icon>
+        </button>
+
+        <button (click)="nextAnimation()" mat-icon-button class="m-2" aria-label="next">
+            <mat-icon
+                [svgIcon]="'heroicons_solid:chevron-right'"
+                [ngClass]="{
+                    'text-black': currentBlogStyle?.color === 'black',
+                    'text-white':
+                        currentBlogStyle?.color !== 'black' || type === 'basic-blog' || type === 'modern-blog',
+                }"
+                class="icon-size-5"
+            ></mat-icon>
+        </button>
+    </div>
+
+    @if (posts.length > 0) {
+        <div [ngClass]="{ hidden: isLoading }" class="h-full w-full">
+            <!-- basic-blog -->
+            <div
+                [ngClass]="{ hidden: type !== 'basic-blog' }"
+                class="relative flex h-full w-full flex-col border-l bg-white dark:bg-black"
+            >
+                <div class="basic-images absolute left-0 top-0 h-full w-full">
+                    <img
+                        class="h-full w-full object-cover"
+                        style="filter: brightness(40%)"
+                        [src]="posts[currentPostIndex].thumbnail"
+                        alt=""
+                    />
+                </div>
+
+                <div class="basic-content z-10 my-auto flex flex-col overflow-hidden rounded-2xl p-16">
+                    <div class="lg:max-w-280">
+                        <div class="font-serif font-bold text-white md:text-7xl lg:text-8xl">
+                            {{ posts[currentPostIndex]!.title }}
+                        </div>
+
+                        <div>
+                            <div class="mt-10 text-2xl text-white">{{ posts[currentPostIndex]!.excerpt }}...</div>
+
+                            <div class="mt-10 flex justify-end">
+                                <button mat-stroked-button (click)="goLink()">
+                                    <div class="inline-flex items-center text-white">
+                                        <span>{{ 'see_more.label' | translate }}</span>
+                                        <mat-icon
+                                            class="ml-1.5 icon-size-5"
+                                            [svgIcon]="'heroicons_solid:arrow-long-right'"
+                                        ></mat-icon>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- modern-blog -->
+            <div
+                [ngClass]="{ hidden: type !== 'modern-blog' }"
+                class="relative flex h-full w-full flex-col bg-white dark:border-l dark:bg-black"
+            >
+                <div class="modern-images absolute left-0 top-0 h-full w-full">
+                    <img
+                        class="h-full w-full object-cover"
+                        style="filter: brightness(35%)"
+                        [src]="posts[currentPostIndex]!.thumbnail"
+                        alt=""
+                    />
+                </div>
+
+                <div class="modern-images absolute inset-0 right-[5%] flex h-full justify-end">
+                    <div class="my-auto h-[620px] w-[472px] rounded-xl text-end" style="filter: brightness(80%)">
+                        <img
+                            class="ml-4 h-[620px] w-[472px] rounded-xl object-cover object-right"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            alt=""
+                        />
+                    </div>
+                </div>
+
+                <div class="modern-content z-10 my-auto flex flex-col overflow-hidden rounded-2xl p-16">
+                    <div class="md:mt-20 lg:max-w-280">
+                        <div class="font-serif font-bold text-white dark:text-white md:text-7xl lg:text-8xl">
+                            {{ posts[currentPostIndex]!.title }}
+                        </div>
+
+                        <div>
+                            <div class="mt-10 text-2xl text-white dark:text-white">
+                                {{ posts[currentPostIndex]!.excerpt }}...
+                            </div>
+
+                            <div class="mt-10 flex justify-end">
+                                <button mat-stroked-button (click)="goLink()">
+                                    <div class="inline-flex items-center text-white">
+                                        <span>{{ 'see_more.label' | translate }}</span>
+                                        <mat-icon
+                                            class="ml-1.5 icon-size-5"
+                                            [svgIcon]="'heroicons_solid:arrow-long-right'"
+                                        ></mat-icon>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- transfer-blog -->
+            <div
+                [ngClass]="{ hidden: type !== 'transfer-blog' }"
+                class="relative flex h-full w-full flex-col dark:border-l"
+                [ngStyle]="{ background: currentBlogStyle?.background, color: currentBlogStyle?.color }"
+            >
+                <div class="transfer-images absolute inset-0 right-[20%] top-[7%] flex justify-end">
+                    <div
+                        class="h-[320px] w-[232px] rounded-xl text-end"
+                        style="filter: brightness(100%); background-color: #1e1e1e"
+                    >
+                        <button mat-icon-button class="pointer-events-none mr-4 animate-pulse">
+                            <mat-icon [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                        </button>
+                        <img
+                            class="ml-4 h-[250px] w-[200px] rounded-xl object-cover object-left"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            [alt]="posts[currentPostIndex]!.title"
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-images absolute inset-0 right-[15%] top-[55%] flex justify-end">
+                    <div
+                        class="h-[220px] w-[172px] rounded-xl text-end"
+                        style="filter: brightness(100%); background-color: #1e1e1e"
+                    >
+                        <button mat-icon-button class="pointer-events-none mr-4 animate-pulse">
+                            <mat-icon class="" [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                        </button>
+                        <img
+                            class="ml-4 h-[150px] w-[140px] rounded-xl object-cover object-center"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            [alt]="posts[currentPostIndex]!.title"
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-images sm:none absolute inset-0 right-[3%] top-[15%] flex justify-end">
+                    <div
+                        class="h-[170px] w-[122px] rounded-xl text-end"
+                        style="filter: brightness(100%); background-color: #1e1e1e"
+                    >
+                        <button mat-icon-button class="pointer-events-none mr-2 animate-pulse">
+                            <mat-icon [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                        </button>
+                        <img
+                            class="ml-4 h-[110px] w-[90px] rounded-xl object-cover object-right"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            [alt]="posts[currentPostIndex]!.title"
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-images absolute left-[99%] top-[45%] -ml-20 flex">
+                    <div
+                        class="h-[450px] w-[372] rounded-tl-lg text-end"
+                        style="filter: brightness(100%); background-color: #1e1e1e"
+                    >
+                        <button mat-icon-button class="pointer-events-none mr-4 animate-pulse">
+                            <mat-icon [svgIcon]="'heroicons_outline:camera'"></mat-icon>
+                        </button>
+                        <img
+                            class="ml-4 h-[390px] w-[340px] rounded-xl object-cover object-left"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            [alt]="posts[currentPostIndex]!.title"
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-content z-10 flex flex-col overflow-hidden rounded-2xl p-16">
+                    <div class="md:max-w-[380px]">
+                        <div class="font-serif font-bold italic lg:text-4xl">
+                            {{ posts[currentPostIndex]!.title }}
+                        </div>
+
+                        <div>
+                            <div class="mt-10 text-2xl">{{ posts[currentPostIndex]!.excerpt }}...</div>
+
+                            <div class="mt-10 flex justify-end">
+                                <button mat-stroked-button (click)="goLink()">
+                                    <div class="inline-flex items-center">
+                                        <span
+                                            [ngClass]="'text-' + currentBlogStyle?.color"
+                                            [ngStyle]="{
+                                                background: currentBlogStyle?.background,
+                                            }"
+                                            >{{ 'see_more.label' | translate }}</span
+                                        >
+                                        <mat-icon
+                                            [ngClass]="'text-' + currentBlogStyle?.color"
+                                            class="ml-1.5 icon-size-5"
+                                            [svgIcon]="'heroicons_solid:arrow-long-right'"
+                                        ></mat-icon>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- transfer-two-blog -->
+            <div
+                [ngClass]="{ hidden: type !== 'transfer-two-blog' }"
+                class="relative flex h-full w-full flex-col dark:border-l"
+                [ngStyle]="{ background: currentBlogStyle?.background, color: currentBlogStyle?.color }"
+            >
+                <div class="transfer-two-images absolute inset-0 right-[5%] top-[25%] flex justify-end">
+                    <div class="h-[420px] w-[272px] rounded-xl text-end" style="filter: brightness(100%)">
+                        <img
+                            class="ml-4 h-[420px] w-[272px] rounded-xl object-cover object-center"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            alt=""
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-two-images absolute inset-0 right-[25%] top-[7%] flex justify-end">
+                    <div class="h-[220px] w-[132px] rounded-xl text-end" style="filter: brightness(100%)">
+                        <img
+                            class="ml-4 h-[220px] w-[132px] rounded-xl object-cover object-left-top"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            alt=""
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-two-images absolute left-[99%] top-[75%] -ml-20 flex">
+                    <div class="h-[150px] w-[150px] rounded-tl-lg text-end" style="filter: brightness(100%)">
+                        <img
+                            class="ml-4 h-[150px] w-[150px] rounded-xl object-cover object-right-bottom"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            alt=""
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-two-images absolute inset-0 right-[23%] top-[85%] flex justify-end">
+                    <div class="h-[170px] w-[150px] rounded-xl text-end" style="filter: brightness(100%)">
+                        <img
+                            class="ml-4 h-[170px] w-[150px] rounded-xl object-cover object-left-bottom"
+                            [src]="posts[currentPostIndex]!.thumbnail"
+                            alt=""
+                        />
+                    </div>
+                </div>
+
+                <div class="transfer-two-content z-10 flex flex-col overflow-hidden rounded-2xl p-16">
+                    <div class="md:max-w-[380px]">
+                        <div class="font-serif font-bold italic lg:text-4xl">
+                            {{ posts[currentPostIndex]!.title }}
+                        </div>
+
+                        <div>
+                            <div class="mt-10 font-mono text-2xl" [ngClass]="'text-' + currentBlogStyle?.color">
+                                {{ posts[currentPostIndex]!.excerpt }}...
+                            </div>
+
+                            <div class="mt-10 flex justify-end">
+                                <button mat-stroked-button (click)="goLink()">
+                                    <div [ngClass]="'text-' + currentBlogStyle?.color" class="inline-flex items-center">
+                                        <span>{{ 'see_more.label' | translate }}</span>
+                                        <mat-icon
+                                            [ngClass]="'text-' + currentBlogStyle?.color"
+                                            class="ml-1.5 icon-size-5"
+                                            [svgIcon]="'heroicons_solid:arrow-long-right'"
+                                        ></mat-icon>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

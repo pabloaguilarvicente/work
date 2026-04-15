@@ -1,0 +1,148 @@
+<mat-form-field
+    [subscriptSizing]="subscriptSizing()"
+    [floatLabel]="floatLabel()"
+    class="w-full"
+    [ngClass]="panelClass()"
+>
+    <!-- Label -->
+    @if (label()) {
+        <mat-label>
+            {{ label() | translate }}
+
+            <!-- Required indicator -->
+            @if (isRequired()) {
+                <span class="ml-px">*</span>
+            }
+        </mat-label>
+    }
+
+    <mat-chip-grid #chipGrid aria-label="selector" [formControl]="selectControl">
+        @for (value of selectControl.value; track $index) {
+            @let getItem$ = [value, currentDataSource, fieldConfig().value] | callback: getItem;
+
+            <mat-chip-row
+                [matTooltip]="
+                    (fieldConfig().tooltip ? fieldConfig().tooltip!(getItem$) : null) ??
+                    ([getItem$, translateService, fieldConfig().labels] | callback: getText)
+                "
+                (removed)="remove(value)"
+            >
+                {{ value }}
+
+                <!-- Remove value -->
+                <button matChipRemove>
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:x-circle'"></mat-icon>
+                </button>
+            </mat-chip-row>
+        }
+
+        <input
+            #input
+            matInput
+            type="text"
+            class="my-1 ml-4"
+            [formControl]="inputControl"
+            [placeholder]="placeholder() | translate"
+            [matChipInputFor]="chipGrid"
+            [matAutocomplete]="auto"
+            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+            (matChipInputTokenEnd)="add($event)"
+        />
+    </mat-chip-grid>
+
+    <mat-autocomplete #auto="matAutocomplete" [hideSingleSelectionIndicator]="true" (optionSelected)="selected($event)">
+        <!-- Without service -->
+        @if (!serviceParams()) {
+            @for (item of filteredDataSource; track $index) {
+                <mat-option
+                    [value]="[item, fieldConfig().value] | callback: getValue"
+                    [matTooltip]="
+                        (fieldConfig().tooltip ? fieldConfig().tooltip!(item) : null) ??
+                        ([item, translateService, fieldConfig().labels] | callback: getText)
+                    "
+                    [disabled]="fieldConfig().disable ? fieldConfig().disable!(item) : false"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="singleSelection"
+                        [ngTemplateOutletContext]="{ item: item, type: 'option' }"
+                    ></ng-container>
+                </mat-option>
+            }
+        }
+
+        <!-- With service -->
+        @if (serviceParams()) {
+            <cdk-virtual-scroll-viewport
+                #virtualScrollOptions
+                [itemSize]="42"
+                [minBufferPx]="filteredDataSource.length * 42"
+                [maxBufferPx]="filteredDataSource.length * 42"
+                [style.height.px]="filteredDataSource.length * 42"
+                [style.max-height.px]="200"
+            >
+                <mat-option
+                    *cdkVirtualFor="let item of filteredDataSource"
+                    [value]="[item, fieldConfig().value] | callback: getValue"
+                    [matTooltip]="
+                        (fieldConfig().tooltip ? fieldConfig().tooltip!(item) : null) ??
+                        ([item, translateService, fieldConfig().labels] | callback: getText)
+                    "
+                    [disabled]="fieldConfig().disable ? fieldConfig().disable!(item) : false"
+                >
+                    <ng-container
+                        [ngTemplateOutlet]="singleSelection"
+                        [ngTemplateOutletContext]="{ item: item, type: 'option' }"
+                    ></ng-container>
+                </mat-option>
+            </cdk-virtual-scroll-viewport>
+        }
+    </mat-autocomplete>
+
+    <!-- clear -->
+    <div matSuffix class="-mr-3 ml-2 flex items-center">
+        @if ([cleanable(), loading(), selectControl.value] | callback: isClearable) {
+            <button
+                mat-icon-button
+                [disabled]="selectControl.disabled"
+                [matTooltip]="'delete.all' | translate"
+                (click)="$event.stopPropagation(); remove()"
+            >
+                <mat-icon [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+            </button>
+        }
+
+        @if (loading()) {
+            <mat-spinner mode="indeterminate" diameter="20" class="m-2.5"> </mat-spinner>
+        }
+    </div>
+
+    <!-- Error -->
+    <mat-error>
+        @if (selectControl.hasError('required')) {
+            <span>{{ 'required_field' | translate }}</span>
+        }
+
+        <!-- Custom error -->
+        <ng-content></ng-content>
+    </mat-error>
+</mat-form-field>
+
+<!-- Single selection template -->
+<ng-template #singleSelection let-item="item" let-type="type">
+    <div class="flex flex-row items-center gap-4">
+        <!-- Text -->
+        <div class="flex w-full flex-col overflow-hidden">
+            <!-- Label -->
+            <p class="truncate leading-5">
+                {{ [item, translateService, fieldConfig().labels] | callback: getText }}
+            </p>
+
+            <!-- Caption -->
+            @if (type === 'option' || (fieldConfig().settings?.showCaptionSelection ?? true)) {
+                <p class="text-hint leading-5">
+                    {{ [item, translateService, fieldConfig().captions] | callback: getText }}
+                </p>
+            }
+        </div>
+    </div>
+</ng-template>

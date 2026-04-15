@@ -1,0 +1,72 @@
+<form [formGroup]="costPerDayFilterForm">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert class="mb-4" [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Cost per day -->
+    <div class="flex gap-3">
+        <!-- From  -->
+        <div class="flex-1">
+            <mat-form-field class="w-full">
+                <mat-label>{{ 'from.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'from'"
+                    [name]="'from'"
+                    [placeholder]="'from.label' | translate"
+                    type="number"
+                    class="hide-arrows-input"
+                />
+                <mat-error>
+                    @if (formControls['from'].hasError('min')) {
+                        {{ 'min_value.value' | translate: { value: 0 } }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- To -->
+        <div class="flex-1">
+            <mat-form-field class="w-full">
+                <mat-label>{{ 'to.label' | translate }}</mat-label>
+                <input
+                    matInput
+                    [formControlName]="'to'"
+                    [name]="'to'"
+                    [placeholder]="'to.label' | translate"
+                    type="number"
+                    class="hide-arrows-input"
+                />
+                <mat-error>
+                    @if (formControls['to'].hasError('min')) {
+                        {{ 'min_value.value' | translate: { value: 0 } }}
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- button -->
+        <div class="my-auto w-10 flex-initial pt-2">
+            <button
+                mat-icon-button
+                type="button"
+                [disabled]="!formControls['from'].value && !formControls['to'].value"
+                [matTooltip]="'add' | translate"
+                (click)="addCostPerDay()"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [columns]="columns"
+        [dataSource]="costPerDay"
+        [showPaginator]="false"
+        (deleteChange)="deleteCostPerDay($event)"
+    ></invian-table>
+</form>

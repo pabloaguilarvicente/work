@@ -1,0 +1,323 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'activity.label' : (actualData?.name ?? '')"
+        [returnLink]="['/apps/task/settings/general']"
+        [fragment]="'activities'"
+        [returnLabel]="'activities.label'"
+        [reload]="isLoading"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <form [formGroup]="formGroup">
+            <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+                <div class="flex flex-col">
+                    <!-- name -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" />
+                        <mat-error>
+                            @if (formGroup.get('name')?.errors; as errors) {
+                                <span>{{ errors | validationError }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- type -->
+                    <mat-form-field class="flex-1">
+                        <mat-label>{{ 'type.label' | translate }}</mat-label>
+                        <mat-select [formControlName]="'type'">
+                            <mat-select-trigger>
+                                @if (typeFormControls) {
+                                    <div class="flex items-center">
+                                        @if (typeFormControls.icon) {
+                                            <mat-icon
+                                                [svgIcon]="typeFormControls.icon"
+                                                class="icon-size-5"
+                                                [ngClass]="typeFormControls.color"
+                                            ></mat-icon>
+                                        }
+                                        <span class="ml-2">{{ typeFormControls.translate | translate }}</span>
+                                    </div>
+                                }
+                            </mat-select-trigger>
+
+                            @for (element of typeElementsData; track element.key) {
+                                <mat-option [value]="element.key">
+                                    <div class="flex items-center justify-start">
+                                        <mat-icon
+                                            [svgIcon]="element.icon"
+                                            class="icon-size-5"
+                                            [ngClass]="element.color"
+                                        ></mat-icon>
+                                        <span class="ml-2">{{ element.translate | translate }}</span>
+                                    </div>
+                                </mat-option>
+                            }
+                        </mat-select>
+                        @if (formGroup.controls['type'].hasError('required')) {
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        }
+                    </mat-form-field>
+                    <!--Type-->
+                    @switch (formGroup.get('type')?.value) {
+                        @case ('select') {
+                            <div class="flex gap-3">
+                                <!-- App  -->
+                                <div class="flex-1">
+                                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                                        <mat-label>{{ 'options.add' | translate }}</mat-label>
+                                        <input matInput [formControl]="optionsFormControls['text']" />
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- button -->
+                                <div class="my-auto w-10 flex-initial pt-2">
+                                    <button
+                                        mat-icon-button
+                                        type="button"
+                                        [disabled]="!optionsFormControls['text'].value"
+                                        (click)="addOption(optionsFormControls['text'].value)"
+                                        [matTooltip]="'add' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div cdkDropList (cdkDropListDropped)="drop($event)">
+                                @for (option of optionsList; track $index; let i = $index) {
+                                    <div class="flex h-full w-full gap-3" cdkDrag>
+                                        <!-- App  -->
+                                        <div class="flex-1">
+                                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                                <input matInput [formControl]="getOptionControl(i)" />
+                                                <mat-error>
+                                                    @if (getOptionControl(i).errors; as errors) {
+                                                        <span>{{ errors | validationError }}</span>
+                                                    }
+                                                </mat-error>
+                                            </mat-form-field>
+                                        </div>
+                                        <!-- button -->
+                                        <div class="flex flex-row items-center pb-4">
+                                            <!-- drag_handle -->
+                                            <button mat-icon-button type="button" cdkDragHandle>
+                                                <mat-icon
+                                                    [matTooltip]="'drag_and_drop.item' | translate"
+                                                    class="icon-size-5"
+                                                    [svgIcon]="'mat_solid:drag_handle'"
+                                                ></mat-icon>
+                                            </button>
+
+                                            <!-- trash -->
+                                            <button
+                                                mat-icon-button
+                                                type="button"
+                                                (click)="deleteOption(option)"
+                                                [matTooltip]="'delete.label' | translate"
+                                            >
+                                                <mat-icon
+                                                    class="icon-size-5"
+                                                    [svgIcon]="'heroicons_outline:trash'"
+                                                ></mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @case ('multi_select') {
+                            <div class="flex gap-3">
+                                <!-- App  -->
+                                <div class="flex-1">
+                                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                                        <mat-label>{{ 'options.add' | translate }}</mat-label>
+                                        <input matInput [formControl]="optionsFormControls['text']" />
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- button -->
+                                <div class="my-auto w-10 flex-initial pt-2">
+                                    <button
+                                        mat-icon-button
+                                        type="button"
+                                        [disabled]="!optionsFormControls['text'].value"
+                                        (click)="addOption(optionsFormControls['text'].value)"
+                                        [matTooltip]="'add' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div cdkDropList (cdkDropListDropped)="drop($event)">
+                                @for (option of optionsList; track $index; let i = $index) {
+                                    <div class="flex h-full w-full gap-3" cdkDrag>
+                                        <!-- App  -->
+                                        <div class="flex-1">
+                                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                                <input matInput [formControl]="getOptionControl(i)" />
+                                                <mat-error>
+                                                    @if (getOptionControl(i).errors; as errors) {
+                                                        <span>{{ errors | validationError }}</span>
+                                                    }
+                                                </mat-error>
+                                            </mat-form-field>
+                                        </div>
+                                        <!-- button -->
+                                        <div class="flex flex-row items-center pb-4">
+                                            <!-- drag_handle -->
+                                            <button mat-icon-button type="button" cdkDragHandle>
+                                                <mat-icon
+                                                    [matTooltip]="'drag_and_drop.item' | translate"
+                                                    class="icon-size-5"
+                                                    [svgIcon]="'mat_solid:drag_handle'"
+                                                ></mat-icon>
+                                            </button>
+
+                                            <!-- trash -->
+                                            <button
+                                                mat-icon-button
+                                                type="button"
+                                                (click)="deleteOption(option)"
+                                                [matTooltip]="'delete.label' | translate"
+                                            >
+                                                <mat-icon
+                                                    class="icon-size-5"
+                                                    [svgIcon]="'heroicons_outline:trash'"
+                                                ></mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @case ('progress') {
+                            <div class="flex w-full flex-row flex-wrap">
+                                <mat-form-field class="mr-1 min-w-50 flex-1" [floatLabel]="'always'">
+                                    <mat-label>{{ 'enter_start_option.label' | translate }}</mat-label>
+                                    <input
+                                        matInput
+                                        [formControl]="optionsFormControls['start']"
+                                        type="number"
+                                        [placeholder]="'enter_start_option.placeholder' | translate"
+                                        (change)="formGroup.markAsDirty()"
+                                    />
+                                    @if (optionsFormControls['start'].hasError('min')) {
+                                        <mat-error>
+                                            {{ 'min_value.value' | translate: { value: 0 } }}
+                                        </mat-error>
+                                    }
+                                </mat-form-field>
+
+                                <mat-form-field class="mr-1 min-w-50 flex-1" [floatLabel]="'always'">
+                                    <mat-label>{{ 'enter_end_option.label' | translate }}</mat-label>
+                                    <input
+                                        matInput
+                                        [formControl]="optionsFormControls['end']"
+                                        type="number"
+                                        [placeholder]="'enter_end_option.label' | translate"
+                                        (change)="formGroup.markAsDirty()"
+                                    />
+                                    <mat-error>
+                                        @if (optionsFormControls['end'].hasError('min')) {
+                                            <span>{{ 'min_value.value' | translate: { value: 1 } }}</span>
+                                        }
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+                        }
+                        @case ('image') {
+                            <div class="mb-5 flex place-items-center">
+                                <mat-slide-toggle
+                                    [formControl]="optionsFormControls['show_image_timestamp']"
+                                    [color]="'primary'"
+                                    class="mr-4"
+                                    (change)="formGroup.markAsDirty()"
+                                >
+                                </mat-slide-toggle>
+
+                                <div class="flex-auto">
+                                    <div class="font-medium leading-6">
+                                        {{ 'show_capture_date.label' | translate }}
+                                    </div>
+                                    <div class="text-secondary text-md">
+                                        {{ 'show_capture_date.description' | translate }}
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @case ('pop') {
+                            <div class="mb-5 flex place-items-center">
+                                <mat-slide-toggle
+                                    [formControl]="optionsFormControls['show_image_timestamp']"
+                                    [color]="'primary'"
+                                    class="mr-4"
+                                    (change)="formGroup.markAsDirty()"
+                                >
+                                </mat-slide-toggle>
+
+                                <div class="flex-auto">
+                                    <div class="font-medium leading-6">
+                                        {{ 'show_capture_date.label' | translate }}
+                                    </div>
+                                    <div class="text-secondary text-md">
+                                        {{ 'show_capture_date.description' | translate }}
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    <!-- description -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'description.label' | translate }}</mat-label>
+                        <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+                        <mat-hint class="font-semibold text-slate-400">
+                            {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                        </mat-hint>
+                        <mat-error>
+                            @if (formGroup.get('description')?.errors; as errors) {
+                                <span>{{ errors | validationError }}</span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-8 flex items-center justify-end gap-4">
+                    <!--Cancel-->
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="!formGroup.dirty || formGroup.disabled"
+                        (click)="cancel()"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!--Save-->
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="
+                            !formGroup.dirty || formGroup.disabled || formGroup.invalid || optionsControls.invalid
+                        "
+                        (click)="saveItem()"
+                    >
+                        @if (!isLoading) {
+                            {{ 'save.label' | translate }}
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<!-- Table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    [restoreParams]="true"
+    (totalChange)="resultLength = $event"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'type') {
+        <a class="m-2 flex h-10 w-10 cursor-pointer p-4">
+            <div class="aspect-[9/6]">
+                <div
+                    [matTooltip]="('file.label' | translate) + ' ' + row.type.toUpperCase()"
+                    class="flex h-full items-center justify-center"
+                >
+                    <!-- Icons -->
+                    <div class="relative">
+                        <mat-icon
+                            class="text-hint opacity-50 icon-size-8"
+                            [svgIcon]="'heroicons_solid:document'"
+                        ></mat-icon>
+                        <div
+                            class="absolute bottom-0 left-0 rounded px-0.5 text-xs font-bold leading-3 text-white"
+                            [ngClass]="row.type | fileDecoration: 'bg'"
+                        >
+                            {{ row.type.toUpperCase() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    }
+</ng-template>

@@ -1,0 +1,569 @@
+@if (!loading['inputs']) {
+    <form [formGroup]="formGroup" class="flex flex-col gap-6">
+        @for (input of inputs | mapToArray: 'values'; track input) {
+            @switch (input.input.type) {
+                @case (formInputTypes.TEXT) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-full max-w-100">
+                        <mat-label>{{ input.input.name }}</mat-label>
+                        <input
+                            matInput
+                            type="text"
+                            [formControlName]="input.id + ''"
+                            [placeholder]="input.input.description"
+                        />
+                        <mat-error>
+                            @if (formGroup.get(input.id + '')?.hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+                @case (formInputTypes.NUMBER) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-full max-w-100">
+                        <mat-label>{{ input.input.name }}</mat-label>
+                        <input
+                            matInput
+                            type="number"
+                            [formControlName]="input.id + ''"
+                            [placeholder]="input.input.description"
+                        />
+                        <mat-error>
+                            @if (formGroup.get(input.id + '')?.hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+                @case (formInputTypes.TIME) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-full max-w-100">
+                        <mat-label>{{ input.input.name }}</mat-label>
+                        <input
+                            matInput
+                            #startTime
+                            type="time"
+                            [formControlName]="input.id + ''"
+                            [placeholder]="input.input.description"
+                        />
+                        <mat-error>
+                            @if (formGroup.get(input.id + '')?.hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                        </mat-error>
+                        <button
+                            matIconSuffix
+                            mat-icon-button
+                            (click)="$event.stopPropagation(); startTime.showPicker()"
+                        >
+                            <mat-icon [svgIcon]="'mat_outline:access_time'"></mat-icon>
+                        </button>
+                    </mat-form-field>
+                }
+                @case (formInputTypes.DATETIME) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-full max-w-100">
+                        <mat-label>{{ input.input.name }}</mat-label>
+                        <input
+                            #forDateTime
+                            matInput
+                            type="datetime-local"
+                            [formControlName]="input.id + ''"
+                            [placeholder]="input.input.description"
+                        />
+                        <mat-error>
+                            @if (formGroup.get(input.id + '')?.hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                        </mat-error>
+                        <button
+                            matIconSuffix
+                            mat-icon-button
+                            (click)="$event.stopPropagation(); forDateTime.showPicker()"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:calendar-days'"></mat-icon>
+                        </button>
+                    </mat-form-field>
+                }
+                @case (formInputTypes.DATE) {
+                    <mat-form-field [subscriptSizing]="'dynamic'" [floatLabel]="'always'" class="w-full max-w-100">
+                        <mat-label>{{ input.input.name }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="input.id + ''"
+                            [placeholder]="input.input.description"
+                            [matDatepicker]="picker"
+                        />
+                        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                        <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+                }
+                @case (formInputTypes.SELECT) {
+                    <invian-form-select-field
+                        class="w-full max-w-100"
+                        [selectControl]="formGroup.get(input.id + '')!"
+                        [label]="input.input.name"
+                        [cleanable]="true"
+                        [multiple]="false"
+                        [searchable]="input.input.options.select.length > 5"
+                        [fieldConfig]="formFieldConfig.fieldConfig!"
+                        [dataSource]="transformToObj(input.input.options.select)"
+                    ></invian-form-select-field>
+                }
+                @case (formInputTypes.MULTI_SELECT) {
+                    <invian-form-select-field
+                        class="w-full max-w-100"
+                        [selectControl]="formGroup.get(input.id + '')!"
+                        [label]="input.input.name"
+                        [cleanable]="true"
+                        [multiple]="true"
+                        [searchable]="input.input.options.multi_select.length > 5"
+                        [fieldConfig]="formFieldConfig.fieldConfig!"
+                        [dataSource]="transformToObj(input.input.options.multi_select)"
+                    ></invian-form-select-field>
+                }
+                @case (formInputTypes.CHECK) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        <invian-tri-state-checkbox
+                            [formControlName]="input.id + ''"
+                            [label]="input.input?.description ?? ''"
+                        >
+                        </invian-tri-state-checkbox>
+                    </div>
+                }
+                @case (formInputTypes.PROGRESS) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        <mat-slider discrete [min]="input.input.options.start" [max]="input.input.options.end">
+                            <input [formControlName]="input.id + ''" matSliderThumb />
+                        </mat-slider>
+                    </div>
+                }
+                @case (formInputTypes.VIDEO) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        @if (!formGroup.get(input.id.toString())?.value) {
+                            <invian-upload
+                                [accept]="acceptForVideo"
+                                [label]="'upload_video.label'"
+                                [disabled]="loading['save'] || formGroup.controls[input.id + ''].disabled"
+                                [maxSize]="4_194_304"
+                                [type]="'button'"
+                                (fileChange)="onFileChange($event, input.id)"
+                            ></invian-upload>
+                        } @else {
+                            <mat-chip-row
+                                class="max-w-max overflow-hidden"
+                                (click)="openDialogToShowFile(input.id)"
+                                (removed)="removeFile(input.id)"
+                            >
+                                <mat-icon matChipAvatar svgIcon="heroicons_solid:video-camera"></mat-icon>
+                                <span class="block max-w-72 truncate">{{
+                                    formGroup.get(input.id.toString())?.value.name
+                                }}</span>
+                                @if (!formGroup.controls[input.id + ''].disabled) {
+                                    <button
+                                        matChipRemove
+                                        [disabled]="loading['save']"
+                                        [attr.aria-label]="'remove ' + formGroup.get(input.id.toString())?.value.name"
+                                    >
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                }
+                            </mat-chip-row>
+                        }
+                    </div>
+                }
+                @case (formInputTypes.AUDIO) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        @if (!formGroup.get(input.id.toString())?.value) {
+                            <invian-upload
+                                [accept]="acceptForAudio"
+                                [disabled]="loading['save'] || formGroup.controls[input.id + ''].disabled"
+                                [label]="'upload_audio.label'"
+                                [maxSize]="4_194_304"
+                                [type]="'button'"
+                                (fileChange)="onFileChange($event, input.id)"
+                            ></invian-upload>
+                        } @else {
+                            <mat-chip-row
+                                class="max-w-max overflow-hidden"
+                                (click)="openDialogToShowFile(input.id)"
+                                (removed)="removeFile(input.id)"
+                            >
+                                <mat-icon matChipAvatar svgIcon="mat_solid:audiotrack"></mat-icon>
+                                <span class="block max-w-72 truncate">{{
+                                    formGroup.get(input.id.toString())?.value.name
+                                }}</span>
+                                @if (!formGroup.controls[input.id + ''].disabled) {
+                                    <button
+                                        matChipRemove
+                                        [disabled]="loading['save']"
+                                        [attr.aria-label]="'remove ' + formGroup.get(input.id.toString())?.value.name"
+                                    >
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                }
+                            </mat-chip-row>
+                        }
+                    </div>
+                }
+                @case (formInputTypes.IMAGE) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        @if (!formGroup.get(input.id.toString())?.value) {
+                            <invian-upload
+                                [accept]="acceptForImage"
+                                [disabled]="loading['save'] || formGroup.controls[input.id + ''].disabled"
+                                [maxSize]="4_194_304"
+                                [label]="'upload_image.label'"
+                                [type]="'button'"
+                                (fileChange)="onFileChange($event, input.id)"
+                            ></invian-upload>
+                        } @else {
+                            <mat-chip-row
+                                class="max-w-max overflow-hidden"
+                                (click)="openDialogToShowFile(input.id)"
+                                (removed)="removeFile(input.id)"
+                            >
+                                <img
+                                    class="size-4"
+                                    matChipAvatar
+                                    [alt]="input.input.name"
+                                    [src]="fileDataMap.get(input.id)?.image_url"
+                                />
+                                <span class="block max-w-72 truncate">{{
+                                    formGroup.get(input.id.toString())?.value.name
+                                }}</span>
+                                @if (!formGroup.controls[input.id + ''].disabled) {
+                                    <button
+                                        matChipRemove
+                                        [disabled]="loading['save']"
+                                        [attr.aria-label]="'remove ' + formGroup.get(input.id.toString())?.value.name"
+                                    >
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                }
+                            </mat-chip-row>
+                        }
+                    </div>
+                }
+                @case (formInputTypes.FILE) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        @if (!formGroup.get(input.id.toString())?.value) {
+                            <invian-upload
+                                [accept]="getAcceptForFile(input.input.options.acceptedFileTypes)"
+                                [disabled]="loading['save'] || formGroup.controls[input.id + ''].disabled"
+                                [description]="getAcceptForFile(input.input.options.acceptedFileTypes) | mimeType2list"
+                                [maxSize]="52_428_800"
+                                [type]="'button'"
+                                (fileChange)="onFileChange($event, input.id)"
+                            ></invian-upload>
+                        } @else {
+                            <mat-chip-row
+                                class="max-w-max overflow-hidden"
+                                (click)="openDialogToShowFile(input.id)"
+                                (removed)="removeFile(input.id)"
+                            >
+                                @if (fileDataMap.get(input.id)?.type) {
+                                    <div matChipAvatar class="w-20">
+                                        <!-- Icons -->
+                                        <div class="relative">
+                                            <mat-icon
+                                                class="text-hint opacity-50 icon-size-5"
+                                                [svgIcon]="'heroicons_solid:document'"
+                                            ></mat-icon>
+                                            <div
+                                                class="leading-2 absolute bottom-0 left-0 rounded px-0.5 text-xs font-normal text-white"
+                                                [ngClass]="fileDataMap.get(input.id)!.type! | fileDecoration: 'bg'"
+                                            >
+                                                {{ fileDataMap.get(input.id)?.type!.toUpperCase() }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <span class="block max-w-72 truncate">
+                                    {{ formGroup.get(input.id.toString())?.value.name }}
+                                </span>
+                                @if (!formGroup.controls[input.id + ''].disabled) {
+                                    <button
+                                        matChipRemove
+                                        [disabled]="loading['save']"
+                                        [attr.aria-label]="'remove ' + formGroup.get(input.id.toString())?.value.name"
+                                    >
+                                        <mat-icon>cancel</mat-icon>
+                                    </button>
+                                }
+                            </mat-chip-row>
+                        }
+                    </div>
+                }
+                @case (formInputTypes.SEMAPHORE) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <p class="mb-2 text-base font-medium text-slate-800 dark:text-slate-200">
+                            {{ input.input.name }}
+                            @if (input.required) {
+                                <span>&nbsp;*</span>
+                            }
+                        </p>
+                        @if (input.input.description) {
+                            <p class="text-secondary mb-2 text-base font-normal">
+                                {{ input.input.description }}
+                            </p>
+                        }
+                        <mat-button-toggle-group
+                            [formControlName]="input.id + ''"
+                            [hideSingleSelectionIndicator]="true"
+                        >
+                            <button
+                                [disabled]="formGroup.controls[input.id + ''].disabled"
+                                (click)="onSemaphoreChange('green', input.id + '')"
+                                mat-icon-button
+                                [ngClass]="{
+                                    'bg-success-500': formGroup.get(input.id + '')?.value === 'green',
+                                }"
+                            >
+                                <mat-icon
+                                    class="icon-size-6"
+                                    [ngClass]="{
+                                        'text-white': formGroup.get(input.id + '')?.value === 'green',
+                                        'text-success-500': formGroup.get(input.id + '')?.value !== 'green',
+                                    }"
+                                    [svgIcon]="'flaticon_activities:semaphore'"
+                                ></mat-icon>
+                            </button>
+                            <button
+                                [disabled]="formGroup.controls[input.id + ''].disabled"
+                                (click)="onSemaphoreChange('yellow', input.id + '')"
+                                [ngClass]="{
+                                    'bg-warning-500': formGroup.get(input.id + '')?.value === 'yellow',
+                                }"
+                                mat-icon-button
+                            >
+                                <mat-icon
+                                    class="icon-size-6"
+                                    [ngClass]="{
+                                        'text-white': formGroup.get(input.id + '')?.value === 'yellow',
+                                        'text-warning-500': formGroup.get(input.id + '')?.value !== 'yellow',
+                                    }"
+                                    [svgIcon]="'flaticon_activities:semaphore'"
+                                ></mat-icon>
+                            </button>
+                            <button
+                                [disabled]="formGroup.controls[input.id + ''].disabled"
+                                (click)="onSemaphoreChange('red', input.id + '')"
+                                [ngClass]="{
+                                    'bg-error-500': formGroup.get(input.id + '')?.value === 'red',
+                                }"
+                                mat-icon-button
+                            >
+                                <mat-icon
+                                    class="icon-size-6"
+                                    [ngClass]="{
+                                        'text-white': formGroup.get(input.id + '')?.value === 'red',
+                                        'text-error-500': formGroup.get(input.id + '')?.value !== 'red',
+                                    }"
+                                    [svgIcon]="'flaticon_activities:semaphore'"
+                                ></mat-icon>
+                            </button>
+                        </mat-button-toggle-group>
+                    </div>
+                }
+                @case (formInputTypes.GPS) {
+                    <div class="flex-start flex w-full max-w-100 flex-col">
+                        <div class="flex w-full flex-col">
+                            <mat-form-field class="mr-1 flex-1">
+                                <mat-label> {{ input.input.name }} </mat-label>
+                                <input
+                                    matInput
+                                    [formControlName]="input.id + ''"
+                                    (change)="onChangeUbication($event, input.id + '')"
+                                />
+                                @if (formGroup.controls[input.id + ''].hasError('required')) {
+                                    <mat-error>
+                                        {{ 'required_field' | translate }}
+                                    </mat-error>
+                                }
+                                @if (formGroup.controls[input.id + ''].hasError('invalidGoogleLocation')) {
+                                    <mat-error>
+                                        {{
+                                            formGroup.controls[input.id + ''].getError('invalidGoogleLocation')
+                                                | translate
+                                        }}
+                                    </mat-error>
+                                }
+                            </mat-form-field>
+                        </div>
+                        <invian-google-map
+                            class="my-3 h-100 w-full"
+                            [zoom]="18"
+                            [mapOptions]="mapOptions"
+                            [disabled]="formGroup.controls[input.id + ''].disabled"
+                            [countryCode]="latitude && longitude ? undefined : countryCode"
+                            [latitude]="latitude || 0"
+                            [longitude]="longitude || 0"
+                            (mapClick)="onSetUbication($event, input.id + '')"
+                        ></invian-google-map>
+                    </div>
+                }
+            }
+        }
+        @if (inputs.size === 0) {
+            <div class="flex w-full flex-1 flex-row items-start justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+        <div class="flex w-full flex-col justify-between gap-4 lg:items-center xl:flex-row">
+            <div class="flex flex-col gap-2 lg:flex-row">
+                @if (userAction) {
+                    <invian-user-action [data]="userAction" [action]="'updated_by.label' | translate">
+                    </invian-user-action>
+                }
+
+                @let finalizedUserAction$ = verifiedUserAction;
+                @if (finalizedUserAction$) {
+                    <invian-user-action
+                        [data]="finalizedUserAction$"
+                        [action]="'finalized.by' | translate"
+                    ></invian-user-action>
+                }
+            </div>
+
+            <!-- action buttons-->
+            <div class="flex w-full flex-row items-center justify-end gap-4">
+                <!-- cancel -->
+                <button
+                    type="button"
+                    mat-stroked-button
+                    [color]="'primary'"
+                    (click)="onCancel()"
+                    [disabled]="
+                        (inputs.size > 0 && !formGroup.dirty) || loading['save'] || disabledReason || !formGroup.dirty
+                    "
+                >
+                    <span> {{ 'cancel.label' | translate }}</span>
+                </button>
+
+                <!-- save -->
+                <button
+                    type="button"
+                    mat-stroked-button
+                    class="disabled:pointer-events-auto"
+                    [color]="'primary'"
+                    (click)="onSave()"
+                    [matTooltip]="(cannotEditReason !== null ? cannotEditReason : 'save.label') | translate"
+                    [disabled]="
+                        cannotEditReason !== null ||
+                        (formData?.status === 'completed' && formGroup.invalid) ||
+                        (inputs.size > 0 && !formGroup.dirty) ||
+                        loading['save'] ||
+                        disabledReason ||
+                        !formGroup.dirty
+                    "
+                >
+                    <span> {{ 'save.label' | translate }}</span>
+                </button>
+
+                <!-- complete -->
+                @if (formData?.status !== 'completed') {
+                    @let isDisabled = computeDisabledReason();
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        (click)="onComplete()"
+                        [matTooltip]="isDisabled | translate"
+                        [disabled]="isDisabled.length > 0"
+                        class="disabled:pointer-events-auto"
+                    >
+                        @if (loading['save']) {
+                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                        }
+                        @if (!loading['save']) {
+                            <span> {{ 'complete.label' | translate }}</span>
+                        }
+                    </button>
+                }
+            </div>
+        </div>
+    </form>
+} @else {
+    <div class="flex w-full flex-1 flex-col items-start justify-center gap-6">
+        <div class="flex w-full max-w-100 flex-col gap-3">
+            <div class="h-5 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-14 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+        <div class="flex w-full max-w-100 flex-col gap-3">
+            <div class="h-5 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-14 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+        <div class="flex w-full max-w-100 flex-col gap-3">
+            <div class="h-5 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+            <div class="h-14 w-full animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+    </div>
+}

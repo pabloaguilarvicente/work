@@ -1,0 +1,16 @@
+<!-- Main -->
+<div class="flex w-full flex-1 flex-col justify-center gap-4 p-4 @6xl:flex-row lg:flex-row">
+    <form-input-unassigned
+        class="flex-1"
+        [formId]="formId"
+        [subject]="subjectUnassigned"
+        (reload)="onReload()"
+    ></form-input-unassigned>
+
+    <form-input-assigned
+        class="flex-1"
+        [formId]="formId"
+        [subject]="subjectAssigned"
+        (reload)="onReload()"
+    ></form-input-assigned>
+</div>

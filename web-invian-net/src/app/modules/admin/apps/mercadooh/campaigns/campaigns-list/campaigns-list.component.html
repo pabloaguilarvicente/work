@@ -1,0 +1,232 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['apps.label', 'services.mercadooh']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'campaigns.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'campaigns.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-end gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col pb-6">
+        <div class="flex flex-row flex-wrap items-center justify-end gap-2 px-6 py-4">
+            <!-- Date Filter -->
+            <invian-filter-date
+                [title]="'start_date.label'"
+                [clearable]="true"
+                [maxDate]="undefined"
+                [restoreParams]="true"
+                (rangeDatesChange)="onRangeDatesChange($event.range)"
+            ></invian-filter-date>
+
+            <!-- Status Filter -->
+            <invian-filter-simple-menus
+                [label]="'status.label'"
+                [cleanable]="true"
+                [fieldConfig]="settingsStatusFilter.fieldConfig"
+                [dataSource]="settingsStatusFilter.dataSource"
+                [restoreParams]="true"
+                (selectionChange)="onSelectionChange($event)"
+            ></invian-filter-simple-menus>
+
+            <!-- Order columns -->
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+
+            <!-- Hide columns -->
+            <invian-hide-option-menu
+                [columns]="columns"
+                [restoreParams]="true"
+                (columnsChange)="getColumns($event)"
+            ></invian-hide-option-menu>
+        </div>
+
+        <!-- table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [restoreParams]="true"
+            (totalChange)="resultsLength = $event"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event)"
+        ></invian-table>
+    </main>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- total arts -->
+    @if (column === 'total.arts') {
+        @let status = getStatusAdvance(row.total?.arts_temporary ?? 0, row.total?.arts ?? 0);
+
+        <invian-progress-bar
+            [animated]="false"
+            [progress]="[row.total?.arts_temporary ?? 0, row.total?.arts ?? 0] | callback: getAdvance"
+            [color]="
+                status === 'pending'
+                    ? 'gray'
+                    : status === 'partial'
+                      ? 'warning'
+                      : status === 'total'
+                        ? 'success'
+                        : 'error'
+            "
+            [matTooltip]="
+                ('approved.label' | translate) +
+                ': ' +
+                (row.total?.arts ?? 0) +
+                ' | ' +
+                ('pending.label' | translate) +
+                ': ' +
+                ((row.total?.arts_temporary ?? 0) - (row.total?.arts ?? 0))
+            "
+        ></invian-progress-bar>
+    }
+
+    <!-- payment -->
+    @if (column === 'payment') {
+        <p>{{ row.payment?.amount | currency: row.payment?.currency.code }}</p>
+    }
+
+    <!-- transaction_id -->
+    @if (column === 'row.payment.transaction_id') {
+        <p
+            class="inline font-semibold text-primary hover:underline"
+            aria-hidden="true"
+            (click)="$event.stopPropagation(); copyToClipboard(row.payment?.transaction_id)"
+        >
+            {{ row.payment?.transaction_id }}
+        </p>
+    }
+
+    <!-- range_dates -->
+    @if (column === 'range_dates') {
+        <div class="max-w-[250px]">
+            <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+        </div>
+    }
+
+    <!-- status -->
+    @if (column === 'status') {
+        <!-- Status: pending, approved, finalized, observed -->
+        @switch ([row] | callback: getStatus) {
+            @case ('pending') {
+                <span
+                    [matTooltip]="'pending.label' | translate"
+                    class="rounded-full bg-info-50 px-3 py-1 text-center text-sm font-bold text-info-600 dark:bg-info-950 dark:text-info-500"
+                >
+                    {{ 'pending.label' | translate }}
+                </span>
+            }
+            @case ('approved') {
+                <span
+                    [matTooltip]="'approved.label' | translate"
+                    class="rounded-full bg-teal-50 px-3 py-1 text-center text-sm font-bold text-teal-600 dark:bg-teal-950 dark:text-teal-500"
+                >
+                    {{ 'approved.label' | translate }}
+                </span>
+            }
+            @case ('observed') {
+                <span
+                    [matTooltip]="'observed.label' | translate"
+                    class="rounded-full bg-warning-50 px-3 py-1 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+                >
+                    {{ 'observed.label' | translate }}
+                </span>
+            }
+            @case ('published') {
+                <span
+                    [matTooltip]="'published.label' | translate"
+                    class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                >
+                    {{ 'published.label' | translate }}
+                </span>
+            }
+            @case ('finalized') {
+                <span
+                    [matTooltip]="'finalized.label' | translate"
+                    class="rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ 'finalized.label' | translate }}
+                </span>
+            }
+            @case ('finalized_time') {
+                <span
+                    [matTooltip]="'finalized.label' | translate"
+                    class="rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ 'finalized.label' | translate }}
+                </span>
+            }
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            [disabled]="campaignsLoading.get(row.id)"
+            (click)="$event.stopPropagation()"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+        >
+            @if (!campaignsLoading.get(row.id)) {
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+        <mat-menu #menu="matMenu">
+            <!-- published -->
+            <button mat-menu-item [disabled]="row.status !== 'approved'" (click)="updateCampaign(row, 'published')">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:paper-airplane'"></mat-icon>
+                <span>{{ 'report.publish.action' | translate }}</span>
+            </button>
+
+            <!-- finalized -->
+            <button mat-menu-item [disabled]="row.status !== 'published'" (click)="updateCampaign(row, 'finalized')">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:cancel_schedule_send'"></mat-icon>
+                <span>{{ 'finish.label' | translate }}</span>
+            </button>
+
+            <!-- status_history -->
+            <button mat-menu-item (click)="openDialog(row, 'status_history')">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:list'"></mat-icon>
+                <span>{{ 'history.of_states' | translate }}</span>
+            </button>
+
+            <!-- copy_to_clipboard -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

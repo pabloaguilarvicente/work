@@ -1,0 +1,81 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-auto @container dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_task']"></invian-bread-crumb>
+
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 pb-4 pt-0 sm:flex-row sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-row items-center justify-center">
+            <h1 class="text-4xl font-extrabold tracking-tight">{{ 'work_orders.result' | translate }}</h1>
+
+            <!-- Info button -->
+            <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+            </button>
+        </div>
+
+        <!-- Export -->
+        @if (selectedIndex === 0) {
+            <button
+                mat-flat-button
+                class="flex flex-row items-center justify-center gap-2"
+                [ngClass]="{
+                    'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300': !loadingReport,
+                }"
+                [disabled]="loadingReport"
+                (click)="exportDialog()"
+            >
+                @if (!loadingReport) {
+                    <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                }
+
+                @if (!loadingReport) {
+                    <span>{{ 'export.label' | translate }}</span>
+                }
+
+                @if (loadingReport) {
+                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                }
+            </button>
+        }
+    </div>
+
+    <!-- Main -->
+    <div #container class="flex h-full flex-auto flex-col">
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="custom-tab-group-padding h-full w-full"
+            [(selectedIndex)]="selectedIndex"
+            (selectedTabChange)="selectedTabChange($event)"
+        >
+            <!-- summary -->
+            <mat-tab [label]="'overview.label' | translate">
+                <results></results>
+            </mat-tab>
+
+            <!-- maps -->
+            <mat-tab class="h-full w-full" [label]="'work_orders.maps' | translate">
+                <ng-template matTabContent>
+                    <work-order-map></work-order-map>
+                </ng-template>
+            </mat-tab>
+
+            <!-- results per user -->
+            <mat-tab [label]="'work_orders.results_per_user' | translate">
+                <ng-template matTabContent>
+                    <user-results></user-results>
+                </ng-template>
+            </mat-tab>
+
+            <!-- results per groups -->
+            <mat-tab [label]="'work_orders.results_per_groups' | translate">
+                <ng-template matTabContent>
+                    <groups-results></groups-results>
+                </ng-template>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

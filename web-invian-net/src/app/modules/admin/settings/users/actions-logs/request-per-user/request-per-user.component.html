@@ -1,0 +1,45 @@
+<!-- search -->
+<div class="flex w-full flex-row justify-end pb-4">
+    <invian-search-option-menu
+        [restoreKey]="'searchPerUser'"
+        [type]="'field'"
+        (search)="getSearch($event)"
+    ></invian-search-option-menu>
+</div>
+
+<div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+    <invian-table
+        class="bg-card block"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [loading]="isLoading"
+        [selectable]="false"
+        [dataSource]="dataSource"
+        [search]="search"
+        [restoreKey]="'tablePerUser'"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'name') {
+        <p class="text-base">{{ row.name }}&nbsp;{{ row.lastname }}</p>
+    }
+
+    <!-- created_date -->
+    @if (column === 'created_at') {
+        <p class="text-base">{{ row.created_at | timeAgo }}</p>
+    }
+
+    <!-- last_password_change -->
+    @if (column === 'user.last_password_change') {
+        <p class="text-base">{{ row.user?.last_password_change | timeAgo }}</p>
+    }
+
+    <!-- last_login -->
+    @if (column === 'user.last_login') {
+        <p class="text-base">{{ row.user?.last_login ? (row.user.last_login | timeAgo) : '-' }}</p>
+    }
+</ng-template>

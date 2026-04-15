@@ -1,0 +1,133 @@
+@if (data && data.report) {
+    <h2 class="text-secondary text-xl font-semibold">{{ 'edit.label' | translate }} {{ data.report.name }}</h2>
+} @else {
+    <h2 class="text-secondary text-xl font-semibold">{{ 'file.upload' | translate }}</h2>
+}
+
+<div class="mt-4 flex flex-auto flex-col items-center justify-center">
+    <!-- Upload files -->
+    @if (!data.report) {
+        <invian-upload
+            class="w-full"
+            [accept]="allowedTypes"
+            [clearable]="true"
+            [disabled]="loading"
+            [description]="'upload_limit.image_video_zip'"
+            [maxSize]="52_428_800"
+            [multiple]="true"
+            [showPreview]="false"
+            (fileChange)="onFileChange($event)"
+        ></invian-upload>
+    }
+    <!-- Cards -->
+    <div class="mt-4 flex max-h-120 w-full flex-col gap-2 overflow-y-auto">
+        <!-- Card -->
+        @for (report of reports; track $index; let i = $index) {
+            <div class="group relative flex flex-1 flex-row items-center justify-center rounded-md">
+                <!-- Media -->
+                <invian-media-file
+                    class="block h-60 flex-1 overflow-hidden rounded-l-md bg-slate-200 dark:bg-slate-700"
+                    [path]="report.controls['path'].value"
+                    [type]="report.controls['type'].value | fileType"
+                >
+                </invian-media-file>
+
+                <!-- Content -->
+                <div class="mx-2 my-1 flex flex-1 flex-col justify-between">
+                    <form [formGroup]="report">
+                        <div class="flex flex-col">
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'name'" />
+                                <mat-error>
+                                    @if (report.controls['name'].hasError('required')) {
+                                        <span>{{ 'required_field' | translate }}</span>
+                                    }
+                                    @if (report.controls['name'].hasError('minlength')) {
+                                        <span>{{ 'min_length.characters' | translate: { value: 3 } }}</span>
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+                        </div>
+                    </form>
+
+                    <div class="flex flex-wrap items-center justify-start gap-x-4">
+                        <!-- type -->
+                        @if (report.controls['type'].value | fileType) {
+                            <div
+                                class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                [ngClass]="report.controls['file'].value.type | fileType | fileDecoration: 'tag'"
+                            >
+                                <mat-icon
+                                    class="text-inherit"
+                                    [svgIcon]="report.controls['type'].value | fileType | fileDecoration: 'icon'"
+                                ></mat-icon>
+                                <span>
+                                    {{ report.controls['type'].value | fileType }}
+                                </span>
+                            </div>
+                        }
+
+                        <!-- size -->
+                        <div class="flex items-center justify-center">
+                            <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                            <span class="text-secondary ml-1.5 text-md">
+                                {{ report.controls['size'].value | fileSizes }}
+                            </span>
+                        </div>
+                    </div>
+
+                    @if (!data.report) {
+                        <div class="items-end justify-end sm:mt-8">
+                            <button
+                                class="mat-button-wrapper px-3"
+                                mat-button
+                                [color]="'error'"
+                                [disabled]="loading"
+                                (click)="onDeleteRow(i)"
+                            >
+                                @if (!loading) {
+                                    <span>{{ 'cancel.label' | translate }}</span>
+                                } @else {
+                                    <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                                }
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Action buttons -->
+    <div class="mt-4 flex items-center justify-end gap-2">
+        <!-- Cancel -->
+        <button
+            mat-stroked-button
+            [type]="'button'"
+            [color]="'primary'"
+            tabindex="-1"
+            [disabled]="loading"
+            (click)="onCancel()"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- Save -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            (click)="onSave()"
+            [disabled]="!formsValid || loading || reports.length === 0"
+        >
+            @if (!loading) {
+                <p>{{ 'save.label' | translate }}</p>
+            }
+
+            @if (loading) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</div>

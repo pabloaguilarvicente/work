@@ -1,0 +1,109 @@
+@if (row.face.type_element === 'digital' && parentFormGroup) {
+    <form class="flex w-full flex-row items-center justify-start" [formGroup]="parentFormGroup!">
+        <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-dense relative my-2 min-w-min max-w-50">
+            @if (saleType === 'percentage') {
+                <span class="mr-0.5" matPrefix> % &nbsp; </span>
+            } @else {
+                <span class="mr-0.5" matPrefix> # &nbsp;</span>
+            }
+
+            <input
+                matInput
+                [invianOverlayText]="overlayMsg"
+                [hasLabel]="false"
+                type="number"
+                [step]="saleType === 'percentage' || saleType === 'slots' ? 0.1 : 1"
+                class="hide-arrows-input"
+                [formControlName]="TOTAL_KEY"
+                [matTooltip]="getTooltip() | translate"
+            />
+
+            @if ((isBelowRecommended || isAboveRecommended) && !isAboveMaximumSeconds) {
+                <mat-hint
+                    [matTooltip]="
+                        (isBelowRecommended ? 'sale_value.recommended.lower' : 'sale_value.recommended.upper')
+                            | translate
+                    "
+                >
+                    <span class="text-warning-600 dark:text-warning-300">
+                        {{
+                            'sale_value.recommended.different'
+                                | translate
+                                    : {
+                                          value: recommendedSummed,
+                                      }
+                        }}
+                    </span>
+                </mat-hint>
+            }
+
+            @if (isAboveMaximumSeconds) {
+                <mat-hint [matTooltip]="'out_of_availability.label' | translate">
+                    <span class="text-error-600 dark:text-error-300">
+                        {{
+                            'sale_value.max.label'
+                                | translate
+                                    : {
+                                          value: maxValue,
+                                      }
+                        }}
+                    </span>
+                </mat-hint>
+            }
+
+            <button
+                matSuffix
+                [matTooltip]="saleType + '.details' | translate"
+                mat-icon-button
+                (click)="openDialog.emit(row)"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:chart-bar'"></mat-icon>
+            </button>
+
+            @if (parentFormGroup.controls[TOTAL_KEY].hasError('required')) {
+                <mat-error [matTooltip]="'required_field' | translate">
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+
+            <!-- Min error -->
+            @if (parentFormGroup.controls[TOTAL_KEY].hasError('min')) {
+                <mat-error
+                    [matTooltip]="
+                        'greater_than.value'
+                            | translate: { value: parentFormGroup.controls[TOTAL_KEY].errors?.['min'].min }
+                    "
+                >
+                    {{
+                        'greater_than.value'
+                            | translate: { value: parentFormGroup.controls[TOTAL_KEY].errors?.['min'].min }
+                    }}
+                </mat-error>
+            }
+        </mat-form-field>
+        <!-- Mostrar advertencia si el valor es menor que el límite -->
+
+        <!-- Total value -->
+        @if (row.arts && row.arts.length > 0) {
+            <p class="text-secondary ml-2 text-left text-sm font-normal leading-3">
+                @switch (saleType) {
+                    @case ('slots') {
+                        {{ totalValue | numbers }}
+                        {{ 'slots.total' | translate }}
+                    }
+                    @case ('reproductions') {
+                        {{ totalValue | numbers }}
+                        {{ 'reproductions.total' | translate }}
+                    }
+                    @case ('impacts') {
+                        {{ totalValue | numbers }} {{ 'impacts.label' | translate }}
+                    }
+                    @case ('percentage') {
+                        {{ totalValue | numbers }}%
+                        {{ 'screen_percentage.label' | translate }}
+                    }
+                }
+            </p>
+        }
+    </form>
+}

@@ -1,0 +1,51 @@
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 mr-1 mt-1">
+    <button mat-icon-button [matDialogClose]="undefined">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+@if (!data) {
+    <h1 class="text-2xl font-bold">{{ 'schedule.new' | translate }}</h1>
+} @else {
+    <h1 class="text-2xl font-bold">{{ 'schedule.label' | translate }} {{ data.time }}</h1>
+}
+
+<form [formGroup]="formGroup" class="mt-4 flex flex-col justify-start gap-4">
+    <!-- start time -->
+    <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+        <mat-label>{{ 'types_activities.time' | translate }}</mat-label>
+        <input #startTime matInput type="time" class="h-12" [formControlName]="'time'" />
+        @if (formGroup.controls['time'].hasError('minTime')) {
+            <mat-error>{{ 'min_time.value' | translate: { value: 0 } }}</mat-error>
+        }
+        <button matSuffix mat-icon-button (click)="$event.stopPropagation(); startTime.showPicker()">
+            <mat-icon [svgIcon]="'mat_outline:access_time'"></mat-icon>
+        </button>
+    </mat-form-field>
+
+    <!-- days -->
+    <invian-day-selector
+        [label]="'day.select' | translate"
+        [selectControl]="formGroup.controls['days']"
+    ></invian-day-selector>
+</form>
+
+<!-- action buttons -->
+<div mat-dialog-actions class="mt-4 flex flex-row justify-end gap-2">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!formGroup.dirty || formGroup.invalid"
+        (click)="save()"
+    >
+        {{ 'save.label' | translate }}
+    </button>
+</div>

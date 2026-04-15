@@ -1,0 +1,189 @@
+@if (loading().general) {
+    <div class="flex-1">
+        <h2
+            class="h-7 w-120 animate-pulse bg-slate-300 text-2xl font-semibold text-primary dark:bg-slate-600 dark:text-primary-500"
+        >
+            <!-- Empty on purpose -->
+        </h2>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <mat-accordion multi>
+            @for (form of [0, 1, 2, 3]; track form) {
+                <mat-expansion-panel class="dark:shadow-xl dark:shadow-black" [disabled]="true">
+                    <mat-expansion-panel-header>
+                        <mat-panel-title>
+                            <p
+                                class="h-5 w-20 animate-pulse bg-slate-300 text-start font-medium leading-4 dark:bg-slate-600"
+                            ></p>
+                        </mat-panel-title>
+                        <mat-panel-description>
+                            <p
+                                class="text-secondary mt-1.5 h-5 w-20 animate-pulse bg-slate-300 text-start text-md leading-4 dark:bg-slate-600"
+                            ></p>
+                        </mat-panel-description>
+                    </mat-expansion-panel-header>
+                </mat-expansion-panel>
+            }
+        </mat-accordion>
+    </div>
+} @else {
+    <div class="flex h-auto flex-1 flex-col items-center justify-start gap-4">
+        <button mat-stroked-button (click)="openDialogToSeeFlowResponsibles()">
+            {{ 'responsible.see_flow' | translate }}
+        </button>
+    </div>
+
+    @if ((flowFormsMap && flowFormsMap.size > 0) || flow()!.flow.approval_type) {
+        <mat-accordion multi>
+            <!-- Art Approval -->
+            @if (flow()!.flow.approval_type === 'art_approval') {
+                <mat-expansion-panel [expanded]="true">
+                    <mat-expansion-panel-header>
+                        <div class="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-4">
+                            <mat-panel-title class="!mat-mdc-no-flex !mr-0">
+                                <div class="flex items-center gap-2">
+                                    <!-- Art approval name -->
+                                    <p class="text-wrap text-base">
+                                        {{ 'approval.art_panel' | translate }}
+                                        *
+                                    </p>
+
+                                    <!-- Art approval name status -->
+                                    @switch (nonDefaultFormsStates[FlowApprovalType.APPROVAL_ART]) {
+                                        @case (ProcessStatus.PENDING) {
+                                            <span
+                                                class="block rounded-md border border-solid border-gray-500 bg-gray-100 px-1 py-0.5 text-sm font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-300"
+                                                [matTooltip]="'pending.label' | translate"
+                                            >
+                                                {{ 'pending.label' | translate }}
+                                            </span>
+                                        }
+                                        @case (ProcessStatus.OBSERVED) {
+                                            <span
+                                                class="block rounded-md border border-solid border-warning-500 bg-warning-100 px-1 py-0.5 text-sm font-normal text-warning-500 dark:bg-warning-800 dark:text-warning-300"
+                                                [matTooltip]="'observed.label' | translate"
+                                            >
+                                                {{ 'observed.label' | translate }}
+                                            </span>
+                                        }
+                                        @case (ProcessStatus.REJECTED) {
+                                            <span
+                                                class="block rounded-md border border-solid border-error-500 bg-error-100 px-1 py-0.5 text-sm font-normal text-error-500 dark:bg-error-800 dark:text-error-300"
+                                                [matTooltip]="'rejected.label' | translate"
+                                            >
+                                                {{ 'rejected.label' | translate }}
+                                            </span>
+                                        }
+                                        @case (ProcessStatus.APPROVED) {
+                                            <span
+                                                class="block rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                                                [matTooltip]="'completed.label' | translate"
+                                            >
+                                                {{ 'approved.label' | translate }}
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                            </mat-panel-title>
+
+                            <!-- Art approval name description -->
+                            <mat-panel-description class="!flex-initial !text-base xl:!flex-1 xl:!text-inherit">
+                                {{ 'approval.art_panel_description' | translate }}
+                            </mat-panel-description>
+                        </div>
+                    </mat-expansion-panel-header>
+
+                    <!-- Arts approval -->
+                    <opportunities-flows-approval-arts
+                        [cannotApproveReason]="formsDisabledReasons['approvalArt']"
+                        [flow]="flow()!"
+                        [canReplace]="canReplace()"
+                        [flowResponsable]="flowResponsable()"
+                        [disabled]="
+                            loading().changingState ||
+                            disabledReason() !== undefined ||
+                            formsDisabledReasons['approvalArt'] !== undefined
+                        "
+                        (flowChange)="onOpportunityFlowChange('art_approval', $event)"
+                        (currentStatus)="onFormStatusChange('art_approval', $event)"
+                    ></opportunities-flows-approval-arts>
+                </mat-expansion-panel>
+            }
+
+            <!-- Forms -->
+            @for (form of flowFormsMap; track form[0]) {
+                <mat-expansion-panel (opened)="onFormOpened(form[0])" [expanded]="true">
+                    <mat-expansion-panel-header>
+                        <div class="flex w-full flex-col gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-4">
+                            <mat-panel-title class="!mat-mdc-no-flex !mr-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <!-- Form Name -->
+                                    <p class="truncate text-base">
+                                        {{ form[1].form.name }}
+                                        @if (requiredForms.has(form[0])) {
+                                            &nbsp;*
+                                        }
+                                    </p>
+
+                                    <!-- Form Status -->
+                                    @switch (form[1].status) {
+                                        @case (ProcessStatus.PENDING) {
+                                            <span
+                                                class="block rounded-md border border-solid border-gray-500 bg-gray-100 px-1 py-0.5 text-sm font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-300"
+                                                [matTooltip]="'pending.label' | translate"
+                                            >
+                                                {{ 'pending.label' | translate }}
+                                            </span>
+                                        }
+                                        @case (ProcessStatus.COMPLETED) {
+                                            <span
+                                                class="block rounded-md border border-solid border-success-500 bg-success-100 px-1 py-0.5 text-sm font-normal text-success-500 dark:bg-success-800 dark:text-success-300"
+                                                [matTooltip]="'completed.label' | translate"
+                                            >
+                                                {{ 'completed.label' | translate }}
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                            </mat-panel-title>
+
+                            <mat-panel-description class="!flex-initial xl:!flex-1">
+                                <!-- Form Description -->
+                                <h3 class="text-secondary text-sm font-normal sm:text-base">
+                                    {{ form[1].form.description }}
+                                </h3>
+                            </mat-panel-description>
+                        </div>
+                    </mat-expansion-panel-header>
+
+                    @if (lazyLoadingForms[form[0]]) {
+                        <!-- Form Inputs -->
+                        <invian-setting-form-inputs
+                            [formData]="form[1]"
+                            [opportunityFlowFormId]="form[0]"
+                            [isFlowResponsible]="isFlowResponsible()"
+                            [isCreator]="flowStepService.userIsOpportunityCreator"
+                            [disabledReason]="
+                                loading().changingState
+                                    ? 'loading.label'
+                                    : (disabledReason() ?? formsDisabledReasons['default'] ?? null)
+                            "
+                            [onlyThisUserCategoryCanComplete]="onlyThisUserCategoryCanComplete()"
+                            (formStatus)="onFormStatusChange('default', $event, form[0])"
+                        ></invian-setting-form-inputs>
+                    }
+                </mat-expansion-panel>
+            }
+        </mat-accordion>
+    }
+
+    @if (!flowFormsMap || (flowFormsMap.size === 0 && !flow()!.flow.approval_type)) {
+        <!-- If there are not forms, triggers, rules or and specific type, show a message -->
+        <div class="flex h-auto flex-1 flex-col items-center justify-start gap-4">
+            <h2 class="text-secondary text-2xl font-semibold">
+                {{ 'flows.empty' | translate }}
+            </h2>
+        </div>
+    }
+}

@@ -1,0 +1,131 @@
+<div
+    class="flex h-full w-full justify-center"
+    aria-hidden="true"
+    [ngClass]="{ 'cursor-pointer': maximizable && path }"
+    (click)="maximizable ? onMediaFileDialog($event) : null"
+>
+    @switch (fileData.type) {
+        <!-- image -->
+        @case (fileTypes.image) {
+            <img
+                #media_file
+                [src]="fileData.image_url || 'images/no-image/no-image.svg'"
+                (error)="path = null; fileData.image_url = ''"
+                alt="image"
+                [class]="styles.get(mode)"
+            />
+        }
+
+        <!-- video -->
+        @case (fileTypes.video) {
+            @if (!native && !autoStart) {
+                <img
+                    #media_file
+                    [src]="fileData.image_url || 'images/no-image/no-image.svg'"
+                    (error)="path = null; fileData.image_url = ''; fileData.gif_url = ''; fileData.video_url = ''"
+                    (mouseover)="showPreview()"
+                    (focus)="(null)"
+                    (mouseout)="hidePreview()"
+                    (blur)="(null)"
+                    alt="video"
+                    class="h-full w-full object-contain"
+                />
+            } @else {
+                <video #media_file [src]="fileData.video_url" controls autoplay [muted]="true" loop></video>
+            }
+        }
+
+        <!-- excel -->
+        @case (fileTypes.xlsx) {
+            <img
+                #media_file
+                [src]="'images/files/xlsx.svg'"
+                alt="icon"
+                class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+            />
+        }
+
+        <!-- ppt -->
+        @case (fileTypes.pptx) {
+            <img
+                #media_file
+                [src]="'images/files/pptx.svg'"
+                alt="icon"
+                class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+            />
+        }
+
+        <!-- word -->
+        @case (fileTypes.docx) {
+            <img
+                #media_file
+                [src]="'images/files/docx.svg'"
+                alt="icon"
+                class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+            />
+        }
+
+        <!-- pdf -->
+        @case (fileTypes.pdf) {
+            <img
+                #media_file
+                [src]="'images/files/pdf.svg'"
+                alt="icon"
+                class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+            />
+        }
+
+        <!-- zip -->
+        @case (fileTypes.zip) {
+            <img
+                #media_file
+                [src]="'images/files/zip.svg'"
+                alt="icon"
+                class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+            />
+        }
+
+        <!-- html -->
+        @case (fileTypes.html) {
+            @if (autoStart) {
+                <iframe
+                    #media_file
+                    [src]="fileData.safe_url"
+                    frameborder="0"
+                    alt="html"
+                    class="pointer-events-none h-full w-full object-contain"
+                ></iframe>
+            } @else {
+                <img
+                    #media_file
+                    [src]="fileData.image_url || 'images/files/html.svg'"
+                    (error)="fileData.image_url = ''"
+                    alt="icon"
+                    class="h-full w-full bg-white object-contain p-1 dark:bg-slate-700"
+                />
+            }
+        }
+
+        <!-- sequence -->
+        @case (fileTypes.sequence) {
+            <img
+                #media_file
+                [src]="fileData.image_url || 'images/no-image/no-image.svg'"
+                (error)="path = null; fileData.image_url = ''"
+                alt="image"
+                [class]="styles.get(mode)"
+            />
+        }
+
+        <!-- carousel -->
+        @case (fileTypes.carousel) {
+            <img
+                #media_file
+                [src]="fileData.image_url || 'images/no-image/no-image.svg'"
+                (error)="path = null; fileData.image_url = ''"
+                alt="image"
+                [class]="styles.get(mode)"
+            />
+        }
+    }
+</div>

@@ -1,0 +1,414 @@
+<div class="flex flex-col items-center justify-end gap-3 py-4 sm:flex-row sm:gap-2">
+    <!-- arts selector -->
+    @if (campaignSettings.editable['arts']) {
+        <invian-selector-with-preview
+            [label]="'arts.select'"
+            [previewConfig]="artSelectorConfig.previewConfig"
+            [serviceParams]="artSelectorConfig.serviceParams"
+            (selectionChange)="onSelectedChange($event)"
+            [multiple]="true"
+            [lazy]="true"
+        >
+            <ng-template #itemTemplate let-option let-disabled="disabled">
+                <div class="flex w-full flex-col justify-start pl-2">
+                    <!-- name -->
+                    <h4
+                        class="line-clamp-1 break-all text-base font-semibold leading-4 text-slate-800 dark:text-white"
+                        [matTooltip]="option.name"
+                    >
+                        {{ option.name }}
+                    </h4>
+
+                    <!-- media id and origin -->
+                    @if (option.media_id) {
+                        <p class="text-secondary mt-0.5 text-sm leading-3">
+                            <span>{{ 'code.label' | translate }}:</span>
+                            <span class="font-light">
+                                {{ option.media_id }} | {{ 'integrations.' + option.origin | translate }}
+                            </span>
+                        </p>
+                    }
+
+                    <div class="mt-1.5 flex flex-wrap gap-1">
+                        <!-- type -->
+                        @if (option.type) {
+                            <div
+                                class="flex items-center justify-center"
+                                [matTooltip]="option.type + '.label' | translate"
+                            >
+                                <span
+                                    class="rounded-md px-2 py-1 text-sm font-semibold leading-3"
+                                    [ngClass]="option.type | fileDecoration: 'tag'"
+                                >
+                                    {{ option.type + '.label' | translate }}
+                                </span>
+                            </div>
+                        }
+
+                        <!-- duration -->
+                        @if (
+                            option.duration !== null &&
+                            option.duration !== undefined &&
+                            (option.type === 'video' || option.type === 'carousel' || option.type === 'sequence')
+                        ) {
+                            <div
+                                class="flex items-center justify-center rounded-md px-2 py-1 leading-3"
+                                [ngClass]="{
+                                    'bg-gray-900/50': option.duration > 0,
+                                    'bg-error-500/50': option.duration === 0,
+                                }"
+                                [matTooltip]="'duration.label' | translate"
+                            >
+                                @if (option.duration > 0) {
+                                    <span class="text-sm font-semibold text-white">
+                                        {{ option.duration | duration: { format: 'short' } }}
+                                    </span>
+                                }
+                                @if (option.duration === 0) {
+                                    <span class="text-sm font-semibold text-error-900">0:00</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </ng-template>
+        </invian-selector-with-preview>
+    }
+
+    @if (campaignSettings.editable['arts']) {
+        <button
+            mat-flat-button
+            class="min-w-32 px-7 disabled:pointer-events-auto"
+            [color]="'primary'"
+            [disabled]="campaign?.origin !== origins.INVIAN && campaign?.origin !== origins.MAGNITE"
+            [matTooltip]="
+                campaign?.origin !== origins.INVIAN && campaign?.origin !== origins.MAGNITE
+                    ? ('campaign.not_from_invian' | translate)
+                    : ''
+            "
+            (click)="openDialogToAddArt()"
+        >
+            <mat-icon svgIcon="heroicons_outline:cloud-arrow-up"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'art.upload' | translate }}</span>
+        </button>
+    }
+
+    <!-- View Mode -->
+    <div class="flex flex-wrap items-center">
+        <div class="flex flex-row">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+@switch (viewMode) {
+    <!-- Grid -->
+    @case ('grid') {
+        <!-- Card container -->
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-transparent px-6 py-4 xl:gap-x-8">
+            @if (!loading) {
+                <!-- Card -->
+                @for (row of filteredDatasource; track $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                    >
+                        <!-- Media -->
+                        <invian-media-file
+                            class="block h-60 w-full cursor-pointer bg-white dark:bg-slate-700"
+                            [path]="row.art.path"
+                            [type]="row.art.type"
+                            [size]="'m'"
+                            [maximizable]="row.art.type !== 'carousel' && row.art.type !== 'sequence'"
+                            [mode]="'contain'"
+                            (click)="
+                                row.art.type.toString() === 'carousel' || row.art.type.toString() === 'sequence'
+                                    ? openGroupedArts(row)
+                                    : null
+                            "
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-3 p-5 pb-4">
+                            <div class="flex flex-row items-center justify-between">
+                                <div class="flex max-w-[90%] flex-col">
+                                    <!-- name -->
+                                    <p
+                                        class="line-clamp-1 break-all text-2xl font-semibold leading-tight"
+                                        [matTooltip]="row.art.name"
+                                    >
+                                        {{ row.art.name }}
+                                    </p>
+
+                                    <!-- media_id -->
+                                    @if (row.art.media_id) {
+                                        <p class="text-secondary text-sm font-light">
+                                            {{ 'code.label' | translate }}:
+                                            <span> {{ row.art.media_id }}</span>
+                                        </p>
+                                    }
+                                </div>
+
+                                <!-- options -->
+                                <ng-container
+                                    *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"
+                                ></ng-container>
+                            </div>
+
+                            <!-- Art card body -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <!-- type -->
+                                @if (row.art.type) {
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="row.art.type | fileDecoration: 'tag'"
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="row.art.type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <span>{{ row.art.type + '.label' | translate }}</span>
+                                    </div>
+                                }
+
+                                <!-- size -->
+                                @if (row.art.size !== null && row.art.size !== undefined) {
+                                    <div
+                                        class="flex items-center justify-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <span class="text-secondary text-md">{{ row.art.size | fileSizes }}</span>
+                                    </div>
+                                }
+
+                                <!-- duration -->
+                                @if (
+                                    row.art.duration !== null &&
+                                    row.art.duration !== undefined &&
+                                    (row.art.type === 'video' ||
+                                        row.art.type === 'carousel' ||
+                                        row.art.type === 'sequence')
+                                ) {
+                                    <div
+                                        class="rounded-md bg-gray-900/50 px-2 py-1 text-sm font-semibold leading-3 text-white"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        {{ row.art.duration | duration: { format: 'short' } }}
+                                    </div>
+                                }
+
+                                <!-- origin -->
+                                @if (row.art.origin) {
+                                    <div class="flex w-1/2 flex-row items-center gap-1">
+                                        <mat-icon
+                                            [matTooltip]="'origin.label' | translate"
+                                            [svgIcon]="'heroicons_outline:globe-alt'"
+                                        ></mat-icon>
+                                        <p
+                                            [matTooltip]="'integrations.' + row.art.origin | translate"
+                                            class="text-secondary truncate text-md"
+                                        >
+                                            {{ 'integrations.' + row.art.origin | translate }}
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                } @empty {
+                    <div class="col-span-full my-4 flex w-full flex-row items-center justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                @for (i of skeleton; track $index) {
+                    <article class="h-[384px] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-600"></article>
+                }
+            }
+        </div>
+    }
+
+    <!-- List -->
+    @case ('list') {
+        <div class="flex flex-auto flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [selectable]="false"
+                [dataSource]="filteredDatasource"
+                (sortChange)="getSort($event)"
+                [showPaginator]="false"
+            ></invian-table>
+        </div>
+    }
+}
+
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card w-full"
+    [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    [length]="dataSource.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- path -->
+    @if (column === 'art.path') {
+        <invian-media-file
+            class="block h-10 w-10 cursor-pointer bg-gray-200 dark:bg-card"
+            [path]="row.art.path"
+            [type]="row.art.type"
+            [size]="'xs'"
+            [maximizable]="row.art.type !== 'carousel' && row.art.type !== 'sequence'"
+            [mode]="'contain'"
+            (click)="
+                row.art.type.toString() === 'carousel' || row.art.type.toString() === 'sequence'
+                    ? openGroupedArts(row)
+                    : null
+            "
+        >
+        </invian-media-file>
+    }
+
+    <!-- type -->
+    @if (column === 'art.type' && row.art.type) {
+        <div
+            class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+            [ngClass]="row.art.type | fileDecoration: 'tag'"
+        >
+            {{ row.art.type + '.label' | translate }}
+        </div>
+    }
+
+    <!-- size -->
+    @if (column === 'art.size' && row.art.size !== null && row.art.size !== undefined) {
+        <p class="text-sm">{{ row.art.size | fileSizes }}</p>
+    }
+
+    <!-- duration -->
+    @if (
+        column === 'art.duration' &&
+        row.art.duration !== null &&
+        row.art.duration !== undefined &&
+        (row.art.type === 'video' || row.art.type === 'carousel' || row.art.type === 'sequence')
+    ) {
+        <p class="text-sm">{{ row.art?.duration | duration }}</p>
+    }
+
+    <!-- origin -->
+    @if (column === 'art.origin') {
+        {{ 'integrations.' + row.art.origin | translate }}
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <ng-container *ngTemplateOutlet="optionsMenu; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<div class="flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (campaignSettings.mode === 'create') {
+        <!-- back -->
+        <button
+            mat-stroked-button
+            [color]="'primary'"
+            matStepperPrevious
+            [disabled]="loading"
+            (click)="stepperService.back('arts')"
+        >
+            {{ 'back.label' | translate }}
+        </button>
+
+        <!-- next -->
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            matStepperNext
+            [disabled]="loading"
+            (click)="stepperService.next('arts')"
+        >
+            @if (!loading) {
+                <span> {{ 'next.label' | translate }}</span>
+            } @else {
+                <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+            }
+        </button>
+    }
+</div>
+
+<!-- optionsMenu -->
+<ng-template #optionsMenu let-row>
+    <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+        @if (
+            row.art.type.toString() !== 'carousel' &&
+            row.art.type.toString() !== 'sequence' &&
+            campaignSettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="editSimpleArt(row)">
+                <mat-icon svgIcon="heroicons_outline:pencil-square"></mat-icon>
+                <span>{{ 'edit.label' | translate }}</span>
+            </button>
+        }
+
+        @if (row.art.type.toString() === 'carousel' || row.art.type.toString() === 'sequence') {
+            <button mat-menu-item (click)="openGroupedArts(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                <span>{{ 'view_details.label' | translate }}</span>
+            </button>
+        }
+
+        @if (
+            (row.art.type.toString() === 'carousel' || row.art.type.toString() === 'sequence') &&
+            campaignSettings.editable['arts']
+        ) {
+            <button mat-menu-item (click)="openDialogToAddArt(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span>{{ 'add_more_arts.label' | translate }}</span>
+            </button>
+        }
+
+        <button mat-menu-item (click)="copyToClipboard(row.art)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+            {{ 'copy_to_clipboard.label' | translate }}
+        </button>
+
+        <button mat-menu-item (click)="download(row)">
+            <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+            <span>{{ 'download.label' | translate }}</span>
+        </button>
+
+        <button
+            mat-menu-item
+            [matTooltip]="undeletableArts.has(row.id) ? ('art.belong_to_a_face' | translate) : ''"
+            [disabled]="loadingDistribution || undeletableArts.has(row.id)"
+            (click)="deleteArtFromCampaign(row)"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            {{ 'delete.label' | translate }}
+        </button>
+    </mat-menu>
+</ng-template>

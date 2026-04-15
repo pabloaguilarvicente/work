@@ -1,0 +1,188 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['settings.label', 'inventory.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'units.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'units.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="addUnit()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Export -->
+            <invian-export [reference]="'UNITS'" [metadata]="exportMetadata"></invian-export>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <!-- filters -->
+        <div
+            class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 px-4 py-2 dark:bg-slate-900 sm:px-6 sm:py-3 lg:px-8"
+        >
+            <invian-filter-option-menus
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                (selectionChange)="getFilters($event)"
+            ></invian-filter-option-menus>
+
+            <!-- Order columns -->
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+
+            <!-- Hide columns -->
+            <invian-hide-option-menu [columns]="columns" [restoreParams]="true" (columnsChange)="getColumns($event)">
+            </invian-hide-option-menu>
+        </div>
+
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [restoreParams]="true"
+            (totalChange)="resultsLength = $event"
+            (sortChange)="getSort($event)"
+            (selecteChange)="onSelectRow($event)"
+            (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+        ></invian-table>
+    </div>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- element type -->
+    @if (column === 'type_element') {
+        <span>{{ row.type_element + '.label' | translate }}</span>
+    }
+
+    <!-- route -->
+    @if (column === 'route' && routes.has(row.id)) {
+        <button
+            class="cursor-pointer text-primary-500 hover:underline"
+            [matTooltip]="'go_to' | translate: { value: 'route.label' | translate }"
+            (click)="$event.stopPropagation(); goToRoute(routes.get(row.id)?.route?.id)"
+        >
+            {{ routes.get(row.id)?.route?.name }}
+        </button>
+    }
+
+    @let unitDevice = unitDevices.get(row.id);
+
+    <!-- version -->
+    @if (column === 'current_version' && unitDevice) {
+        <p class="text-sm leading-tight">{{ unitDevice.current_version || '-' }}</p>
+    }
+
+    <!-- status -->
+    @if (column === 'status' && unitDevice) {
+        @switch (unitDevice.status) {
+            @case ('ok') {
+                <span
+                    class="rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-800 dark:text-success-500"
+                >
+                    Ok
+                </span>
+            }
+            @case ('not_installed') {
+                <span
+                    class="rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                >
+                    {{ 'not_installed.label' | translate }}
+                </span>
+            }
+            @default {
+                <span
+                    class="rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ unitDevice.status }}
+                </span>
+            }
+        }
+    }
+
+    <!-- last_installation -->
+    @if (column === 'last_installed_at' && unitDevice) {
+        <p class="text-sm leading-tight">
+            {{ unitDevice.last_installed_at ? (unitDevice.last_installed_at | dates: 'DATETIME_06') : '-' }}
+        </p>
+    }
+
+    <!-- last_update -->
+    @if (column === 'version_updated_at' && unitDevice) {
+        <p class="text-sm leading-tight">
+            {{ unitDevice.version_updated_at ? (unitDevice.version_updated_at | dates: 'DATETIME_06') : '-' }}
+        </p>
+    }
+
+    <!-- schedule -->
+    @if (column === 'schedule' && unitDevice?.schedule) {
+        <a
+            class="max-w-full cursor-pointer truncate text-left text-primary-500 hover:underline"
+            [matTooltip]="unitDevice!.schedule.name"
+            [routerLink]="['/settings/general/schedules/details', unitDevice!.schedule.id]"
+            (click)="$event.stopPropagation()"
+        >
+            {{ unitDevice!.schedule.name }}
+        </a>
+    }
+
+    <!-- options -->
+    @if (column === 'id') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+            [disabled]="rowsBeingDeleted.has(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- view device -->
+            @if (row.type_element !== 'static') {
+                <button mat-menu-item (click)="openUnitDeviceDialog(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                    {{ 'device.view_details' | translate }}
+                </button>
+            }
+
+            <!-- delete -->
+            <button mat-menu-item (click)="deleteUnit(row.id)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                {{ 'delete.label' | translate }}
+            </button>
+        </mat-menu>
+    }
+</ng-template>

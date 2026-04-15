@@ -1,0 +1,142 @@
+<!-- circular background -->
+<svg
+    viewBox="0 0 1255 1304"
+    preserveAspectRatio="none"
+    class="absolute -right-56 -top-64 -z-1 hidden max-h-256 max-w-256 overflow-hidden md:block"
+>
+    <linearGradient
+        id="SVG_GID_1_"
+        gradientUnits="userSpaceOnUse"
+        x1="-108.1274"
+        y1="-143.6446"
+        x2="1316.6895"
+        y2="1281.1711"
+    >
+        <stop offset="0" style="stop-color: #0d6aeb"></stop>
+        <stop offset="1" style="stop-color: #19e9b3"></stop>
+    </linearGradient>
+
+    <path
+        class="shape"
+        fill="url(#SVG_GID_1_)"
+        d="M605.8,0C964.3,3.5,1255,290.6,1255,649s-295.1,705.1-649.2,649c-468.7-74.3-51.2-462.3-365.3-587.6C-227,523.8,36.6-5.5,605.8,0z"
+    >
+        <animate
+            attributeName="d"
+            begin="0s"
+            dur="15s"
+            repeatCount="indefinite"
+            values="M605.8,0C964.3,3.5,1255,290.6,1255,649s-295.1,705.1-649.2,649c-468.7-74.3-51.2-462.3-365.3-587.6C-227,523.8,36.6-5.5,605.8,0z;
+
+            M589.25,0C972.35,3.33,1255,324.16,1255,662.64s-129.09,619.17-507.49,566.19c-242.25-50.79-23.4-182.56-359-300.9C-111.22,751.7-19-5.17,589.25,0z;
+
+            M627.55,48c382.82,3.68,615.61,285.11,615.61,661.07s99.53,621.3-278.6,562.46c-409.64-82.85-341.34-69.87-598.74-161.76C-133.51,914.06,19.73,42.25,627.55,48z;
+            
+            M605.8,0C964.3,3.5,1255,290.6,1255,649s-295.1,705.1-649.2,649c-468.7-74.3-51.2-462.3-365.3-587.6C-227,523.8,36.6-5.5,605.8,0z"
+        ></animate>
+    </path>
+</svg>
+
+<div
+    class="z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-center px-6 md:flex-row"
+    style="height: calc(100vh - 64px)"
+>
+    <div class="z-10 flex h-full w-full flex-1 flex-col items-center justify-center md:items-start">
+        <!-- logo -->
+        <div class="flex h-auto w-full justify-center md:justify-start">
+            <!-- Light version -->
+            <img [src]="'invian/logos/logo.svg'" class="w-full max-w-md object-contain dark:hidden" alt="logo" />
+            <!-- Dark version -->
+            <img
+                [src]="'invian/logos/logo_white.svg'"
+                class="hidden w-full max-w-md object-contain dark:flex sm:min-w-52"
+                alt="dark logo"
+            />
+        </div>
+
+        <!-- text -->
+        <p class="my-6 text-lg font-bold">
+            {{ 'download_our_app.label' | translate }}
+        </p>
+
+        <!-- app links -->
+        <div class="mx-auto flex w-full flex-col flex-wrap items-center gap-3 md:mx-0 md:flex-row">
+            @for (app of apps; track app.id) {
+                <a
+                    [href]="app.url"
+                    target="_blank"
+                    rel="app link"
+                    [attr.aria-label]="app.label"
+                    class="flex max-h-18 w-full max-w-48 flex-row items-center justify-center rounded-lg border-2 border-slate-200 bg-black px-4 py-2 dark:border-slate-500 dark:bg-transparent"
+                >
+                    @if (app.id === 'play_store') {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 256 274">
+                            <path
+                                fill="#FFD900"
+                                d="M188.813 178.875c32.46-17.823 57.067-31.404 59.188-32.46c6.785-3.608 13.792-13.158 0-20.576c-4.453-2.333-28.428-15.491-59.188-32.46l-42.642 43.065l42.642 42.43Z"
+                            />
+                            <path
+                                fill="#F43249"
+                                d="M146.171 136.444L10.394 273.287c3.187.422 6.785-.423 11.027-2.755c8.906-4.875 103.318-56.434 167.392-91.647l-42.642-42.441Z"
+                            />
+                            <path
+                                fill="#00EE76"
+                                d="m146.171 136.444l42.642-42.853S30.971 7.45 21.421 2.365C17.823.234 13.791-.399 10.183.234l135.988 136.21Z"
+                            />
+                            <path
+                                fill="#00D3FF"
+                                d="M146.171 136.444L10.183.234C4.664 1.51 0 6.386 0 16.358v240.805c0 9.127 3.609 15.701 10.394 16.335l135.777-137.054Z"
+                            />
+                        </svg>
+                    }
+
+                    @if (app.id === 'apple_store') {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24">
+                            <path
+                                fill="#ffffff"
+                                d="M17.05 20.28c-.98.95-2.05.8-3.08.35c-1.09-.46-2.09-.48-3.24 0c-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8c1.18-.24 2.31-.93 3.57-.84c1.51.12 2.65.72 3.4 1.8c-3.12 1.87-2.38 5.98.48 7.13c-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25c.29 2.58-2.34 4.5-3.74 4.25z"
+                            />
+                        </svg>
+                    }
+
+                    <span class="ml-2 text-slate-100">
+                        <p class="text-md font-medium">{{ 'available_in.label' | translate }}</p>
+                        <p class="text-xl font-bold">{{ app.title }}</p>
+                    </span>
+                </a>
+            }
+        </div>
+
+        <!-- text -->
+        <p class="my-6 text-lg font-bold">
+            {{ 'download_our_monitoring_app.label' | translate }}
+        </p>
+
+        <!-- app links -->
+        <div class="mx-auto flex w-full flex-col flex-wrap items-center gap-3 md:mx-0 md:flex-row">
+            <a
+                [href]="applicationUrl"
+                target="_blank"
+                rel="app link"
+                [attr.aria-label]="'invian'"
+                class="flex max-h-18 w-full max-w-48 flex-row items-center justify-center rounded-lg border-2 border-slate-200 bg-black px-4 py-2 dark:border-slate-500 dark:bg-transparent"
+            >
+                <img [src]="'invian/logos/logo.png'" class="h-10 w-10 object-contain" alt="logo" />
+
+                <span class="ml-2 text-slate-100">
+                    <p class="text-md font-medium">{{ 'download.label' | translate }}</p>
+                    <p class="text-xl font-bold">{{ 'integrations.invian' | translate }}</p>
+                </span>
+            </a>
+        </div>
+    </div>
+
+    <!-- image -->
+    <div class="z-10 hidden flex-1 flex-col items-center sm:flex md:justify-end">
+        <img
+            class="w-full max-w-72 object-contain md:max-w-xl"
+            [src]="'images/mobile/banner.webp'"
+            alt="banner"
+        />
+    </div>
+</div>

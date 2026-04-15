@@ -1,0 +1,98 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'work_order.label'"
+        [returnLink]="['/apps/pop/work-orders']"
+        [returnLabel]="'work_orders.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @let selectedFacesCount$ = [faces] | callback: getFacesCount;
+
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+            [(selectedIndex)]="selectedIndex"
+        >
+            <!-- Campaigns tab -->
+            <mat-tab [label]="'campaigns.label' | translate">
+                <pop-wo-campaigns
+                    [campaignControl]="formGroup.controls['campaigns_id']"
+                    (next)="nextTab()"
+                    (campaignSelected)="campaignSelectionChange($event)"
+                ></pop-wo-campaigns>
+            </mat-tab>
+
+            <!-- Arts tab -->
+            <mat-tab [label]="'arts.label' | translate" [disabled]="!formGroup.controls['campaigns_id'].value">
+                <pop-wo-arts
+                    [campaignId]="formGroup.controls['campaigns_id'].value"
+                    [loading]="loading"
+                    [selectedArts]="selectedArts"
+                    (back)="backTab()"
+                    (next)="nextTab()"
+                    (artsSelected)="onArtsSelected($event)"
+                ></pop-wo-arts>
+            </mat-tab>
+
+            <!-- Faces tab -->
+            <mat-tab [label]="'faces.label' | translate" [disabled]="!formGroup.controls['campaigns_id'].value">
+                <pop-wo-faces
+                    [campaignId]="formGroup.controls['campaigns_id'].value"
+                    [loading]="loading"
+                    [startTypeControl]="formGroup.controls['start_type']"
+                    [startDateControl]="formGroup.controls['start_date']"
+                    [faces]="faces"
+                    (back)="backTab()"
+                    (next)="nextTab()"
+                    (facesSelected)="onFacesSelected($event)"
+                    (tagsSelected)="onTagsSelected($event)"
+                    (groupedSelected)="onGroupedSelected($event)"
+                    (routesSelected)="onRoutesSelected($event)"
+                    (groupingTypeChanged)="onGroupingTypeChange($event)"
+                ></pop-wo-faces>
+            </mat-tab>
+
+            <!-- instructions -->
+            <mat-tab [label]="'instructions.label' | translate" [disabled]="selectedFacesCount$ === 0">
+                @let selectedInstructionCount$ =
+                    [selectedInstructions, selectedInstructionsCount] | callback: getInstructionsCount;
+
+                <app-instructions></app-instructions>
+
+                <!-- action buttons -->
+                <div class="mt-8 flex flex-row justify-end gap-2">
+                    <!-- back -->
+                    <button mat-stroked-button [color]="'primary'" [disabled]="loading" (click)="backTab()">
+                        {{ 'back.label' | translate }}
+                    </button>
+
+                    <!-- submit -->
+                    <button
+                        class="disabled:pointer-events-auto"
+                        mat-flat-button
+                        [color]="'primary'"
+                        [disabled]="selectedInstructionCount$ === 0 || loading"
+                        [matTooltip]="selectedInstructionCount$ === 0 ? ('instructions.select' | translate) : ''"
+                        (click)="submit()"
+                    >
+                        @if (!loading) {
+                            {{ 'save.label' | translate }}
+
+                            @if (selectedInstructionCount$ > 0) {
+                                {{ '(' + selectedInstructionCount$ + ')' }}
+                            }
+                        } @else {
+                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                        }
+                    </button>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    (totalChange)="loadData.emit($event)"
+    (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        <!-- Status: pending, in_process, finalized -->
+        @switch ([row] | callback: getStatus) {
+            <!-- pending -->
+            @case ('pending') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                        [matTooltip]="'pending.label' | translate"
+                    ></span>
+                </div>
+            }
+
+            <!-- in_process -->
+            @case ('in_process') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                        [matTooltip]="'in_process.label' | translate"
+                    ></span>
+                </div>
+            }
+
+            <!-- finalized -->
+            @case ('finalized') {
+                <div>
+                    <span
+                        class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                        [matTooltip]="'finalized.label' | translate"
+                    ></span>
+                </div>
+            }
+        }
+    }
+
+    <!-- date range -->
+    @if (column === 'campaign.start_date') {
+        <invian-progress-date [startDate]="row.start_date" [finishDate]="row.finish_date"></invian-progress-date>
+    }
+
+    <!-- instructions -->
+    @if (column.startsWith('instruction_')) {
+        @for (instruction of uniqueInstructions; track instruction.id) {
+            @if (column === instruction.id) {
+                @let instructions$ = getInstructionTotals(row, instruction.id);
+
+                @if (instructions$.total !== 0) {
+                    <invian-progress-bar
+                        [progress]="getInstructionProgress(instructions$)"
+                        [matTooltip]="getInstructionTooltip(instructions$)"
+                        [animated]="false"
+                    ></invian-progress-bar>
+                }
+            }
+        }
+    }
+</ng-template>

@@ -1,0 +1,96 @@
+<h1 class="mb-3 gap-4 text-xl font-medium leading-6">
+    {{ 'requests.convert_to_campaign' | translate }}
+    <h3 class="text-hint text-base font-normal">{{ 'opportunity.label' | translate }}: {{ data.name }}</h3>
+</h1>
+
+@if (!data.responsable) {
+    <div class="my-2 flex w-full flex-col gap-2">
+        <!-- Responsable -->
+        <invian-form-select-field
+            [label]="'sales_executive.label' | translate"
+            [selectControl]="formGroup.controls['responsable']"
+            [placeholder]="'sales_executive.select'"
+            [cleanable]="true"
+            [searchable]="true"
+            [fieldConfig]="responsableSelectorConfig.fieldConfig"
+            [serviceParams]="responsableSelectorConfig.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+}
+
+@if (!data.operation) {
+    <!-- Operation Selector -->
+    <invian-form-select-field
+        [label]="'operation.label' | translate"
+        [selectControl]="formGroup.controls['operation_types_id']"
+        [placeholder]="'operation.select'"
+        [cleanable]="true"
+        [searchable]="true"
+        [fieldConfig]="operationSelectorConfig.fieldConfig"
+        [serviceParams]="operationSelectorConfig.serviceParams"
+        [lazy]="true"
+    ></invian-form-select-field>
+}
+
+@if (!error) {
+    @if (affectedFaces.length === 0) {
+        <fuse-alert [type]="'warning'" [appearance]="'soft'">
+            <span fuseAlertTitle>{{ 'agreed_confirmation.label' | translate }}</span>
+            {{ 'delete_confirmation.warning' | translate }}
+        </fuse-alert>
+    } @else {
+        <fuse-alert [type]="'warning'" [appearance]="'soft'" class="mb-4">
+            <span fuseAlertTitle>{{ 'affected_faces.label' | translate }}</span>
+            {{ 'affected_faces.opportunity_to_campaign' | translate }}
+        </fuse-alert>
+
+        <app-affected-faces-list [faces]="affectedFaces"></app-affected-faces-list>
+    }
+} @else {
+    <fuse-alert class="mb-4" [type]="'error'" [appearance]="'outline'">
+        <div class="flex flex-row items-start">
+            <!-- TODO: CAMBIAR TEXTOS -->
+            <div>
+                <p class="font-bold">{{ 'faces.with_restrictions.label' | translate }}</p>
+                <p>{{ 'faces.with_restrictions.message' | translate }}</p>
+            </div>
+
+            <!-- TODO: ACTUALIZAR FUNCION DE COPIAR -->
+            <!-- <button mat-icon-button [matTooltip]="'copy.label' | translate" (click)="onCopyErrorData()">
+                <mat-icon [svgIcon]="'mat_outline:content_copy'"></mat-icon>
+            </button> -->
+        </div>
+    </fuse-alert>
+
+    <!-- Error List -->
+    <invian-faces-error-list
+        [opportunity]="data"
+        [startDate]="data.start_date"
+        [finishDate]="data.finish_date"
+        [error]="error"
+    ></invian-faces-error-list>
+}
+
+<!-- action buttons -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button matDialogClose type="button" [disabled]="formGroup.disabled">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        [color]="'primary'"
+        type="button"
+        [disabled]="formGroup.invalid || formGroup.disabled || loading"
+        (click)="onSave()"
+    >
+        @if (formGroup.disabled || loading) {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        } @else {
+            <span>{{ 'requests.convert_to_campaign' | translate }}</span>
+        }
+    </button>
+</div>

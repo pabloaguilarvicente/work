@@ -1,0 +1,75 @@
+<article class="flex w-max flex-col p-2">
+    <div
+        class="group relative flex flex-col gap-1 border-2 border-slate-600 dark:border-slate-400"
+        [style.width]="widthPx + 'px'"
+        [style.height]="heightPx + 'px'"
+    >
+        <invian-media-file
+            #invianMediaFile
+            class="h-full"
+            [path]="imgUrl"
+            [size]="size"
+            [mode]="objectFit"
+        ></invian-media-file>
+
+        <!-- Measure on the left -->
+        <p
+            class="absolute -left-15 top-1/2 w-max -translate-y-1/2 translate-x-1/2 rounded bg-slate-300 px-1 text-center font-semibold group-hover:block dark:bg-slate-700"
+            [ngClass]="{
+                block: staticMeasure,
+                hidden: !staticMeasure,
+            }"
+        >
+            {{ measure.height }} {{ measure.unit }}
+        </p>
+
+        <!-- Measure on the rigth -->
+        @if (!staticMeasure) {
+            <p
+                class="absolute left-full top-1/2 w-max -translate-x-1/2 -translate-y-1/2 rounded bg-slate-300 px-1 text-center font-semibold group-hover:block dark:bg-slate-700"
+                [ngClass]="{
+                    'group-hover:hidden': staticMeasure,
+                    hidden: !staticMeasure,
+                }"
+            >
+                {{ measure.height }} {{ measure.unit }}
+            </p>
+        }
+
+        <!-- Measure on the top -->
+        <p
+            class="absolute left-1/2 top-0 w-max -translate-x-1/2 -translate-y-1/2 rounded bg-slate-300 px-1 text-center font-semibold group-hover:block dark:bg-slate-700"
+            [ngClass]="{
+                block: staticMeasure,
+                hidden: !staticMeasure,
+            }"
+        >
+            {{ measure.width }} {{ measure.unit }}
+        </p>
+
+        <!-- Measure on the bottom -->
+        @if (!staticMeasure) {
+            <p
+                class="absolute left-1/2 top-full w-max -translate-x-1/2 -translate-y-1/2 rounded bg-slate-300 px-1 text-center font-semibold group-hover:block dark:bg-slate-700"
+                [ngClass]="{
+                    block: staticMeasure,
+                    hidden: !staticMeasure,
+                }"
+            >
+                {{ measure.width }} {{ measure.unit }}
+            </p>
+        }
+    </div>
+
+    <p
+        class="max-w-100 whitespace-normal break-words text-lg text-slate-700 dark:text-slate-300"
+        [ngClass]="{
+            'truncate text-ellipsis': truncateArtName,
+            'w-max': !truncateArtName,
+        }"
+        [matTooltip]="artName ?? ''"
+        [style.width]="widthPx + 'px'"
+    >
+        {{ artName ?? '' }}
+    </p>
+</article>

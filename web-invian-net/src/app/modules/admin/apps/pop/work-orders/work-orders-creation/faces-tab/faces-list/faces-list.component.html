@@ -1,0 +1,85 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [serviceParams]="serviceParams"
+    [sort]="sort"
+    (paginatedDataSourceChange)="getPaginatedDataSource($event)"
+    (selecteChange)="onSelectData($event)"
+    (selecteColumnChange)="selecteColumnChange($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.city.name }} </span>
+        </div>
+    }
+
+    <!-- element type -->
+    @if (column === 'face.type_element') {
+        <p class="overflow-hidden text-ellipsis">
+            {{ row.face.type_element + '.label' | translate }}
+        </p>
+    }
+
+    <!-- measure -->
+    @if (column === 'face.measure') {
+        <div class="flex flex-col">
+            <p>{{ row.face.measure.area }} {{ row.face.measure.unit }}<sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- tags -->
+    @if (column === 'tags') {
+        @let tags = faceTags.get(row.face.id) || [];
+        <div class="flex flex-col items-start gap-1 py-1">
+            @for (tag of tags; track tag.id) {
+                <span
+                    class="text-nowrap rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ tag.tag.name }}
+                </span>
+            }
+        </div>
+    }
+
+    <!-- add -->
+    @if (column === 'add') {
+        <div
+            class="flex w-10 flex-row justify-center"
+            [matTooltip]="
+                !row.licence
+                    ? ('licence.pop_not_found' | translate)
+                    : !row.distribution
+                      ? ('distribution.without' | translate)
+                      : ''
+            "
+        >
+            @if (!row.licence || (row.licence && row.distribution)) {
+                <mat-checkbox
+                    class="pl-3"
+                    [checked]="selectedData.has(row.id)"
+                    [color]="'primary'"
+                    [disabled]="!row.licence || disabled"
+                    (click)="$event.stopPropagation()"
+                    (change)="onSelectData(row)"
+                ></mat-checkbox>
+            }
+
+            @if (row.licence && !row.distribution) {
+                <mat-icon
+                    class="text-warning-500"
+                    [svgIcon]="'heroicons_outline:exclamation-circle'"
+                    (click)="$event.stopPropagation()"
+                ></mat-icon>
+            }
+        </div>
+    }
+</ng-template>

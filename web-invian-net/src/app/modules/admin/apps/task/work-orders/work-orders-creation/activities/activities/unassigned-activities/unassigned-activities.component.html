@@ -1,0 +1,54 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="filteredDataSource"
+    [selectable]="false"
+    [loading]="loading"
+    (totalChange)="resultsLength = $event"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'name') {
+        <div class="flex items-center justify-start">
+            @if (row.required) {
+                <mat-icon
+                    [matTooltip]="'required.label' | translate"
+                    [svgIcon]="'mat_outline:priority_high'"
+                    class="mr-1 text-xs"
+                ></mat-icon>
+            }
+            <span [matTooltip]="row.description">{{ row.name }}</span>
+        </div>
+    }
+
+    <!-- type -->
+    @if (column === 'type.key') {
+        <div class="flex flex-row items-center justify-start">
+            <div>
+                <mat-icon
+                    class="ml-2 mr-2 h-5 w-5 pt-1"
+                    [ngClass]="row.type?.color"
+                    [svgIcon]="row.type?.icon"
+                ></mat-icon>
+            </div>
+            <div>{{ row.type.translate | translate }}</div>
+        </div>
+    }
+
+    <!-- add -->
+    @if (column === 'add') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            (click)="assign(row)"
+            [matTooltip]="(row.status === 'not_installed' ? 'not_installed' : 'add') | translate"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        </button>
+    }
+</ng-template>

@@ -1,0 +1,61 @@
+<h1 class="mb-3 text-xl leading-6 font-medium">{{ 'settings.label' | translate }}</h1>
+
+<form [formGroup]="formGroup" class="w-full h-full flex flex-col pt-3">
+    <div class="w-full my-2">
+        <div class="flex flex-row">
+            <mat-icon [svgIcon]="'heroicons_outline:cpu-chip'"></mat-icon>
+            <p class="mx-1">{{ 'cpu_limit.label' | translate }}</p>
+            <p class="mx-1 font-semibold">{{ formGroup.get('target_limit_cpu_perc')?.value }} %</p>
+        </div>
+
+        <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel min="0" max="100">
+            <input matSliderThumb [formControlName]="'target_limit_cpu_perc'" />
+        </mat-slider>
+    </div>
+
+    <div class="w-full my-2">
+        <div class="flex flex-row">
+            <mat-icon [svgIcon]="'heroicons_outline:circle-stack'"></mat-icon>
+            <p class="mx-1">{{ 'disk_limit.label' | translate }}</p>
+            <p class="mx-1 font-semibold">{{ formGroup.get('target_limit_disk_perc')?.value }}%</p>
+        </div>
+
+        <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel min="0" max="100">
+            <input matSliderThumb [formControlName]="'target_limit_disk_perc'" />
+        </mat-slider>
+    </div>
+
+    <div class="w-full my-2">
+        <div class="flex flex-row">
+            <mat-icon [svgIcon]="'heroicons_outline:view-columns'"></mat-icon>
+            <p class="mx-1">{{ 'ram_limit.label' | translate }}</p>
+            <p class="mx-1 font-semibold">{{ formGroup.get('target_limit_ram_perc')?.value }}%</p>
+        </div>
+
+        <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel min="0" max="100">
+            <input matSliderThumb [formControlName]="'target_limit_ram_perc'" />
+        </mat-slider>
+    </div>
+
+    <div class="w-full my-2">
+        <div class="flex flex-row">
+            <mat-icon [svgIcon]="'heroicons_outline:fire'"></mat-icon>
+            <p class="mx-1">{{ 'temperature_limit.label' | translate }}</p>
+            <p class="mx-1 font-semibold">{{ formGroup.get('target_limit_temp_perc')?.value }}%</p>
+        </div>
+
+        <mat-slider class="w-[95%]" [color]="'primary'" thumbLabel min="0" max="100">
+            <input matSliderThumb [formControlName]="'target_limit_temp_perc'" />
+        </mat-slider>
+    </div>
+
+    <div mat-dialog-actions class="flex flex-row justify-end">
+        <button mat-stroked-button type="button" (click)="onCloseDialog()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button mat-flat-button type="submit" [color]="'primary'" [disabled]="!formGroup.dirty" (click)="save()">
+            {{ 'save.label' | translate }}
+        </button>
+    </div>
+</form>

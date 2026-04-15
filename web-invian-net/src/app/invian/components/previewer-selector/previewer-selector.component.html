@@ -1,0 +1,430 @@
+@if (type === 'selector') {
+    <div
+        class="flex w-max max-w-64 cursor-pointer flex-row items-center justify-center rounded-3xl border border-slate-300 px-2 py-2 dark:border-slate-600"
+        [ngClass]="{
+            'overflow-y-auto overflow-x-hidden': selected.size > 0 && multiple,
+            'h-10': !multiple,
+        }"
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="!disabled ? previewerSelector : null"
+        (menuOpened)="onMenuOpened()"
+    >
+        @if (!showSelected) {
+            <p
+                class="ml-2 font-medium"
+                [ngClass]="{
+                    'text-gray-400': disabled,
+                    'text-primary-600': !disabled,
+                }"
+            >
+                {{ firstLabel | translate }}
+            </p>
+        } @else {
+            @if (selected.size === 0) {
+                <p class="ml-2 text-primary-600">
+                    {{ label | translate }}
+                </p>
+            }
+
+            @if (selected.size > 0 && !multiple) {
+                <p class="ml-2 max-w-44 truncate text-primary-600">
+                    {{ label }}
+                </p>
+            }
+
+            @if (selected.size > 0 && multiple) {
+                <mat-chip-listbox class="mat-mdc-chip-set-stacked max-h-26">
+                    @for (item of selected | mapToArray: 'values'; track $index) {
+                        <mat-chip-option [removable]="true" [selectable]="false" (removed)="onClearSelection(item)">
+                            <div class="flex w-44 flex-row items-center gap-2">
+                                <!-- text -->
+                                <div class="flex w-full flex-col overflow-hidden">
+                                    <span class="truncate">
+                                        {{ [item, previewConfig.label ?? 'name'] | callback: getValue }}
+                                    </span>
+                                </div>
+
+                                <!-- remove -->
+                                <mat-icon class="icon-size-5" matChipRemove [svgIcon]="'heroicons_solid:x-circle'">
+                                </mat-icon>
+                            </div>
+                        </mat-chip-option>
+                    }
+                </mat-chip-listbox>
+            }
+
+            @if (!loading && selected.size > 0) {
+                <button
+                    mat-icon-button
+                    [matTooltip]="'delete.all' | translate"
+                    [disabled]="disabled"
+                    (click)="$event.stopPropagation(); onClearSelection()"
+                >
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+                </button>
+            }
+        }
+
+        <mat-icon
+            class="icon-size-5"
+            [ngClass]="{
+                'text-gray-400': disabled,
+                'text-primary-600': !disabled,
+            }"
+            [svgIcon]="'mat_solid:arrow_drop_down'"
+        ></mat-icon>
+    </div>
+}
+
+@if (type === 'button') {
+    <button
+        mat-icon-button
+        color="primary"
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="previewerSelector"
+        (menuOpened)="onMenuOpened()"
+        [disabled]="disabled"
+    >
+        <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+    </button>
+}
+
+@if (type === 'field') {
+    <button
+        mat-button
+        [ngClass]="
+            [multiple ? selectionControl.value?.length > 0 : selectionControl.value !== null] | callback: getColors
+        "
+        [color]="'primary'"
+        #menuTrigger="matMenuTrigger"
+        [matMenuTriggerFor]="previewerSelector"
+        (menuOpened)="onMenuOpened()"
+    >
+        @if (!multiple) {
+            @if (selectionControl.value === null) {
+                <span>{{ firstLabel | translate }}</span>
+
+                @if (isRequired) {
+                    <span class="ml-px">*</span>
+                }
+            }
+
+            @if (selectionControl.value) {
+                <span class="block max-w-50 truncate leading-6">
+                    {{ [selectionControl.value, previewConfig.label] | callback: getValue }}
+                </span>
+            }
+        } @else {
+            multiple {{ selectionControl.value }}
+        }
+    </button>
+}
+
+<mat-menu
+    id="previewerSelector"
+    class="max-w-320 rounded-2xl"
+    [ngClass]="{
+        hidden: disabled,
+    }"
+    matMenuOverlapTrigger
+    #previewerSelector="matMenu"
+    (close)="cancel(false)"
+>
+    <div
+        class="flex w-full flex-row overflow-x-hidden"
+        [style.maxHeight.px]="maxHeight"
+        [ngClass]="{
+            'min-w-[800px] max-w-[800px]': showPreview && columns === 1,
+            'min-w-[1000px] max-w-[1000px]': showPreview && columns === 2,
+            'min-w-80 max-w-80': !showPreview && columns === 1,
+            'min-w-160 max-w-160': !showPreview && columns === 2,
+        }"
+    >
+        <!-- List of options -->
+        <div
+            class="flex max-w-160 flex-col border-r border-r-slate-200 dark:border-r-slate-700"
+            [ngClass]="{
+                'max-w-80 flex-1': columns === 1,
+                'max-w-160 flex-[2]': columns === 2,
+            }"
+        >
+            @if (loading && !menuOpened) {
+                <div class="h-full w-full">
+                    <div
+                        class="mb-2 flex w-full flex-row items-center justify-between gap-1 border-b border-b-slate-200 px-4 pb-2 dark:border-b-slate-700"
+                    >
+                        <span class="h-8 w-15 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></span>
+                        <div class="h-8 w-50 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-600"></div>
+                    </div>
+
+                    <div class="full flex w-full flex-col items-center justify-center gap-2">
+                        @for (i of [0, 1, 2, 3, 4, 5]; track $index) {
+                            <div class="h-26 w-72 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Search and counter -->
+            <div
+                class="mb-2 flex flex-row flex-wrap items-center justify-between gap-1 border-b border-b-slate-200 px-4 pb-2 dark:border-b-slate-700"
+                [ngClass]="{ 'hidden h-0': !menuOpened }"
+                aria-hidden="true"
+                (click)="$event.stopPropagation()"
+            >
+                @if (multiple) {
+                    <span class="h-5 text-center text-sm font-semibold leading-5">
+                        {{ selected.size | numbers }} / {{ total | numbers }}</span
+                    >
+                }
+
+                @if (searchable) {
+                    <invian-search-option-menu
+                        [type]="'field'"
+                        (search)="getSearch($event)"
+                        (click)="$event.stopPropagation()"
+                    ></invian-search-option-menu>
+                }
+            </div>
+
+            <!-- Virtual Scroll -->
+            <cdk-virtual-scroll-viewport
+                class="full w-full snap-y snap-mandatory overflow-x-hidden"
+                [ngClass]="{ 'hidden h-0': (!loading && filteredDataSource.length === 0) || !menuOpened }"
+                #virtualScrollOptions
+                [itemSize]="124"
+                [minBufferPx]="filteredDataSource.length * 124"
+                [maxBufferPx]="filteredDataSource.length * 124"
+                [style.height.px]="filteredDataSource.length * 124"
+                [style.max-height.px]="maxHeight - 49"
+            >
+                @if (columns === 1) {
+                    <li
+                        *cdkVirtualFor="let option of filteredDataSource"
+                        class="group my-1 flex max-h-30 cursor-pointer snap-start flex-row overflow-hidden rounded-2xl px-2 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        [ngClass]="{
+                            'border-2 border-primary-600 dark:border-primary-700': selected.has(option.id),
+                            'bg-slate-200 dark:bg-slate-700': hovered && hovered.id === option.id,
+                        }"
+                        aria-hidden="true"
+                        (mouseenter)="togglePreview(option)"
+                        (click)="toggleSelectOption(option, $event)"
+                    >
+                        <invian-media-file
+                            class="block h-30 w-30 group-hover:bg-slate-200 dark:group-hover:bg-slate-700"
+                            [path]="[option, previewConfig.path] | callback: getValue"
+                            [type]="[option, previewConfig.type ?? 'type'] | callback: getValue"
+                            [size]="'m'"
+                            [maximizable]="false"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        @if (optionBody) {
+                            <ng-container
+                                [ngTemplateOutlet]="optionBody"
+                                [ngTemplateOutletContext]="{ option: option }"
+                            ></ng-container>
+                        }
+                    </li>
+
+                    <!-- Skeleton Loader -->
+                    @if (loading) {
+                        <li class="my-1 flex max-h-30 cursor-pointer flex-row overflow-hidden px-2">
+                            <div class="block h-30 w-30 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                            <div class="flex flex-col justify-start gap-2 pl-2">
+                                <div class="h-6 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                                <div class="h-12 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-600"></div>
+                            </div>
+                        </li>
+                    }
+                }
+
+                @if (columns === 2) {
+                    <div
+                        *cdkVirtualFor="let row of filteredDataSource"
+                        class="my-1 flex max-h-30 w-full snap-start flex-row gap-1 overflow-hidden px-2"
+                    >
+                        @for (option of row; track $index) {
+                            <li
+                                class="group flex w-1/2 cursor-pointer flex-row overflow-hidden rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700"
+                                [ngClass]="{
+                                    'border-2 border-primary-600 dark:border-primary-700': selected.has(option.id),
+                                    'bg-slate-200 dark:bg-slate-700': hovered && hovered.id === option.id,
+                                }"
+                                aria-hidden="true"
+                                (mouseenter)="togglePreview(option)"
+                                (click)="toggleSelectOption(option, $event)"
+                            >
+                                <invian-media-file
+                                    class="block h-30 w-30 group-hover:bg-slate-200 dark:group-hover:bg-slate-700"
+                                    [path]="[option, previewConfig.path] | callback: getValue"
+                                    [type]="[option, previewConfig.type ?? 'type'] | callback: getValue"
+                                    [size]="'m'"
+                                    [maximizable]="false"
+                                    [mode]="'contain'"
+                                >
+                                </invian-media-file>
+
+                                @if (optionBody) {
+                                    <ng-container
+                                        [ngTemplateOutlet]="optionBody"
+                                        [ngTemplateOutletContext]="{ option: option }"
+                                    ></ng-container>
+                                }
+                            </li>
+                        }
+                    </div>
+
+                    <!-- Skeleton Loader -->
+                    @if (loading) {
+                        <div class="my-1 flex max-h-30 w-full snap-start flex-row gap-1 overflow-hidden px-2">
+                            @for (i of [0, 1]; track $index) {
+                                <li class="flex w-1/2 flex-row overflow-hidden">
+                                    <div
+                                        class="block h-30 w-30 animate-pulse rounded bg-slate-200 dark:bg-slate-600"
+                                    ></div>
+                                    <div class="flex flex-col justify-start gap-2 pl-2">
+                                        <div
+                                            class="h-6 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-600"
+                                        ></div>
+                                        <div
+                                            class="h-12 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-600"
+                                        ></div>
+                                    </div>
+                                </li>
+                            }
+                        </div>
+                    }
+                }
+            </cdk-virtual-scroll-viewport>
+
+            <!-- No data -->
+            @if (!loading && filteredDataSource.length === 0) {
+                <div class="my-4 flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+
+            <!-- Actions -->
+            <div class="mt-6 flex w-full flex-row items-center justify-end gap-4">
+                <!-- cancel -->
+                <button mat-stroked-button type="button" (click)="cancel()">
+                    {{ 'cancel.label' | translate }}
+                </button>
+
+                <!-- save -->
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    [disabled]="selected.size === 0"
+                    (click)="emitValues()"
+                >
+                    <p>{{ 'save.label' | translate }}</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Previewer container -->
+        @if (showPreview) {
+            <div aria-hidden="true" (click)="$event.stopPropagation()" class="flex flex-1 items-center justify-center">
+                <!-- Previewer type -->
+                @if (!aspectRatioWidth && !aspectRatioHeight) {
+                    <div class="h-full">
+                        @switch ([hovered, previewConfig.type ?? 'type'] | callback: getValue) {
+                            @case (fileTypes.image) {
+                                <img
+                                    [src]="hovered.image_url || 'images/no-image/no-image.svg'"
+                                    (error)="hovered.image_url = ''"
+                                    alt="image"
+                                    class="h-full w-full object-contain"
+                                />
+                            }
+
+                            @case (fileTypes.video) {
+                                <video
+                                    #videoPlayer
+                                    class="h-full w-full"
+                                    controls
+                                    autoplay
+                                    [muted]="true"
+                                    loop
+                                    alt="video"
+                                >
+                                    <source [src]="hovered.video_url" type="video/mp4" />
+                                </video>
+                            }
+
+                            @case (fileTypes.html) {
+                                <iframe
+                                    class="h-full w-full bg-white"
+                                    [src]="hovered.safe_url"
+                                    frameborder="0"
+                                    alt="html"
+                                ></iframe>
+                            }
+
+                            <!-- No option hovered text -->
+                            @default {
+                                <h3 class="text-center">
+                                    {{ 'previewer.select' | translate }}
+                                </h3>
+                            }
+                        }
+                    </div>
+                }
+
+                @if (aspectRatioWidth && aspectRatioHeight) {
+                    <div
+                        class="group relative flex flex-col gap-1 border-2 border-slate-600 dark:border-slate-400"
+                        [style.width]="aspectRatioWidth + 'px'"
+                        [style.height]="aspectRatioHeight + 'px'"
+                    >
+                        @switch ([hovered, previewConfig.type ?? 'type'] | callback: getValue) {
+                            @case (fileTypes.image) {
+                                <img
+                                    [src]="hovered.image_url || 'images/no-image/no-image.svg'"
+                                    (error)="hovered.image_url = ''"
+                                    alt="image"
+                                    class="h-full w-full object-contain"
+                                />
+                            }
+
+                            @case (fileTypes.video) {
+                                <video
+                                    #videoPlayer
+                                    class="h-full w-full"
+                                    controls
+                                    autoplay
+                                    [muted]="true"
+                                    loop
+                                    alt="video"
+                                >
+                                    <source [src]="hovered.video_url" type="video/mp4" />
+                                </video>
+                            }
+
+                            @case (fileTypes.html) {
+                                <iframe
+                                    class="h-full w-full bg-white"
+                                    [src]="hovered.safe_url"
+                                    frameborder="0"
+                                    alt="html"
+                                ></iframe>
+                            }
+
+                            <!-- No option hovered text -->
+                            @default {
+                                <h3 class="text-center">
+                                    {{ 'previewer.select' | translate }}
+                                </h3>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</mat-menu>

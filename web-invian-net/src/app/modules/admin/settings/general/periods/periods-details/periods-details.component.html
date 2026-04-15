@@ -1,0 +1,41 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!periodId"
+        [title]="!periodId ? ('period.label' | translate) : (period?.name ?? '')"
+        [returnLink]="['/settings/general/periods']"
+        [returnLabel]="'periods.label'"
+    >
+    </invian-header-details>
+
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" (selectedTabChange)="onTabChange($event)">
+                <!-- Basic Information-->
+                <mat-tab class="overflow-hidden" [label]="'basic_information.label' | translate">
+                    <periods-basic-information
+                        [period]="period"
+                        [mode]="periodId ? 'update' : 'create'"
+                        (fullfilled)="onBasicInfoFullfilled($event)"
+                    ></periods-basic-information>
+                </mat-tab>
+
+                <!-- Segments -->
+                <mat-tab
+                    [disabled]="!basicInfoCompleted"
+                    class="overflow-hidden"
+                    [label]="'segment.segments' | translate"
+                >
+                    @if (basicInfoCompleted && lazyloadSegments) {
+                        <periods-segments
+                            [period]="period"
+                            [mode]="periodId ? 'update' : 'create'"
+                            (goBack)="onGoBack()"
+                            (finish)="onFinish($event)"
+                        ></periods-segments>
+                    }
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

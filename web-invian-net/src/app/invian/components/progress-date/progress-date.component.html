@@ -1,0 +1,30 @@
+@if (startDate && finishDate) {
+    <div
+        class="relative flex min-h-6 w-full min-w-44 flex-row rounded-2xl"
+        [matTooltip]="(startDate | dates: 'DATE_03') + ' - ' + (finishDate | dates: 'DATE_03')"
+    >
+        @if (greenPartWidth > 0) {
+            <div
+                [ngClass]="[finishDate, greenPartWidth] | callback: getBgClasses"
+                [style.width]="greenPartWidth + '%'"
+            ></div>
+        }
+
+        @if (greenPartWidth < 100) {
+            <div
+                class="h-full min-h-6 bg-slate-700 py-1 pr-2"
+                [ngClass]="{
+                    'rounded-2xl': greenPartWidth === 0,
+                    'rounded-r-2xl': greenPartWidth > 0,
+                }"
+                [style.width]="100 - greenPartWidth + '%'"
+            ></div>
+        }
+
+        <span
+            class="absolute left-0 top-0 block w-full overflow-hidden text-ellipsis whitespace-nowrap px-2 text-center text-white"
+        >
+            {{ rangeDateFormatted }}
+        </span>
+    </div>
+}

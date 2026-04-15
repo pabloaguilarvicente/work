@@ -1,0 +1,19 @@
+<form [formGroup]="currencyForm!">
+    <!-- Inputs -->
+    <div class="mt-8 flex w-full flex-col gap-3">
+        <!-- Currency  -->
+        <mat-form-field class="w-full" [floatLabel]="'always'">
+            <mat-label>{{ 'currency.label' | translate }}</mat-label>
+            <mat-select [formControlName]="'currency'" [placeholder]="'currency.select' | translate">
+                @for (currency of currencies; track currency.id) {
+                    <mat-option [value]="currency.id"> {{ currency.code }} - {{ currency.name }} </mat-option>
+                }
+            </mat-select>
+            <mat-error>
+                @if (formControls!['currency'].hasError('required')) {
+                    {{ 'required_field' | translate }}
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+</form>

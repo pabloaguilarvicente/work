@@ -1,0 +1,126 @@
+<header class="relative mb-4 flex flex-row flex-wrap justify-between gap-2">
+    <!-- Dismiss button-->
+    <div class="absolute right-0 top-0 -mr-2 -mt-2">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex flex-col">
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'incidences.last' | translate }}</h1>
+        <h3 class="text-hint">{{ data.unit_name }} | {{ data.face_type_name }}</h3>
+    </div>
+</header>
+
+<!-- filters -->
+<div class="flex w-full flex-row flex-wrap gap-2">
+    <!-- incidence type -->
+    <invian-form-select-field
+        class="min-w-50 flex-1"
+        [selectControl]="formGroup.controls['incidence_type']"
+        [label]="'incidence_type.label'"
+        [placeholder]="'incidence_type.select'"
+        [cleanable]="true"
+        [searchable]="false"
+        [fieldConfig]="incidenceTypeSelector.fieldConfig"
+        [dataSource]="incidenceTypeSelector.dataSource"
+        (click)="$event.stopPropagation()"
+    >
+    </invian-form-select-field>
+
+    <!-- date range -->
+    <invian-input-date-range
+        [matTooltip]="formGroup.controls['start_date'].disabled ? ('incidence_type.select' | translate) : ''"
+        class="min-w-50 flex-1"
+        [showPeriods]="false"
+        [formControlStart]="formGroup.controls['start_date']"
+        [formControlFinish]="formGroup.controls['finish_date']"
+    >
+    </invian-input-date-range>
+</div>
+
+<!-- table -->
+<div class="w-full overflow-y-auto">
+    <invian-table
+        [selectable]="false"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [loading]="loading"
+        [sort]="sort"
+        [skeletonRows]="9"
+        [dataSource]="formGroup.controls['incidence_type'].value ? undefined : dataSource"
+        [serviceParams]="formGroup.controls['incidence_type'].value ? serviceParams : undefined"
+        (sortChange)="getSort($event)"
+        [showPaginator]="formGroup.controls['incidence_type'].value"
+    ></invian-table>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- icon -->
+    @if (column === 'icon') {
+        <invian-media-file class="block h-10 w-10" [path]="row.icon" [type]="'image'" [maximizable]="false">
+        </invian-media-file>
+    }
+
+    <!-- name -->
+    @if (column === 'name') {
+        <p>{{ row?.name + '.label' | translate }}</p>
+
+        @if (row.captured) {
+            <p class="text-secondary text-sm">
+                {{ 'captured.label' | translate }} {{ row.captured.at | dates: 'DATETIME_06' }}
+            </p>
+        }
+    }
+
+    <!-- image_url -->
+    @if (column === 'image_url') {
+        <invian-media-file class="block h-10 w-10" [path]="row.image_url" [type]="'image'" [maximizable]="true">
+        </invian-media-file>
+    }
+
+    <!-- description -->
+    @if (column === 'description') {
+        <p>{{ row?.description }}</p>
+
+        @if (row.captured) {
+            <p class="text-secondary text-sm">
+                {{ 'captured.label' | translate }} {{ row.captured.at | dates: 'DATETIME_06' }}
+            </p>
+        }
+    }
+
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.status) {
+            @case ('finalized') {
+                <mat-icon
+                    class="text-success-500"
+                    [svgIcon]="'heroicons_outline:check-circle'"
+                    [matTooltip]="'finalized.label' | translate"
+                ></mat-icon>
+            }
+            @case ('escalated') {
+                <mat-icon
+                    class="text-warning-500"
+                    [svgIcon]="'heroicons_outline:exclamation-triangle'"
+                    [matTooltip]="'escalated.label' | translate"
+                ></mat-icon>
+            }
+            @case ('pending') {
+                <mat-icon
+                    class="text-error-500"
+                    [svgIcon]="'heroicons_outline:exclamation-circle'"
+                    [matTooltip]="'pending.label' | translate"
+                ></mat-icon>
+            }
+        }
+    }
+
+    <!-- duration -->
+    @if (column === 'duration' && row?.duration) {
+        <p class="text-sm">{{ row?.duration | duration | translate }}</p>
+    }
+</ng-template>

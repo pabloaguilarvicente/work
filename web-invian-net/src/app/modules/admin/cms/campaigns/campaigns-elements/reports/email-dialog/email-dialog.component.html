@@ -1,0 +1,119 @@
+<form [formGroup]="formGroup" class="flex w-full flex-col gap-2">
+    <mat-form-field [floatLabel]="'always'" class="flex-1">
+        <mat-label> {{ 'to.email' | translate }}*</mat-label>
+        <mat-chip-grid #chipGrid aria-label="Enter emails">
+            @for (email of emails; track $index) {
+                <mat-chip-row
+                    (removed)="removeEmail(email)"
+                    [editable]="true"
+                    (edited)="editEmail(email, $event)"
+                    [aria-description]="'press enter to edit ' + email"
+                >
+                    {{ email }}
+                    <button matChipRemove [attr.aria-label]="'remove ' + email">
+                        <mat-icon>cancel</mat-icon>
+                    </button>
+                </mat-chip-row>
+            }
+            <input
+                placeholder="{{ 'email.label' | translate }}"
+                [matChipInputFor]="chipGrid"
+                formControlName="emails"
+                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                [matChipInputAddOnBlur]="addOnBlur"
+                (matChipInputTokenEnd)="addEmail($event)"
+            />
+        </mat-chip-grid>
+        @if (emailError) {
+            <mat-error>
+                {{ 'email.invalid' | translate }}
+            </mat-error>
+        }
+    </mat-form-field>
+
+    <mat-form-field [floatLabel]="'always'" class="min-w-50 flex-1">
+        <mat-label> {{ 'subject.label' | translate }}</mat-label>
+        <input matInput [placeholder]="'subject.placeholder' | translate" [formControlName]="'subject'" />
+        @if (formGroup.controls['subject'].hasError('required')) {
+            <mat-error>
+                {{ 'required_field' | translate }}
+            </mat-error>
+        }
+    </mat-form-field>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <mat-form-field [floatLabel]="'always'" class="min-w-50 flex-1">
+            <mat-label>{{ 'start_date.label' | translate }}</mat-label>
+            <input
+                [placeholder]="'start_date.placeholder' | translate"
+                matInput
+                [matDatepicker]="dp1"
+                [formControlName]="'start_date'"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="dp1"></mat-datepicker-toggle>
+            <mat-datepicker #dp1> </mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field [floatLabel]="'always'" class="min-w-50 flex-1">
+            <mat-label>{{ 'end_date.label' | translate }}</mat-label>
+            <input
+                [placeholder]="'end_date.placeholder' | translate"
+                matInput
+                [matDatepicker]="dp2"
+                [formControlName]="'finish_date'"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="dp2"></mat-datepicker-toggle>
+            <mat-datepicker #dp2> </mat-datepicker>
+        </mat-form-field>
+    </div>
+
+    <div class="flex w-full flex-row flex-wrap gap-2">
+        <mat-form-field [floatLabel]="'always'" class="min-w-40 flex-1">
+            <mat-label> {{ 'campaign.label' | translate }}</mat-label>
+            <input [placeholder]="'campaign.placeholder' | translate" matInput [formControlName]="'campaign_name'" />
+            @if (formGroup.controls['campaign_name'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field [floatLabel]="'always'" class="min-w-40 flex-1">
+            <mat-label> {{ 'advertiser.label' | translate }}</mat-label>
+            <input
+                [placeholder]="'advertiser.placeholder' | translate"
+                matInput
+                [formControlName]="'advertiser_name'"
+            />
+            @if (formGroup.controls['advertiser_name'].hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <mat-form-field [floatLabel]="'always'" class="min-w-40 flex-1">
+        <mat-label> {{ 'logo_url.label' | translate }}</mat-label>
+        <input [placeholder]="'logo_url.placeholder' | translate" matInput [formControlName]="'logo_url'" />
+    </mat-form-field>
+
+    <div class="flex w-full flex-row items-center justify-end gap-4">
+        <button mat-stroked-button [type]="'button'" [color]="'primary'" (click)="onCancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            [color]="'primary'"
+            class="flex min-w-24 items-center"
+            [disabled]="formGroup.invalid || !formGroup.dirty || emails.length === 0 || loading"
+            (click)="onSendEmail()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'send_email.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

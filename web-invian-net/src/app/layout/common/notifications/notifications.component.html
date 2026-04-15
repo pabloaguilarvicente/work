@@ -1,0 +1,255 @@
+<!-- Notifications toggle -->
+<button mat-icon-button (click)="openPanel()" #notificationsOrigin>
+    @if (unreadCount() > 0) {
+        <span class="absolute left-0 right-0 top-0 flex h-3 items-center justify-center">
+            <span
+                class="z-10 ml-4 mt-2.5 flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-primary-600 px-1 text-xs font-medium text-primary-50"
+            >
+                {{ unreadCount() }}
+            </span>
+        </span>
+    }
+    <mat-icon [svgIcon]="'heroicons_outline:bell'"></mat-icon>
+</button>
+
+<!-- Notifications panel -->
+<ng-template #notificationsPanel>
+    <div
+        class="fixed inset-0 flex flex-col overflow-hidden shadow-lg sm:static sm:inset-auto sm:w-90 sm:min-w-90 sm:rounded-2xl"
+    >
+        <!-- Header -->
+        <div class="flex shrink-0 items-center bg-primary py-4 pl-6 pr-4 text-on-primary">
+            <!-- Close button -->
+            <div class="-ml-1 mr-3 sm:hidden">
+                <button mat-icon-button (click)="closePanel()">
+                    <mat-icon class="text-current icon-size-5" [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+                </button>
+            </div>
+
+            <div class="text-lg font-medium leading-10">{{ 'notifications.label' | translate }}</div>
+
+            <!-- Filter options -->
+            <div class="ml-auto">
+                <button
+                    mat-button
+                    class="h-6 min-h-6 rounded-full bg-white/15 px-2"
+                    [matMenuTriggerFor]="menu"
+                    [disabled]="loading.all"
+                >
+                    <span class="text-sm font-medium text-white">
+                        {{ (viewAll ? 'notifications.all' : 'notifications.unread') | translate }}
+                    </span>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="viewAll = true; getNotifications(true)">
+                        {{ 'notifications.all' | translate }}
+                    </button>
+                    <button mat-menu-item (click)="viewAll = false; getNotifications(true)">
+                        {{ 'notifications.unread' | translate }}
+                    </button>
+                </mat-menu>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div
+            infiniteScroll
+            class="bg-card relative flex flex-auto flex-col divide-y overflow-y-auto sm:max-h-120"
+            [scrollWindow]="false"
+            (scrolled)="onScrollDown()"
+        >
+            <!-- Notifications -->
+            @for (item of notifications(); track trackByFn($index, item)) {
+                <div class="group flex hover:bg-gray-50 dark:hover:bg-black dark:hover:bg-opacity-5">
+                    @switch (item.notification.type) {
+                        @case (notificationTypes.AFFECTED_CAMPAIGN) {
+                            <a
+                                class="flex flex-auto py-5 pl-6"
+                                [routerLink]="['/cms/campaigns/details', item.notification.data.campaign.id]"
+                                (click)="markAsRead(item)"
+                            >
+                                <ng-container
+                                    [ngTemplateOutlet]="notificationContent"
+                                    [ngTemplateOutletContext]="{ $implicit: item }"
+                                ></ng-container>
+                            </a>
+                        }
+
+                        @case (notificationTypes.CAMPAIGN_DETAIL) {
+                            <a
+                                class="flex flex-auto py-5 pl-6"
+                                [routerLink]="['/cms/campaigns/details', item.notification.data?.data?.id]"
+                                (click)="markAsRead(item)"
+                            >
+                                <ng-container
+                                    [ngTemplateOutlet]="notificationContent"
+                                    [ngTemplateOutletContext]="{ $implicit: item }"
+                                ></ng-container>
+                            </a>
+                        }
+
+                        @case (notificationTypes.CAMPAIGN_DIVISIONS) {
+                            <a
+                                class="flex flex-auto py-5 pl-6"
+                                [routerLink]="['/cms/campaigns/details', item.notification.data?.data[0].id]"
+                                (click)="markAsRead(item)"
+                            >
+                                <ng-container
+                                    [ngTemplateOutlet]="notificationContent"
+                                    [ngTemplateOutletContext]="{ $implicit: item }"
+                                ></ng-container>
+                            </a>
+                        }
+
+                        @case (notificationTypes.AFFECTED_CAMPAIGNS_SUMMARY) {
+                            <a
+                                class="flex flex-auto py-5 pl-6"
+                                [routerLink]="['/cms/campaigns/details', item.notification.data?.data[0].id]"
+                                (click)="markAsRead(item)"
+                            >
+                                <ng-container
+                                    [ngTemplateOutlet]="notificationContent"
+                                    [ngTemplateOutletContext]="{ $implicit: item }"
+                                ></ng-container>
+                            </a>
+                        }
+                    }
+
+                    <!-- Actions -->
+                    <div class="relative my-5 ml-2 mr-6 flex flex-col">
+                        <!-- Indicator -->
+                        <button
+                            class="h-6 min-h-6 w-6"
+                            mat-icon-button
+                            [matTooltip]="
+                                (item.read_at ? 'notifications.mark_as_unread' : 'notifications.mark_as_read')
+                                    | translate
+                            "
+                            [disabled]="loading.all || loading.items.has(item.id)"
+                            (click)="toggleRead(item)"
+                        >
+                            @if (!loading.items.has(item.id)) {
+                                <span
+                                    class="h-2 w-2 rounded-full"
+                                    [ngClass]="{
+                                        'bg-gray-400 dark:bg-gray-500 sm:opacity-0 sm:group-hover:opacity-100':
+                                            item.read_at,
+                                        'bg-primary': !item.read_at,
+                                    }"
+                                ></span>
+                            } @else {
+                                <mat-spinner [color]="'primary'" mode="indeterminate" diameter="16"></mat-spinner>
+                            }
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <!-- No Data -->
+            @if (!loading.all && resultsLength === 0) {
+                <div class="flex flex-auto flex-col items-center justify-center px-8 py-12 sm:justify-start">
+                    <div
+                        class="flex h-14 w-14 flex-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-600"
+                    >
+                        <mat-icon
+                            class="text-primary-700 dark:text-primary-50"
+                            [svgIcon]="'heroicons_outline:bell'"
+                        ></mat-icon>
+                    </div>
+                    <div class="mt-5 text-2xl font-semibold tracking-tight">{{ 'notifications.no' | translate }}</div>
+                    <div class="text-secondary mt-1 w-full max-w-60 text-center text-md">
+                        {{ 'notifications.when_have_notifications' | translate }}
+                    </div>
+                </div>
+            }
+
+            <!-- Loading -->
+            @if (loading.all) {
+                <div class="flex flex-row gap-4 px-6 py-5">
+                    <div class="h-8 w-8 shrink-0 animate-pulse rounded-full bg-slate-300 dark:bg-slate-700"></div>
+                    <div class="flex w-full flex-col gap-2">
+                        @for (i of [0, 1]; track $index) {
+                            <div class="h-8 grow animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</ng-template>
+
+<!-- Notification content template -->
+<ng-template #notificationContent let-item>
+    @let person$ = item.notification.created_by ? persons.get(item.notification.created_by) : undefined;
+
+    <!-- avatar -->
+    @if (person$) {
+        <invian-media-file
+            class="mr-4 flex h-8 w-8 shrink-0 overflow-hidden"
+            [path]="person$.avatar_url"
+            [maximizable]="true"
+            [type]="'image'"
+            [size]="'xs'"
+            [rounded]="true"
+            [mode]="'avatar'"
+        >
+        </invian-media-file>
+    }
+
+    <div class="flex flex-auto flex-col">
+        <p>
+            <!-- user -->
+            @if (person$) {
+                <span class="font-semibold">{{ person$.name + ' ' + person$.lastname }} </span>
+            }
+
+            @switch (item.notification.type) {
+                @case (notificationTypes.AFFECTED_CAMPAIGN) {
+                    <span>{{ 'notifications.opportunities.has_a' | translate }} </span>
+                    <span>{{ 'campaign.label' | translate | lowercase }} </span>
+                    <span>{{ 'notifications.opportunities.approved' | translate }}, </span>
+                    <span>{{ 'notifications.opportunities.affecting' | translate }} </span>
+                    <span class="font-medium">{{ item.notification.data.affected_units_faces_ids.length }} </span>
+                    <span class="font-medium">
+                        {{
+                            (item.notification.data.affected_units_faces_ids.length === 1
+                                ? 'face.label'
+                                : 'faces.label'
+                            )
+                                | translate
+                                | lowercase
+                        }}
+                    </span>
+                    <span>{{ 'notifications.campaigns.of_the_campaign' | translate }} </span>
+                    <span class="font-medium">{{ item.notification.data.campaign.name }}.</span>
+                }
+
+                @case (notificationTypes.CAMPAIGN_DETAIL) {
+                    <span>{{ 'notifications.campaigns.sending_details' | translate }} </span>
+                    <span class="font-medium">{{ item.notification.data?.data?.name }}.</span>
+                }
+
+                @case (notificationTypes.CAMPAIGN_DIVISIONS) {
+                    <span>{{ 'notifications.campaigns.division' | translate }} </span>
+                    <span class="font-medium">{{ item.notification.data?.data[0].name }} </span>
+                    <span>{{ 'in.label' | translate | lowercase }} </span>
+                    <span class="font-medium">
+                        {{ item.notification.data?.data.length }} {{ 'campaigns.label' | translate | lowercase }}.
+                    </span>
+                }
+
+                @case (notificationTypes.AFFECTED_CAMPAIGNS_SUMMARY) {
+                    <span>{{ 'notifications.campaigns.sending_details' | translate }} </span>
+                    <span class="font-medium">{{ item.notification.data?.data[0].name }} </span>
+                    <span>{{ 'notifications.campaigns.affected_by_campaign' | translate }}.</span>
+                }
+            }
+        </p>
+
+        <div class="text-secondary mt-2 text-sm leading-none">
+            <span [matTooltip]="item.notification.generated_at | dates: 'DATETIME_06'">
+                {{ item.notification.generated_at | timeAgo }}
+            </span>
+        </div>
+    </div>
+</ng-template>

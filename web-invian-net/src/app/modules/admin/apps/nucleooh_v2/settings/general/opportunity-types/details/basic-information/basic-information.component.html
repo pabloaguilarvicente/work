@@ -1,0 +1,145 @@
+<form [formGroup]="formGroup">
+    <div class="flex flex-col">
+        <div class="flex flex-row flex-wrap gap-2">
+            <!-- name -->
+            <mat-form-field class="flex min-w-50 flex-1">
+                <mat-label> {{ 'name.label' | translate }}</mat-label>
+                <input matInput [formControlName]="'name'" />
+                <mat-error>
+                    @if (formGroup.controls['name'].errors; as errors) {
+                        <span>{{ errors | validationError }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- Category  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('options.conversion_categories')"
+                [label]="'conversion_categories.label'"
+                [placeholder]="'user_category.select'"
+                [searchable]="true"
+                [fieldConfig]="userCategories.fieldConfig"
+                [dataSource]="userCategories.dataSource"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </div>
+
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- color -->
+            <mat-form-field class="flex min-w-30 flex-1">
+                <mat-label> {{ 'color.label' | translate }}</mat-label>
+                <div
+                    matPrefix
+                    class="mr-1 h-3 w-3 flex-0 rounded-full"
+                    [style.background]="formGroup.controls['color'].value"
+                ></div>
+                <input matInput [formControlName]="'color'" [value]="formGroup.controls['color'].value" />
+                <input
+                    #colorInput
+                    [formControlName]="'color'"
+                    [value]="formGroup.controls['color'].value"
+                    [type]="'color'"
+                    class="invisible"
+                />
+                <button mat-icon-button matSuffix [disabled]="formGroup.disabled" (click)="colorInput.click()">
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:colorize'"></mat-icon>
+                </button>
+                <mat-error>
+                    @if (formGroup.controls['color'].hasError('required')) {
+                        {{ 'required_field' | translate }}
+                    }
+                </mat-error>
+            </mat-form-field>
+
+            <!-- Locked  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('options.faces_lock_type')"
+                [label]="'face_lock_types.label'"
+                [placeholder]="'face_lock_types.select'"
+                [fieldConfig]="faceLockTypes.fieldConfig"
+                [dataSource]="faceLockTypes.dataSource"
+                [lazy]="true"
+                [searchable]="false"
+                [multiple]="false"
+            ></invian-form-select-field>
+        </div>
+
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- Category  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('options.notifications_categories.conversion_to_campaign')"
+                [label]="'notifications_categories.conversion'"
+                [placeholder]="'user_category.select'"
+                [searchable]="true"
+                [fieldConfig]="userCategories.fieldConfig"
+                [dataSource]="userCategories.dataSource"
+                [lazy]="true"
+            ></invian-form-select-field>
+
+            <!-- Category  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('options.notifications_categories.new_opportunity')"
+                [label]="'notifications_categories.new_opportunities'"
+                [placeholder]="'user_category.select'"
+                [searchable]="true"
+                [fieldConfig]="userCategories.fieldConfig"
+                [dataSource]="userCategories.dataSource"
+                [cleanable]="true"
+                [lazy]="true"
+            ></invian-form-select-field>
+        </div>
+
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <!-- Editors  -->
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('options.editors_categories')"
+                [label]="'editors.label'"
+                [placeholder]="'user_category.select'"
+                [fieldConfig]="userCategories.fieldConfig"
+                [dataSource]="userCategories.dataSource"
+                [lazy]="true"
+                [searchable]="true"
+                [multiple]="true"
+            ></invian-form-select-field>
+        </div>
+
+        <!-- description -->
+        <mat-form-field>
+            <mat-label> {{ 'description.label' | translate }}</mat-label>
+            <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+            <mat-hint class="font-semibold text-slate-400">
+                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+            </mat-hint>
+            <mat-error>
+                @if (formGroup.controls['description'].errors; as errors) {
+                    <span>{{ errors | validationError }}</span>
+                }
+            </mat-error>
+        </mat-form-field>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="cancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

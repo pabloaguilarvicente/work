@@ -1,0 +1,67 @@
+<div class="min-w-50 sm:min-w-72">
+    <div class="flex flex-row items-center justify-start gap-4">
+        @switch (data.saleType) {
+            @case ('reproductions') {
+                <h2 class="text-2xl font-bold">{{ 'reproductions.per_day' | translate }}</h2>
+            }
+            @case ('impacts') {
+                <h2 class="text-2xl font-bold">{{ 'impacts.per_day' | translate }}</h2>
+            }
+            @case ('percentage') {
+                <h2 class="text-2xl font-bold">{{ 'percentage.per_day' | translate }}</h2>
+            }
+            @case ('slots') {
+                <h2 class="text-2xl font-bold">{{ 'slots.per_day' | translate }}</h2>
+            }
+        }
+        <invian-progress-date [startDate]="data.start_date" [finishDate]="data.finish_date"></invian-progress-date>
+    </div>
+    <p class="text-secondary">{{ data.distribution.unit.name }} | {{ data.distribution.face.type.name }}</p>
+</div>
+
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 pr-4 pt-4">
+    <button mat-icon-button [matDialogClose]="undefined">
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+<!-- View Detail -->
+<button class="my-4 max-w-min" mat-stroked-button type="button" (click)="viewDetails()">
+    <span class="flex items-center gap-2">
+        {{ 'occupied.see_which_arts' | translate }}
+        <mat-icon svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+    </span>
+</button>
+
+<!-- Chart Options -->
+@if (chartOptions) {
+    <div id="chart" class="relative h-full w-full">
+        @if (loading) {
+            <div
+                class="absolute left-1/2 top-1/2 z-50 grid h-full w-full -translate-x-1/2 -translate-y-1/2 place-content-center backdrop-blur-sm"
+            >
+                <mat-progress-spinner [diameter]="70" [mode]="'indeterminate'"></mat-progress-spinner>
+            </div>
+        }
+
+        <apx-chart
+            [series]="chartOptions.series!"
+            [chart]="chartOptions.chart!"
+            [dataLabels]="chartOptions.dataLabels!"
+            [plotOptions]="chartOptions.plotOptions!"
+            [xaxis]="chartOptions.xaxis!"
+            [yaxis]="chartOptions.yaxis!"
+            [legend]="chartOptions.legend!"
+            [fill]="chartOptions.fill!"
+            [tooltip]="chartOptions.tooltip!"
+            [states]="chartOptions.states!"
+            [theme]="chartOptions.theme!"
+            [annotations]="chartOptions.annotations!"
+        ></apx-chart>
+
+        <p class="text-hint">
+            {{ 'sale_value.warning_variation' | translate }}
+        </p>
+    </div>
+}

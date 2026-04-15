@@ -1,0 +1,68 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'opportunity.label' | translate"
+        [returnLink]="['/apps/nucleooh_v2/opportunities']"
+        [returnLabel]="'opportunities.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-horizontal-stepper
+            #stepper
+            class="bg-card rounded-2xl p-4 shadow"
+            [linear]="true"
+            (selectionChange)="onChange($event)"
+        >
+            <mat-step [completed]="steps['basicInformation'].completed" [label]="'basic_information.label' | translate">
+                <opportunities-basic-information #basicInformation></opportunities-basic-information>
+            </mat-step>
+
+            <mat-step [completed]="steps['arts'].completed">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'arts.label' | translate }}</span>
+                        @if (opportunitySettings.fullfilled.arts !== null && opportunitySettings.fullfilled.arts > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ opportunitySettings.fullfilled.arts }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <opportunities-arts></opportunities-arts>
+                </ng-template>
+            </mat-step>
+
+            <mat-step [completed]="steps['faces'].completed">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'faces.label' | translate }}</span>
+                        @if (opportunitySettings.fullfilled.faces && opportunitySettings.fullfilled.faces > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ opportunitySettings.fullfilled.faces }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <opportunities-faces> </opportunities-faces>
+                </ng-template>
+            </mat-step>
+
+            <mat-step [completed]="steps['distribution'].completed" [label]="'distribution.label' | translate">
+                <ng-template matStepContent>
+                    <opportunities-distribution #distribution />
+                </ng-template>
+            </mat-step>
+        </mat-horizontal-stepper>
+    </div>
+</div>

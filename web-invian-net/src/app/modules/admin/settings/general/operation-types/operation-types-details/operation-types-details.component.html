@@ -1,0 +1,73 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'operation_type.label' : formGroup.controls['name'].value"
+        [returnLink]="['/settings/general/operation-types']"
+        [returnLabel]="'operation_types.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+                <div class="flex flex-col">
+                    <!-- name -->
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'name.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'name'" />
+                        <mat-error>
+                            @if (formGroup.controls['name'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- description -->
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'description.label' | translate }}</mat-label>
+                        <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+                        <mat-hint class="font-semibold text-slate-400">
+                            {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                        </mat-hint>
+                        <mat-error>
+                            @if (formGroup.controls['description'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-8 flex items-center justify-end gap-4">
+                    <!-- cancel -->
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="!formGroup.dirty || formGroup.disabled"
+                        (click)="cancel()"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!-- save -->
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                        (click)="submit()"
+                    >
+                        @if (!formGroup.disabled) {
+                            <p>{{ 'save.label' | translate }}</p>
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

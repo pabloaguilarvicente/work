@@ -1,0 +1,36 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="filteredDataSource"
+    [selectable]="false"
+    [loading]="loading"
+    (totalChange)="resultsLength = $event"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- Add button -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- add -->
+    @if (column === 'add') {
+        <div
+            [matTooltip]="
+                !row.enabled
+                    ? ('disabled.label' | translate)
+                    : selectedUserGroup
+                      ? ('user_group.limit_one' | translate)
+                      : ('add' | translate)
+            "
+        >
+            <button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                mat-icon-button
+                (click)="assign(row)"
+                [disabled]="!row.enabled || selectedUserGroup"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            </button>
+        </div>
+    }
+</ng-template>

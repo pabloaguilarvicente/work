@@ -1,0 +1,45 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'preview_images.logos_icons' | translate }}
+</h1>
+
+<div class="grid grid-cols-3 gap-2">
+    <!-- logos -->
+    @if (logo_url) {
+        <article>
+            <img class="object-contain" [src]="logo_url | noCache | baseUrl" [alt]="'logo'" />
+        </article>
+
+        <article>
+            <img class="object-contain" [src]="logo_grey | noCache | baseUrl" [alt]="'logo'" />
+        </article>
+
+        <article>
+            <img
+                class="object-contain"
+                [style.backgroundColor]="data.color?.primary_bg ?? '#cccbbb'"
+                [src]="logo_white | noCache | baseUrl"
+                [alt]="'logo'"
+            />
+        </article>
+    }
+
+    <!-- icons -->
+    @if (icon_url) {
+        <article>
+            <img class="object-contain" [src]="icon_url | noCache | baseUrl" [alt]="'icon'" />
+        </article>
+
+        <article>
+            <img class="object-contain" [src]="icon_grey | noCache | baseUrl" [alt]="'icon'" />
+        </article>
+
+        <article>
+            <img
+                class="object-contain"
+                [style.backgroundColor]="data.color?.secondary_bg ?? '#cccbbb'"
+                [src]="icon_white | noCache | baseUrl"
+                [alt]="'icon'"
+            />
+        </article>
+    }
+</div>

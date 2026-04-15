@@ -1,0 +1,79 @@
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'activities.unassigned' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [dataSource]="filteredDataSource"
+        [selectable]="false"
+        [loading]="loading"
+        (totalChange)="resultsLength = $event"
+    ></invian-table>
+
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- name -->
+        @if (column === 'name') {
+            <div class="flex items-center justify-start">
+                @if (row.required) {
+                    <mat-icon
+                        [matTooltip]="'required.label' | translate"
+                        [svgIcon]="'mat_outline:priority_high'"
+                        class="mr-1 text-xs"
+                    ></mat-icon>
+                }
+                <span [matTooltip]="row.description">{{ row.name }}</span>
+            </div>
+        }
+
+        <!-- type -->
+        @if (column === 'type') {
+            <div class="flex items-center justify-start">
+                <div class="flex flex-row items-center justify-start">
+                    <div>
+                        <mat-icon
+                            class="ml-2 mr-2 h-5 w-5 pt-1"
+                            [ngClass]="row.type.color"
+                            [svgIcon]="row.type.icon"
+                        ></mat-icon>
+                    </div>
+                    <div>{{ row.type.translate | translate }}</div>
+                </div>
+            </div>
+        }
+
+        <!-- add -->
+        @if (column === 'add') {
+            @if (row.loading) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            } @else {
+                <button
+                    class="hover:bg-slate-200 disabled:pointer-events-auto hover:dark:bg-slate-700"
+                    mat-icon-button
+                    [disabled]="!isEditable"
+                    (click)="assignActivity(row)"
+                    [matTooltip]="
+                        (row.status === 'not_installed'
+                            ? 'not_installed'
+                            : !isEditable
+                              ? 'work_orders.can_not_edit'
+                              : 'add'
+                        ) | translate
+                    "
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                </button>
+            }
+        }
+    </ng-template>
+</div>

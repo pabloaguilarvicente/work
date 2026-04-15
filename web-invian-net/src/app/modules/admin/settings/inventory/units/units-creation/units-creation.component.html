@@ -1,0 +1,140 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'unit.label'"
+        [returnLink]="['/settings/inventory/units']"
+        [returnLabel]="'units.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-6 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading) {
+            <div class="bg-card rounded-2xl p-4 shadow">
+                <mat-horizontal-stepper [linear]="true" #stepper>
+                    <!-- basic_information -->
+                    <mat-step [completed]="isFullfilled['basic_info']">
+                        <ng-template matStepLabel>{{ 'basic_information.label' | translate }}</ng-template>
+                        <unit-basic-information
+                            #basicInfo
+                            [unitId]="unitId"
+                            [mode]="'create'"
+                            (isFullfilled)="goToNextStep($event, 'basic_info')"
+                        ></unit-basic-information>
+                    </mat-step>
+
+                    <!-- location -->
+                    <mat-step [completed]="isFullfilled['location']">
+                        <ng-template matStepLabel>{{ 'location.label' | translate }}</ng-template>
+                        <unit-ubication
+                            #ubication
+                            [unitId]="unitId"
+                            [mode]="'create'"
+                            (goBack)="goToPreviousStep($event)"
+                            (isFullfilled)="goToNextStep($event, 'location')"
+                        >
+                        </unit-ubication>
+                    </mat-step>
+
+                    <!-- cameras -->
+                    @if (isTabCameraVisible) {
+                        <mat-step [completed]="isFullfilled['cameras']">
+                            <ng-template matStepLabel>
+                                <span class="inline-flex items-center justify-center space-x-2">
+                                    <span> {{ 'cameras.label' | translate }}</span>
+                                    @if (resultsLength.cameras > 0 && unitId) {
+                                        <span
+                                            class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                        >
+                                            {{ resultsLength.cameras | numbers }}
+                                        </span>
+                                    }
+                                </span>
+                            </ng-template>
+                            <unit-cameras
+                                [unitId]="unitId"
+                                [mode]="'create'"
+                                (loadData)="resultsLength.cameras = $event"
+                                (goBack)="goToPreviousStep($event)"
+                                (isFullfilled)="goToNextStep($event, 'cameras')"
+                            ></unit-cameras>
+                        </mat-step>
+                    }
+
+                    <!-- faces -->
+                    <mat-step [completed]="isFullfilled['unit_faces']">
+                        <ng-template matStepLabel>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'faces.label' | translate }}</span>
+                                @if (resultsLength.faces > 0 && unitId) {
+                                    <span
+                                        class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >
+                                        {{ resultsLength.faces | numbers }}
+                                    </span>
+                                }
+                            </span>
+                        </ng-template>
+                        <unit-faces
+                            [unitId]="unitId"
+                            [mode]="'create'"
+                            (loadData)="resultsLength.faces = $event"
+                            (goBack)="goToPreviousStep($event)"
+                            (isFullfilled)="goToNextStep($event, 'unit_faces')"
+                        ></unit-faces>
+                    </mat-step>
+
+                    <!-- tags -->
+                    <!-- <mat-step [completed]="isFullfilled['tags']">
+                        <ng-template matStepLabel>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'tags.label' | translate }}</span>
+                                <span
+                                    *ngIf="resultsLength.tags > 0 && unitId"
+                                    class="w-6 h-6 text-sm flex justify-center items-center rounded-full bg-primary-100 text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >{{ resultsLength.tags }}</span
+                                >
+                            </span>
+                        </ng-template>
+                        <unit-tags
+                            [unitId]="unitId"
+                            [mode]="'create'"
+                            (isFullfilled)="goToNextStep($event, 'tags')"
+                            (goBack)="goToPreviousStep($event)"
+                            (loadData)="resultsLength.tags = $event"
+                        ></unit-tags>
+                    </mat-step> -->
+
+                    <!-- restrictions -->
+                    <mat-step [completed]="isFullfilled['restrictions']">
+                        <ng-template matStepLabel>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'restrictions.label' | translate }}</span>
+                                @if (resultsLength.restrictions > 0 && unitId) {
+                                    <span
+                                        class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >
+                                        {{ resultsLength.restrictions | numbers }}
+                                    </span>
+                                }
+                            </span>
+                        </ng-template>
+                        <unit-restrictions
+                            [unitId]="unitId"
+                            [mode]="'create'"
+                            (loadData)="resultsLength.restrictions = $event"
+                            (goBack)="goToPreviousStep($event)"
+                            (isFullfilled)="goToNextStep($event, 'restrictions')"
+                        ></unit-restrictions>
+                    </mat-step>
+                </mat-horizontal-stepper>
+            </div>
+        } @else {
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+    </div>
+</div>

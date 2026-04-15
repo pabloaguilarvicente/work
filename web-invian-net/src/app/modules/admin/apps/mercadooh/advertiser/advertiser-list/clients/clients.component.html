@@ -1,0 +1,18 @@
+<div class="flex items-center gap-4 pb-4 justify-end flex-wrap">
+    <!-- Search -->
+    <invian-search-option-menu
+        [type]="'field'"
+        (search)="getSearch($event)"
+        (click)="$event.stopPropagation()"
+    ></invian-search-option-menu>
+
+    <!-- Export -->
+    <invian-export [reference]="'MERCADOOH_ADVERTISERS'"></invian-export>
+</div>
+<invian-table
+    [sort]="sort"
+    [columns]="columns"
+    (totalChange)="resultsLength = $event"
+    [serviceParams]="serviceParams"
+    (sortChange)="getSort($event)"
+></invian-table>

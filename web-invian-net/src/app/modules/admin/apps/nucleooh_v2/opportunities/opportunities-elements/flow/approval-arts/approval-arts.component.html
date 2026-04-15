@@ -1,0 +1,393 @@
+<div class="flex w-full flex-col">
+    <!-- View Mode -->
+    <div class="flex flex-wrap items-center justify-end">
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="ml-4 flex items-center">{{ ('view_as.label' | translate) + ':' }}</p>
+
+            <!-- Grid -->
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+
+            <!-- List -->
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <main class="grid h-full grid-cols-auto gap-2 overflow-hidden">
+        @if (viewMode === 'grid') {
+            @if (loading) {
+                @for (i of skeleton; track $index) {
+                    <article class="h-[325px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+                }
+            } @else {
+                @for (row of filteredRevisionArts; track row.id) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-xl border border-slate-300 shadow hover:shadow-md dark:border-slate-700"
+                    >
+                        <!-- Media -->
+                        <invian-media-file
+                            class="block h-60 w-full bg-white dark:bg-slate-700"
+                            [path]="row.opportunity_art.art_temporary.path"
+                            [type]="row.opportunity_art.art_temporary.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'contain'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex flex-col gap-3 p-4">
+                            <div class="flex flex-row items-center justify-between">
+                                <div class="flex max-w-[90%] flex-col">
+                                    <!-- Name -->
+                                    <p
+                                        [matTooltip]="row.opportunity_art.art_temporary.name"
+                                        class="truncate text-2xl font-semibold leading-tight"
+                                    >
+                                        {{ row.opportunity_art.art_temporary.name }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-between gap-3">
+                                <!-- type -->
+                                @if (row.opportunity_art.art_temporary.type) {
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="row.opportunity_art.art_temporary.type | fileDecoration: 'tag'"
+                                    >
+                                        <mat-icon
+                                            class="text-inherit"
+                                            [svgIcon]="row.opportunity_art.art_temporary.type | fileDecoration: 'icon'"
+                                        ></mat-icon>
+                                        <span>{{ row.opportunity_art.art_temporary.type + '.label' | translate }}</span>
+                                    </div>
+                                }
+                                <!-- size -->
+                                @if (row.opportunity_art.art_temporary.size) {
+                                    <div
+                                        class="flex items-center justify-center gap-1"
+                                        [matTooltip]="'size.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:line_weight'"></mat-icon>
+                                        <span class="text-secondary text-md">
+                                            {{ row.opportunity_art.art_temporary.size | fileSizes }}
+                                        </span>
+                                    </div>
+                                }
+                                <!-- duration -->
+                                @if (
+                                    row.opportunity_art.art_temporary.duration !== null &&
+                                    (row.opportunity_art.art_temporary.type === 'video' ||
+                                        row.opportunity_art.art_temporary.type === 'carousel' ||
+                                        row.opportunity_art.art_temporary.type === 'sequence')
+                                ) {
+                                    <div
+                                        class="flex items-center justify-center gap-1"
+                                        [matTooltip]="'duration.label' | translate"
+                                    >
+                                        <mat-icon [svgIcon]="'mat_outline:schedule'"></mat-icon>
+                                        <span class="text-secondary text-md">
+                                            {{ row.opportunity_art.art_temporary.duration | duration }}
+                                        </span>
+                                    </div>
+                                }
+                                <!-- status -->
+                                <div class="flex items-center justify-center">
+                                    @switch (row.status) {
+                                        @case ('rejected') {
+                                            <span
+                                                [matTooltip]="row.opportunity_art.art_temporary.observation ?? ''"
+                                                class="rounded-full bg-warning-50 px-3 py-1 text-center text-sm font-bold text-warning-600 dark:bg-warning-950 dark:text-warning-500"
+                                            >
+                                                {{ 'observed.label' | translate }}
+                                            </span>
+                                        }
+                                        @case ('approved') {
+                                            <button
+                                                matRipple
+                                                [disabled]="disabled"
+                                                (click)="updateArtStatus(row, 'pending')"
+                                                [matTooltip]="
+                                                    ('approved.label' | translate) +
+                                                    (flow?.status !== 'approved' && !disabled
+                                                        ? '. ' + ('disapprove.click_here' | translate)
+                                                        : '')
+                                                "
+                                                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                                            >
+                                                {{ 'approved.label' | translate }}
+                                                @if (flow?.status !== 'approved' && !disabled) {
+                                                    <mat-icon
+                                                        class="icon-size-4"
+                                                        svgIcon="heroicons_outline:x-mark"
+                                                    ></mat-icon>
+                                                }
+                                            </button>
+                                        }
+                                        @default {
+                                            <span
+                                                [matTooltip]="'pending.label' | translate"
+                                                class="rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-500"
+                                            >
+                                                {{ 'pending.label' | translate }}
+                                            </span>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Actions buttons -->
+                        <div class="flex w-full items-center justify-end divide-x border-t">
+                            @if (row.status === 'pending') {
+                                <!-- Rejected -->
+                                <button
+                                    matRipple
+                                    [matTooltip]="cannotApproveReason ? cannotApproveReason : ''"
+                                    [disabled]="loading || cannotApproveReason || disabled"
+                                    (click)="updateArtStatus(row, 'rejected')"
+                                    class="flex flex-auto cursor-pointer items-center justify-center py-4 text-warning-700 hover:bg-hover disabled:text-disabled dark:text-warning-300"
+                                >
+                                    <mat-icon
+                                        class="text-warning-700 icon-size-5 dark:text-warning-300"
+                                        svgIcon="heroicons_outline:x-mark"
+                                    ></mat-icon>
+                                    <span class="ml-2">{{ 'observe.label' | translate }}</span>
+                                </button>
+
+                                <!-- Approved -->
+                                <button
+                                    matRipple
+                                    [matTooltip]="cannotApproveReason ? cannotApproveReason : ''"
+                                    [disabled]="loading || cannotApproveReason || disabled"
+                                    (click)="updateArtStatus(row, 'approved')"
+                                    class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                                >
+                                    <mat-icon
+                                        class="text-success-700 icon-size-5 dark:text-success-300"
+                                        [svgIcon]="'heroicons_outline:check'"
+                                    ></mat-icon>
+                                    <span class="ml-2">{{ 'approve.label' | translate }}</span>
+                                </button>
+                            }
+
+                            @if (row.status === 'rejected') {
+                                <!-- Replace -->
+                                <button
+                                    matRipple
+                                    [matTooltip]="canReplace ? '' : cannotReplaceMsg"
+                                    [disabled]="loading || (canReplace ? false : cannotReplaceMsg || disabled)"
+                                    (click)="updateArtStatus(row, 'replace')"
+                                    class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                                >
+                                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:refresh'"></mat-icon>
+                                    <span class="ml-2">{{ 'replace.label' | translate }}</span>
+                                </button>
+                            }
+
+                            @if (row.status === 'approved') {
+                                <div
+                                    [matTooltip]="row.updated_at | dates: 'DATETIME_01'"
+                                    class="flex flex-auto cursor-pointer items-center justify-center gap-1 py-4 font-semibold"
+                                >
+                                    <span>{{ 'approved.label' | translate }}</span>
+                                    <span>{{
+                                        row.updated_at
+                                            | timeAgo
+                                                : {
+                                                      maxToday: true,
+                                                  }
+                                    }}</span>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            }
+        } @else if (viewMode === 'list') {
+            <div class="col-span-full flex flex-auto flex-col">
+                <invian-table
+                    [columns]="columns"
+                    [customColumns]="customColumns"
+                    [sort]="sort"
+                    [dataSource]="filteredRevisionArts"
+                    (sortChange)="getSort($event)"
+                    [showPaginator]="false"
+                ></invian-table>
+            </div>
+        }
+    </main>
+
+    <mat-paginator
+        class="bg-card w-full"
+        [ngClass]="{ hidden: revisionArts.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        showFirstLastButtons
+        [length]="revisionArts.length"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange()"
+    ></mat-paginator>
+
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- status -->
+        @if (column === 'status') {
+            @switch (row.status) {
+                @case ('pending') {
+                    <div
+                        class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                        [matTooltip]="'pending.label' | translate"
+                    ></div>
+                }
+
+                @case ('approved') {
+                    <div
+                        class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                        [matTooltip]="'approved.label' | translate"
+                    ></div>
+                }
+
+                @case ('rejected') {
+                    <div
+                        class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                        [matTooltip]="('observed.label' | translate) + '. ' + (row.observation ?? '')"
+                    ></div>
+                }
+            }
+        }
+
+        <!-- path -->
+        @if (column === 'opportunity_art.art_temporary.path') {
+            <invian-media-file
+                class="block h-10 w-10 bg-gray-200 dark:bg-card"
+                [path]="row.opportunity_art.art_temporary.path"
+                [type]="row.opportunity_art.art_temporary.type"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'contain'"
+            >
+            </invian-media-file>
+        }
+
+        <!-- size -->
+        @if (column === 'opportunity_art.art_temporary.size') {
+            @if (row.opportunity_art.art_temporary.size) {
+                <p class="text-sm">
+                    {{ row.opportunity_art.art_temporary.size | fileSizes }}
+                </p>
+            }
+        }
+
+        <!-- duration -->
+        @if (
+            column === 'opportunity_art.art_temporary.duration' &&
+            row.opportunity_art.art_temporary.duration !== null &&
+            row.opportunity_art.art_temporary.duration !== undefined &&
+            (row.opportunity_art.art_temporary.type === 'video' ||
+                row.opportunity_art.art_temporary.type === 'carousel' ||
+                row.opportunity_art.art_temporary.type === 'sequence')
+        ) {
+            <p class="text-sm">
+                {{ row.opportunity_art.art_temporary.duration | duration }}
+            </p>
+        }
+
+        <!-- type -->
+        @if (column === 'opportunity_art.art_temporary.type') {
+            @if (row.opportunity_art.art_temporary.type) {
+                <div
+                    class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+                    [ngClass]="row.opportunity_art.art_temporary.type | fileDecoration: 'tag'"
+                >
+                    {{ row.opportunity_art.art_temporary.type + '.label' | translate }}
+                </div>
+            }
+        }
+
+        @if (column === 'options') {
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+                @if (row.status === 'pending') {
+                    <button
+                        mat-menu-item
+                        [matTooltip]="cannotApproveReason ? cannotApproveReason : ''"
+                        [disabled]="loading || cannotApproveReason || disabled"
+                        (click)="updateArtStatus(row, 'rejected')"
+                        class="flex flex-auto cursor-pointer items-center justify-center py-4 text-warning-700 hover:bg-hover disabled:text-disabled dark:text-warning-300"
+                    >
+                        <mat-icon
+                            class="text-warning-700 icon-size-5 dark:text-warning-300"
+                            svgIcon="heroicons_outline:x-mark"
+                        ></mat-icon>
+                        <span class="ml-2">{{ 'observe.label' | translate }}</span>
+                    </button>
+                    <button
+                        mat-menu-item
+                        [matTooltip]="cannotApproveReason ? cannotApproveReason : ''"
+                        [disabled]="loading || cannotApproveReason || disabled"
+                        (click)="updateArtStatus(row, 'approved')"
+                        class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                    >
+                        <mat-icon
+                            class="text-success-700 icon-size-5 dark:text-success-300"
+                            [svgIcon]="'heroicons_outline:check'"
+                        ></mat-icon>
+                        <span class="ml-2">{{ 'approve.label' | translate }}</span>
+                    </button>
+                }
+                @if (row.status === 'rejected') {
+                    <button
+                        mat-menu-item
+                        [matTooltip]="canReplace ? '' : cannotReplaceMsg"
+                        [disabled]="loading || (canReplace ? false : cannotReplaceMsg || disabled)"
+                        (click)="updateArtStatus(row, 'replace')"
+                        class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                    >
+                        <mat-icon class="icon-size-5" svgIcon="mat_outline:repeat"></mat-icon>
+                        <span class="ml-2">{{ 'replace.label' | translate }}</span>
+                    </button>
+                }
+                @if (row.status === 'approved' && flow?.status !== 'approved') {
+                    <button
+                        mat-menu-item
+                        [disabled]="loading || disabled"
+                        (click)="updateArtStatus(row, 'pending')"
+                        class="flex flex-auto cursor-pointer items-center justify-center py-4 hover:bg-hover"
+                    >
+                        <mat-icon class="icon-size-5" svgIcon="mat_outline:remove_circle_outline"></mat-icon>
+                        <span class="ml-2">{{ 'disapprove.click_here' | translate }}</span>
+                    </button>
+                }
+                <button mat-menu-item (click)="copyToClipboard(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                    {{ 'copy_to_clipboard.label' | translate }}
+                </button>
+                <button mat-menu-item (click)="download(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_download'"></mat-icon>
+                    <span>{{ 'download.label' | translate }}</span>
+                </button>
+            </mat-menu>
+        }
+    </ng-template>
+
+    @if (revisionArts.length === 0) {
+        <div class="col-span-full flex h-auto flex-1 flex-col items-center justify-center gap-4">
+            <h2 class="text-secondary text-2xl font-semibold">
+                {{ 'opportunity.no_arts' | translate }}
+            </h2>
+        </div>
+    }
+</div>

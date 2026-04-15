@@ -1,0 +1,72 @@
+@if (isEditable) {
+    <form [formGroup]="formGroup!">
+        <div class="grid grid-cols-1 gap-x-2 md:grid-cols-2 lg:grid-cols-3">
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'category.label' | translate }}</mat-label>
+                <mat-select
+                    [placeholder]="'categories.select' | translate"
+                    (selectionChange)="selectCategory($event.value)"
+                    [formControlName]="'category'"
+                >
+                    @for (category of materialCategories; track category.id) {
+                        <mat-option [value]="category.id">
+                            {{ category.name }}
+                        </mat-option>
+                    }
+                </mat-select>
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="w-full" [floatLabel]="'always'">
+                <mat-label>{{ 'materials.label' | translate }}</mat-label>
+                <mat-select
+                    [placeholder]="'materials.select' | translate"
+                    (selectionChange)="selectMaterial()"
+                    [formControlName]="'material'"
+                >
+                    @for (material of materials; track material.id) {
+                        <mat-option [value]="material" [disabled]="material.selected">
+                            {{ material.name }}
+                        </mat-option>
+                    }
+                </mat-select>
+                <mat-error>{{ 'required_field' | translate }}</mat-error>
+                @if (loadingMaterial) {
+                    <mat-spinner style="margin-top: 9px" matSuffix mode="indeterminate" diameter="17"></mat-spinner>
+                }
+            </mat-form-field>
+
+            <div>
+                <div class="grid grid-cols-3">
+                    <!-- valor -->
+                    <div class="col-span-2">
+                        <mat-form-field class="w-full" [floatLabel]="'always'">
+                            <mat-label>{{ 'value.label' | translate }}</mat-label>
+                            <input matInput class="hide-arrows-input" [formControlName]="'count'" type="number" />
+                            <mat-error>{{ 'required_field' | translate }}</mat-error>
+                        </mat-form-field>
+                    </div>
+                    <!-- boton -->
+                    <div class="mt-7 min-w-32 px-7">
+                        <button
+                            mat-flat-button
+                            [color]="'primary'"
+                            (click)="addMaterial()"
+                            [disabled]="loadingMaterial || formGroup?.invalid"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@if (workOrderId) {
+    <div class="mb-10 mt-10">
+        <!--table-->
+        <invian-table [columns]="columns" [dataSource]="materialsSelected" [showPaginator]="false"></invian-table>
+    </div>
+}

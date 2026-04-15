@@ -1,0 +1,200 @@
+<main class="flex flex-col items-center justify-center overflow-hidden">
+    <header class="flex w-full flex-row flex-wrap items-start justify-start gap-4">
+        <div class="flex flex-col items-start gap-2">
+            <h2 mat-dialog-title class="text-left text-xl font-semibold">
+                {{ 'affected_faces.solve' | translate }}
+            </h2>
+        </div>
+    </header>
+
+    <!-- Dismiss button -->
+    <div class="absolute right-2 top-2">
+        <button mat-icon-button [matDialogClose]="affectedSolved()">
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content class="overflow-hidden py-0">
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" (selectedTabChange)="currentTab = $event.index">
+            <!-- replace criteria -->
+            <mat-tab [label]="'affected_faces.replace_criteria.label' | translate">
+                <section class="flex flex-col gap-2" [formGroup]="replacementCriteriaFG">
+                    <p>
+                        {{ 'affected_faces.replace_criteria.description' | translate }}.
+                        {{ 'affected_faces.replace_criteria_warning' | translate }}
+                    </p>
+
+                    <mat-checkbox [color]="'primary'" [formControlName]="'face_type'">
+                        {{ 'affected_faces.criteria.face_type' | translate }}
+                    </mat-checkbox>
+
+                    <mat-checkbox [color]="'primary'" [formControlName]="'city'">
+                        {{ 'affected_faces.criteria.city' | translate }}
+                    </mat-checkbox>
+
+                    <mat-checkbox [color]="'primary'" [formControlName]="'aspect_ratio'">
+                        {{ 'affected_faces.criteria.aspect_ratio' | translate }}
+                    </mat-checkbox>
+
+                    <mat-checkbox [color]="'primary'" [formControlName]="'area'">
+                        {{ 'affected_faces.criteria.area' | translate }}
+                    </mat-checkbox>
+
+                    <mat-checkbox [color]="'primary'" [formControlName]="'unit_type'">
+                        {{ 'affected_faces.criteria.unit_type' | translate }}
+                    </mat-checkbox>
+                </section>
+            </mat-tab>
+
+            <!-- affected faces -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'affected_faces.label' | translate }}</span>
+
+                        @if (dataSource.length > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ dataSource.length }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <div class="max-h-100 overflow-y-auto">
+                    <invian-table
+                        [columns]="columns"
+                        [customColumns]="customColumns"
+                        [sort]="sort"
+                        [dataSource]="dataSource"
+                        [selectable]="false"
+                        [showPaginator]="true"
+                        [loading]="loading.general"
+                        (sortChange)="getSort($event)"
+                    ></invian-table>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="w-full">
+        <div class="flex w-full flex-row flex-wrap items-center justify-between gap-4 px-10 pb-3">
+            <div class="flex flex-1 flex-col gap-2">
+                @if (affectedSolved() && affectedSolved()! > 0 && !loading.save) {
+                    @if (dataSource.length > 0) {
+                        <div class="flex flex-1 flex-row">
+                            <p class="inline-flex items-center justify-start gap-2">
+                                <mat-icon
+                                    class="text-success-500 dark:text-success-400"
+                                    svgIcon="heroicons_outline:check-circle"
+                                ></mat-icon>
+                                <span class="text-success-500 dark:text-success-400">
+                                    {{ 'affected_faces.replace_success' | translate: { value: affectedSolved() } }}
+                                </span>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-1 flex-row">
+                            <p class="inline-flex items-center justify-start gap-2">
+                                <mat-icon
+                                    class="text-warning-600 dark:text-warning-400"
+                                    svgIcon="heroicons_outline:exclamation-triangle"
+                                ></mat-icon>
+                                <span class="text-warning-600 dark:text-warning-400">
+                                    {{ 'affected_faces.replace_remaining' | translate: { value: dataSource.length } }}
+                                </span>
+                            </p>
+                        </div>
+                    } @else {
+                        <div class="flex flex-1 flex-row">
+                            <p class="inline-flex items-center justify-start gap-2">
+                                <mat-icon
+                                    class="text-success-500 dark:text-success-400"
+                                    svgIcon="heroicons_outline:check-circle"
+                                ></mat-icon>
+                                <span class="text-success-500 dark:text-success-400">
+                                    {{ 'affected_faces.replace_finish' | translate }}
+                                </span>
+                            </p>
+                        </div>
+                    }
+                } @else if (affectedSolved() === 0 && !loading.save) {
+                    <div class="flex flex-1 flex-row">
+                        <p class="inline-flex items-center justify-start gap-2">
+                            <mat-icon
+                                class="text-warning-600 dark:text-warning-400"
+                                svgIcon="heroicons_outline:exclamation-triangle"
+                            ></mat-icon>
+                            <span class="text-warning-600 dark:text-warning-400">
+                                {{ 'affected_faces.replace_nothing_change' | translate }}
+                            </span>
+                        </p>
+                    </div>
+                }
+            </div>
+
+            <!-- button replace -->
+            <div class="flex flex-0 flex-row items-center justify-end gap-2">
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    [disabled]="loading.general || loading.save || dataSource.length === 0"
+                    (click)="solvingConflict()"
+                >
+                    @if (!loading.save) {
+                        {{ 'replace.label' | translate }}
+                    } @else {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </mat-dialog-actions>
+</main>
+
+<!-- Custom Columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div [matTooltip]="row.unit.name + ' | ' + row.face.type.name + ' | ' + row.unit.city.name">
+            <p class="max-w-[16ch] truncate text-ellipsis">{{ row.unit.name }}</p>
+            <span class="text-secondary font-light"> {{ row.face.type.name }} | {{ row.unit.city.name }} </span>
+        </div>
+    }
+
+    <!-- measure -->
+    @if (column === 'measure.name') {
+        <div class="flex flex-col">
+            <p class="min-w-min">{{ row.face.measure.area }} {{ row.face.measure.unit }} <sup>2</sup></p>
+            <p class="text-secondary font-light">
+                {{ row.face.measure.aspect_ratio }} | {{ row.face.measure.width }} x {{ row.face.measure.height }}
+                {{ row.face.measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- element type  -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- manual replacement -->
+    @if (column === 'manual_replacement') {
+        @if (manualReplacementsFG.controls[row.id.toString()]) {
+            <invian-form-select-field
+                class="block max-h-12 w-50"
+                [selectControl]="manualReplacementsFG.controls[row.id.toString()]"
+                [fieldConfig]="faceSelectorConfig.fieldConfig"
+                [serviceParams]="faceSelectorConfig.serviceParams"
+                [subscriptSizing]="'dynamic'"
+                [searchable]="true"
+                [multiple]="false"
+                [lazy]="true"
+                [cleanable]="true"
+                (selectionChange)="addSelectedValue()"
+                (dataSourceChange)="searchBlockedFaces($event)"
+            ></invian-form-select-field>
+        }
+    }
+</ng-template>

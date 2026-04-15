@@ -1,0 +1,53 @@
+<button mat-stroked-button [color]="'primary'" #menuTrigger="matMenuTrigger" [matMenuTriggerFor]="orderMenu">
+    <mat-icon [svgIcon]="'heroicons_outline:bars-3-bottom-right'" class="icon-size-5"></mat-icon>
+    <p class="ml-2">{{ 'order.label' | translate }}</p>
+</button>
+
+<mat-menu #orderMenu="matMenu" class="min-w-100 rounded-2xl">
+    <div class="flex flex-col gap-3 px-8 pb-3 pt-6" aria-hidden="true" (click)="$event.stopPropagation()">
+        <!-- title -->
+        <div class="flex flex-row items-center justify-between">
+            <p class="text-xl font-medium">{{ 'order.by' | translate }}</p>
+            <button mat-icon-button class="-mr-3" (click)="cancel()">
+                <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+            </button>
+        </div>
+
+        <!-- options -->
+        <form [formGroup]="formGroup">
+            <div class="flex flex-row items-center gap-3">
+                <!-- active -->
+                <mat-form-field class="flex-1">
+                    <mat-label>{{ 'column.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'active'">
+                        @for (column of columns; track $index) {
+                            <mat-option [value]="column.header.key">
+                                {{ column.header.label | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- direction -->
+                <mat-form-field class="flex-1">
+                    <mat-label>{{ 'direction.label' | translate }}</mat-label>
+                    <mat-select [formControlName]="'direction'">
+                        @for (direction of directions; track $index) {
+                            <mat-option [value]="direction.key">
+                                {{ direction.label | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+        </form>
+
+        <!-- actions button -->
+        <div class="flex flex-row items-center justify-end gap-3">
+            <button mat-stroked-button (click)="cancel()">{{ 'cancel.label' | translate }}</button>
+            <button mat-flat-button [color]="'primary'" [disabled]="!formGroup.dirty" (click)="accept()">
+                {{ 'accept.label' | translate }}
+            </button>
+        </div>
+    </div>
+</mat-menu>

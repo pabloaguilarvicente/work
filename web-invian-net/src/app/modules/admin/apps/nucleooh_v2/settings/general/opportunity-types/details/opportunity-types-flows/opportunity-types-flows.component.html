@@ -1,0 +1,29 @@
+@if (hasOpportunities) {
+    <fuse-alert class="mb-4" [type]="'info'" [appearance]="'border'">
+        <span fuseAlertTitle>{{ 'opportunity_types.has_opportunities' | translate }}</span>
+        <p>{{ 'opportunity_types.new_added_flows' | translate }}</p>
+    </fuse-alert>
+}
+
+<invian-draw-flows
+    #drawFlows
+    [data]="dataSource"
+    [disabled]="loading"
+    [settings]="hasOpportunities ? settings : undefined"
+    (addChange)="onAddChange($event)"
+    (deleteChange)="onDeleteChange($event)"
+></invian-draw-flows>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <button mat-stroked-button type="button" [disabled]="!hasChangesFlag || loading" (click)="cancel()">
+        {{ 'cancel.label' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [color]="'primary'" [disabled]="!hasChangesFlag || loading" (click)="save()">
+        @if (!loading) {
+            <p>{{ 'save.label' | translate }}</p>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

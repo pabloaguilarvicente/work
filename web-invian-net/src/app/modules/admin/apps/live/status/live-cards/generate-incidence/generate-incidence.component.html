@@ -1,0 +1,56 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'incidences.generate' | translate }} {{ 'manual.label' | translate | lowercase }}
+</h1>
+
+<p class="mb-3">{{ data.unitName + ' - ' + data.faceType }}</p>
+
+<form [formGroup]="formGroup" class="flex flex-col">
+    <!-- Upload Image  -->
+    @if (data.screenshotURL) {
+        <img [src]="data.screenshotURL" alt="Incidence Image" />
+    }
+
+    <!-- description -->
+    <mat-form-field class="mt-3 w-full">
+        <mat-label>{{ 'description.label' | translate }}</mat-label>
+        <textarea matInput [formControlName]="'description'" [rows]="2" cdkTextareaAutosize></textarea>
+        <mat-hint class="font-semibold text-slate-400">
+            {{ formGroup.get('description')?.value?.length || 0 }} / {{ 250 }}
+        </mat-hint>
+        <mat-error>
+            @if (formGroup.get('description')?.errors; as errors) {
+                {{ errors | validationError }}
+            }
+        </mat-error>
+    </mat-form-field>
+</form>
+
+@if (lastIncidence && lastIncidence.status === 'pending') {
+    <fuse-alert class="pb-6 pt-4" [type]="'warning'" [appearance]="'outline'">
+        <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+        <p>{{ 'observation.pending_incidence' | translate }}</p>
+    </fuse-alert>
+}
+
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="isLoading" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- save -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        class="flex min-w-24 items-center"
+        [disabled]="formGroup.invalid || isLoading"
+        (click)="save()"
+    >
+        @if (isLoading) {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        } @else {
+            <span> {{ 'save.label' | translate }}</span>
+        }
+    </button>
+</div>

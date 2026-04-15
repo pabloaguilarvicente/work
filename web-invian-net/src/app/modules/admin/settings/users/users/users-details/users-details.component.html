@@ -1,0 +1,193 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!userId"
+        [title]="
+            !userId
+                ? 'user.label'
+                : formGroup.get('name')?.value
+                  ? formGroup.get('name')?.value + ' ' + formGroup.get('lastname')?.value
+                  : ''
+        "
+        [returnLink]="['/settings/users/users']"
+        [returnLabel]="'users.label'"
+        [reload]="formGroup!.disabled"
+    >
+    </invian-header-details>
+
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow">
+            <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" [(selectedIndex)]="selectedTab">
+                <!-- basic_information -->
+                <mat-tab class="overflow-hidden" [label]="'basic_information.label' | translate">
+                    <!-- Main Form-->
+                    <form [formGroup]="formGroup!">
+                        <div class="flex w-full flex-row flex-wrap gap-2">
+                            <!-- name -->
+                            <mat-form-field class="min-w-50 flex-1">
+                                <mat-label>{{ 'name.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'name'" />
+                                <mat-error>
+                                    @if (formControls['name'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- lastname -->
+                            <mat-form-field class="min-w-50 flex-1">
+                                <mat-label>{{ 'lastname.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'lastname'" />
+                                <mat-error>
+                                    @if (formControls['name'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <div class="flex w-full flex-row flex-wrap gap-2">
+                            <!-- gender -->
+                            <mat-form-field class="min-w-50 flex-1">
+                                <mat-label>{{ 'gender.label' | translate }}</mat-label>
+                                <mat-select [formControlName]="'gender'" [placeholder]="'genders.select' | translate">
+                                    @for (gender of genders; track gender.key) {
+                                        <mat-option [value]="gender.key">
+                                            {{ gender.name | translate }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                                <mat-error>
+                                    @if (formControls['gender'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- email -->
+                            <mat-form-field class="min-w-50 flex-1">
+                                <mat-label>{{ 'email.label' | translate }}</mat-label>
+                                <input matInput type="email" [formControlName]="'email'" />
+                                <mat-error>
+                                    @if (formControls['email'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <div class="flex w-full flex-row flex-wrap gap-2">
+                            <!-- birthdate -->
+                            <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                                <mat-label>{{ 'birthdate.label' | translate }}</mat-label>
+                                <input
+                                    matInput
+                                    [formControlName]="'birthdate'"
+                                    [max]="maxDate"
+                                    [min]="minDate"
+                                    [placeholder]="'birthdate.placeholder' | translate"
+                                    [matDatepicker]="picker"
+                                />
+                                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                                <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+                                <mat-error>
+                                    @if (formControls['birthdate'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- phone -->
+                            <mat-form-field class="min-w-50 flex-1">
+                                <mat-label>{{ 'phone.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'phone'" />
+                                <mat-error>
+                                    @if (formGroup.get('phone')?.hasError('invalidPhonenumber')) {
+                                        {{ 'phone.invalid' | translate }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+
+                            <!-- job -->
+                            <mat-form-field class="min-w-50 flex-1" [floatLabel]="'always'">
+                                <mat-label>{{ 'job.label' | translate }}</mat-label>
+                                <input matInput [formControlName]="'job_title'" />
+                                <mat-error>
+                                    @if (formControls['job_title'].errors; as errors) {
+                                        {{ errors | validationError }}
+                                    }
+                                </mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <mat-form-field [floatLabel]="'always'" class="w-full">
+                            <mat-label> {{ 'description.label' | translate }}</mat-label>
+                            <textarea
+                                matInput
+                                [formControlName]="'description'"
+                                [placeholder]="'description.input' | translate"
+                                [rows]="2"
+                                cdkTextareaAutosize
+                            ></textarea>
+                            <mat-hint class="font-semibold text-slate-400">
+                                {{ formGroup.controls['description'].value?.length || 0 }} / {{ 250 }}
+                            </mat-hint>
+                            <mat-error>
+                                @if (formGroup.controls['description'].errors; as errors) {
+                                    {{ errors | validationError }}
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- action buttons -->
+                        <div class="flex items-center justify-end gap-4">
+                            <button
+                                mat-stroked-button
+                                type="button"
+                                [disabled]="!formGroup.dirty || formGroup.disabled"
+                                (click)="cancel()"
+                            >
+                                {{ 'cancel.label' | translate }}
+                            </button>
+
+                            <button
+                                mat-flat-button
+                                type="submit"
+                                [color]="'primary'"
+                                [disabled]="!formGroup!.dirty || formGroup!.disabled || formGroup!.invalid"
+                                (click)="submit()"
+                            >
+                                @if (!formGroup.disabled) {
+                                    <p>{{ 'save.label' | translate }}</p>
+                                } @else {
+                                    <mat-progress-spinner
+                                        [diameter]="24"
+                                        [mode]="'indeterminate'"
+                                    ></mat-progress-spinner>
+                                }
+                            </button>
+                        </div>
+                    </form>
+                </mat-tab>
+
+                <!-- roles -->
+                <mat-tab
+                    class="overflow-hidden"
+                    [label]="'roles.label' | translate"
+                    [disabled]="!basicInfoCompleted || hideTabs"
+                >
+                    <users-roles></users-roles>
+                </mat-tab>
+
+                <!-- categories -->
+                <mat-tab
+                    class="overflow-hidden"
+                    [label]="'categories.label' | translate"
+                    [disabled]="!basicInfoCompleted"
+                >
+                    <users-categories></users-categories>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,465 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto overflow-x-hidden dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['settings.label', 'inventory.label']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'faces.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'faces.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <invian-export [reference]="'FACES'" [filters]="selectedFilters"></invian-export>
+        </div>
+    </div>
+
+    <!-- View Mode -->
+    <div
+        class="flex flex-wrap items-center justify-end gap-4 bg-slate-100 px-4 py-2 dark:bg-slate-900 sm:px-6 sm:py-4 lg:px-8"
+    >
+        <!-- Tags filters -->
+        <invian-filter-option-menus
+            [label]="'tags.label'"
+            [hideLabelIcon]="true"
+            [columns]="tagsFilterColumns"
+            [lazy]="true"
+            [restoreParams]="tagsRestoreParams"
+            [restoreKey]="'tagsFilterKey'"
+            (selectionChange)="onTagsFilterChange($event)"
+        ></invian-filter-option-menus>
+
+        <!-- Advanced filters -->
+        <invian-filter-option-menus
+            [columns]="filterColumns"
+            [lazy]="true"
+            [restoreParams]="true"
+            (selectionChange)="onFilterMenuChange($event)"
+        ></invian-filter-option-menus>
+
+        <!-- Order columns -->
+        @if (viewMode === 'grid') {
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+        }
+
+        <!-- Hide columns -->
+        @if (viewMode === 'list') {
+            <invian-hide-option-menu
+                [columns]="columns"
+                [restoreParams]="true"
+                (columnsChange)="getColumns($event)"
+            ></invian-hide-option-menu>
+        }
+
+        <div class="hidden sm:visible sm:flex sm:gap-1">
+            <p class="text-center leading-10">{{ ('view_as.label' | translate) + ':' }}</p>
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    @if (viewMode === 'grid') {
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-slate-100 px-6 pb-4 dark:bg-slate-900 xl:gap-x-8">
+            @if (!loading) {
+                <!-- Card -->
+                @for (face of dataSource; track $index; let index = $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl shadow hover:shadow-lg"
+                        [ngClass]="{ 'animate-pulse': rowsBeingDeleted.has(face.id) }"
+                    >
+                        <!-- Media -->
+                        <invian-media-file
+                            class="block h-60 w-full bg-gray-200 dark:bg-card"
+                            [path]="face.image_url || ''"
+                            [type]="'image'"
+                            [size]="'l'"
+                            [maximizable]="true"
+                            [cacheable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex w-full flex-1 flex-col justify-between gap-2 p-4">
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="flex flex-col">
+                                    <div class="inline-flex gap-1">
+                                        <!-- unit name -->
+                                        <h2 class="flex-shrink-1 mt-1 text-xl font-bold leading-none">
+                                            {{ face.unit?.name }}
+                                        </h2>
+
+                                        @if (!face.enabled) {
+                                            <mat-icon
+                                                [matTooltip]="'disabled.label' | translate"
+                                                [svgIcon]="'heroicons_outline:no-symbol'"
+                                            ></mat-icon>
+                                        }
+
+                                        <!-- iluminated -->
+                                        @if (face.illuminated) {
+                                            <mat-icon
+                                                class="flex-1 text-yellow-400"
+                                                [matTooltip]="'illuminated.on' | translate"
+                                                [svgIcon]="'heroicons_outline:light-bulb'"
+                                            ></mat-icon>
+                                        } @else {
+                                            <mat-icon
+                                                class="flex-1"
+                                                [matTooltip]="'illuminated.off' | translate"
+                                                [svgIcon]="'mat_outline:lightbulb'"
+                                            ></mat-icon>
+                                        }
+                                    </div>
+
+                                    <!-- face type -->
+                                    <p class="text-secondary text-base">
+                                        {{ face.type_face?.name }}
+                                    </p>
+                                </div>
+
+                                <!-- options -->
+                                <ng-container
+                                    *ngTemplateOutlet="dynamicMenu; context: { $implicit: face, index: index }"
+                                ></ng-container>
+                            </div>
+
+                            <!-- unit type -->
+                            <div class="text-secondary inline-flex w-full gap-1">
+                                <h3 class="font-semibold">
+                                    {{ ('unit_type.label' | translate) + ': ' }}
+                                </h3>
+                                <p class="truncate">
+                                    {{ face.type_unit?.name }}
+                                </p>
+                            </div>
+
+                            <!-- element type -->
+                            <div class="text-secondary inline-flex w-full gap-1">
+                                <h3 class="font-semibold">
+                                    {{ ('element_type.label' | translate) + ': ' }}
+                                </h3>
+                                <p class="truncate">
+                                    {{ face.type_element + '.label' | translate }}
+                                </p>
+                            </div>
+
+                            <div class="flex w-full flex-row flex-nowrap items-center justify-between">
+                                <!-- route -->
+                                @if (face.route) {
+                                    <div class="flex w-1/2 flex-row items-center gap-1">
+                                        <mat-icon
+                                            [matTooltip]="'route.label' | translate"
+                                            [svgIcon]="'mat_outline:directions'"
+                                        ></mat-icon>
+                                        <button
+                                            class="cursor-pointer truncate text-md text-primary-500 hover:underline"
+                                            [matTooltip]="'go_to' | translate: { value: 'route.label' | translate }"
+                                            (click)="$event.stopPropagation(); goToRoute(face.route.id)"
+                                        >
+                                            {{ face.route.name }}
+                                        </button>
+                                    </div>
+                                }
+
+                                <!-- city -->
+                                <div class="flex w-1/2 flex-row items-center gap-1">
+                                    <mat-icon
+                                        [matTooltip]="'city.label' | translate"
+                                        [svgIcon]="'heroicons_outline:globe-alt'"
+                                    ></mat-icon>
+                                    <p class="text-secondary truncate text-md">
+                                        {{ face.city?.name }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                } @empty {
+                    <!-- No data available -->
+                    <div
+                        class="col-span-full flex h-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900"
+                    >
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                }
+            } @else {
+                @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+                    <article class="bg-card h-[384px] animate-pulse rounded-2xl"></article>
+                }
+            }
+        </div>
+    }
+
+    @if (viewMode === 'list') {
+        <div class="flex flex-auto flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [loading]="loading"
+                [dataSource]="dataSource"
+                [showPaginator]="false"
+                [selectable]="false"
+                (sortChange)="getSort($event)"
+                (deleteChange)="deleteFace($event)"
+            ></invian-table>
+        </div>
+    }
+
+    <mat-paginator
+        showFirstLastButtons
+        class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+        [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange($event)"
+    ></mat-paginator>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- image_url -->
+    @if (column === 'image_url') {
+        <invian-media-file
+            class="block h-10 w-10"
+            [path]="row?.image_url"
+            [type]="'image'"
+            [size]="'xs'"
+            [maximizable]="true"
+        >
+        </invian-media-file>
+    }
+
+    <!-- 'unit.name -->
+    @if (column === 'unit.name') {
+        <div class="flex flex-row items-center gap-2">
+            @if (!row.enabled) {
+                <mat-icon
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                ></mat-icon>
+            }
+            {{ row.unit.name }}
+        </div>
+    }
+
+    <!-- illuminated -->
+    @if (column === 'illuminated') {
+        @if (row.illuminated) {
+            <mat-icon
+                class="mx-1 text-yellow-400"
+                [matTooltip]="'illuminated.on' | translate"
+                [svgIcon]="'heroicons_outline:light-bulb'"
+            ></mat-icon>
+        } @else {
+            <mat-icon
+                class="mx-1"
+                [matTooltip]="'illuminated.off' | translate"
+                [svgIcon]="'mat_outline:lightbulb'"
+            ></mat-icon>
+        }
+    }
+
+    <!-- element type -->
+    @if (column === 'type_element') {
+        <p>{{ row.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- measure -->
+    @if (column === 'type_measure') {
+        <div class="flex flex-col">
+            <p>{{ row.type_measure.area }} {{ row.type_measure.unit }}<sup>2</sup></p>
+            <p class="text-hint text-sm leading-3">
+                {{ row.type_measure.aspect_ratio }} | {{ row.type_measure.width }} x {{ row.type_measure.height }}
+                {{ row.type_measure.unit }}
+            </p>
+        </div>
+    }
+
+    <!-- route -->
+    @if (column === 'route.name' && row.route) {
+        <button
+            class="cursor-pointer text-primary-500 hover:underline"
+            [matTooltip]="'go_to' | translate: { value: 'route.label' | translate }"
+            (click)="$event.stopPropagation(); goToRoute(row.route.id)"
+        >
+            {{ row.route.name }}
+        </button>
+    }
+
+    <!-- tags -->
+    @if (column === 'tags') {
+        @let tags = faceTags.get(row.id) || [];
+        <div class="flex flex-col items-start gap-1 py-1">
+            @for (tag of tags; track tag.id) {
+                <span
+                    class="text-nowrap rounded-full bg-slate-100 px-2 text-xs font-semibold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                >
+                    {{ tag.tag.name }}
+                </span>
+            }
+        </div>
+    }
+
+    @if (column === 'setting.price') {
+        <p>{{ currencyCode }} {{ row.setting.price | numbers }}</p>
+    }
+
+    @if (column === 'setting.cost') {
+        <p>{{ currencyCode }} {{ row.setting.cost | numbers }}</p>
+    }
+
+    @if (column === 'setting.impacts_per_day') {
+        <p>{{ row.setting.impacts_per_day | numbers }}</p>
+    }
+
+    <!-- arts_minimum_duration -->
+    @if (column === 'setting.arts_minimum_duration') {
+        <p>{{ row.setting.arts_minimum_duration ? row.setting.arts_minimum_duration + 's' : '' }}</p>
+    }
+
+    @if (column === 'advertisers.per_day' && row.type_element === 'digital') {
+        @if (isLoadingAdvertisers(row.id)) {
+            <div class="flex justify-center">
+                <div class="h-4 w-16 animate-pulse rounded bg-slate-200 dark:bg-slate-700"></div>
+            </div>
+        } @else {
+            @let advertisers$ = getAdvertisersPerDay(row.id);
+            @let percentage$ = getPercentagePerAdvertiser(row.id);
+
+            @if (advertisers$ !== null) {
+                <p
+                    class="text-center"
+                    [matTooltip]="percentage$ !== null ? percentage$ + '% ' + ('advertiser.by' | translate) : ''"
+                >
+                    {{ advertisers$ | numbers }}
+                </p>
+            }
+        }
+    }
+
+    <!-- schedule -->
+    @if (column === 'schedule') {
+        @if (unitDevices.get(row.unit?.id)?.schedule) {
+            @let schedule = unitDevices.get(row.unit?.id)?.schedule;
+            <a
+                class="max-w-full cursor-pointer truncate text-left text-primary-500 hover:underline"
+                [matTooltip]="schedule?.name"
+                [routerLink]="['/settings/general/schedules/details', schedule?.id]"
+                (click)="$event.stopPropagation()"
+            >
+                {{ schedule?.name }}
+            </a>
+        }
+    }
+
+    <!-- options -->
+    @if (column === 'id') {
+        <ng-container *ngTemplateOutlet="dynamicMenu; context: { $implicit: row }"></ng-container>
+    }
+</ng-template>
+
+<!-- Menu Template -->
+<ng-template #dynamicMenu let-item let-index="index">
+    <button
+        class="hover:bg-slate-200 hover:dark:bg-slate-700"
+        mat-icon-button
+        aria-label="options"
+        [matMenuTriggerFor]="menu"
+        [disabled]="rowsBeingDeleted.has(item.id)"
+        (click)="$event.stopPropagation()"
+    >
+        <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+    </button>
+
+    <mat-menu #menu="matMenu">
+        <!-- view details -->
+        <button mat-menu-item (click)="onEdit(item, index)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+            {{ 'edit.label' | translate }}
+        </button>
+
+        <!-- view prices -->
+        <button mat-menu-item (click)="onPricesDialog(item)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:banknotes'"></mat-icon>
+            {{ 'prices.label' | translate }}
+        </button>
+
+        <!-- view costs -->
+        <button mat-menu-item (click)="onCostsDialog(item)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:currency-dollar'"></mat-icon>
+            {{ 'costs.label' | translate }}
+        </button>
+
+        <!-- view materials -->
+        <button mat-menu-item (click)="onMaterialsDialog(item)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:clipboard-document-list'"></mat-icon>
+            {{ 'materials.label' | translate }}
+        </button>
+
+        <!-- go unit -->
+        <a
+            mat-menu-item
+            class="capitalize"
+            [routerLink]="['/settings/inventory/units/details', item.unit?.id]"
+            [queryParams]="{ faceId: item.id }"
+        >
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:link'"></mat-icon>
+            {{ 'go_to' | translate: { value: ('unit.label' | translate | lowercase) } }}
+        </a>
+
+        <!-- disable -->
+        <button mat-menu-item (click)="toggleDisponibility(item)">
+            <mat-icon
+                class="icon-size-5"
+                [svgIcon]="item.enabled ? 'heroicons_outline:no-symbol' : 'mat_outline:circle'"
+            ></mat-icon>
+            <span>{{ (item.enabled ? 'disable.label' : 'enable.label') | translate }}</span>
+        </button>
+
+        <!-- delete -->
+        <button mat-menu-item (click)="openDialogToDeleteFace(item.id)">
+            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            {{ 'delete.label' | translate }}
+        </button>
+    </mat-menu>
+</ng-template>

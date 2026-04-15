@@ -1,0 +1,108 @@
+<form [formGroup]="formGroup">
+    <div class="flex flex-col">
+        <div class="flex flex-row flex-wrap gap-2">
+            <mat-form-field class="flex w-full lg:w-1/2">
+                <mat-label>{{ 'flow_rules.days_to_expire' | translate }}</mat-label>
+                <input
+                    matInput
+                    type="number"
+                    class="hide-arrows-input"
+                    [formControlName]="'days_to_expire'"
+                    [min]="0"
+                    (blur)="markFieldAsTouched()"
+                />
+                <span matSuffix>
+                    {{
+                        (formGroup.get('days_to_expire')?.value === 1 ? 'time_system.day' : 'time_system.days')
+                            | translate
+                    }}
+                </span>
+                <mat-error>
+                    @if (formGroup.controls['days_to_expire'].errors; as errors) {
+                        <span>{{ errors | validationError }}</span>
+                    }
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <div class="flex flex-row flex-wrap gap-2">
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('start_opportunity_types_flows_id')"
+                [label]="'flow_rules.start_opportunity_types_flows_id'"
+                [placeholder]="'flow_rules.select'"
+                [searchable]="true"
+                [fieldConfig]="startFlowConfig.fieldConfig"
+                [dataSource]="startFlowConfig.dataSource"
+                [lazy]="true"
+                [cleanable]="true"
+                (selectionChange)="markFieldAsTouched()"
+            ></invian-form-select-field>
+
+            <invian-form-select-field
+                class="min-w-50 flex-1"
+                [selectControl]="formGroup.get('end_opportunity_types_flows_id')"
+                [label]="'flow_rules.end_opportunity_types_flows_id'"
+                [placeholder]="'flow_rules.select'"
+                [searchable]="true"
+                [fieldConfig]="endFlowConfig.fieldConfig"
+                [dataSource]="endFlowConfig.dataSource"
+                [lazy]="true"
+                [cleanable]="true"
+                (selectionChange)="markFieldAsTouched()"
+            ></invian-form-select-field>
+        </div>
+
+        @if (hasCompleteData && formGroup.valid) {
+            <fuse-alert [type]="'info'">
+                <p
+                    class="text-justify"
+                    [innerHTML]="
+                        'flow_rules.description'
+                            | translate
+                                : {
+                                      days: getDaysInBold(),
+                                      startFlow: getStartFlowInBold(),
+                                      endFlow: getEndFlowInBold(),
+                                  }
+                    "
+                ></p>
+            </fuse-alert>
+        }
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-8 flex items-center justify-end gap-4">
+        @if (hasData) {
+            <button
+                mat-icon-button
+                class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                [matTooltip]="'flow_rules.remove_title' | translate"
+                (click)="remove()"
+                [disabled]="formGroup.disabled"
+            >
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            </button>
+        }
+
+        <!-- Cancel -->
+        <button mat-stroked-button type="button" [disabled]="formGroup.disabled" (click)="cancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <!-- Save -->
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            [disabled]="formGroup.disabled || !formGroup.dirty || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

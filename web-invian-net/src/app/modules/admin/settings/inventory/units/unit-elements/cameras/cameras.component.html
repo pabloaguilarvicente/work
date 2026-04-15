@@ -1,0 +1,58 @@
+<div class="bg-card inset-0 flex flex-auto flex-col dark:bg-transparent">
+    <!-- Header -->
+    <div class="flex flex-col gap-4 border-b pb-8 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="text-4xl font-extrabold tracking-tight">{{ 'cameras.label' | translate }}</div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'cameras.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-4">
+            <!-- Button -->
+            <button mat-flat-button [color]="'primary'" class="px-7" (click)="addCamera()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [showPaginator]="false"
+            (totalChange)="resultsLength = $event; loadData.emit($event)"
+            (sortChange)="getSort($event)"
+            (deleteChange)="deleteUnit($event)"
+            (selecteChange)="onSelectRow($event)"
+        ></invian-table>
+    </div>
+
+    <!-- action buttons-->
+    @if (mode === 'create') {
+        <div class="mt-2 flex w-full flex-row items-center justify-end gap-4">
+            <!-- back -->
+            <button mat-stroked-button [color]="'primary'" (click)="onCancelOrGoBack()">
+                <span> {{ 'back.label' | translate }}</span>
+            </button>
+
+            <!-- next -->
+            <button mat-flat-button [color]="'primary'" (click)="onSaveOrGoForward()">
+                <span> {{ 'next.label' | translate }}</span>
+            </button>
+        </div>
+    }
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!--resolution-->
+    @if (column === 'resolution') {
+        <p class="text-sm">{{ row.resolution[0] + ' x ' + row.resolution[1] }}</p>
+    }
+</ng-template>

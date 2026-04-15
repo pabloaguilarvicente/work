@@ -1,0 +1,33 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="filteredDataSource"
+    [selectable]="false"
+    (totalChange)="resultsLength = $event"
+    (sortChange)="getSort($event)"
+    (deleteChange)="unassign($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- responsible -->
+    @if (column === 'responsible') {
+        <button (click)="selectedResponsible(row)" mat-icon-button>
+            @if (row.manager) {
+                <mat-icon
+                    [svgIcon]="'heroicons_solid:star'"
+                    class="text-yellow-400"
+                    [matTooltip]="'responsible.label' | translate"
+                ></mat-icon>
+            } @else {
+                <mat-icon
+                    [svgIcon]="'heroicons_outline:star'"
+                    class="text-gray-400"
+                    [matTooltip]="'responsible.select_as' | translate"
+                ></mat-icon>
+            }
+        </button>
+    }
+</ng-template>

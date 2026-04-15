@@ -1,0 +1,155 @@
+<div class="relative flex w-full flex-row justify-start gap-6 overflow-x-auto pb-4">
+    <div class="flex flex-row gap-6">
+        @for (row of visualizationData; track $index; let index = $index) {
+            <div
+                class="relative flex flex-col items-center justify-center gap-4 rounded-md border-2 border-dashed border-slate-300 p-6 dark:border-slate-500"
+            >
+                @for (cell of row; track $index) {
+                    @if (cell.value === null) {
+                        <!-- Selector -->
+                        <div
+                            class="bg-card relative flex w-50 flex-col items-center justify-between gap-2 rounded-md border border-slate-300 px-4 py-2 shadow-md dark:border-slate-500 dark:bg-slate-700"
+                        >
+                            <!-- <mat-form-field [subscriptSizing]="'dynamic'" class="h-10 w-full" [floatLabel]="'always'">
+                                <mat-select
+                                    [panelClass]="'min-w-max'"
+                                    (selectionChange)="onSelectionChange($event, index)"
+                                >
+                                    <mat-option
+                                        *ngFor="let flow of flows"
+                                        [value]="flow.id"
+                                        [disabled]="alreadyAddedFlows.has(flow.id)"
+                                    >
+                                        {{ flow.name }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field> -->
+
+                            <!-- Category  -->
+                            <invian-form-select-field
+                                class="max-h-12 w-full"
+                                [fieldConfig]="fieldConfig"
+                                [subscriptSizing]="'dynamic'"
+                                [searchable]="true"
+                                [dataSource]="flows"
+                                (selectionChange)="onSelectionChange($event, index)"
+                            ></invian-form-select-field>
+
+                            @if (visualizationData.length > 1 || row.length > 1) {
+                                <div [matTooltip]="'delete.label' | translate">
+                                    <button
+                                        mat-icon-button
+                                        (click)="deleteRecentlyAddedFlow()"
+                                        class="flex items-center justify-center rounded-full"
+                                    >
+                                        <mat-icon class="text-error-500" svgIcon="heroicons_outline:trash"></mat-icon>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (cell.value) {
+                        <!-- Flow card -->
+                        <div
+                            [attr.data-id]="cell.id"
+                            #node
+                            class="bg-card relative flex w-50 flex-col items-center justify-center gap-2 rounded-md border border-slate-300 px-4 py-2 shadow-md dark:border-slate-700 dark:bg-slate-700"
+                        >
+                            <div class="inline-flex w-full flex-row items-center justify-center gap-2 text-center">
+                                <p [matTooltip]="cell.value.flow.name" class="line-clamp-2 break-words">
+                                    {{ cell.value.flow.name }}
+                                </p>
+
+                                @if (settings && settings.detailsPath) {
+                                    <a
+                                        mat-icon-button
+                                        [matTooltip]="'click_to_see_details.label' | translate"
+                                        [routerLink]="[settings.detailsPath, cell.value.flow.id]"
+                                        [target]="'_blank'"
+                                        class="flex items-center justify-center rounded-full icon-size-4 disabled:pointer-events-auto"
+                                    >
+                                        <mat-icon svgIcon="heroicons_outline:arrow-top-right-on-square"></mat-icon>
+                                    </a>
+                                }
+                            </div>
+
+                            @if (!readOnly && (!settings || !settings.deletable(cell.value))) {
+                                <div class="flex w-full flex-row items-center justify-evenly">
+                                    <button
+                                        mat-icon-button
+                                        [matTooltip]="'delete.label' | translate"
+                                        [disabled]="disabled"
+                                        (click)="deleteFlow(cell, index)"
+                                        class="flex items-center justify-center rounded-full disabled:pointer-events-auto"
+                                    >
+                                        <mat-icon class="text-error-500" svgIcon="heroicons_outline:trash"></mat-icon>
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+
+                @if (row[0].value !== null && !readOnly) {
+                    <!-- Add new flow to the same column -->
+                    <div class="relative flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2">
+                        <div
+                            class="flex size-12 items-center justify-center gap-2"
+                            [matTooltip]="(isBorning ? 'flows.fullfilled_new_flow_first' : 'add') | translate"
+                        >
+                            <button
+                                [disabled]="isBorning || disabled"
+                                mat-icon-button
+                                [color]="'primary'"
+                                [matMenuTriggerFor]="menu"
+                                class="flex flex-shrink-0 items-center justify-center rounded-full"
+                            >
+                                <mat-icon svgIcon="heroicons_outline:plus-small"></mat-icon>
+                            </button>
+                            <mat-menu #menu="matMenu">
+                                @if (visualizationData.length > 0) {
+                                    <button (click)="addAfter(index)" mat-menu-item>
+                                        {{ 'add_flow.after' | translate }}
+                                    </button>
+                                }
+
+                                <button (click)="addParallel(index)" mat-menu-item>
+                                    {{ 'add_flow.parallel' | translate }}
+                                </button>
+
+                                @if (visualizationData.length > 0) {
+                                    <button (click)="addBefore(index)" mat-menu-item>
+                                        {{ 'add_flow.before' | translate }}
+                                    </button>
+                                }
+                            </mat-menu>
+                        </div>
+                    </div>
+                }
+
+                @if (index !== 0) {
+                    <!-- Left connnector -->
+                    <div
+                        class="absolute -left-4 top-1/2 z-80 flex h-4 w-4 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full border-2 border-gray-500"
+                    >
+                        <div class="h-2 w-2 rounded-full bg-slate-700 dark:bg-slate-300"></div>
+                    </div>
+                }
+
+                @if (index !== visualizationData.length - 1) {
+                    <!-- Right Connector -->
+                    <div
+                        class="absolute -right-4 top-1/2 z-80 flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-gray-500"
+                    >
+                        <div class="h-2 w-2 rounded-full bg-slate-700 dark:bg-slate-300"></div>
+                    </div>
+
+                    <div
+                        class="absolute -right-9 top-1/2 h-0.5 w-6 -translate-x-1/2 -translate-y-1/2 rounded bg-slate-700 dark:bg-slate-300"
+                    ></div>
+                }
+            </div>
+        }
+    </div>
+</div>

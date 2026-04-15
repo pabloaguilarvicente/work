@@ -1,0 +1,195 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'layouts.label' : name"
+        [returnLink]="['/apps/smart_player/settings/layouts']"
+        [returnLabel]="'layouts.label'"
+        [reload]="loading"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <form [formGroup]="formGroup" class="bg-card w-full overflow-hidden rounded-2xl p-8">
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-row items-start gap-4">
+                    <!-- art -->
+                    <invian-form-select-field
+                        class="w-full"
+                        [label]="'art.label'"
+                        [placeholder]="'art.select'"
+                        [hint]="'art.only_html'"
+                        [selectControl]="formGroup.get('arts_id')"
+                        [searchable]="true"
+                        [fieldConfig]="artsSelectorConfig.fieldConfig"
+                        [serviceParams]="artsSelectorConfig.serviceParams"
+                        [dataSource]="artsSelectorConfig.dataSource"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+
+                    <!-- size -->
+                    <mat-form-field class="w-full">
+                        <mat-label>{{ 'size.label' | translate }}</mat-label>
+                        <input matInput type="number" class="hide-arrows-input" [formControlName]="'size'" />
+                        <span matSuffix>px</span>
+                        <mat-error>
+                            @if (formGroup.get('size')?.hasError('required')) {
+                                <span>
+                                    {{ 'required_field' | translate }}
+                                </span>
+                            }
+                            @if (formGroup.get('size')?.hasError('min')) {
+                                <span>
+                                    {{ 'min_value.value' | translate: { value: 0 } }}
+                                </span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <!-- align -->
+                <div>
+                    <div class="font-medium">{{ 'position.label' | translate }}*</div>
+                    <div class="text-hint mb-2 text-md">{{ 'position.layout' | translate }}</div>
+
+                    <div class="flex flex-row gap-3">
+                        <!-- bottom -->
+                        <button
+                            [type]="'button'"
+                            [disabled]="formGroup.get('align')?.disabled"
+                            (click)="alignSelected('bottom')"
+                        >
+                            <div
+                                class="relative h-20 w-20 border-2 bg-gray-100"
+                                [ngClass]="{
+                                    'border-primary': formGroup.get('align')?.value === 'bottom',
+                                    'border-slate-100 bg-slate-50': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                <div class="absolute bottom-0 h-5 w-[76px] bg-gray-300"></div>
+                            </div>
+
+                            <p
+                                class="text-secondary mt-2 text-center text-md font-medium"
+                                [ngClass]="{
+                                    'text-primary': formGroup.get('align')?.value === 'bottom',
+                                    'text-slate-200': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                {{ 'position.bottom' | translate }}
+                            </p>
+                        </button>
+
+                        <!-- top -->
+                        <button
+                            [type]="'button'"
+                            [disabled]="formGroup.get('align')?.disabled"
+                            (click)="alignSelected('top')"
+                        >
+                            <div
+                                class="relative h-20 w-20 border-2 bg-gray-100"
+                                [ngClass]="{
+                                    'border-primary': formGroup.get('align')?.value === 'top',
+                                    'border-slate-100 bg-slate-50': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                <div class="absolute h-5 w-[76px] bg-gray-300"></div>
+                            </div>
+
+                            <p
+                                class="text-secondary mt-2 text-center text-md font-medium"
+                                [ngClass]="{
+                                    'text-primary': formGroup.get('align')?.value === 'top',
+                                    'text-slate-200': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                {{ 'position.top' | translate }}
+                            </p>
+                        </button>
+
+                        <!-- right -->
+                        <button
+                            [type]="'button'"
+                            [disabled]="formGroup.get('align')?.disabled"
+                            (click)="alignSelected('right')"
+                        >
+                            <div
+                                class="relative h-20 w-20 border-2 bg-gray-100"
+                                [ngClass]="{
+                                    'border-primary': formGroup.get('align')?.value === 'right',
+                                    'border-slate-100 bg-slate-50': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                <div class="absolute right-0 h-[76px] w-5 bg-gray-300"></div>
+                            </div>
+
+                            <p
+                                class="text-secondary mt-2 text-center text-md font-medium"
+                                [ngClass]="{
+                                    'text-primary': formGroup.get('align')?.value === 'right',
+                                    'text-slate-200': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                {{ 'position.right' | translate }}
+                            </p>
+                        </button>
+
+                        <!-- left -->
+                        <button
+                            [type]="'button'"
+                            [disabled]="formGroup.get('align')?.disabled"
+                            (click)="alignSelected('left')"
+                        >
+                            <div
+                                class="relative h-20 w-20 border-2 bg-gray-100"
+                                [ngClass]="{
+                                    'border-primary': formGroup.get('align')?.value === 'left',
+                                    'border-slate-100 bg-slate-50': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                <div class="absolute h-[76px] w-5 bg-gray-300"></div>
+                            </div>
+
+                            <p
+                                class="text-secondary mt-2 text-center text-md font-medium"
+                                [ngClass]="{
+                                    'text-primary': formGroup.get('align')?.value === 'left',
+                                    'text-slate-200': formGroup.get('align')?.disabled,
+                                }"
+                            >
+                                {{ 'position.left' | translate }}
+                            </p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-8 flex items-center justify-end gap-4">
+                <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || loading"
+                    (click)="cancel()"
+                >
+                    {{ 'cancel.label' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid || loading"
+                    (click)="save()"
+                >
+                    @if (!loading) {
+                        <p>{{ 'save.label' | translate }}</p>
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

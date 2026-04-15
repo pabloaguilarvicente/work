@@ -1,0 +1,85 @@
+<div class="flex flex-col items-center justify-center gap-4">
+    <header class="flex w-full flex-col items-start justify-start gap-2">
+        <h2 class="text-secondary text-start text-2xl font-semibold">
+            {{
+                'responsible.of_flow'
+                    | translate
+                        : {
+                              value: data.flow.name,
+                          }
+            }}
+        </h2>
+        @if (category()?.name) {
+            <p class="text-secondary text-start text-sm">
+                {{ 'responsible.description' | translate: { value: category()?.name } }}
+            </p>
+        }
+    </header>
+
+    <main class="flex w-full flex-col items-center justify-start gap-4 overflow-y-auto">
+        @if (!data.flow.user_category_id && !data.flow.options?.approve_by_creator) {
+            <fuse-alert class="my-4 max-w-80" [type]="'warning'" [appearance]="'soft'">
+                <div class="flex flex-col items-center justify-start gap-2">
+                    <p>
+                        {{ 'responsible.no_users' | translate }}
+                    </p>
+                    <button mat-button (click)="goToFlowConfiguration()">
+                        <span class="flex items-center gap-2">
+                            {{ 'flows.see_configuration' | translate }}
+                            <mat-icon
+                                class="icon-size-6"
+                                [svgIcon]="'heroicons_outline:arrow-top-right-on-square'"
+                            ></mat-icon>
+                        </span>
+                    </button>
+                </div>
+            </fuse-alert>
+        } @else {
+            <!-- Search -->
+            <div class="flex w-full justify-between gap-2">
+                <button mat-stroked-button (click)="copyEmails()">
+                    <span class="flex items-center gap-2">
+                        <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                        {{ 'email.copy' | translate }}
+                    </span>
+                </button>
+                <invian-search-option-menu
+                    [type]="'field'"
+                    [restoreParams]="true"
+                    (search)="getSearch($event)"
+                ></invian-search-option-menu>
+            </div>
+
+            <!-- Table -->
+            <invian-table
+                class="w-full"
+                [columns]="columns"
+                [sort]="sort()"
+                [loading]="loading"
+                [dataSource]="datasource"
+                [customColumns]="customColumns"
+                (sortChange)="getSort($event)"
+            ></invian-table>
+        }
+    </main>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- installed -->
+    @if (column === 'tag') {
+        @if (row.tag === 'sales_executive') {
+            <span class="flex-0 rounded-full text-center text-sm font-bold text-success-600 dark:text-success-500">
+                {{ 'sales_executive.label' | translate }}
+            </span>
+        } @else if (row.tag === 'creator') {
+            <span class="flex-0 rounded-full text-center text-sm font-bold text-purple-600 dark:text-purple-500">
+                {{ 'creators.label' | translate }}
+            </span>
+        } @else if (category() && row.tag === category()?.name) {
+            <span class="flex-0 rounded-full text-center text-sm font-bold text-info-600 dark:text-info-500">
+                {{ category()?.name }}
+            </span>
+        }
+    }
+</ng-template>

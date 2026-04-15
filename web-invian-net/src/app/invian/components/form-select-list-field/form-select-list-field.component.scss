@@ -1,0 +1,7 @@
+.custom-margin > span:first-child {
+    margin-right: 4px !important;
+}
+
+.custom-max-width .cdk-virtual-scroll-content-wrapper {
+    max-width: 0;
+}

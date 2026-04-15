@@ -1,0 +1,115 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['cms.label', 'advertisers.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'advertisers.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'advertisers.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-end gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button
+                mat-flat-button
+                [color]="'primary'"
+                class="min-w-32 px-7"
+                [routerLink]="['/cms/advertisers/advertisers/advertisers-details']"
+            >
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+
+            <!-- Export -->
+            <invian-export [reference]="'ADVERTISERS'" [metadata]="exportMetadata"></invian-export>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <div class="flex flex-row flex-wrap items-center justify-end gap-4 bg-slate-100 px-6 py-3 dark:bg-slate-900">
+            <!-- filter -->
+            <invian-filter-option-menus
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                (selectionChange)="getFilters($event)"
+            ></invian-filter-option-menus>
+
+            <!-- order -->
+            <invian-order-option-menu
+                [columns]="columns"
+                [sort]="sort"
+                [restoreParams]="true"
+                (sortChange)="getSort($event)"
+            ></invian-order-option-menu>
+
+            <!-- hide -->
+            <invian-hide-option-menu
+                [columns]="columns"
+                (columnsChange)="getColumns($event)"
+                [restoreParams]="true"
+            ></invian-hide-option-menu>
+        </div>
+
+        <!-- Table -->
+        <invian-table
+            [columns]="columns"
+            [customColumns]="customColumns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [restoreParams]="true"
+            (totalChange)="resultsLength = $event"
+            (sortChange)="getSort($event)"
+            (deleteItemChange)="deleteAdvertiser($event)"
+            (selecteChange)="selecteAdvertiser($event)"
+        ></invian-table>
+    </div>
+</div>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- name -->
+    @if (column === 'name') {
+        <div class="flex flex-row items-center gap-2">
+            @if (!row.enabled) {
+                <mat-icon
+                    [matTooltip]="'disabled.label' | translate"
+                    [svgIcon]="'heroicons_outline:no-symbol'"
+                ></mat-icon>
+            }
+            {{ row.name }}
+        </div>
+    }
+
+    <!-- is_agency -->
+    @if (column === 'is_agency') {
+        @if (row.is_agency) {
+            <mat-icon
+                [svgIcon]="'heroicons_outline:building-office'"
+                [matTooltip]="'agency.label' | translate"
+            ></mat-icon>
+        } @else {
+            <mat-icon [svgIcon]="'heroicons_outline:user'" [matTooltip]="'advertiser.label' | translate"></mat-icon>
+        }
+    }
+</ng-template>

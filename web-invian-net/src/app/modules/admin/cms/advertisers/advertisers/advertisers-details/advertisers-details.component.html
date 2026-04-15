@@ -1,0 +1,107 @@
+<div class="flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    @if (basicInformation) {
+        <invian-header-details
+            [isCreating]="isCreating"
+            [title]="
+                !advertiserId
+                    ? entityType === 'agency'
+                        ? 'agency.label'
+                        : 'advertiser.label'
+                    : (basicInformation?.basicInformation?.get('name')?.value ?? '')
+            "
+            [returnLink]="[comesFromContacts ? '/cms/advertisers/contacts' : '/cms/advertisers/advertisers']"
+            [returnLabel]="comesFromContacts ? 'contacts.label' : 'advertisers.label'"
+            [reload]="basicInformation?.basicInformation?.disabled"
+        >
+        </invian-header-details>
+    }
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-3 md:p-8 md:pb-12 lg:p-12">
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+        >
+            <!-- basic information -->
+            <mat-tab [label]="'basic_information.label' | translate">
+                <advertisers-basic-information
+                    #basicInformation
+                    [id]="advertiserId"
+                    [entityType]="entityType"
+                    (fullfilled)="onFullfilled($event)"
+                ></advertisers-basic-information>
+            </mat-tab>
+
+            <!-- branding -->
+            <mat-tab [disabled]="isCreating && !advertiserId">
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'branding.label' | translate }}</span>
+                    </span>
+                </ng-template>
+                <advertisers-branding></advertisers-branding
+            ></mat-tab>
+
+            <!-- contacts -->
+            <mat-tab [disabled]="isCreating && !advertiserId">
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'contacts.label' | translate }}</span>
+                        @if (resultsData.contacts > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData.contacts }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+                <advertisers-contacts
+                    [id]="advertiserId"
+                    [entityType]="entityType"
+                    (loadData)="resultsData.contacts = $event"
+                ></advertisers-contacts>
+            </mat-tab>
+
+            <!-- added advertisers -->
+            @if (entityType === 'agency') {
+                <mat-tab [disabled]="isCreating && !advertiserId">
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'advertisers.label' | translate }}</span>
+                            @if (resultsData.advertisers > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ resultsData.advertisers }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (advertiserId) {
+                        <div class="flex flex-1 flex-col items-start gap-4 py-4 lg:flex-row">
+                            <app-unassigned-advertisers class="flex-1" [id]="advertiserId"></app-unassigned-advertisers>
+                            <app-assigned-advertisers
+                                class="flex-1"
+                                [id]="advertiserId"
+                                (resultsLength)="resultsData.advertisers = $event"
+                            ></app-assigned-advertisers>
+                        </div>
+                    }
+                </mat-tab>
+            }
+
+            <!-- advertisers personalization -->
+            <mat-tab [disabled]="isCreating && !advertiserId" [label]="'personalization.label' | translate">
+                <app-advertisers-personalization [id]="advertiserId" />
+            </mat-tab>
+        </mat-tab-group>
+
+        <!-- Register and update by -->
+        <invian-creator-updater-info [creatorUpdater]="creatorUpdater"> </invian-creator-updater-info>
+    </div>
+</div>

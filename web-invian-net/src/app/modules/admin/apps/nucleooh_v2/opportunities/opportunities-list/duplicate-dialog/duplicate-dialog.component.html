@@ -1,0 +1,134 @@
+<h1 class="text-xl font-medium leading-6">
+    {{ 'opportunity.duplicate' | translate }}
+</h1>
+
+<p class="text-secondary mb-3">{{ data.name }}</p>
+
+<div [formGroup]="formGroup" class="flex flex-col gap-2 pb-4">
+    <!-- Type -->
+    <invian-form-select-field
+        [label]="'type.label' | translate"
+        [selectControl]="formGroup.controls['type']"
+        [placeholder]="'type.select'"
+        [fieldConfig]="typeSelectorConfig.fieldConfig"
+        [dataSource]="typeSelectorConfig.dataSource"
+        (selectionChange)="onTypeSelected()"
+    ></invian-form-select-field>
+
+    <!-- Ranges-->
+    <invian-input-date-range
+        class="col-span-6 min-w-50 sm:col-span-3 md:col-span-2"
+        [showPeriods]="true"
+        [multiple]="false"
+        [formControlStart]="formGroup.controls['start_date']"
+        [formControlFinish]="formGroup.controls['finish_date']"
+        [min]="tomorrow"
+        [max]="nextYear"
+        (selectionChange)="onDateSelected()"
+    >
+    </invian-input-date-range>
+
+    <!-- Mixed alert: arts without faces + faces without arts -->
+    @let type$ = formGroup.controls['type'].value;
+    @let without_faces$ = summary?.arts_without_faces ?? 0;
+    @let digital_without_arts$ = summary?.faces_digital_without_arts ?? 0;
+    @let static_without_arts$ = summary?.faces_static_without_arts ?? 0;
+
+    @if (
+        (!loading.summary && summary && type$ === 'basic_information_distribution' && (without_faces$ ?? 0) > 0) ||
+        (digital_without_arts$ ?? 0) > 0 ||
+        (static_without_arts$ ?? 0) > 0
+    ) {
+        <fuse-alert [type]="type$ === 'basic_information_distribution' ? 'error' : 'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'info_to_check.label' | translate }}</span>
+
+            <div class="flex flex-col gap-1">
+                <!-- arts without face -->
+                @if (without_faces$ > 0) {
+                    <p>
+                        <strong class="pr-2">{{ without_faces$ }}</strong>
+                        <span>{{ 'arts.without_face' | translate }}</span>
+                    </p>
+                }
+
+                <!-- faces without arts -->
+                @if (digital_without_arts$ > 0 || static_without_arts$ > 0) {
+                    <p
+                        [matTooltip]="
+                            digital_without_arts$ +
+                            ' ' +
+                            ('digital.label' | translate) +
+                            ' - ' +
+                            static_without_arts$ +
+                            ' ' +
+                            ('static.label' | translate)
+                        "
+                    >
+                        <strong class="pr-2">
+                            {{ digital_without_arts$ + static_without_arts$ }}
+                        </strong>
+                        <span>{{ 'faces.without_arts' | translate }}</span>
+                    </p>
+                }
+            </div>
+        </fuse-alert>
+    }
+</div>
+
+@if (error && range) {
+    <fuse-alert class="mb-4" [type]="'error'" [appearance]="'outline'">
+        <div class="flex flex-row items-start">
+            <!-- TODO: CAMBIAR TEXTOS -->
+            <div>
+                <p class="font-bold">{{ 'faces.with_restrictions.label' | translate }}</p>
+                <p>{{ 'faces.with_restrictions.message' | translate }}</p>
+            </div>
+
+            <!-- TODO: ACTUALIZAR FUNCION DE COPIAR -->
+            <!-- <button mat-icon-button [matTooltip]="'copy.label' | translate" (click)="onCopyErrorData()">
+                <mat-icon [svgIcon]="'mat_outline:content_copy'"></mat-icon>
+            </button> -->
+        </div>
+    </fuse-alert>
+
+    <!-- Error List -->
+    <invian-faces-error-list
+        [opportunity]="data"
+        [startDate]="range.start"
+        [finishDate]="range.end"
+        [error]="error"
+    ></invian-faces-error-list>
+}
+
+<!-- action buttons -->
+<div class="mt-2 flex w-full flex-row items-end justify-end gap-2">
+    <!-- cancel -->
+    <button mat-stroked-button type="button" [disabled]="loading.general" (click)="onCloseDialog()">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <button
+        mat-flat-button
+        class="disabled:pointer-events-auto"
+        type="submit"
+        [color]="'primary'"
+        [disabled]="
+            loading.general ||
+            loading.summary ||
+            formGroup.invalid ||
+            (formGroup.controls['type'].value === 'basic_information_distribution' &&
+                summary &&
+                ((summary.arts_without_faces ?? 0) > 0 ||
+                    (summary.faces_digital_without_arts ?? 0) > 0 ||
+                    (summary.faces_static_without_arts ?? 0) > 0))
+        "
+        (click)="submit()"
+    >
+        @if (!loading.general && !loading.summary) {
+            <span>{{ 'save.label' | translate }}</span>
+        } @else {
+            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+        }
+    </button>
+</div>

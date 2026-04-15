@@ -1,0 +1,184 @@
+@if (variant === 'multiple') {
+    <div class="flex flex-row justify-start gap-2 py-2">
+        @for (row of visualizationData; track $index; let index = $index; let last = $last) {
+            <div class="relative flex flex-col items-center justify-center p-0">
+                @for (cell of row; track cell) {
+                    @if (!cell.status || cell.status === 'approved') {
+                        <div
+                            class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-success-100 text-on-primary ring-1 ring-success-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon
+                                [svgIcon]="'heroicons_outline:check'"
+                                class="text-success-500 icon-size-3"
+                            ></mat-icon>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'observed') {
+                        <div
+                            class="text-on-warning -mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-success-100 ring-1 ring-warning-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon
+                                [svgIcon]="'heroicons_outline:exclamation-triangle'"
+                                class="text-warning-500 icon-size-3"
+                            ></mat-icon>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'rejected') {
+                        <div
+                            class="text-on-error -mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-success-100 ring-1 ring-error-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:x'" class="text-error-500 icon-size-3"></mat-icon>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'pending') {
+                        <div
+                            class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full border border-gray-400 bg-gray-200 text-gray-600 dark:bg-default dark:text-on-primary"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <span class="text-xs font-light">
+                                {{ cell['index'] }}
+                            </span>
+                        </div>
+                    }
+
+                    @if (!last && row.length > 0) {
+                        <mat-icon
+                            [svgIcon]="'heroicons_outline:minus'"
+                            class="absolute -right-2.5 top-1/2 z-90 -translate-y-1/2 icon-size-3"
+                            [ngClass]="{
+                                'text-gray-600': cell.status !== 'approved',
+                                'text-success-500': !cell.status || cell.status === 'approved',
+                            }"
+                        ></mat-icon>
+                    }
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (variant === 'lineal') {
+    <div class="flex flex-row items-center justify-start gap-2 py-2">
+        <!-- Indicador Izquierdo -->
+        @if (leftIndicator > 0) {
+            <div class="relative flex flex-col items-center justify-center p-0">
+                <div
+                    class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full border"
+                    [ngClass]="getIndicatorStatus(leftIndicatorStatus)"
+                    invianTooltip
+                    [tooltipTemplate]="leftTooltipTemplate"
+                    tooltipType="accent"
+                >
+                    <span class="text-xs font-light">+{{ leftIndicator }}</span>
+                </div>
+                <mat-icon
+                    [svgIcon]="'heroicons_outline:minus'"
+                    class="absolute -right-2.5 top-1/2 z-90 -translate-y-1/2 icon-size-3"
+                    [ngClass]="getIndicatorLineColor(leftIndicatorStatus)"
+                ></mat-icon>
+            </div>
+            <ng-template #leftTooltipTemplate>
+                <div class="flex flex-col gap-1">
+                    @for (stat of getIndicatorStatsArray(leftIndicatorStats); track stat.label) {
+                        <div class="flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full" [ngClass]="stat.colorClass"></span>
+                            <span class="text-sm"> {{ stat.label }} ({{ stat.count | numbers }}) </span>
+                        </div>
+                    }
+                </div>
+            </ng-template>
+        }
+
+        @for (row of visualizationData; track $index; let index = $index; let last = $last) {
+            <div class="relative flex flex-col items-center justify-center p-0">
+                @for (cell of row; track cell) {
+                    @if (!cell.status || cell.status === 'approved') {
+                        <div
+                            class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-success-100 text-on-primary ring-1 ring-success-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon
+                                [svgIcon]="'heroicons_outline:check'"
+                                class="text-success-500 icon-size-3"
+                            ></mat-icon>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'pending') {
+                        <div
+                            class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full border border-gray-400 bg-gray-200 text-gray-600 dark:bg-default dark:text-on-primary"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <span class="text-xs font-light">
+                                {{ cell['index'] }}
+                            </span>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'observed') {
+                        <div
+                            class="text-on-warning -mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-warning-100 ring-1 ring-warning-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon
+                                [svgIcon]="'heroicons_outline:exclamation-triangle'"
+                                class="text-warning-500 icon-size-3"
+                            ></mat-icon>
+                        </div>
+                    }
+
+                    @if (cell.status && cell.status === 'rejected') {
+                        <div
+                            class="text-on-error -mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full bg-error-100 ring-1 ring-error-500 dark:bg-default"
+                            [matTooltip]="cell.flow.name"
+                        >
+                            <mat-icon
+                                [svgIcon]="'heroicons_outline:x-mark'"
+                                class="text-error-500 icon-size-3"
+                            ></mat-icon>
+                        </div>
+                    }
+
+                    @if ((!last || rightIndicator > 0) && row.length > 0) {
+                        <mat-icon
+                            [svgIcon]="'heroicons_outline:minus'"
+                            class="absolute -right-2.5 top-1/2 z-90 -translate-y-1/2 icon-size-3"
+                            [ngClass]="getIndicatorLineColor(cell.status)"
+                        ></mat-icon>
+                    }
+                }
+            </div>
+        }
+
+        <!-- Indicador Derecho -->
+        @if (rightIndicator > 0) {
+            <div class="relative flex flex-col items-center justify-center p-0">
+                <div
+                    class="-mt-0.5 flex h-5 w-5 flex-0 items-center justify-center rounded-full border"
+                    [ngClass]="getIndicatorStatus(rightIndicatorStatus)"
+                    invianTooltip
+                    [tooltipTemplate]="rightTooltipTemplate"
+                    tooltipType="accent"
+                >
+                    <span class="text-xs font-light">+{{ rightIndicator }}</span>
+                </div>
+            </div>
+            <ng-template #rightTooltipTemplate>
+                <div class="flex flex-col gap-1">
+                    @for (stat of getIndicatorStatsArray(rightIndicatorStats); track stat.label) {
+                        <div class="flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full" [ngClass]="stat.colorClass"></span>
+                            <span class="text-sm"> {{ stat.label }} ({{ stat.count | numbers }}) </span>
+                        </div>
+                    }
+                </div>
+            </ng-template>
+        }
+    </div>
+}

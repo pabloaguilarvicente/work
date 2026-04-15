@@ -1,0 +1,703 @@
+<div class="flex flex-wrap items-center justify-end gap-4 sm:px-4 sm:py-4 lg:px-6">
+    <!-- OT's select -->
+    <button
+        mat-icon-button
+        [color]="selectedWorkOrders ? 'primary' : ''"
+        [matTooltip]="'work_orders.select' | translate"
+        [matBadge]="selectedWorkOrders && selectedWorkOrders.size"
+        [matBadgeHidden]="!selectedWorkOrders || selectedWorkOrders.size === 0"
+        [matBadgePosition]="'after'"
+        [matBadgeColor]="'primary'"
+        (click)="toggleSelectable()"
+    >
+        <mat-icon [svgIcon]="'heroicons_outline:cursor-arrow-rays'"></mat-icon>
+    </button>
+
+    <!-- search -->
+    <invian-search-option-menu
+        [searchControl]="filterGroupControl.controls['search']"
+        [type]="'field'"
+        (search)="getSearch()"
+    ></invian-search-option-menu>
+
+    <!-- date -->
+    <invian-filter-date
+        [fastDateDefault]="'time_system.last_month'"
+        [maxDate]="undefined"
+        (rangeDatesChange)="onRangeDatesChange($event.range!)"
+    ></invian-filter-date>
+
+    <!-- users -->
+    <invian-filter-simple-menus
+        [selectControl]="filterGroupControl.controls['finalized_by']"
+        [label]="'finalized.by'"
+        [cleanable]="true"
+        [multiple]="true"
+        [searchable]="true"
+        [fieldConfig]="userFilter.fieldConfig"
+        [serviceParams]="userFilter.serviceParams"
+        (selectionChange)="onUsersSelectionChange()"
+    ></invian-filter-simple-menus>
+
+    <!-- tasks -->
+    <invian-filter-simple-menus
+        [selectControl]="filterGroupControl.controls['tasks']"
+        [label]="'task.label'"
+        [cleanable]="true"
+        [searchable]="true"
+        [multiple]="true"
+        [fieldConfig]="taskFilter.fieldConfig"
+        [dataSource]="taskFilter.dataSource"
+        (selectionChange)="onTasksSelectionChange($event)"
+    ></invian-filter-simple-menus>
+
+    <!-- advanced filters -->
+    <invian-filter-option-menus
+        [formGroup]="filterGroupControl"
+        [columns]="filterColumns"
+        [lazy]="true"
+        (selectionChange)="advancedFiltersChange()"
+    ></invian-filter-option-menus>
+
+    <!-- hide columns -->
+    <invian-hide-option-menu [columns]="columns" (columnsChange)="getColumns($event)"></invian-hide-option-menu>
+</div>
+
+<!-- table -->
+<div class="flex w-full flex-auto overflow-auto">
+    <table class="w-full bg-white dark:bg-slate-900" mat-table [dataSource]="dataSource" matSort matSortDisableClear>
+        <ng-container matColumnDef="select" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'select',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-start dark:bg-slate-900"
+            ></th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'status',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <mat-checkbox
+                    [checked]="selectedWorkOrders?.has(row.id)"
+                    [color]="'primary'"
+                    (click)="$event.stopPropagation()"
+                    (change)="onChangeSelected(row)"
+                >
+                </mat-checkbox>
+            </td>
+        </ng-container>
+
+        <!-- status -->
+        <ng-container matColumnDef="status" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'status',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-start dark:bg-slate-900"
+            >
+                {{ 'status.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'status',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                @switch (row.status) {
+                    @case ('pending') {
+                        <div
+                            class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                            [matTooltip]="'pending.label' | translate"
+                        ></div>
+                    }
+                    @default {
+                        <div
+                            class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                            [matTooltip]="'finalized.label' | translate"
+                        ></div>
+                    }
+                }
+            </td>
+        </ng-container>
+
+        <!-- code -->
+        <ng-container matColumnDef="code" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'code',
+                }"
+                class="justify-start border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+            >
+                {{ 'work_order.short' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'code',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <span
+                    matTooltip="{{ row?.started?.at ? ('from.label' | translate) + ' ' + row?.started?.at : '' }} {{
+                        row?.finalized?.at || row?.canceled?.at ? ('to.label' | translate) : ''
+                    }} {{ row?.finalized?.at ? row?.finalized?.at : '' }} {{
+                        row?.canceled?.at ? row?.canceled?.at : ''
+                    }}"
+                    [matTooltipPosition]="'right'"
+                >
+                    {{ row.code }}
+                </span>
+            </td>
+        </ng-container>
+
+        <!-- finalized by -->
+        <ng-container matColumnDef="finalized.name" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'finalized.name',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-center dark:bg-slate-900"
+            >
+                {{ 'finalized.by' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'finalized.name',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                @if (row.finalized) {
+                    <invian-user
+                        class="block h-10 w-10 text-lg"
+                        [user]="[row] | callback: getUser"
+                        [matTooltip]="row?.finalized?.name + ' ' + row?.finalized?.lastname"
+                        [size]="'xs'"
+                        [maximizable]="true"
+                    ></invian-user>
+                }
+            </td>
+        </ng-container>
+
+        <!-- unit name -->
+        <ng-container matColumnDef="unit.name" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'unit.name',
+                }"
+                class="justify-start border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+            >
+                {{ 'unit.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'unit.name',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <div>
+                    <p class="m-0" [matTooltip]="row.unit?.type?.name" [matTooltipPosition]="'right'">
+                        {{ row.unit?.name }}
+                    </p>
+                    <p class="mat-h5 m-0">{{ row?.face?.type.icon?.name }}</p>
+                    <p class="mat-h5 m-0">{{ row?.route?.name }} {{ row?.route?.position }}</p>
+                </div>
+            </td>
+        </ng-container>
+
+        <!-- description -->
+        <ng-container matColumnDef="unit.description" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'unit.description',
+                }"
+                class="justify-start border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+            >
+                {{ 'description.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'unit.description',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <p class="text-sm">
+                    {{ row?.unit?.description }}
+                </p>
+            </td>
+        </ng-container>
+
+        <!-- address -->
+        <ng-container matColumnDef="unit.address" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'unit.address',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-center dark:bg-slate-900"
+            >
+                {{ 'address.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'unit.address',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <div class="flex place-items-center">
+                    <p class="text-sm">
+                        {{ row?.unit?.address }}
+                    </p>
+
+                    @if (row?.unit?.coordinates) {
+                        <button
+                            mat-icon-button
+                            [matTooltip]="'location.label' | translate"
+                            (click)="openDialogMaps(row.unit.coordinates)"
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'flaticon_activities:gps'"></mat-icon>
+                        </button>
+                    }
+                </div>
+            </td>
+        </ng-container>
+
+        <!-- started at -->
+        <ng-container matColumnDef="started.at" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'started.at',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-center dark:bg-slate-900"
+            >
+                {{ 'start_date.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'started.at',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <p class="text-sm">
+                    {{ row?.started?.at || row?.generated?.at | dates: 'DATETIME_06' }}
+                </p>
+            </td>
+        </ng-container>
+
+        <!-- finalized at -->
+        <ng-container matColumnDef="finalized.at" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'finalized.at',
+                }"
+                class="border-b border-slate-200 bg-slate-50 text-center dark:bg-slate-900"
+            >
+                {{ 'end_date.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'finalized.at',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <p class="text-sm">{{ row?.finalized?.at | dates: 'DATETIME_06' }}</p>
+            </td>
+        </ng-container>
+
+        <!-- duration -->
+        <ng-container matColumnDef="duration" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'duration',
+                }"
+                class="justify-start border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+            >
+                {{ 'duration.label' | translate }}
+            </th>
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'duration',
+                }"
+                class="border-b border-b-slate-200 bg-white text-start dark:border-b-slate-700 dark:bg-slate-900"
+            >
+                <p class="text-sm">
+                    {{ row?.finalized?.at | datesDifference: row?.started?.at || row?.generated?.at }}
+                </p>
+            </td>
+        </ng-container>
+
+        <!-- priority -->
+        <ng-container matColumnDef="priority" sticky>
+            <th
+                mat-header-cell
+                *matHeaderCellDef
+                [ngClass]="{
+                    'border-r border-r-gray-300': lastColumHeader === 'priority',
+                }"
+                class="justify-start border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+            >
+                {{ 'priority.label' | translate }}
+            </th>
+
+            <td
+                mat-cell
+                *matCellDef="let row"
+                [ngClass]="{
+                    'border-r border-r-slate-200 dark:border-r-slate-700': lastColumHeader === 'priority',
+                }"
+                [ngClass]="[row.priority] | callback: getPriorityColor"
+                class="border-b border-b-slate-200 text-start dark:border-b-slate-700"
+            >
+                @switch (row.priority) {
+                    @case ('low') {
+                        <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                            {{ 'low.label' | translate }}
+                        </div>
+                    }
+                    @case ('medium') {
+                        <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                            {{ 'medium.label' | translate }}
+                        </div>
+                    }
+                    @case ('high') {
+                        <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                            {{ 'high.label' | translate }}
+                        </div>
+                    }
+                    @case ('critical') {
+                        <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                            {{ 'critical.label' | translate }}
+                        </div>
+                    }
+                }
+            </td>
+        </ng-container>
+
+        <!-- activities -->
+        @for (column of activityColumns; track column.id) {
+            <ng-container [matColumnDef]="column.activity.id.toString()">
+                <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    class="mx-0 my-0 justify-center border-b border-slate-200 bg-slate-50 py-0 dark:bg-slate-900"
+                >
+                    <div class="flex w-full justify-center gap-2">
+                        <mat-icon
+                            class="h-5 w-5 pt-1"
+                            [ngClass]="column.activity.type?.color"
+                            [svgIcon]="column.activity.type?.icon"
+                        ></mat-icon>
+
+                        <div class="mt-1 min-w-max text-start">{{ column.activity.name | capitalize }}</div>
+                    </div>
+                </th>
+                <td
+                    mat-cell
+                    *matCellDef="let row"
+                    class="justify-center border-b border-b-slate-200 bg-white text-center dark:border-b-slate-700 dark:bg-slate-900"
+                >
+                    @for (activity of row.activities; track activity.id) {
+                        @if (activity.activity.id === column.activity.id) {
+                            <!-- SELECT -->
+                            @if (activity.activity.type.key === 'select' && activity.value) {
+                                <div
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="w-full"
+                                >
+                                    {{ activity.value }}
+                                </div>
+                            }
+                            <!-- MULTI_SELECT -->
+                            @if (activity.activity.type.key === 'multi_select') {
+                                <ul
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="min-w-30 pl-1 text-center"
+                                >
+                                    @for (item of activity.value; track item) {
+                                        <li
+                                            class="my-2 flex min-h-5 w-full flex-row items-center justify-center rounded-md text-center"
+                                        >
+                                            {{ item }}
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            <!-- CHECK -->
+                            @if (activity.activity.type.key === 'check') {
+                                <div
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="w-full"
+                                >
+                                    @if (activity.value === true) {
+                                        <mat-icon
+                                            class="text-success-500"
+                                            [svgIcon]="'flaticon_activities:check'"
+                                        ></mat-icon>
+                                    }
+                                    @if (activity.value === false) {
+                                        <mat-icon
+                                            class="text-error-500"
+                                            [svgIcon]="'flaticon_activities:cancel'"
+                                        ></mat-icon>
+                                    }
+                                </div>
+                            }
+                            <!-- IMAGE -->
+                            @if (activity.activity.type.key === 'image' && activity.value) {
+                                <div
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="flex w-full justify-center"
+                                >
+                                    <invian-media-file
+                                        class="block h-10 w-10"
+                                        [path]="activity.value!"
+                                        [type]="'image'"
+                                        [size]="'xs'"
+                                        [maximizable]="true"
+                                        [mode]="'cover'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            }
+                            <!-- POP -->
+                            @if (activity.activity.type.key === 'pop' && activity.value) {
+                                <div
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="flex w-full justify-center"
+                                >
+                                    <invian-media-file
+                                        class="block h-10 w-10"
+                                        [path]="activity.value!"
+                                        [type]="'image'"
+                                        [size]="'xs'"
+                                        [maximizable]="true"
+                                        [mode]="'cover'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            }
+                            <!-- AUDIO -->
+                            @if (activity.activity.type.key === 'audio' && activity.value) {
+                                <audio controls>
+                                    <source [src]="activity.value!" type="audio/mpeg" />
+                                    <source [src]="activity.value!" type="audio/ogg" />
+                                </audio>
+                            }
+                            <!-- PROGRESS -->
+                            @if (activity.activity.type.key === 'progress' && activity.value) {
+                                <div class="flex flex-row justify-center">
+                                    <div
+                                        [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                        class="w-[150px]"
+                                    >
+                                        <invian-progress-bar
+                                            [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                            [progress]="activity.value"
+                                            [color]="activity.status === 'finalized' ? 'success' : 'error'"
+                                        >
+                                        </invian-progress-bar>
+                                    </div>
+                                </div>
+                            }
+                            <!-- NUMBER -->
+                            @if (activity.activity.type.key === 'number' && activity.value) {
+                                <span [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name">
+                                    {{ activity.value }}
+                                </span>
+                            }
+                            <!-- TEXT -->
+                            @if (activity.activity.type.key === 'text' && activity.value) {
+                                <span [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name">
+                                    {{ activity.value }}</span
+                                >
+                            }
+                            <!-- VIDEO -->
+                            @if (activity.activity.type.key === 'video' && activity.value) {
+                                <div
+                                    [matTooltip]="('task.label' | translate) + ':  ' + activity?.task.name"
+                                    class="flex w-full justify-center"
+                                >
+                                    <invian-media-file
+                                        class="block h-10 w-10"
+                                        [path]="activity.value!"
+                                        [type]="'video'"
+                                        [size]="'xs'"
+                                        [maximizable]="true"
+                                        [mode]="'cover'"
+                                    >
+                                    </invian-media-file>
+                                </div>
+                            }
+                            <!-- GPS -->
+                            @if (activity.activity.type.key === 'gps' && activity.value) {
+                                <button
+                                    mat-icon-button
+                                    [matTooltip]="'location.label' | translate"
+                                    (click)="openDialogMaps(activity.value)"
+                                >
+                                    <mat-icon class="icon-size-5" [svgIcon]="'flaticon_activities:gps'"></mat-icon>
+                                </button>
+                            }
+                            <!-- SEMAPHORE -->
+                            @if (activity.activity.type.key === 'semaphore' && activity.value) {
+                                <!-- green -->
+                                @if (activity.value === 'green') {
+                                    <div class="w-full">
+                                        <mat-icon
+                                            class="text-success-200 icon-size-6 dark:text-success-700"
+                                            [svgIcon]="'flaticon_activities:semaphore'"
+                                        ></mat-icon>
+                                    </div>
+                                }
+                                <!-- yellow -->
+                                @if (activity.value === 'yellow') {
+                                    <div class="w-full">
+                                        <mat-icon
+                                            class="text-warning-200 icon-size-6 dark:text-warning-700"
+                                            [svgIcon]="'flaticon_activities:semaphore'"
+                                        ></mat-icon>
+                                    </div>
+                                }
+                                <!-- red -->
+                                @if (activity.value === 'red') {
+                                    <div class="w-full">
+                                        <mat-icon
+                                            class="text-error-200 icon-size-6 dark:text-error-700"
+                                            [svgIcon]="'flaticon_activities:semaphore'"
+                                        ></mat-icon>
+                                    </div>
+                                }
+                            }
+                            <!-- DATE -->
+                            @if (activity.activity.type.key === 'date' && activity.value) {
+                                <div class="w-full">
+                                    <span>{{ activity.value }}</span>
+                                </div>
+                            }
+                            <!-- TIME -->
+                            @if (activity.activity.type.key === 'time' && activity.value) {
+                                <div class="w-full">
+                                    <span>{{ activity.value }}</span>
+                                </div>
+                            }
+                            <!-- DATETIME -->
+                            @if (activity.activity.type.key === 'datetime' && activity.value) {
+                                <div class="w-full">
+                                    <span>{{ activity.value }}</span>
+                                </div>
+                            }
+                        }
+                    }
+                </td>
+            </ng-container>
+        }
+
+        <!-- options -->
+        <ng-container matColumnDef="options">
+            <th
+                mat-header-cell
+                class="justify-end border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+                *matHeaderCellDef
+            ></th>
+            <td
+                mat-cell
+                class="justify-end border-b border-b-slate-200 bg-white dark:border-b-slate-700 dark:bg-slate-900"
+                *matCellDef="let row"
+            >
+                <div>
+                    <button mat-icon-button [matTooltip]="'copy_to_clipboard.label' | translate" (click)="onCopy(row)">
+                        <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                    </button>
+                </div>
+            </td>
+        </ng-container>
+
+        <!-- no data -->
+        <ng-container matColumnDef="noData">
+            <th
+                class="border-b border-slate-200 bg-slate-50 dark:bg-slate-900"
+                mat-footer-cell
+                *matFooterCellDef
+                [attr.colspan]="displayedColumns.length"
+            >
+                <div class="flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            </th>
+        </ng-container>
+
+        <!-- loading -->
+        <ng-container matColumnDef="loading">
+            <th mat-footer-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                <div class="timeline-wrapper w-full">
+                    @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                        <div class="timeline-item border-b border-slate-200 px-2">
+                            <div class="animated-background"></div>
+                        </div>
+                    }
+                </div>
+            </th>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr mat-footer-row *matFooterRowDef="['loading']" [hidden]="!loading"></tr>
+
+        <tr mat-footer-row *matFooterRowDef="['noData']" [hidden]="resultsLength > 0 || loading"></tr>
+    </table>
+</div>
+
+<!-- paginator -->
+<mat-paginator
+    #paginator
+    class="bg-card border-t border-t-slate-100 dark:border-t-slate-900"
+    [ngClass]="{ hidden: resultsLength === 0, 'animate-pulse': loading }"
+    [disabled]="loading"
+    showFirstLastButtons
+    [length]="resultsLength"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="getWorkOrders()"
+></mat-paginator>

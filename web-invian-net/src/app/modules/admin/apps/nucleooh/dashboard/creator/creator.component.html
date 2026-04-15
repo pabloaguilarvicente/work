@@ -1,0 +1,46 @@
+<div class="text-secondary flex items-center justify-between font-bold">
+    <p>{{ 'request.creator' | translate | uppercase }}</p>
+</div>
+<div class="mt-4 flex h-[90%] flex-auto flex-row items-center justify-between gap-2">
+    @if (loading) {
+        <div class="h-72 min-w-3/4 animate-pulse rounded-lg bg-slate-300 dark:bg-slate-700"></div>
+    } @else if (persons.length > 0) {
+        @for (person of persons; track person.id) {
+            <div class="flex h-full w-full flex-1 flex-col items-center justify-center gap-1">
+                <div class="flex h-full w-full flex-1 flex-col items-center justify-end">
+                    <span class="text-secondary"> {{ person.total | numbers }} </span>
+                    <div
+                        class="flex w-full rounded-md bg-[#008FFB] hover:bg-[#58BDFF]"
+                        [matTooltip]="
+                            person.total +
+                            ' ' +
+                            ('requests.label' | translate) +
+                            ' - ' +
+                            person.name +
+                            ' ' +
+                            person.lastname
+                        "
+                        [style.height]="(person.total / maxTotal) * 100 + '%'"
+                    ></div>
+                </div>
+
+                <!-- Avatar -->
+                <invian-user
+                    class="h-10 w-10 overflow-hidden rounded-full"
+                    [matTooltip]="person.name + ' ' + person.lastname"
+                    [id]="person.id"
+                    [name]="person.name"
+                    [lastname]="person.lastname"
+                    [path]="person.avatar_url === 'invian-sources/images/profile.png' ? undefined : person.avatar_url"
+                    [size]="'xs'"
+                    [maximizable]="true"
+                ></invian-user>
+            </div>
+        }
+    } @else {
+        <div class="flex w-full flex-1 flex-row items-start justify-center">
+            <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+            <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+        </div>
+    }
+</div>

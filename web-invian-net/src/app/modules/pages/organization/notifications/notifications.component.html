@@ -1,0 +1,273 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'notifications.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'incidence_types.label' | translate }}</div>
+                <div class="text-secondary">{{ 'notifications.incidence_types' | translate }}</div>
+            </div>
+
+            <div [formGroupName]="'incidences_notification'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-3">
+                <!-- Incidence types -->
+                @for (incidenceType of incidenceTypesList; track $index) {
+                    <mat-checkbox [formControlName]="incidenceType.id.toString()" [color]="'primary'">
+                        <div>
+                            <b>{{ incidenceType.name | translate }}</b>
+                            <p>{{ incidenceType.description | translate }}</p>
+                        </div>
+                    </mat-checkbox>
+                }
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'general_status_notification.label' | translate }}</div>
+                <div class="text-secondary">{{ 'notifications.general_status_notification' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                <!-- Notification users category -->
+                <div class="sm:col-span-2">
+                    <invian-form-select-field
+                        [label]="'users.category' | translate"
+                        [selectControl]="formGroup.controls['status_categories_to_notify']"
+                        [placeholder]="'users.category'"
+                        [cleanable]="true"
+                        [fieldConfig]="usersCategoriesSelectorConfig.fieldConfig"
+                        [dataSource]="categories"
+                    >
+                    </invian-form-select-field>
+                </div>
+
+                <!-- Notification schedule -->
+                <div class="sm:col-span-2">
+                    <invian-form-select-field
+                        [label]="'schedule.label' | translate"
+                        [selectControl]="formGroup.controls['status_schedule_to_notify']"
+                        [placeholder]="'schedule.select'"
+                        [cleanable]="true"
+                        [searchable]="true"
+                        [fieldConfig]="scheduleSelectorConfig.fieldConfig"
+                        [serviceParams]="scheduleSelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'notification_types.label' | translate }}</div>
+                <div class="text-secondary">{{ 'notifications.notification_types' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                <!-- Notification types -->
+                <div class="sm:col-span-2">
+                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                        <mat-label>{{ 'type.label' | translate }}</mat-label>
+                        <mat-select
+                            [formControlName]="'incidences_notification_type'"
+                            [placeholder]="'type.select' | translate"
+                            (selectionChange)="formReset()"
+                        >
+                            @for (notificationType of notificationTypesList; track $index) {
+                                <mat-option [value]="notificationType.id">
+                                    {{ notificationType.name | translate }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                        @if (formControls['incidences_notification_type'].hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+
+            @if (formControls['incidences_notification_type'].value === 'types_elements') {
+                <!-- Section -->
+                <div class="w-full">
+                    <div class="text-xl">
+                        {{ elementTypes.length | numbers }} {{ 'element_types.label' | translate }}
+                    </div>
+                    <div class="text-secondary">{{ 'notifications.element_types' | translate }}</div>
+                </div>
+
+                <!-- Element types -->
+                <div [formGroupName]="'types_element'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                    @for (elementType of elementTypes; track $index) {
+                        <div class="sm:col-span-2">
+                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                <mat-label>{{ elementType + '.label' | translate }}</mat-label>
+                                <mat-select
+                                    [formControlName]="elementType"
+                                    [placeholder]="'categories.select' | translate"
+                                >
+                                    @for (category of categories; track $index) {
+                                        <mat-option [value]="category.id">
+                                            {{ category.name }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (formControls['incidences_notification_type'].value === 'types_units') {
+                <!-- Section -->
+                <div class="w-full">
+                    <div class="text-xl">{{ unitTypes.length | numbers }} {{ 'unit_types.label' | translate }}</div>
+                    <div class="text-secondary">{{ 'notifications.unit_types' | translate }}</div>
+                </div>
+
+                <!-- Unit types -->
+                <div [formGroupName]="'types_units'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                    @for (unitType of unitTypes; track $index) {
+                        <div class="sm:col-span-2">
+                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                <mat-label>{{ unitType.name }}</mat-label>
+                                <mat-select
+                                    [formControlName]="unitType.id!"
+                                    [placeholder]="'categories.select' | translate"
+                                >
+                                    @for (category of categories; track $index) {
+                                        <mat-option [value]="category.id">
+                                            {{ category.name }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (formControls['incidences_notification_type'].value === 'cities') {
+                <!-- Section -->
+                <div class="w-full">
+                    <div class="text-xl">{{ cities.length | numbers }} {{ 'cities.label' | translate }}</div>
+                    <div class="text-secondary">{{ 'notifications.cities' | translate }}</div>
+                </div>
+
+                <!-- Cities -->
+                <div [formGroupName]="'cities'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                    @for (city of cities; track $index) {
+                        <div class="sm:col-span-2">
+                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                <mat-label>{{ city.name }}</mat-label>
+                                <mat-select
+                                    [formControlName]="city.id!"
+                                    [placeholder]="'categories.select' | translate"
+                                >
+                                    @for (category of categories; track $index) {
+                                        <mat-option [value]="category.id">
+                                            {{ category.name }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (formControls['incidences_notification_type'].value === 'routes') {
+                <!-- Section -->
+                <div class="w-full">
+                    <div class="text-xl">{{ routes.length | numbers }} {{ 'routes.label' | translate }}</div>
+                    <div class="text-secondary">{{ 'notifications.routes' | translate }}</div>
+                </div>
+
+                <!-- Routes -->
+                <div [formGroupName]="'routes'" class="mt-8 grid w-full gap-x-6 gap-y-3 sm:grid-cols-4">
+                    @for (route of routes; track $index) {
+                        <div class="sm:col-span-2">
+                            <mat-form-field class="w-full" [floatLabel]="'always'">
+                                <mat-label>{{ route.name }}</mat-label>
+                                <mat-select
+                                    [formControlName]="route?.id!"
+                                    [placeholder]="'categories.select' | translate"
+                                >
+                                    @for (category of categories; track $index) {
+                                        <mat-option [value]="category.id">
+                                            {{ category.name }}
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Divider -->
+            <div class="mb-10 mt-11 border-t"></div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end">
+                @switch (pageView) {
+                    @case ('reader') {
+                        <button mat-stroked-button type="button" (click)="pageView = 'editor'; formGroup.enable()">
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            <p class="ml-2">{{ 'edit.label' | translate }}</p>
+                        </button>
+                    }
+                    @case ('editor') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="formGroup.disabled"
+                            (click)="
+                                pageView = 'reader';
+                                formGroup.disable();
+                                formGroup.dirty ? [formReset(), getClientSettings(), formGroup.markAsPristine()] : null
+                            "
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <button
+                            mat-flat-button
+                            type="button"
+                            [color]="'primary'"
+                            class="ml-4"
+                            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                            (click)="submit()"
+                        >
+                            @if (!formGroup.disabled) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"> </mat-progress-spinner>
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>

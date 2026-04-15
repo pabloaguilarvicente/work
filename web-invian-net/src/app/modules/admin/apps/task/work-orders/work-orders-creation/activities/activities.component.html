@@ -1,0 +1,81 @@
+<div class="flex flex-1 flex-col justify-center gap-4 @6xl:flex-row lg:flex-row">
+    <!-- unassigned -->
+    <div class="flex-1">
+        <div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+            <!-- header -->
+            <div
+                class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+            >
+                <button mat-button class="bg-hover" [matMenuTriggerFor]="menu">
+                    {{ selectedOption + '.unassigned' | translate }}
+                </button>
+
+                <!-- menu -->
+                <mat-menu #menu="matMenu">
+                    @for (item of selectionOptions; track item.value) {
+                        <button
+                            mat-menu-item
+                            [ngClass]="{ 'bg-hover': selectedOption === item.value }"
+                            (click)="selectOption(item.value)"
+                        >
+                            {{ item.label | translate }}
+                        </button>
+                    }
+                </mat-menu>
+
+                <!-- search -->
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event, 'unassigned')" />
+            </div>
+
+            <!-- table -->
+            @switch (selectedOption) {
+                @case ('activities') {
+                    <work-orders-unassigned-activities [search]="search.unassigned" />
+                }
+                @case ('tasks') {
+                    <work-orders-unassigned-tasks [search]="search.unassigned" />
+                }
+            }
+        </div>
+    </div>
+
+    <!-- assigned -->
+    <div class="flex-1">
+        <div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+            <!-- header -->
+            <div
+                class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+            >
+                <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+                    {{ selectedOption + '.assigned' | translate }}
+                </h2>
+
+                <!-- search -->
+                <invian-search-option-menu [type]="'field'" (search)="getSearch($event, 'assigned')" />
+            </div>
+
+            <!-- table -->
+            @switch (selectedOption) {
+                @case ('activities') {
+                    <work-orders-assigned-activities [search]="search.assigned" />
+                }
+                @case ('tasks') {
+                    <work-orders-assigned-tasks [search]="search.assigned" />
+                }
+            }
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-8 flex items-center justify-end gap-4">
+            <button
+                mat-flat-button
+                type="submit"
+                [color]="'primary'"
+                [disabled]="activities.length === 0 && tasks.length === 0"
+                (click)="goForward()"
+            >
+                {{ 'next.label' | translate }}
+            </button>
+        </div>
+    </div>
+</div>

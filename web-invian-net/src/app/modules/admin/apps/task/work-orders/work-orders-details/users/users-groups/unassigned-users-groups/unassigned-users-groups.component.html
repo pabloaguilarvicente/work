@@ -1,0 +1,57 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">{{ 'user_groups.unassigned' | translate }}</h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="isLoading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="filteredDataSource"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+
+    <!-- Add button -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- add -->
+        @if (column === 'add') {
+            @if (row.loading) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            } @else {
+                <button
+                    class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                    mat-icon-button
+                    [disabled]="!isEditable"
+                    (click)="onAddRow(row)"
+                    [matTooltip]="(row.status === 'not_installed' ? 'not_installed' : 'add') | translate"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                </button>
+            }
+        }
+
+        <!-- manager -->
+        @if (column === 'manager.name') {
+            <invian-media-file
+                class="block h-8 w-8"
+                [path]="row.manager?.avatar_url"
+                [matTooltip]="row.manager ? row.manager.name + ' ' + row.manager.lastname : ''"
+                [type]="'image'"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'avatar'"
+            >
+            </invian-media-file>
+        }
+    </ng-template>
+</div>

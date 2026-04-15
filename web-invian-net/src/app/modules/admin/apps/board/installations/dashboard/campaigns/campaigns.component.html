@@ -1,0 +1,35 @@
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    [selectable]="false"
+    (totalChange)="loadData.emit($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- installed -->
+    @if (column === 'installed') {
+        <invian-progress-bar
+            [progress]="[row.installed, row.total] | callback: getAdvance"
+            [matTooltip]="row.installed + ' / ' + row.total"
+        ></invian-progress-bar>
+    }
+
+    <!-- verified -->
+    @if (column === 'verified') {
+        <invian-progress-bar
+            [progress]="[row.verified, row.total] | callback: getAdvance"
+            [matTooltip]="row.verified + ' / ' + row.total"
+        ></invian-progress-bar>
+    }
+
+    <!-- uninstalled -->
+    @if (column === 'uninstalled') {
+        <invian-progress-bar
+            [progress]="[row.uninstalled, row.total] | callback: getAdvance"
+            [matTooltip]="row.uninstalled + ' / ' + row.total"
+        ></invian-progress-bar>
+    }
+</ng-template>

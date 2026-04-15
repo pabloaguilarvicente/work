@@ -1,0 +1,19 @@
+.slides {
+    display: flex;
+    transition: transform 300ms ease-in-out;
+    will-change: transform;
+}
+
+.slide {
+    min-width: 100%;
+    box-sizing: border-box;
+    padding: 16px;
+}
+
+.slides.shift {
+    transform: translateX(-100%);
+}
+.viewport {
+    overflow: hidden;
+    width: 100%;
+}

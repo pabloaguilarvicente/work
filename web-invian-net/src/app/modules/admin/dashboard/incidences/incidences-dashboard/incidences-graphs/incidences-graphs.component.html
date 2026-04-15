@@ -1,0 +1,18 @@
+@if (canChangeChart) {
+    <invian-general-chart
+        [options]="chartOptions"
+        [chartType]="chartTypeSelected"
+        [translations]="translations"
+        [isLoading]="isLoading"
+        (cannotChangeChartType)="cannotChangeChartType($event)"
+        class="block min-h-96 min-w-full"
+    >
+    </invian-general-chart>
+} @else {
+    <fuse-alert class="mb-3 flex items-center justify-center" [type]="'error'" [appearance]="'soft'">
+        <span fuseAlertTitle>{{ 'alert.error' | translate }}</span>
+        {{ 'chart.cannot_change' | translate }} {{ chartTypeMetadata!.category }}
+        {{ chartTypeMetadata!.subcategory ? ' - ' + chartTypeMetadata!.subcategory : '' }} -
+        {{ chartTypeMetadata!.id }}
+    </fuse-alert>
+}

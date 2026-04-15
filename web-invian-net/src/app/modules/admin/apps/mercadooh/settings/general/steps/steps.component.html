@@ -1,0 +1,199 @@
+<div class="mt-8 flex w-full flex-col gap-3">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Upload image -->
+    <div class="bg-card flex flex-col items-center gap-y-3 overflow-hidden rounded-2xl p-6 shadow">
+        <invian-upload
+            [accept]="allowedTypes"
+            [disabled]="loading || !hasPlatform()"
+            [maxSize]="4_194_304"
+            [label]="'upload_image.label'"
+            [type]="'button'"
+            (fileChange)="onFileChange($event)"
+        ></invian-upload>
+    </div>
+
+    <!-- steps -->
+    <div cdkDropList (cdkDropListDropped)="drop($event, stepImages)">
+        @for (step of stepImages; track step.id) {
+            <div
+                class="bg-card mb-5 flex flex-col overflow-hidden rounded-2xl border shadow"
+                cdkDragLockAxis="y"
+                cdkDrag
+            >
+                <!-- image -->
+                <div class="relative flex w-full flex-row justify-center pt-5">
+                    <!-- image -->
+                    <invian-upload
+                        class="mb-3 h-64 w-64"
+                        [accept]="allowedTypes"
+                        [disabled]="step.loading!"
+                        [defaultImages]="step.image_url ? [step.image_url] : []"
+                        [showOverlay]="true"
+                        (fileChange)="onFileChange($event, step)"
+                    ></invian-upload>
+
+                    <!-- button -->
+                    <div class="absolute right-3 top-3">
+                        <button
+                            [matTooltip]="'delete.label' | translate"
+                            mat-mini-fab
+                            [color]="'primary'"
+                            [disabled]="step.eraseLoading"
+                            (click)="deleteStepImage(step)"
+                        >
+                            @if (!step!.eraseLoading) {
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col px-6 py-4">
+                    <!-- delete -->
+                    <div class="align-content-center flex flex-row justify-between">
+                        <div class="text-secondary mb-2 text-xl font-semibold">
+                            {{ 'title.label' | translate }}
+                        </div>
+                    </div>
+
+                    <!-- spanish -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.es' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="step!.title![0]!.text"
+                            [(ngModel)]="step!.title![0]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- english -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.en' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="step!.title![1]!.text"
+                            [(ngModel)]="step!.title![1]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <!-- portuguese -->
+                    <mat-form-field class="w-full">
+                        <mat-label>
+                            {{ 'text_in.label' | translate }}
+                            {{ 'languages.pt' | translate }}
+                        </mat-label>
+                        <input
+                            matInput
+                            [value]="step!.title![2]!.text"
+                            [(ngModel)]="step!.title![2]!.text"
+                            (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                        />
+                    </mat-form-field>
+
+                    <div class="align-content-center flex flex-row justify-end">
+                        <button mat-stroked-button (click)="$event.stopPropagation(); addStepItem(step)">
+                            @if (!step!.loading) {
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                            }
+                            &nbsp;
+                            {{ 'item.add' | translate }}
+                        </button>
+                    </div>
+                </div>
+
+                <mat-accordion cdkDropList (cdkDropListDropped)="drop($event, step.list)" class="w-full">
+                    @for (item of step.list; track item.id; let i = $index) {
+                        <mat-expansion-panel class="m-0 rounded-none border p-0" style="border-radius: 0% !important">
+                            <mat-expansion-panel-header cdkDragLockAxis="y" cdkDrag>
+                                <!-- delete -->
+                                <div class="align-content-center flex w-full flex-row justify-between">
+                                    <div class="text-secondary my-auto text-lg font-semibold">
+                                        {{ ('item.label' | translate) + ' N°' + (i + 1) }}
+                                    </div>
+
+                                    <div class="text-hint my-auto">
+                                        {{ 'drag_and_drop.item' | translate }}
+                                    </div>
+
+                                    <button
+                                        [matTooltip]="'delete.label' | translate"
+                                        mat-icon-button
+                                        class="mr-6"
+                                        (click)="$event.stopPropagation(); deleteStepItem(step, item)"
+                                    >
+                                        @if (!step!.loading) {
+                                            <mat-icon
+                                                class="icon-size-5"
+                                                [svgIcon]="'heroicons_outline:trash'"
+                                            ></mat-icon>
+                                        }
+                                    </button>
+                                </div>
+                            </mat-expansion-panel-header>
+
+                            <div class="flex flex-col">
+                                <!-- spanish -->
+                                <mat-form-field class="w-full">
+                                    <mat-label>
+                                        {{ 'text_in.label' | translate }}
+                                        {{ 'languages.es' | translate }}
+                                    </mat-label>
+                                    <input
+                                        matInput
+                                        [value]="item!.text_translations![0]!.text"
+                                        [(ngModel)]="item!.text_translations![0]!.text"
+                                        (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                                    />
+                                </mat-form-field>
+
+                                <!-- english -->
+                                <mat-form-field class="w-full">
+                                    <mat-label>
+                                        {{ 'text_in.label' | translate }}
+                                        {{ 'languages.en' | translate }}
+                                    </mat-label>
+                                    <input
+                                        matInput
+                                        [value]="item!.text_translations![1]!.text"
+                                        [(ngModel)]="item!.text_translations![1]!.text"
+                                        (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                                    />
+                                </mat-form-field>
+
+                                <!-- portuguese -->
+                                <mat-form-field class="w-full">
+                                    <mat-label>
+                                        {{ 'text_in.label' | translate }}
+                                        {{ 'languages.pt' | translate }}
+                                    </mat-label>
+                                    <input
+                                        matInput
+                                        [value]="item!.text_translations![2]!.text"
+                                        [(ngModel)]="item!.text_translations![2]!.text"
+                                        (ngModelChange)="platformSettingsForm?.get('layout.steps')?.markAsDirty()"
+                                    />
+                                </mat-form-field>
+                            </div>
+                        </mat-expansion-panel>
+                    }
+                </mat-accordion>
+            </div>
+        }
+    </div>
+</div>

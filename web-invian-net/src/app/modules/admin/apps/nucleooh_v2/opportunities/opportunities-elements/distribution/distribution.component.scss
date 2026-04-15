@@ -1,0 +1,11 @@
+.reverse > .mdc-evolution-chip-set__chips {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: flex-start;
+    flex-wrap: wrap-reverse;
+}
+
+.mat-column-art_minimum_duration {
+    max-width: 100px;
+}

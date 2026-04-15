@@ -1,0 +1,190 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_pop']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-col justify-center gap-4 border-b px-6 pb-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'tracking.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsData['campaigns_request'] }} {{ 'campaigns.request' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Button -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [value]="search"
+                (search)="onSearch($event)"
+            ></invian-search-option-menu>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col pb-6">
+        <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <!-- status counter -->
+            <div class="flex flex-row gap-2">
+                @for (data of statusCounterData; track $index) {
+                    <div
+                        class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                        [ngClass]="[data.status] | callback: getBackgroundColorStatus"
+                    >
+                        <p class="font-bold">{{ data.total | numbers }}</p>
+                        <p>{{ data.status + '.label' | translate }}</p>
+                    </div>
+                }
+            </div>
+
+            <div class="flex flex-row gap-2">
+                @if (selectedTab === 1) {
+                    <!-- Filter Option Menus -->
+                    <invian-filter-option-menus
+                        [columns]="filterColumns"
+                        [lazy]="true"
+                        [restoreParams]="true"
+                        (selectionChange)="getSelection($event)"
+                    ></invian-filter-option-menus>
+                }
+
+                <!-- filters -->
+                <invian-filter-date
+                    [title]="'start_date.label'"
+                    [fastDateDefault]="'time_system.last_month'"
+                    [maxDate]="undefined"
+                    [showPeriods]="true"
+                    (rangeDatesChange)="rangeDateSelected = $event.range; getStatusCount()"
+                ></invian-filter-date>
+            </div>
+        </div>
+
+        <mat-tab-group
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            #tabGroup
+            class="w-full"
+            (selectedTabChange)="onTabChange($event)"
+        >
+            <!-- instructions -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'instructions.label' | translate }}</span>
+                        @if (resultsData['instructions'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['instructions'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <pop-tracking-instructions
+                    [rangeDate]="rangeDateSelected"
+                    [search]="searchValueTab['instructions']"
+                    (loadData)="resultsData['instructions'] = $event"
+                ></pop-tracking-instructions>
+            </mat-tab>
+
+            <!-- campaigns request -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'campaigns.request' | translate }}</span>
+                        @if (resultsData['campaigns_request'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['campaigns_request'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <pop-tracking-campaigns-request
+                    [rangeDate]="rangeDateSelected"
+                    [search]="searchValueTab['campaigns_request']"
+                    [filters]="filtersSelected"
+                    (loadData)="resultsData['campaigns_request'] = $event"
+                ></pop-tracking-campaigns-request>
+            </mat-tab>
+
+            <!-- campaigns -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'campaigns.label' | translate }}</span>
+                        @if (resultsData['campaigns'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['campaigns'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <pop-tracking-campaigns
+                    [rangeDate]="rangeDateSelected"
+                    [search]="searchValueTab['campaigns']"
+                    (loadData)="resultsData['campaigns'] = $event"
+                ></pop-tracking-campaigns>
+            </mat-tab>
+
+            <!-- routes -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'routes.label' | translate }}</span>
+                        @if (resultsData['routes'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['routes'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <pop-tracking-routes
+                    [rangeDate]="rangeDateSelected"
+                    [search]="searchValueTab['routes']"
+                    (loadData)="resultsData['routes'] = $event"
+                ></pop-tracking-routes>
+            </mat-tab>
+
+            <!-- cities -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'cities.label' | translate }}</span>
+                        @if (resultsData['cities'] > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData['cities'] | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <pop-tracking-cities
+                    [rangeDate]="rangeDateSelected"
+                    [search]="searchValueTab['cities']"
+                    (loadData)="resultsData['cities'] = $event"
+                ></pop-tracking-cities>
+            </mat-tab>
+        </mat-tab-group>
+    </main>
+</div>

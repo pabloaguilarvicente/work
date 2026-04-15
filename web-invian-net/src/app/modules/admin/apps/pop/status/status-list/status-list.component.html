@@ -1,0 +1,322 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_pop']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'status.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'faces.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="true"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Export -->
+            <!-- <div [matTooltip]="'in_progress' | translate">
+                <button
+                    disabled
+                    mat-flat-button
+                    class="text-slate-100 dark:text-slate-300 bg-slate-800 dark:bg-slate-700"
+                >
+                    <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 'export.label' | translate }}</span>
+                </button>
+            </div> -->
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-row flex-wrap items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-4 lg:px-8">
+        <!-- Status -->
+        <div class="flex flex-row gap-2">
+            @for (data of counterData; track $index) {
+                <div
+                    class="flex flex-row items-center justify-center gap-2 rounded px-3 py-2"
+                    [ngClass]="[data[0]] | callback: getBackgroundColorStatus"
+                >
+                    <p class="font-bold">{{ data[1] | numbers }}</p>
+                    <p>{{ data[0] + '.label' | translate }}</p>
+                </div>
+            }
+        </div>
+
+        <div class="flex flex-row gap-2">
+            <!-- Filter Status -->
+            <invian-filter-simple-menus
+                [label]="'status.label' | translate"
+                [fieldConfig]="statusFieldConfig.fieldConfig"
+                [dataSource]="statusFieldConfig.dataSource"
+                [cleanable]="true"
+                [restoreParams]="true"
+                (selectionChange)="onSelectionChange($event?.key)"
+            ></invian-filter-simple-menus>
+
+            <!-- Filters -->
+            <invian-filter-option-menus
+                [columns]="filterColumns"
+                [lazy]="true"
+                [restoreParams]="true"
+                (selectionChange)="getFilters($event)"
+            ></invian-filter-option-menus>
+
+            <!-- Order columns -->
+            @if (viewMode === 'grid') {
+                <invian-order-option-menu
+                    [columns]="columns"
+                    [sort]="sort"
+                    [restoreParams]="true"
+                    (sortChange)="getSort($event)"
+                ></invian-order-option-menu>
+            }
+
+            <!-- Hide columns -->
+            @if (viewMode === 'list') {
+                <invian-hide-option-menu
+                    [columns]="columns"
+                    [restoreParams]="true"
+                    (columnsChange)="columns = $event"
+                ></invian-hide-option-menu>
+            }
+
+            <!-- View mode -->
+            <div class="hidden sm:visible sm:flex sm:gap-1">
+                <p class="text-center leading-10">{{ ('view_as.label' | translate) + ':' }}</p>
+                <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="toggleViewMode('grid')">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                        [svgIcon]="'heroicons_outline:squares-2x2'"
+                    ></mat-icon>
+                </button>
+                <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="toggleViewMode('list')">
+                    <mat-icon
+                        class="text-hint"
+                        [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                        [svgIcon]="'heroicons_outline:list-bullet'"
+                    ></mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (viewMode === 'grid') {
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 bg-slate-100 px-6 py-4 dark:bg-slate-900 xl:gap-x-8">
+            @if (!loading) {
+                <!-- Card -->
+                @for (row of dataSource; track $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl shadow hover:shadow-lg"
+                        [ngClass]="{ 'animate-pulse': rowsBeingDeleted.has(row.id) }"
+                        aria-hidden="true"
+                        (click)="goToDetails(row)"
+                    >
+                        <!-- Media -->
+                        <invian-media-file
+                            class="bg-card block h-60 w-full"
+                            [path]="row.latest_file.path"
+                            [type]="row.latest_file.type"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="flex flex-col">
+                                    <div class="flex flex-row items-center">
+                                        <h2 class="flex-shrink-1 text-2xl font-bold leading-7">{{ row.unit.name }}</h2>
+                                    </div>
+                                    <p class="text-secondary text-base">
+                                        <span> {{ row.unit.face.type.name }}</span>
+                                    </p>
+                                </div>
+
+                                <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                                    <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                                </button>
+                                <mat-menu #menu="matMenu">
+                                    <button mat-menu-item (click)="openDialog(row, 'last_incidences')">
+                                        <mat-icon
+                                            class="icon-size-5"
+                                            [svgIcon]="'mat_outline:report_problem'"
+                                        ></mat-icon>
+                                        <span>{{ 'incidences.last' | translate }}</span>
+                                    </button>
+                                    <button mat-menu-item (click)="openDialog(row, 'schedule')">
+                                        <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:access_time'"></mat-icon>
+                                        <span>{{ 'schedule.label' | translate }}</span>
+                                    </button>
+                                    <button mat-menu-item (click)="openDialog(row, 'downloads')">
+                                        <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:list'"></mat-icon>
+                                        <span>{{ 'toolbar.download_history' | translate }}</span>
+                                    </button>
+                                </mat-menu>
+                            </div>
+
+                            <div class="flex w-full flex-row flex-wrap items-center justify-between">
+                                @let status$ = [row] | callback: getStatus;
+                                <div
+                                    class="flex flex-row items-center justify-start gap-2 rounded border px-2 py-1"
+                                    [ngClass]="[status$, 'soft'] | callback: getColorByStatus"
+                                >
+                                    <span
+                                        class="block h-4 w-4 rounded-full"
+                                        [ngClass]="[status$, 'fill'] | callback: getColorByStatus"
+                                    ></span>
+                                    <p [ngClass]="[status$, 'text'] | callback: getColorByStatus">
+                                        {{ status$ + '.label' | translate }}
+                                    </p>
+                                </div>
+                                <p class="text-right" [matTooltip]="row.latest_file.captured_at | dates: 'DATETIME_06'">
+                                    {{ row.latest_file.captured_at | timeAgo }}
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                }
+            } @else {
+                @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track $index) {
+                    <article class="bg-card h-[384px] animate-pulse rounded-xl"></article>
+                }
+            }
+        </div>
+
+        @if (!loading && dataSource.length === 0) {
+            <div class="flex h-full w-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    }
+
+    @if (viewMode === 'list') {
+        <div class="flex flex-auto flex-col">
+            <invian-table
+                [columns]="columns"
+                [customColumns]="customColumns"
+                [sort]="sort"
+                [loading]="loading"
+                [dataSource]="dataSource"
+                [showPaginator]="false"
+                (sortChange)="getSort($event)"
+                (selecteChange)="goToDetails($event)"
+            ></invian-table>
+        </div>
+    }
+
+    <mat-paginator
+        showFirstLastButtons
+        class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+        [ngClass]="{ hidden: dataSource.length === 0, 'animate-pulse': loading }"
+        [disabled]="loading"
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="onPageChange($event)"
+    ></mat-paginator>
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @let status$ = [row] | callback: getStatus;
+        <span
+            class="block h-4 w-4 rounded-full shadow-lg"
+            [ngClass]="[status$, 'circle'] | callback: getColorByStatus"
+            [matTooltip]="status$ + '.label' | translate"
+        ></span>
+    }
+
+    <!-- face type_element -->
+    @if (column === 'unit.face.type_element') {
+        <p>{{ row.unit.face.type_element + '.label' | translate }}</p>
+    }
+
+    <!-- type -->
+    @if (column === 'capture_type_details') {
+        @for (type of row.capture_type_details; track $index) {
+            @if (type.type) {
+                <div
+                    class="flex w-max items-center justify-start rounded-3xl px-1.5 py-0.5 text-start text-sm font-bold leading-4"
+                    [ngClass]="type.type | fileDecoration: 'tag'"
+                >
+                    {{ type.captures + ' - ' + (type.type + '.label' | translate) }}
+                </div>
+            }
+        }
+    }
+
+    <!-- path -->
+    @if (column === 'latest_file') {
+        <div class="flex flex-row items-center justify-center gap-1">
+            @if (row?.latest_file?.path) {
+                <invian-media-file
+                    class="h-10 w-10 bg-gray-200 dark:bg-card"
+                    [path]="row?.latest_file.path"
+                    [type]="row?.latest_file.type"
+                    [size]="'xs'"
+                    [maximizable]="true"
+                    [mode]="'contain'"
+                    [matTooltip]="row?.latest_file?.captured_at | dates: 'DATETIME_06'"
+                >
+                </invian-media-file>
+            }
+
+            @if (row?.latest_file?.type) {
+                <div
+                    class="ml-2 h-fit w-fit rounded-full px-3 text-xs font-bold"
+                    [ngClass]="row?.latest_file?.type | fileDecoration: 'tag'"
+                >
+                    {{ row?.latest_file?.type + '.label' | translate }}
+                </div>
+            }
+        </div>
+    }
+
+    <!-- captured at -->
+    @if (column === 'latest_file.captured_at') {
+        <p [matTooltip]="row.latest_file.captured_at | dates: 'DATETIME_06'">
+            {{ row.latest_file.captured_at | timeAgo }}
+        </p>
+    }
+
+    <!-- actions -->
+    @if (column === 'id') {
+        <button (click)="$event.stopPropagation()" mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="openDialog(row, 'last_incidences')">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:report_problem'"></mat-icon>
+                <span>{{ 'incidences.last' | translate }}</span>
+            </button>
+            <button mat-menu-item (click)="openDialog(row, 'schedule')">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:access_time'"></mat-icon>
+                <span>{{ 'schedule.label' | translate }}</span>
+            </button>
+            <button mat-menu-item (click)="openDialog(row, 'downloads')">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:list'"></mat-icon>
+                <span>{{ 'toolbar.download_history' | translate }}</span>
+            </button>
+        </mat-menu>
+    }
+</ng-template>

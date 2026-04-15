@@ -1,0 +1,164 @@
+<!-- Table -->
+<invian-table
+    class="bg-card flex-1"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [dataSource]="(matTableDataSource.connect() | async) ?? []"
+    [loading]="loading"
+    [restoreParams]="false"
+    [selectable]="false"
+    [showPaginator]="false"
+    (sortChange)="getSort($event)"
+></invian-table>
+
+<!-- Paginator -->
+<mat-paginator
+    showFirstLastButtons
+    class="bg-card border-t border-t-slate-200 dark:border-t-slate-900"
+    [disabled]="loading"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="setPageSize($event)"
+></mat-paginator>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @let art$ = artList.get(row.art_id);
+
+    <!-- start_time -->
+    @if (column === 'start_time') {
+        <p
+            [ngClass]="row.programmed ? 'text-success-500' : 'text-error-500'"
+            [matTooltip]="(row.programmed ? 'programmed.label' : 'programmed.not.label') | translate"
+        >
+            {{ row.start_time }}
+        </p>
+    }
+
+    <!-- path -->
+    @if (column === 'art_path' && art$) {
+        <div class="flex flex-row items-center gap-2">
+            <invian-media-file
+                class="block h-10 w-10 bg-gray-200 dark:bg-card"
+                [path]="art$.path ?? null"
+                [type]="art$.type"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'contain'"
+            >
+            </invian-media-file>
+
+            @if (row.is_default_art) {
+                <mat-icon
+                    svgIcon="heroicons_solid:star"
+                    class="text-warning-500"
+                    [matTooltip]="'house_ads.label' | translate"
+                ></mat-icon>
+            }
+        </div>
+    }
+
+    <!-- art_name -->
+    @if (column === 'art_name') {
+        {{ art$?.name }}
+    }
+
+    <!-- art_type -->
+    @if (column === 'art_type' && row.art_type) {
+        <div
+            class="flex w-fit items-center justify-center gap-1 rounded-full px-3 text-center text-xs font-bold"
+            [ngClass]="row.art_type | fileDecoration: 'tag'"
+            [matTooltip]="('file.label' | translate) + ' ' + (art$?.path | fileFormat | uppercase)"
+        >
+            {{ row.art_type + '.label' | translate }}
+        </div>
+    }
+
+    <!-- distribution_type -->
+    @if (column === 'distribution_type' && row.distribution_type) {
+        {{ 'distribution_types.' + row.distribution_type | translate }}
+    }
+
+    <!-- auto_adjust -->
+    @if (column === 'auto_adjust') {
+        @if (row.auto_adjust) {
+            <mat-icon
+                class="text-success-500 icon-size-6"
+                svgIcon="mat_outline:aspect_ratio"
+                [matTooltip]="'auto_adjust.label' | translate"
+            ></mat-icon>
+        } @else {
+            <mat-icon
+                class="text-gray-300 icon-size-6"
+                svgIcon="mat_outline:aspect_ratio"
+                [matTooltip]="'auto_adjust.no' | translate"
+            ></mat-icon>
+        }
+    }
+
+    <!-- size -->
+    @if (column === 'size' && art$) {
+        <p class="text-sm">
+            {{ art$?.size | fileSizes }}
+        </p>
+    }
+
+    <!-- duration -->
+    @if (column === 'duration') {
+        <p class="text-sm">
+            {{ row.duration | duration }}
+        </p>
+    }
+
+    <!-- campaign name -->
+    @if (column === 'campaign.name' && row.campaign_id) {
+        @let campaign$ = campaigns.get(row.campaign_id);
+        <a
+            class="text-primary-500 hover:underline"
+            [matTooltip]="'go_to' | translate: { value: 'campaign.label' | translate }"
+            [routerLink]="['/cms/campaigns/details', row.campaign_id]"
+        >
+            {{ campaign$?.name }}
+        </a>
+    }
+
+    <!-- monetization -->
+    @if (column === 'monetization' && row.monetization) {
+        <p
+            [ngClass]="{ 'text-success-500': row.is_sale }"
+            [matTooltip]="[row.distribution_type, row.is_sale] | callback: getSaleTooltip | translate"
+        >
+            {{ row.monetization + '.label' | translate }}
+        </p>
+    }
+
+    <!-- origin -->
+    @if (column === 'origin' && row.origin) {
+        {{ 'integrations.' + row.origin | translate }}
+    }
+
+    <!-- options -->
+    @if (column === 'id' && ((art$?.campaigns ?? 0) > 0 || playlist.length > 0)) {
+        <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- view arts -->
+            @if (playlist.length > 0) {
+                <button mat-menu-item (click)="viewArtsFromSameTime(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                    <span>{{ 'arts.search_in_playlist' | translate }}</span>
+                </button>
+            }
+
+            <!-- view campaigns -->
+            @if ((art$?.campaigns ?? 0) > 0) {
+                <button mat-menu-item (click)="openDialogToViewCampaigns(art$)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:list'"></mat-icon>
+                    <span>{{ 'campaigns.view' | translate }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

@@ -1,0 +1,208 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- header -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'assigned.label' | translate }}
+        </h2>
+
+        <!-- search -->
+        <invian-search-option-menu
+            [searchControl]="searchControl"
+            [type]="'field'"
+            (search)="getSearch()"
+        ></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <mat-table
+        class="w-full border-b border-solid border-slate-200 bg-transparent dark:border-slate-700"
+        cdkDropList
+        [dataSource]="dataSource"
+        [cdkDropListData]="dataSource.data"
+        (cdkDropListDropped)="drop($event)"
+    >
+        <!-- position -->
+        <ng-container matColumnDef="position">
+            <mat-header-cell *matHeaderCellDef class="max-w-18"> N° </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="max-w-18">
+                {{ row.position }}
+            </mat-cell>
+        </ng-container>
+
+        <!-- name -->
+        <ng-container matColumnDef="name">
+            <mat-header-cell *matHeaderCellDef>{{ 'name.label' | translate }}</mat-header-cell>
+            <mat-cell *matCellDef="let row">
+                <div class="flex flex-row items-center">
+                    <!-- hidden -->
+                    @if (!row.visible) {
+                        <mat-icon
+                            [matTooltip]="'hidden.label' | translate"
+                            [svgIcon]="'heroicons_outline:eye-slash'"
+                            class="mr-1 text-xs"
+                        ></mat-icon>
+                    }
+
+                    <!-- disabled -->
+                    @if (!row.enabled) {
+                        <mat-icon
+                            [matTooltip]="'disabled.label' | translate"
+                            [svgIcon]="'heroicons_outline:no-symbol'"
+                            class="mr-1 text-xs"
+                        ></mat-icon>
+                    }
+
+                    <!-- required -->
+                    @if (row.required) {
+                        <mat-icon
+                            [matTooltip]="'required.label' | translate"
+                            [svgIcon]="'mat_solid:emergency'"
+                            class="mr-1 text-xs"
+                        ></mat-icon>
+                    }
+
+                    <p>{{ row.name }}</p>
+                </div>
+            </mat-cell>
+        </ng-container>
+
+        <!-- type -->
+        <ng-container matColumnDef="type">
+            <mat-header-cell *matHeaderCellDef>{{ 'type.label' | translate }}</mat-header-cell>
+            <mat-cell *matCellDef="let row">
+                <div class="flex items-center gap-2">
+                    <mat-icon
+                        [svgIcon]="dictionaryTypes[row.type.toString()].icon"
+                        class="icon-size-5 {{ dictionaryTypes[row.type.toString()].color }}"
+                        [ngClass]="dictionaryTypes[row.type.toString()].color"
+                    ></mat-icon>
+                    <div>{{ dictionaryTypes[row.type.toString()].name | translate }}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+
+        <!-- options -->
+        <ng-container matColumnDef="options">
+            <mat-header-cell *matHeaderCellDef class="max-w-32"></mat-header-cell>
+            <mat-cell *matCellDef="let row" class="flex max-w-32 justify-end">
+                <mat-icon
+                    class="mr-5 cursor-grab icon-size-5"
+                    [svgIcon]="'mat_solid:drag_handle'"
+                    [matTooltip]="'drag_and_drop.item' | translate"
+                ></mat-icon>
+
+                <button
+                    mat-icon-button
+                    (click)="$event.stopPropagation()"
+                    [matMenuTriggerFor]="menu"
+                    aria-label="options"
+                >
+                    <mat-icon [svgIcon]="'more_vert'"></mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    <!--relocate  -->
+                    <button
+                        class="flex flex-row items-center justify-start"
+                        mat-menu-item
+                        (click)="relocateDialog(row)"
+                    >
+                        <mat-icon class="icon-size-5" [svgIcon]="'compare_arrows'"></mat-icon>
+                        <span>{{ 'face.relocate' | translate }}</span>
+                    </button>
+
+                    <!-- visibility -->
+                    <div mat-menu-item [matTooltip]="row?.required ? ('require.can_not_disable_hide' | translate) : ''">
+                        <button
+                            class="flex flex-row items-center justify-start"
+                            [disabled]="row?.required"
+                            (click)="toggleVisibility(row)"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="row?.visible ? 'heroicons_outline:eye-slash' : 'heroicons_outline:eye'"
+                            ></mat-icon>
+                            <span>{{ (row?.visible ? 'hide.label' : 'show.label') | translate }}</span>
+                        </button>
+                    </div>
+
+                    <div mat-menu-item [matTooltip]="row?.required ? ('require.can_not_disable_hide' | translate) : ''">
+                        <!-- disponibility -->
+                        <button
+                            class="flex flex-row items-center justify-start"
+                            [disabled]="row?.required"
+                            (click)="toggleDisponibility(row)"
+                        >
+                            <mat-icon
+                                class="icon-size-5"
+                                [svgIcon]="row?.enabled ? 'heroicons_outline:no-symbol' : 'mat_outline:circle'"
+                            ></mat-icon>
+                            <span>{{ (row?.enabled ? 'disable.label' : 'enable.label') | translate }}</span>
+                        </button>
+                    </div>
+
+                    <div
+                        mat-menu-item
+                        [matTooltip]="!row?.enabled || !row?.visible ? ('require.can_not_require' | translate) : ''"
+                    >
+                        <!-- require -->
+                        <button
+                            class="flex flex-row items-center justify-start"
+                            [disabled]="!row?.enabled || !row?.visible"
+                            (click)="toggleRequire(row)"
+                        >
+                            <mat-icon [svgIcon]="'mat_solid:emergency'" class="icon-size-5"></mat-icon>
+                            <span>{{ (row?.required ? 'not_require.label' : 'require.label') | translate }}</span>
+                        </button>
+                    </div>
+
+                    <!-- delete -->
+                    <button
+                        class="flex flex-row items-center justify-start"
+                        mat-menu-item
+                        (click)="onDeleteRow(row.id)"
+                    >
+                        <mat-icon class="icon-size-5" [svgIcon]="'delete'"></mat-icon>
+                        <span>{{ 'delete.label' | translate }}</span>
+                    </button>
+                </mat-menu>
+            </mat-cell>
+        </ng-container>
+
+        <!-- no data -->
+        <ng-container matColumnDef="noData">
+            <mat-footer-cell
+                class="bg-slate-50 dark:bg-slate-900"
+                *matFooterCellDef
+                [attr.colspan]="displayedColumns.length"
+            >
+                <div class="flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            </mat-footer-cell>
+        </ng-container>
+
+        <mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+            class="text-secondary sticky bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+        ></mat-header-row>
+
+        <mat-row class="row-detail cursor-pointer" *matRowDef="let row; columns: displayedColumns" cdkDrag></mat-row>
+
+        <mat-footer-row *matFooterRowDef="['noData']" [hidden]="resultsLength > 0 || loading"></mat-footer-row>
+    </mat-table>
+
+    <mat-paginator
+        #paginator
+        class="w-full rounded-b-2xl border-y bg-gray-50 dark:bg-transparent"
+        showFirstLastButtons
+        [length]="resultsLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="setPageSize($event)"
+    >
+    </mat-paginator>
+</div>

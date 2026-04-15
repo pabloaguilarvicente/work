@@ -1,0 +1,64 @@
+@if (label.length > 0) {
+    <p class="mb-2 text-base font-medium text-slate-800 opacity-100 dark:text-slate-200">
+        <span>{{ label | translate }}</span>
+        @if (isRequired) {
+            <span class="ml-px">*</span>
+        }
+    </p>
+}
+
+@switch (displayType) {
+    @case ('list') {
+        <div class="flex flex-row items-center justify-start gap-2">
+            @for (day of weekdays; track $index) {
+                <div
+                    class="flex aspect-square h-5 w-5 items-center justify-center rounded-full border p-3.5 text-center text-white"
+                    [ngClass]="{
+                        'border-primary-500 bg-primary': selectedDays.has(day),
+                        'bg-card border-gray-500': !selectedDays.has(day),
+                    }"
+                    [matTooltip]="weekdayAbbr.get(day) ?? '' | translate"
+                >
+                    <span
+                        class="text-md font-light"
+                        [ngClass]="{
+                            'text-white': selectedDays.has(day),
+                            'text-secondary': !selectedDays.has(day),
+                        }"
+                    >
+                        {{ 'time_system.weekdays.' + day | translate }}
+                    </span>
+                </div>
+            }
+        </div>
+    }
+    @case ('button') {
+        <!-- Button mode: interactive mode -->
+        <div class="flex flex-row items-center justify-start gap-2">
+            @for (day of weekdays; track $index) {
+                <button
+                    class="flex aspect-square h-5 w-5 items-center justify-center rounded-full border p-3.5 text-center text-white disabled:border-gray-300 disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-50 disabled:dark:border-gray-500 disabled:dark:bg-gray-600 disabled:dark:text-gray-400"
+                    [ngClass]="{
+                        'border-primary-500 bg-primary': selectedDays.has(day),
+                        'bg-card border-gray-500': !selectedDays.has(day),
+                    }"
+                    matRipple
+                    [matRippleColor]="'accent'"
+                    [disabled]="disabled || _excludeDays.has(day) || outOfRange.has(day)"
+                    [matTooltip]="weekdayAbbr.get(day) ?? '' | translate"
+                    (click)="selectDay(day)"
+                >
+                    <span
+                        class="text-md font-light"
+                        [ngClass]="{
+                            'text-white': selectedDays.has(day),
+                            'text-secondary': !selectedDays.has(day),
+                        }"
+                    >
+                        {{ 'time_system.weekdays.' + day | translate }}
+                    </span>
+                </button>
+            }
+        </div>
+    }
+}

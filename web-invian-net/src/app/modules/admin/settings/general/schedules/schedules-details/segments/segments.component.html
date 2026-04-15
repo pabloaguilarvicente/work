@@ -1,0 +1,114 @@
+<div class="w-full px-0">
+    <div class="flex items-center justify-between gap-3">
+        <div class="flex-grow">
+            <!-- add sgment -->
+            <button mat-flat-button type="button" [color]="'primary'" (click)="addSegment()" class="ml-5">
+                {{ 'segment.add_segment' | translate }}
+            </button>
+        </div>
+
+        <div class="flex flex-row justify-end gap-4">
+            <!-- action buttons -->
+            <button mat-stroked-button type="button" [disabled]="!hasChanges || isLoading" (click)="onCancel()">
+                @if (idSchedule) {
+                    <p>{{ 'cancel.label' | translate }}</p>
+                } @else {
+                    <p>{{ 'delete.all' | translate }}</p>
+                }
+            </button>
+
+            <div [matTooltip]="segments.length === 0 ? ('schedule.segments_are_mandatory' | translate) : ''">
+                <button
+                    mat-flat-button
+                    type="submit"
+                    [color]="'primary'"
+                    [disabled]="
+                        !hasChanges ||
+                        isLoading ||
+                        (type === 'range' && segments.length === 0) ||
+                        (type === 'single' && segmentsSingle.size === 0)
+                    "
+                    (click)="saveSegments()"
+                    class="text-end"
+                >
+                    @if (!isLoading) {
+                        @if (idSchedule) {
+                            <p>{{ 'save.label' | translate }}</p>
+                        } @else {
+                            <p>{{ 'finish.label' | translate }}</p>
+                        }
+                    } @else {
+                        <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENT CARD -->
+<div class="bg-card mt-5 w-full overflow-hidden px-0">
+    <!-- CONTENT -->
+    @switch (type) {
+        <!-- Range -->
+        @case ('range') {
+            <app-segment-calendar
+                [initSegments]="initSegments"
+                [newSegment]="newSegment"
+                (eventTimesChanged)="onEventTimesChanged($event)"
+            >
+            </app-segment-calendar>
+        }
+
+        <!-- Single -->
+        @case ('single') {
+            @if (segmentsSingle.size === 0) {
+                <div class="flex flex-col items-center justify-center p-8">
+                    <p class="text-center text-slate-400 dark:text-slate-600">
+                        {{ 'schedule.segments_are_mandatory' | translate }}
+                    </p>
+                </div>
+            } @else {
+                @for (hour of segmentsSingle | mapToArray; track $index) {
+                    <div
+                        class="bg-card mx-4 my-2 flex w-auto max-w-128 flex-row justify-between gap-1 overflow-hidden rounded-2xl border border-slate-300 p-4 shadow hover:shadow-md dark:border-slate-700"
+                    >
+                        <div class="flex flex-col gap-2">
+                            <p class="text-3xl font-medium">{{ hour[0] }}</p>
+
+                            <invian-day-selector [defaultDays]="hour[1]" [displayType]="'list'"></invian-day-selector>
+                        </div>
+
+                        <button
+                            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+                            mat-icon-button
+                            aria-label="options"
+                            [matMenuTriggerFor]="menu"
+                            (click)="$event.stopPropagation()"
+                        >
+                            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+                        </button>
+
+                        <mat-menu #menu="matMenu">
+                            <!-- edit -->
+                            <button
+                                mat-menu-item
+                                (click)="editSingleSegment(hour[0])"
+                                [matTooltip]="'edit.label' | translate"
+                            >
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                                {{ 'edit.label' | translate }}
+                            </button>
+
+                            <!-- delete -->
+                            <button mat-menu-item (click)="deleteSingleSchedule(hour[0])">
+                                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                                {{ 'delete.label' | translate }}
+                            </button>
+                        </mat-menu>
+                    </div>
+                }
+            }
+        }
+    }
+</div>

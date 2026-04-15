@@ -1,0 +1,54 @@
+<!-- Title -->
+<div class="text-secondary flex font-bold">
+    <p>{{ 'TOP' }}&nbsp;5&nbsp;{{ 'tasks.frequent' | translate | uppercase }}</p>
+    @if (resultLength) {
+        <p class="text-hint">&nbsp;({{ tasksList.length + ' ' + ('users.label' | translate | lowercase) }})</p>
+    }
+</div>
+
+<!-- Divider -->
+<div class="my-2 border-t"></div>
+
+<!-- no_data_available -->
+@if (!resultLength) {
+    <div class="flex h-full w-full flex-row items-center justify-center">
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            <p>{{ 'no_data_available' | translate }}</p>
+        </fuse-alert>
+    </div>
+}
+
+<!-- chart -->
+@if (resultLength) {
+    <div class="flex h-full w-full items-center px-4 pb-8">
+        <div class="my-auto w-full">
+            @for (item of tasksList; track $index) {
+                <div class="my-2 w-full">
+                    <div
+                        class="flex h-9 w-full items-center overflow-hidden"
+                        [matTooltip]="
+                            item.name +
+                            ' ' +
+                            item.percent +
+                            '% (' +
+                            item.total_activities +
+                            ' ' +
+                            ('tasks.label' | translate) +
+                            ')'
+                        "
+                    >
+                        <div
+                            class="flex h-full items-center rounded-full bg-warning-400 dark:bg-warning-800"
+                            [ngStyle]="{ width: (item.width > 0 ? item.width : 0) + '%' }"
+                        >
+                            <div class="mr-1 truncate">
+                                <p class="my-auto truncate">&nbsp; {{ item.name }}&nbsp;({{ item.percent }}%)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

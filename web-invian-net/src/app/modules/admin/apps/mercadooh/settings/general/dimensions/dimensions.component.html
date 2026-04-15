@@ -1,0 +1,92 @@
+<form [formGroup]="dimensionsForm">
+    <!-- Alert -->
+    @if (!hasPlatform()) {
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <p>{{ 'mercadooh.complete_data' | translate }}</p>
+        </fuse-alert>
+    }
+
+    <!-- Dimensions -->
+    <div class="mt-8 flex w-full flex-col gap-3">
+        <div class="flex gap-3">
+            <!-- Name  -->
+            <div class="flex-1">
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'name.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'name'"
+                        [name]="'name'"
+                        [placeholder]="'name.input' | translate"
+                    />
+                    <mat-error>
+                        @if (formControls['name'].errors; as errors) {
+                            {{ errors | validationError }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- From  -->
+            <div class="flex-1">
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'from.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'from'"
+                        [name]="'from'"
+                        [placeholder]="'from.label' | translate"
+                        type="number"
+                        class="hide-arrows-input"
+                    />
+                    <mat-error>
+                        @if (formControls['from'].hasError('min')) {
+                            {{ 'min_value.value' | translate: { value: 0 } }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- To -->
+            <div class="flex-1">
+                <mat-form-field class="w-full">
+                    <mat-label>{{ 'to.label' | translate }}</mat-label>
+                    <input
+                        matInput
+                        [formControlName]="'to'"
+                        [name]="'to'"
+                        [placeholder]="'to.label' | translate"
+                        type="number"
+                        class="hide-arrows-input"
+                    />
+                    <mat-error>
+                        @if (formControls['to'].hasError('min')) {
+                            {{ 'min_value.value' | translate: { value: 0 } }}
+                        }
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- button -->
+            <div class="my-auto w-10 flex-initial pt-2">
+                <button
+                    mat-icon-button
+                    type="button"
+                    [matTooltip]="'add' | translate"
+                    [disabled]="!formControls['name'].value"
+                    (click)="addDimensions()"
+                >
+                    <mat-icon [svgIcon]="'heroicons_outline:plus-circle'"></mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- table -->
+        <invian-table
+            [columns]="columns"
+            [dataSource]="dimensions"
+            [showPaginator]="false"
+            (deleteChange)="deleteDimensions($event)"
+        ></invian-table>
+    </div>
+</form>

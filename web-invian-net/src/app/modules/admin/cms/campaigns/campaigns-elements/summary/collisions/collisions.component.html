@@ -1,0 +1,66 @@
+<!-- Dismiss button -->
+<div class="absolute right-0 top-0 pr-2 pt-2">
+    <button mat-icon-button matDialogClose>
+        <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+    </button>
+</div>
+
+<h1 class="mb-2 text-xl font-bold">{{ 'collision.label' | translate }}</h1>
+<p class="text-secondary mb-2 text-base font-normal">
+    {{
+        'collision.description'
+            | translate
+                : {
+                      value: data.campaign.advertiser.name,
+                  }
+    }}
+</p>
+
+<div class="space-y-6">
+    @if (!loading) {
+        @for (collision of collisions | mapToArray; track $index) {
+            <div class="flex flex-col gap-1">
+                <h2 class="mb-1 text-lg font-semibold">
+                    {{
+                        facesWithCollisions[collision[0]].unit.name +
+                            ' - ' +
+                            facesWithCollisions[collision[0]].face.type.name
+                    }}
+                </h2>
+
+                <invian-table
+                    [selectable]="false"
+                    [columns]="assignedColumns"
+                    [customColumns]="customColumns"
+                    [loading]="loading"
+                    [sort]="sort"
+                    [dataSource]="collision[1]"
+                    (sortChange)="getSort($event)"
+                    [showPaginator]="false"
+                ></invian-table>
+            </div>
+        }
+        @if (collisions.size === 0) {
+            <div class="my-4 flex w-full flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+    } @else {
+        <div class="h-16 w-full animate-pulse rounded-md bg-slate-300 dark:bg-slate-700"></div>
+    }
+</div>
+
+<!-- Custom Columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+
+    @if (column === 'advertiser.name') {
+        <div class="min-w-min text-balance">
+            <p>{{ row.advertiser.name }}</p>
+            <p class="text-secondary">{{ row.advertiser.type.name }}</p>
+        </div>
+    }
+</ng-template>

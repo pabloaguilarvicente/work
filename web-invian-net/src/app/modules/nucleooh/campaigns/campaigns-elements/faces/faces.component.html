@@ -1,0 +1,44 @@
+<div class="flex flex-col gap-4">
+    <div class="flex flex-row gap-2 justify-end items-start w-full">
+        <!-- Search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+        <div class="hidden sm:flex sm:gap-1 sm:visible">
+            <!-- View Mode -->
+            <p class="flex items-center ml-4">{{ ('view_as.label' | translate) + ':' }}</p>
+
+            <button mat-icon-button [matTooltip]="'grid.label' | translate" (click)="viewMode = 'grid'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'grid' }"
+                    [svgIcon]="'heroicons_outline:squares-2x2'"
+                ></mat-icon>
+            </button>
+
+            <button mat-icon-button [matTooltip]="'list.label' | translate" (click)="viewMode = 'list'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'list' }"
+                    [svgIcon]="'heroicons_outline:list-bullet'"
+                ></mat-icon>
+            </button>
+
+            <button mat-icon-button [matTooltip]="'map.label' | translate" (click)="viewMode = 'map'">
+                <mat-icon
+                    class="text-hint"
+                    [ngClass]="{ 'text-primary dark:text-primary-500': viewMode === 'map' }"
+                    [svgIcon]="'heroicons_outline:map'"
+                ></mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Faces assigned -->
+    <campaign-faces-assigned
+        [viewMode]="viewMode"
+        [params]="params"
+        [campaign]="campaign"
+        [faceSettings]="faceSettings"
+        [loading]="loading"
+        (loadData)="assignedLength = $event; emitFullfilled()"
+    ></campaign-faces-assigned>
+</div>

@@ -1,0 +1,14 @@
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Directives Styles
+/* ----------------------------------------------------------------------------------------------------- */
+
+// Hide arrows input number
+/** Chrome, Safari, Edge & Opera */
+.hide-arrows-input[type="number"]::-webkit-inner-spin-button {
+    display: none;
+}
+
+/** Firefox */
+.hide-arrows-input[type="number"] {
+    -moz-appearance: textfield !important;
+}

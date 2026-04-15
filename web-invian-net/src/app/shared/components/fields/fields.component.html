@@ -1,0 +1,253 @@
+@if (errors.length > 0) {
+    <div class="flex flex-col gap-1 pb-6">
+        @for (error of errors; track $index) {
+            <fuse-alert [type]="'warning'" [appearance]="'outline'">
+                <p>
+                    <strong>
+                        {{ error.field.label ?? error.field.decorator?.label ?? error.field.name | translate }}:
+                    </strong>
+
+                    @for (message of error.messages; track $index) {
+                        @switch (message) {
+                            @case ('required') {
+                                {{ 'required_field' | translate }}
+                            }
+                            @case ('min') {
+                                {{ 'min_value.value' | translate: { value: error.field.validators?.min_value } }}
+                            }
+                            @case ('max') {
+                                {{ 'max_value.value' | translate: { value: error.field.validators?.max_value } }}
+                            }
+                            @case ('minlength') {
+                                {{ 'min_value.value' | translate: { value: error.field.validators?.min_length } }}
+                            }
+                            @case ('maxlength') {
+                                {{ 'max_value.value' | translate: { value: error.field.validators?.max_length } }}
+                            }
+                            @default {}
+                        }
+                    }
+                </p>
+            </fuse-alert>
+        }
+    </div>
+}
+
+<form [formGroup]="formGroup" class="flex flex-col">
+    @for (field of fields; track $index) {
+        @let controlName$ = field.key ?? field.name;
+
+        @switch (field.type) {
+            <!-- input -->
+            @case ('input') {
+                <mat-form-field [floatLabel]="'always'" class="w-full">
+                    <mat-label>{{ field.label ?? field.decorator?.label ?? field.name | translate }}</mat-label>
+                    <input
+                        matInput
+                        class="hide-arrows-input"
+                        [type]="field.validators?.type === 'number' ? 'number' : 'text'"
+                        [formControlName]="controlName$"
+                        [name]="controlName$"
+                        [placeholder]="field.placeholder ?? field.decorator?.placeholder ?? '' | translate"
+                    />
+                    <mat-error>
+                        @if (formGroup.get(controlName$)?.hasError('required')) {
+                            <span>{{ 'required_field' | translate }}</span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('min')) {
+                            <span>{{ 'min_value.value' | translate: { value: field.validators?.min_value } }}</span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('max')) {
+                            <span>{{ 'max_value.value' | translate: { value: field.validators?.max_value } }}</span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('minlength')) {
+                            <span>
+                                {{ 'min_length.characters' | translate: { value: field.validators?.min_length } }}
+                            </span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('maxlength')) {
+                            <span>
+                                {{ 'max_length.characters' | translate: { value: field.validators?.max_length } }}
+                            </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            }
+
+            <!-- textarea -->
+            @case ('textarea') {
+                <mat-form-field [floatLabel]="'always'" class="w-full">
+                    <mat-label>{{ field.label ?? field.decorator?.label ?? field.name | translate }}</mat-label>
+                    <textarea
+                        matInput
+                        [formControlName]="controlName$"
+                        [name]="controlName$"
+                        [placeholder]="field.placeholder ?? field.decorator?.placeholder ?? '' | translate"
+                        cdkAutosizeMinRows="2"
+                        cdkTextareaAutosize
+                    ></textarea>
+                    @if (field.validators?.max_length) {
+                        <mat-hint class="font-semibold text-slate-400">
+                            {{ formGroup.get(controlName$)?.value?.length || 0 }} / {{ field.validators?.max_length }}
+                        </mat-hint>
+                    }
+                    <mat-error>
+                        @if (formGroup.get(controlName$)?.hasError('required')) {
+                            <span>{{ 'required_field' | translate }} </span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('minlength')) {
+                            <span>
+                                {{ 'min_length.characters' | translate: { value: field.validators?.min_length } }}
+                            </span>
+                        }
+                        @if (formGroup.get(controlName$)?.hasError('maxlength')) {
+                            <span>
+                                {{ 'max_length.characters' | translate: { value: field.validators?.max_length } }}
+                            </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            }
+
+            <!-- range -->
+            @case ('range') {
+                <!-- date -->
+                @if (field.items && field.items[0].type === 'date') {
+                    <mat-form-field [floatLabel]="'always'" class="w-full">
+                        <mat-label>{{ field.label ?? field.decorator?.label ?? field.name | translate }}</mat-label>
+                        <mat-date-range-input [rangePicker]="rangePicker" [formGroupName]="controlName$">
+                            <input
+                                matStartDate
+                                [formControlName]="field.items[0].name"
+                                [placeholder]="'start_date.label' | translate"
+                            />
+                            <input
+                                matEndDate
+                                [formControlName]="field.items[1].name"
+                                [placeholder]="'end_date.label' | translate"
+                            />
+                        </mat-date-range-input>
+                        <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+                        <mat-date-range-picker #rangePicker>
+                            <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+                            <button mat-raised-button [color]="'primary'" matDateRangePickerApply>
+                                {{ 'accept.label' | translate }}
+                            </button>
+                        </mat-date-range-picker>
+                        <mat-error>
+                            @if (formGroup.get(controlName$ + '.' + field.items[0].name)?.hasError('required')) {
+                                <span>
+                                    {{ 'start_date.label' | translate }} {{ 'required_field' | translate | lowercase }}
+                                </span>
+                            }
+                            @if (formGroup.get(controlName$ + '.' + field.items[1].name)?.hasError('required')) {
+                                <span>
+                                    {{ 'end_date.label' | translate }} {{ 'required_field' | translate | lowercase }}
+                                </span>
+                            }
+                        </mat-error>
+                    </mat-form-field>
+                }
+
+                <!-- number -->
+                @if (field.items && field.items[0].type === 'number') {
+                    <h3>{{ field.label ?? field.decorator?.label ?? field.name | translate }}</h3>
+
+                    <form [formGroupName]="controlName$" class="flex flex-row gap-2">
+                        <!-- min -->
+                        <mat-form-field>
+                            <mat-label>{{ 'min_value.label' | translate }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                class="hide-arrows-input"
+                                [formControlName]="field.items[0].name"
+                                [placeholder]="'min.label' | translate"
+                            />
+                            <mat-error>
+                                @if (formGroup.get(controlName$ + '.' + field.items[0].name)?.hasError('required')) {
+                                    <span>
+                                        {{ 'required_field' | translate | lowercase }}
+                                    </span>
+                                }
+                                @if (formGroup.get(controlName$ + '.' + field.items[0].name)?.hasError('min')) {
+                                    <span>
+                                        {{
+                                            'min_value.value'
+                                                | translate: { value: field.items[0].validators?.min_value }
+                                        }}
+                                    </span>
+                                }
+                                @if (formGroup.get(controlName$ + '.' + field.items[0].name)?.hasError('max')) {
+                                    <span>
+                                        {{
+                                            'max_value.value'
+                                                | translate: { value: field.items[0].validators?.max_value }
+                                        }}
+                                    </span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+
+                        <!-- max -->
+                        <mat-form-field>
+                            <mat-label>{{ 'max_value.label' | translate }}</mat-label>
+                            <input
+                                matInput
+                                type="number"
+                                class="hide-arrows-input"
+                                [formControlName]="field.items[1].name"
+                                [placeholder]="'max.label' | translate"
+                            />
+                            <mat-error>
+                                @if (formGroup.get(controlName$ + '.' + field.items[1].name)?.hasError('required')) {
+                                    <span>{{ 'required_field' | translate | lowercase }}</span>
+                                }
+                                @if (formGroup.get(controlName$ + '.' + field.items[1].name)?.hasError('min')) {
+                                    <span>
+                                        {{
+                                            'min_value.value'
+                                                | translate: { value: field.items[1].validators?.min_value }
+                                        }}
+                                    </span>
+                                }
+                                @if (formGroup.get(controlName$ + '.' + field.items[1].name)?.hasError('max')) {
+                                    <span>
+                                        {{
+                                            'max_value.value'
+                                                | translate: { value: field.items[1].validators?.max_value }
+                                        }}
+                                    </span>
+                                }
+                            </mat-error>
+                        </mat-form-field>
+                    </form>
+                }
+            }
+
+            <!-- select -->
+            @case ('select') {
+                <mat-form-field [floatLabel]="'always'" class="w-full">
+                    <mat-label>{{ field.label ?? field.decorator?.label ?? field.name | translate }}</mat-label>
+                    <mat-select
+                        [formControlName]="controlName$"
+                        [placeholder]="field.placeholder ?? field.decorator?.placeholder ?? '' | translate"
+                    >
+                        @for (option of field.options; track $index) {
+                            <mat-option [value]="option.value">
+                                {{ option.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    <mat-error>
+                        @if (formGroup.get(controlName$)?.hasError('required')) {
+                            <span>{{ 'required_field' | translate }} </span>
+                        }
+                    </mat-error>
+                </mat-form-field>
+            }
+
+            @default {}
+        }
+    }
+</form>

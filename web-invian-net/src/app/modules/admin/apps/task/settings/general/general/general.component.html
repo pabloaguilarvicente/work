@@ -1,0 +1,113 @@
+<form [formGroup]="formGroup">
+    <!-- Header -->
+    <div
+        class="mb-10 flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                {{ 'general.label' | translate }}
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ 'general_task_settings.description' | translate }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="mt-8 grid w-full grid-cols-4">
+        <!-- Notify on order creation  -->
+        <div class="col-span-4 mb-4 flex items-center justify-between">
+            <mat-slide-toggle [formControlName]="'notify_on_order_creation'" [color]="'primary'" class="mr-4">
+            </mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'notify_on_order_creation.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'notify_on_order_creation.description' | translate }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Notify on order finalization  -->
+        <div class="col-span-4 mb-4 flex items-center justify-between">
+            <mat-slide-toggle [formControlName]="'notify_on_order_finalization'" [color]="'primary'" class="mr-4">
+            </mat-slide-toggle>
+            <div class="flex-auto">
+                <div class="font-medium leading-6">
+                    {{ 'notify_on_order_finalization.label' | translate }}
+                </div>
+                <div class="text-secondary text-md">
+                    {{ 'notify_on_order_finalization.description' | translate }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Grouping Type  -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['wo_list_default']"
+            [label]="'grouping_type.label'"
+            [placeholder]="'grouping_type.select'"
+            [cleanable]="true"
+            [fieldConfig]="settingsGroupingTypeFilter.fieldConfig"
+            [dataSource]="settingsGroupingTypeFilter.dataSource"
+        ></invian-form-select-field>
+
+        <!-- Serie By Default -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['serie_by_default']"
+            [label]="'serie.default'"
+            [placeholder]="'serie.default'"
+            [searchable]="true"
+            [cleanable]="true"
+            [fieldConfig]="settingsSerieByDefaultFilter.fieldConfig"
+            [serviceParams]="settingsSerieByDefaultFilter.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+
+        <!-- Category By Default -->
+        <invian-form-select-field
+            class="col-span-4 flex items-center justify-between"
+            [selectControl]="formGroup.controls['wo_category_by_default']"
+            [label]="'category.default'"
+            [placeholder]="'category.default'"
+            [searchable]="true"
+            [cleanable]="true"
+            [fieldConfig]="settingsCategoryFilter.fieldConfig"
+            [serviceParams]="settingsCategoryFilter.serviceParams"
+            [lazy]="true"
+        ></invian-form-select-field>
+    </div>
+
+    <!-- Divider -->
+    <div class="mb-10 mt-11 border-t"></div>
+
+    <div class="flex items-center justify-end">
+        <button
+            mat-stroked-button
+            type="button"
+            [disabled]="formGroup.disabled"
+            (click)="formGroup.dirty ? [getSettings(), formGroup.markAsPristine()] : null"
+        >
+            {{ 'cancel.label' | translate }}
+        </button>
+
+        <button
+            mat-flat-button
+            type="submit"
+            [color]="'primary'"
+            class="ml-4"
+            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+            (click)="submit()"
+        >
+            @if (!formGroup.disabled) {
+                <p>{{ 'save.label' | translate }}</p>
+            } @else {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            }
+        </button>
+    </div>
+</form>

@@ -1,0 +1,134 @@
+<div class="mb-3 flex flex-row items-center justify-between gap-x-4">
+    <h1 class="text-xl font-medium leading-6">
+        {{ 'faces.assign' | translate }}
+    </h1>
+
+    <!-- filters -->
+    <invian-filter-option-menus [columns]="filterColumns" (selectionChange)="getSelection($event)" [lazy]="true">
+    </invian-filter-option-menus>
+</div>
+
+<!-- table -->
+<div class="mt-2 flex flex-col gap-y-0 rounded-2xl border">
+    <div class="flex justify-around rounded-t-2xl border-t bg-white p-4 dark:bg-slate-900">
+        <p class="min-w-[330px] text-start text-sm">
+            {{ 'unit.label' | translate }}<br />
+            <span class="text-hint">
+                {{ 'face_type.label' | translate }} | {{ 'unit_type.label' | translate }} |
+                {{ 'city.label' | translate }}
+            </span>
+        </p>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event!)"></invian-search-option-menu>
+    </div>
+
+    <div cdkScrollable class="h-[250px] w-[562px] overflow-auto border-x">
+        <mat-table class="h-full w-full" matSort [dataSource]="dataSource">
+            <!-- name -->
+            <ng-container matColumnDef="unit.name">
+                <mat-cell *matCellDef="let element" class="min-w-[480px]">
+                    <p class="min-w-[480px] text-sm">
+                        {{ element.unit.name }}<br />
+                        <span class="text-hint">
+                            {{ element.type_face.name }} | {{ element.type_unit.name }} | {{ element.city.name }}
+                        </span>
+                    </p>
+                </mat-cell>
+            </ng-container>
+
+            <!-- options -->
+            <ng-container matColumnDef="options">
+                <mat-cell *matCellDef="let element" class="text-center">
+                    <button
+                        class="min-w-[30px]"
+                        [disabled]="isLoadingAssigment"
+                        [matTooltip]="
+                            isSelected(element) ? ('unselect.label' | translate) : ('select.label' | translate)
+                        "
+                        (click)="toggle(element)"
+                        mat-icon-button
+                        aria-label="options"
+                    >
+                        @if (!isSelected(element)) {
+                            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                        } @else {
+                            <mat-icon class="text-primary-500" [svgIcon]="'mat_solid:check_box'"></mat-icon>
+                        }
+                    </button>
+                </mat-cell>
+            </ng-container>
+
+            <!-- footer -->
+            <ng-container matColumnDef="noData">
+                <mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                    <div class="flex w-full flex-row items-center justify-center">
+                        <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                        <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <!-- loading -->
+            <ng-container matColumnDef="loading">
+                <mat-cell *matFooterCellDef [attr.colspan]="displayedColumns.length">
+                    <div class="timeline-wrapper w-full px-0">
+                        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+                            <div class="timeline-item border-b border-slate-200 px-2">
+                                <div class="animated-background"></div>
+                            </div>
+                        }
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <!-- loading -->
+            <mat-row *matFooterRowDef="['loading']" [hidden]="!isLoadingUnnasignedFaces || !routeId"></mat-row>
+
+            <!-- no data -->
+            <mat-row
+                *matFooterRowDef="['noData']"
+                [hidden]="dataSource!.data.length !== 0 || isLoadingUnnasignedFaces"
+            ></mat-row>
+
+            <mat-row class="row-detail cursor-pointer" *matRowDef="let row; columns: displayedColumns"></mat-row>
+        </mat-table>
+    </div>
+
+    <!-- paginator -->
+    <mat-paginator
+        #paginator
+        class="rounded-b-2xl border-b"
+        showFirstLastButtons
+        [length]="resultLength"
+        [pageSize]="pageSizeService.getPageSize() | async"
+        [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        (page)="getUnitsFacesServiceUnasigned()"
+    ></mat-paginator>
+</div>
+
+<!-- action buttons -->
+<div class="flex items-end justify-end space-x-3 pt-4">
+    <!-- Cancel -->
+    <button mat-stroked-button matDialogClose type="button" [disabled]="isLoadingAssigment">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- Confirm -->
+    <button
+        mat-flat-button
+        type="submit"
+        [color]="'primary'"
+        [disabled]="!routeId || selectedElementIds.size === 0 || isLoadingAssigment"
+        (click)="assignFace()"
+    >
+        @if (!isLoadingAssigment) {
+            <span>
+                {{ 'save.label' | translate }}
+                {{ selectedElementIds.size ? ' (' + selectedElementIds.size + ')' : '' }}
+            </span>
+        } @else {
+            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+        }
+    </button>
+</div>

@@ -1,0 +1,134 @@
+<header>
+    <div class="flex flex-col items-start justify-between gap-2">
+        <h2 class="text-lg font-semibold">
+            {{ 'faces.with_restrictions.label' | translate }}
+        </h2>
+        <p class="text-secondary text-base">
+            {{ 'faces.with_restrictions.message' | translate }}
+        </p>
+    </div>
+</header>
+
+<div class="viewport">
+    <div class="slides" [class.shift]="visible.tab === 'opportunities_list'">
+        <div class="slide">
+            <!-- Error list -->
+            <invian-faces-error-list
+                [opportunity]="data.opportunity"
+                [startDate]="data.startDate!"
+                [finishDate]="data.endDate!"
+                [error]="data.error"
+            ></invian-faces-error-list>
+        </div>
+
+        <div class="slide">
+            <!-- Back link -->
+            <div class="-ml-4">
+                <a mat-button [color]="'primary'">
+                    <mat-icon [svgIcon]="'heroicons_outline:arrow-long-left'"></mat-icon>
+                    <span class="ml-2">
+                        {{ 'back-list-of' | translate: { value: ('faces.label' | translate) } }}
+                    </span>
+                </a>
+            </div>
+
+            <div class="flex max-h-100 w-full flex-auto flex-col overflow-auto sm:overflow-y-auto">
+                <invian-table
+                    class="h-full"
+                    [loading]="loading"
+                    [columns]="columns"
+                    [sort]="sort"
+                    [skeletonRows]="5"
+                    [showPaginator]="false"
+                    [customColumns]="customColumnsOpportunities"
+                    [dataSource]="opportunities"
+                ></invian-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom columns opportunities Template -->
+<ng-template #customColumnsOpportunities let-column="column" let-row="row">
+    <!-- status -->
+    @if (column === 'status') {
+        @switch (row.opportunity.status) {
+            @case ('pending') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'pending.label' | translate"
+                ></span>
+            }
+            @case ('approved') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                    [matTooltip]="'approved.label' | translate"
+                ></span>
+            }
+            @case ('rejected') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                    [matTooltip]="'rejected.label' | translate"
+                ></span>
+            }
+            @case ('observed') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                    [matTooltip]="'observed.label' | translate"
+                ></span>
+            }
+            @case ('expired') {
+                <span
+                    class="block h-4 w-4 rounded-full bg-slate-700 shadow-lg shadow-gray-500/50"
+                    [matTooltip]="'expired.label' | translate"
+                ></span>
+            }
+        }
+    }
+
+    <!-- opportunity name -->
+    @if (column === 'opportunity' && data.opportunity.id !== row.opportunity.id) {
+        <div
+            [matTooltip]="
+                ('range_dates.label' | translate) +
+                ': ' +
+                (row.opportunity.start_date | dates: 'DATE_03') +
+                ' - ' +
+                (row.opportunity.finish_date | dates: 'DATE_03')
+            "
+            class="flex flex-col"
+        >
+            <p class="font-semibold">{{ row.opportunity.name }}</p>
+            <p class="font-normal">{{ row.advertiser.name }}</p>
+        </div>
+    }
+
+    <!-- expired_at -->
+    @if (column === 'expired_date') {
+        <p class="text-sm">{{ row.opportunity.expired_at | dates: 'DATE_03' }}</p>
+        <p class="text-secondary text-sm">{{ row.opportunity.expired_at | timeAgo }}</p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- copy_to_clipboard -->
+            <button mat-menu-item (click)="onCopy(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            <!-- Go to the opportunity -->
+            @if (data.opportunity.id !== row.opportunity.id) {
+                <button mat-menu-item (click)="goToOpportunity(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:paper-airplane'"></mat-icon>
+                    <span>{{ 'go_to' | translate: { value: ('opportunity.label' | translate | lowercase) } }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

@@ -1,0 +1,79 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="true"
+        [title]="'request.label'"
+        [returnLink]="['/apps/nucleooh/requests']"
+        [returnLabel]="'requests.label'"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <mat-horizontal-stepper [linear]="true" #stepper class="bg-card rounded-2xl p-4 shadow">
+            <mat-step [completed]="completed['basicInformation']" [label]="'basic_information.label' | translate">
+                <requests-basic-information #basicInformation></requests-basic-information>
+            </mat-step>
+
+            <mat-step [completed]="completed['arts']">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'arts.label' | translate }}</span>
+                        @if (requestSettings.fullfilled.arts > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >{{ requestSettings.fullfilled.arts }}</span
+                            >
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <requests-arts></requests-arts>
+                </ng-template>
+            </mat-step>
+
+            <mat-step [completed]="completed['faces']">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'faces.label' | translate }}</span>
+                        @if (requestSettings.fullfilled.faces > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >{{ requestSettings.fullfilled.faces }}</span
+                            >
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <requests-faces> </requests-faces>
+                </ng-template>
+            </mat-step>
+
+            <mat-step [completed]="completed['distribution']" [label]="'distribution.label' | translate">
+                <ng-template matStepContent>
+                    <requests-distribution />
+                </ng-template>
+            </mat-step>
+
+            <mat-step [completed]="completed['reports']">
+                <ng-template matStepLabel>
+                    <span class="inline-flex items-center justify-center space-x-2">
+                        <span> {{ 'reports.label' | translate }}</span>
+                        @if (requestSettings.fullfilled.reports > 0) {
+                            <span
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >{{ requestSettings.fullfilled.reports }}</span
+                            >
+                        }
+                    </span>
+                </ng-template>
+
+                <ng-template matStepContent>
+                    <requests-reports />
+                </ng-template>
+            </mat-step>
+        </mat-horizontal-stepper>
+    </div>
+</div>

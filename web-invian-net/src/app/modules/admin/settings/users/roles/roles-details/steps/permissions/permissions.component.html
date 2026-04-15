@@ -1,0 +1,83 @@
+<!-- Tree -->
+<mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+    <!-- Tree Node -->
+    <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle>
+        <div class="flex w-full rounded p-3 hover:bg-gray-100 hover:dark:bg-gray-700">
+            <!-- name -->
+            <div class="flex flex-row items-center gap-4">
+                <span>{{ node.translate | translate }}</span>
+            </div>
+
+            <!-- action buttons -->
+            <div class="ml-auto flex gap-3">
+                <!-- reading -->
+                @if (node.allowed_actions.includes('read')) {
+                    <button
+                        mat-flat-button
+                        class="h-6 min-h-6 rounded-full px-2 text-sm font-medium"
+                        [color]="
+                            node.role_navigation && node.role_navigation.selected_actions.includes('read')
+                                ? 'primary'
+                                : ''
+                        "
+                        [disabled]="node.loading"
+                        (click)="onManageRoleNavigation(node, permissions.reader)"
+                    >
+                        {{ 'reading.label' | translate }}
+                    </button>
+                }
+
+                <!-- writing -->
+                @if (
+                    node.allowed_actions.includes('create') ||
+                    node.allowed_actions.includes('update') ||
+                    node.allowed_actions.includes('delete')
+                ) {
+                    <button
+                        mat-flat-button
+                        class="h-6 min-h-6 rounded-full px-2 text-sm font-medium"
+                        [color]="
+                            node.role_navigation &&
+                            (node.role_navigation.selected_actions.includes('create') ||
+                                node.role_navigation.selected_actions.includes('update') ||
+                                node.role_navigation.selected_actions.includes('delete'))
+                                ? 'primary'
+                                : ''
+                        "
+                        [disabled]="node.loading"
+                        (click)="onManageRoleNavigation(node, permissions.editor)"
+                    >
+                        {{ 'writing.label' | translate }}
+                    </button>
+                }
+            </div>
+        </div>
+    </mat-tree-node>
+
+    <!-- Nested Tree Node -->
+    <mat-nested-tree-node *matTreeNodeDef="let node; when: hasChild">
+        <div class="mat-tree-node">
+            <div class="w-100-p rounded pr-3 hover:bg-gray-100 hover:dark:bg-gray-700">
+                <div
+                    class="flex cursor-pointer flex-row items-center gap-3"
+                    [matTooltip]="node.description"
+                    matTreeNodeToggle
+                >
+                    <!-- Expanded -->
+                    <button mat-icon-button [attr.aria-label]="'Toggle ' + (node.translate | translate)">
+                        <mat-icon class="mat-icon-rtl-mirror">
+                            {{ treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
+                        </mat-icon>
+                    </button>
+
+                    <!-- name -->
+                    <span>{{ node.translate | translate }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pl-10" [ngClass]="{ hidden: !treeControl.isExpanded(node) }" role="group">
+            <ng-container matTreeNodeOutlet></ng-container>
+        </div>
+    </mat-nested-tree-node>
+</mat-tree>

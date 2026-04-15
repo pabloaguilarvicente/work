@@ -1,0 +1,103 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_board', 'dashboard.label']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'dashboard.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Main -->
+    <main class="flex flex-auto flex-col bg-slate-100 dark:bg-slate-900">
+        <!-- filters -->
+        <div class="flex flex-row flex-wrap items-center justify-end gap-4 px-4 py-2 sm:px-6 sm:py-3 lg:px-8">
+            <!-- Periods & Segments filter -->
+            <button
+                [matMenuTriggerFor]="menu"
+                [matTooltip]="'segments.filter' | translate"
+                mat-stroked-button
+                [color]="'primary'"
+                class="min-w-10"
+                [ngClass]="{
+                    'bg-primary-500 text-white': currentSegmentData.segmentValue.currentValue,
+                    'text-primary-500': !currentSegmentData.segmentValue.currentValue,
+                }"
+            >
+                @if (!currentSegmentData.segmentValue.currentValue) {
+                    <span>{{ 'segments.filter' | translate }}</span>
+                }
+                @if (currentSegmentData.segmentValue.currentValue?.name) {
+                    <span>{{ currentSegmentData.segmentValue.currentValue?.name }}</span>
+                }
+            </button>
+            <mat-menu #menu="matMenu" class="max-w-256 rounded-2xl px-4 pb-1 pt-4">
+                <!-- Periods selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['periods']"
+                    [label]="'periods.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="periodSelectorConfig.fieldConfig"
+                    [serviceParams]="periodSelectorConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onPeriodChange($event?.id)"
+                >
+                </invian-form-select-field>
+
+                <!-- Segments selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['segments']"
+                    [label]="'segments.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [fieldConfig]="segmentsFieldConfig.fieldConfig"
+                    [serviceParams]="segmentsFieldConfig.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onSegmentChange($event)"
+                >
+                </invian-form-select-field>
+
+                <!-- accept or cancel -->
+                <div class="flex flex-row items-center gap-3">
+                    <div class="flex flex-1 flex-row justify-end gap-2">
+                        <button
+                            mat-stroked-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            (click)="onCancelSegment()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+                        <button
+                            mat-flat-button
+                            [disabled]="!formGroup.controls['segments'].dirty || formGroup.controls['segments'].invalid"
+                            [color]="'primary'"
+                            (click)="onAcceptSegment()"
+                        >
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </mat-menu>
+        </div>
+
+        <div class="flex flex-col gap-6 px-6">
+            <board-dashboard-sales-executive [segment]="currentSegmentData.segments"></board-dashboard-sales-executive>
+
+            <div class="flex w-full flex-wrap justify-between gap-4">
+                <board-dashboard-sales [segment]="currentSegmentData.segments" class="flex-1"></board-dashboard-sales>
+                <board-dashboard-cities [segment]="currentSegmentData.segments" class="flex-1"></board-dashboard-cities>
+            </div>
+
+            <board-dashboard-type-unit [segment]="currentSegmentData.segments"></board-dashboard-type-unit>
+        </div>
+    </main>
+</div>

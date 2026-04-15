@@ -1,0 +1,41 @@
+<h1 class="mb-3 text-xl font-medium leading-6">
+    {{ 'report.generate' | translate }}
+</h1>
+
+<!-- report_date -->
+<mat-form-field class="w-full" [floatLabel]="'always'">
+    <mat-label>{{ 'report_date.label' | translate }}</mat-label>
+    <input
+        matInput
+        [formControl]="dateFormControl"
+        [placeholder]="'report_date.placeholder' | translate"
+        [matDatepicker]="picker"
+        [max]="maxDate"
+    />
+    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+    <mat-error>
+        @if (dateFormControl.hasError('required')) {
+            {{ 'required_field' | translate }}
+        }
+    </mat-error>
+</mat-form-field>
+
+<!-- actions button -->
+<div mat-dialog-actions class="flex flex-row justify-end">
+    <!-- cancel -->
+    <button mat-stroked-button mat-dialog-close class="mx-1">
+        {{ 'cancel.label' | translate }}
+    </button>
+
+    <!-- submit -->
+    <button
+        mat-flat-button
+        class="mx-1"
+        [disabled]="dateFormControl.invalid"
+        [color]="'primary'"
+        (click)="generateReport()"
+    >
+        <span>{{ 'generate.label' | translate }}</span>
+    </button>
+</div>

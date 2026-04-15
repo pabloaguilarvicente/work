@@ -1,0 +1,134 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="unitName"
+        [returnLink]="[goBackButtonData.link]"
+        [returnLabel]="goBackButtonData.label"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <main class="flex flex-auto flex-col gap-6 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading) {
+            <div class="bg-card rounded-2xl p-4 shadow">
+                <mat-tab-group
+                    #tabGroup
+                    class="overflow-hidden"
+                    [(selectedIndex)]="selectedTabIndex"
+                    mat-stretch-tabs="false"
+                    mat-align-tabs="start"
+                    (selectedTabChange)="onTabChange($event)"
+                >
+                    <!-- basic_information -->
+                    <mat-tab [label]="'basic_information.label' | translate" [disabled]="disabledTab">
+                        <unit-basic-information [unitId]="unitId" [mode]="'update'"></unit-basic-information>
+                    </mat-tab>
+
+                    <!-- location -->
+                    <mat-tab [label]="'location.label' | translate" [disabled]="disabledTab">
+                        <ng-template matTabContent>
+                            <unit-ubication [unitId]="unitId" [mode]="'update'"></unit-ubication>
+                        </ng-template>
+                    </mat-tab>
+
+                    <!-- cameras -->
+                    @if (isTabCameraVisible) {
+                        <mat-tab [label]="'cameras.label' | translate" [disabled]="disabledTab">
+                            <ng-template mat-tab-label>
+                                <span class="inline-flex items-center space-x-2">
+                                    <span>{{ 'cameras.label' | translate }}</span>
+                                    @if (resultsLength['cameras'] > 0 && unitId) {
+                                        <span
+                                            class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                        >
+                                            {{ resultsLength['cameras'] | numbers }}
+                                        </span>
+                                    }
+                                </span>
+                            </ng-template>
+                            @if (lazyLoading.cameras) {
+                                <unit-cameras
+                                    [unitId]="unitId"
+                                    [mode]="'update'"
+                                    (loadData)="resultsLength.cameras = $event"
+                                ></unit-cameras>
+                            }
+                        </mat-tab>
+                    }
+
+                    <!-- faces -->
+                    <mat-tab [disabled]="disabledTab">
+                        <ng-template mat-tab-label>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'faces.label' | translate }}</span>
+                                @if (resultsLength.faces > 0 && unitId) {
+                                    <span
+                                        class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >
+                                        {{ resultsLength.faces | numbers }}
+                                    </span>
+                                }
+                            </span>
+                        </ng-template>
+
+                        @if (lazyLoading.faces) {
+                            <unit-faces
+                                [unitId]="unitId"
+                                [mode]="'update'"
+                                (loadData)="resultsLength.faces = $event"
+                            ></unit-faces>
+                        }
+                    </mat-tab>
+
+                    <!-- tags -->
+                    <!-- <mat-tab [disabled]="disabledTab">
+                        <ng-template mat-tab-label>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'tags.label' | translate }}</span>
+                                <span
+                                    *ngIf="resultsLength.tags > 0 && unitId"
+                                    class="w-6 h-6 text-sm flex justify-center items-center rounded-full bg-primary-100 text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                    >{{ resultsLength.tags }}</span
+                                >
+                            </span>
+                        </ng-template>
+                        <unit-tags [unitId]="unitId" [mode]="'update'" (loadData)="resultsLength.tags = $event"></unit-tags>
+                    </mat-tab> -->
+
+                    <!-- restrictions -->
+                    <mat-tab [disabled]="disabledTab">
+                        <ng-template mat-tab-label>
+                            <span class="inline-flex items-center space-x-2">
+                                <span> {{ 'restrictions.label' | translate }}</span>
+
+                                @if (resultsLength.restrictions > 0 && unitId) {
+                                    <span
+                                        class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-100 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                        >{{ resultsLength.restrictions | numbers }}</span
+                                    >
+                                }
+                            </span>
+                        </ng-template>
+
+                        @if (lazyLoading.restrictions) {
+                            <unit-restrictions
+                                [unitId]="unitId"
+                                [mode]="'update'"
+                                (loadData)="resultsLength.restrictions = $event"
+                            ></unit-restrictions>
+                        }
+                    </mat-tab>
+                </mat-tab-group>
+            </div>
+        } @else {
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+
+        <!-- Register and update by -->
+        <invian-creator-updater-info [creatorUpdater]="creatorUpdater"></invian-creator-updater-info>
+    </main>
+</div>

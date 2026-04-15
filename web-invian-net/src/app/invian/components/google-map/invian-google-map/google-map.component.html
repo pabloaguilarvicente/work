@@ -1,0 +1,32 @@
+<div class="relative h-full w-full">
+    <!-- map -->
+    <div #map class="h-full w-full"></div>
+
+    <!-- action button -->
+    <button
+        [matTooltip]="poiActive ? ('poi.hide' | translate) : ('poi.show' | translate)"
+        class="absolute left-2 top-2 bg-white"
+        [ngClass]="{
+            'after:absolute after:box-content after:block after:h-[2px] after:w-3/4 after:rotate-45 after:border after:border-white after:bg-slate-500':
+                poiActive,
+        }"
+        mat-icon-button
+        (click)="togglePOI($event)"
+    >
+        <mat-icon class="text-slate-500 icon-size-5" [svgIcon]="'heroicons_outline:flag'"></mat-icon>
+    </button>
+
+    @if (disabled) {
+        <div
+            style="
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 100%;
+                background-color: rgba(0, 0, 0, 0);
+                z-index: 1;
+            "
+        ></div>
+    }
+</div>

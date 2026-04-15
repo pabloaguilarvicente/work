@@ -1,0 +1,184 @@
+<div class="scroll-toggle absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="(campaign$ | async)?.name ?? ''"
+        [returnLink]="['/cms/campaigns']"
+        [returnLabel]="'campaigns.label'"
+    >
+        <!-- Custom chipStatus -->
+        @if ((campaign$ | async)?.status) {
+            <ng-template #chipStatus>
+                @switch (computedStatus) {
+                    @case ('finalized') {
+                        <span
+                            class="mt-1 rounded-full bg-slate-50 px-3 py-1 text-center text-sm font-bold text-slate-600 dark:bg-slate-950 dark:text-slate-500"
+                        >
+                            {{ 'finalized.label' | translate }}
+                        </span>
+                    }
+                    @case ('pending') {
+                        <span
+                            class="mt-1 rounded-full bg-slate-700 px-3 py-1 text-center text-sm font-bold text-slate-100 dark:bg-slate-500 dark:text-slate-100"
+                        >
+                            {{ 'pending.label' | translate }}
+                        </span>
+                    }
+                    @case ('published') {
+                        <span
+                            class="mt-1 rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-800 dark:text-success-500"
+                        >
+                            {{ 'in_process.label' | translate }}
+                        </span>
+                    }
+                }
+            </ng-template>
+        }
+
+        <!-- alert -->
+        @if (!loading && computedStatus === 'finalized') {
+            <fuse-alert class="mr-4" [type]="'warning'" [appearance]="'border'">
+                <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+                <p>{{ 'campaigns.finished' | translate }}</p>
+            </fuse-alert>
+        }
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        @if (!loading) {
+            <mat-tab-group
+                class="bg-card w-full overflow-hidden rounded-2xl p-4 shadow"
+                mat-stretch-tabs="false"
+                mat-align-tabs="start"
+                (selectedTabChange)="onTabChange($event)"
+            >
+                <!-- basic information -->
+                <mat-tab [label]="'basic_information.label' | translate">
+                    <campaigns-basic-information #basicInformation></campaigns-basic-information>
+                </mat-tab>
+
+                <!-- arts -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'arts.label' | translate }}</span>
+                            @if (campaignSettings.fullfilled.arts && campaignSettings.fullfilled.arts > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ campaignSettings.fullfilled.arts }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (lazyLoaded['arts']) {
+                        <campaigns-arts />
+                    }
+                </mat-tab>
+
+                <!-- faces -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'faces.label' | translate }}</span>
+                            @if (campaignSettings.fullfilled.faces && campaignSettings.fullfilled.faces > 0) {
+                                <span
+                                    [matTooltip]="
+                                        (campaign$ | async)?.total?.faces_digital +
+                                        ' ' +
+                                        ('digital.label' | translate) +
+                                        ' - ' +
+                                        (campaign$ | async)?.total?.faces_static +
+                                        ' ' +
+                                        ('static.label' | translate)
+                                    "
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ campaignSettings.fullfilled.faces }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (lazyLoaded['faces']) {
+                        <campaigns-faces />
+                    }
+                </mat-tab>
+
+                <!-- distribution -->
+                <mat-tab [label]="'distribution.label' | translate">
+                    @if (lazyLoaded['distribution']) {
+                        <campaigns-distribution #distribution />
+                    }
+                </mat-tab>
+
+                <!-- reports -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'documents.label' | translate }}</span>
+                            @if (campaignSettings.fullfilled.reports && campaignSettings.fullfilled.reports > 0) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ campaignSettings.fullfilled.reports }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    @if (lazyLoaded['reports']) {
+                        <campaigns-reports />
+                    }
+                </mat-tab>
+
+                <!-- notifications -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'notifications.label' | translate }}</span>
+                            @if (
+                                campaignSettings.fullfilled.notifications &&
+                                campaignSettings.fullfilled.notifications > 0
+                            ) {
+                                <span
+                                    class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                                >
+                                    {{ campaignSettings.fullfilled.notifications }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    <campaigns-notifications />
+                </mat-tab>
+
+                <!-- summary -->
+                <mat-tab>
+                    <ng-template mat-tab-label>
+                        <span class="inline-flex items-center space-x-2">
+                            <span>{{ 'summary.label' | translate }}</span>
+                            @if (campaignSettings.fullfilled.summary && campaignSettings.fullfilled.summary > 0) {
+                                <span
+                                    class="rounded-full bg-error-100 px-2 py-1 text-sm text-on-warn-100 dark:bg-error-900 dark:text-on-warn-900"
+                                >
+                                    {{ campaignSettings.fullfilled.summary }}
+                                </span>
+                            }
+                        </span>
+                    </ng-template>
+
+                    <campaigns-summary />
+                </mat-tab>
+            </mat-tab-group>
+        } @else {
+            <!-- showSkeleton -->
+            <div class="bg-card flex flex-col rounded p-4 shadow">
+                <div class="mb-3 h-18 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+                <div class="h-160 w-full animate-pulse bg-slate-50 dark:bg-slate-900"></div>
+            </div>
+        }
+    </div>
+</div>

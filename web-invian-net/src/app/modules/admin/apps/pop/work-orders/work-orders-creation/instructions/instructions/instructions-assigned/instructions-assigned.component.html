@@ -1,0 +1,33 @@
+<!-- table -->
+<invian-table
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [dataSource]="filteredDataSource"
+    [loading]="loading"
+    (deleteChange)="unassign($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type -->
+    @if (column === 'type') {
+        <div class="flex items-center gap-2">
+            <mat-icon
+                class="icon-size-5"
+                [svgIcon]="([row.type] | callback: instructionTypeDecorator)!.icon"
+                [ngClass]="([row.type] | callback: instructionTypeDecorator)!.color"
+            ></mat-icon>
+            <div>{{ ([row.type] | callback: instructionTypeDecorator).name | translate }}</div>
+        </div>
+    }
+
+    @if (column === 'is_required') {
+        <form [formGroup]="instructionsFormGroup">
+            <mat-slide-toggle
+                [formControlName]="row.id.toString()"
+                [color]="'primary'"
+                (change)="isRequiredUpdate()"
+            ></mat-slide-toggle>
+        </form>
+    }
+</ng-template>

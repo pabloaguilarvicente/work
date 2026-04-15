@@ -1,0 +1,83 @@
+<!-- Tittle -->
+<div class="flex justify-between font-medium">
+    <div class="custom-style-cpu flex flex-row">
+        <mat-icon class="custom-style-cpu" [svgIcon]="'heroicons_outline:cpu-chip'"></mat-icon>
+        <p class="mx-1">CPU</p>
+    </div>
+
+    @if (unitDevice) {
+        <div class="flex flex-row">
+            <div
+                class="custom-bg-style-cpu rounded-2xl px-3 text-white"
+                matTooltip="{{ 'cpu_limit.label' | translate }}"
+            >
+                {{ unitDevice.options.target_limit_cpu_perc }}%
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Main  -->
+<div class="flex flex-col justify-between font-light">
+    <div class="flex flex-row text-8xl">{{ monitoredValues.value }}%</div>
+
+    <div class="flex flex-row">
+        <div
+            class="flex text-4xl"
+            [ngClass]="{
+                'text-error-500 dark:text-error-700': monitoredValues.ready && !(monitoredValues.pdifference <= 0),
+                'text-success-500 dark:text-success-700': monitoredValues.ready && monitoredValues.pdifference <= 0,
+                'text-gray-500 dark:text-gray-700': !monitoredValues.ready,
+            }"
+        >
+            @if (monitoredValues.pdifference <= 0) {
+                <mat-icon
+                    class="mt-2 icon-size-10"
+                    [ngClass]="{
+                        'text-success-500 dark:text-success-700':
+                            monitoredValues.ready && monitoredValues.pdifference <= 0,
+                        'text-gray-500 dark:text-gray-700': !monitoredValues.ready,
+                    }"
+                >
+                    trending_down
+                </mat-icon>
+            } @else {
+                <mat-icon
+                    class="mt-2 icon-size-10"
+                    [ngClass]="{
+                        'text-error-500 dark:text-error-700': monitoredValues.ready && monitoredValues.pdifference > 0,
+                        'text-gray-500 dark:text-gray-700': !monitoredValues.ready,
+                    }"
+                >
+                    trending_up
+                </mat-icon>
+            }
+            <p>{{ ' ' + monitoredValues.pdifference }}%</p>
+        </div>
+        &nbsp; &nbsp;
+        <div class="text-4xl">
+            {{ 'pagination.of_label' | translate | lowercase }}
+        </div>
+    </div>
+</div>
+
+<!-- Graph -->
+<div class="flex flex-col justify-between font-light">
+    <apx-chart
+        #chart
+        class="w-full flex-auto"
+        [chart]="chartOptions.chart!"
+        [colors]="chartOptions.colors!"
+        [dataLabels]="chartOptions.dataLabels!"
+        [grid]="chartOptions.grid!"
+        [labels]="chartOptions.labels!"
+        [legend]="chartOptions.legend!"
+        [plotOptions]="chartOptions.plotOptions!"
+        [series]="chartOptions.series!"
+        [stroke]="chartOptions.stroke!"
+        [tooltip]="chartOptions.tooltip!"
+        [markers]="chartOptions.markers!"
+        [xaxis]="chartOptions.xaxis!"
+        [yaxis]="chartOptions.yaxis!"
+    ></apx-chart>
+</div>

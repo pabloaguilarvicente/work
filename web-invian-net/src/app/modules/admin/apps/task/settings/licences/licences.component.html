@@ -1,0 +1,49 @@
+<div class="absolute inset-0 flex flex-col flex-auto bg-card dark:bg-transparent @container overflow-auto">
+    <!-- Breadcrumb -->
+    <invian-bread-crumb [items]="['services.viia_task', 'settings.label']"> </invian-bread-crumb>
+
+    <div
+        class="flex flex-col sm:flex-row items-center justify-center sm:justify-between pt-0 pb-4 px-6 md:px-8 border-b gap-4"
+    >
+        <!-- Title -->
+        <div class="flex flex-row justify-center items-center">
+            <h1 class="text-4xl font-extrabold tracking-tight">{{ 'licences.label' | translate }}</h1>
+
+            <!-- Info button -->
+            <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+            </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-4">
+            <!-- Export -->
+            <invian-export [reference]="'TASK_LICENCES'" [metadata]="exportMetadata"></invian-export>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-1 flex-col justify-center gap-4 p-4 bg-slate-100 lg:flex-row dark:bg-black @6xl:flex-row">
+        <!-- unassigned -->
+        <task-licences-unassigned
+            class="flex-1"
+            [reload]="update.unassigned"
+            [loading]="loading.unassigned"
+            (add)="addLicence($event)"
+            (typeChange)="type = $event"
+        >
+        </task-licences-unassigned>
+
+        <!-- assigned -->
+        <task-licences-assigned
+            class="flex-1"
+            [type]="type"
+            [reload]="update.assigned"
+            [loading]="loading.assigned"
+            (toggleDisponibility)="toggleDisponibility($event)"
+            (toggleVisibility)="toggleVisibility($event)"
+            (unassign)="openDialogToUnassingLicence($event)"
+        >
+        </task-licences-assigned>
+    </div>
+</div>

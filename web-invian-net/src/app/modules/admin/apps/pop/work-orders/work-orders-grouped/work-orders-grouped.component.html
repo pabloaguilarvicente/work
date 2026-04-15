@@ -1,0 +1,287 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col overflow-auto">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="false"
+        [title]="licence?.unit?.name ?? ''"
+        [returnLink]="['/apps/pop/work-orders']"
+        [returnLabel]="'work_orders.label'"
+    >
+        <!-- Custom subheader -->
+        <ng-template #subHeader>
+            @if (licence) {
+                <p class="text-hint">
+                    {{ licence.unit.face.type.name }}
+                </p>
+            }
+        </ng-template>
+
+        <!-- Filter Date -->
+        <mat-form-field [subscriptSizing]="'dynamic'" class="fuse-mat-rounded fuse-mat-dense w-48">
+            <input
+                matInput
+                readonly
+                [formControl]="dateFormControl"
+                [matDatepicker]="picker"
+                [placeholder]="'campaign.date_between' | translate"
+                (dateChange)="onDateChange()"
+            />
+            @if (dateFormControl.value) {
+                <button class="mx-0" matSuffix mat-icon-button (click)="dateFormControl.setValue(null); onDateChange()">
+                    <mat-icon [svgIcon]="'clear'"></mat-icon>
+                </button>
+            }
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+    </invian-header-details>
+
+    <!-- Main  -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <div class="bg-card flex flex-col gap-4 rounded-2xl p-8 shadow">
+            @if (!loading.general) {
+                @for (item of instructionsWorkOrders; track item[0]) {
+                    <div
+                        class="flex flex-col overflow-auto rounded-lg border border-slate-300 p-8 dark:border-slate-700"
+                    >
+                        <!-- instruction -->
+                        <div class="mb-3 flex flex-row gap-2">
+                            <div class="flex flex-col">
+                                @let instruction$ = item[1][0].instruction;
+                                <div class="flex flex-row items-center gap-2">
+                                    <h1 class="text-2xl font-semibold leading-6">{{ instruction$.name }}</h1>
+
+                                    <div
+                                        class="flex items-center justify-center gap-1 rounded-full px-3 py-1 text-center text-xs font-bold"
+                                        [ngClass]="instruction$.type | fileDecoration: 'tag'"
+                                    >
+                                        {{ instruction$.type + '.label' | translate }}
+                                    </div>
+                                </div>
+                                <h3 class="text-hint">{{ 'instruction.label' | translate }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-8">
+                            @for (workOrderInstruction of item[1]; track workOrderInstruction.id) {
+                                <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+                                    <!-- art -->
+                                    @let art$ = workOrderInstruction.art;
+                                    <div class="flex flex-col gap-4 md:flex-1 md:flex-row">
+                                        <!-- file path -->
+                                        <invian-media-file
+                                            class="h-36 w-56 shrink-0 overflow-hidden bg-gray-200 dark:bg-gray-700"
+                                            [path]="art$.path"
+                                            [type]="art$.type"
+                                            [size]="'m'"
+                                            [mode]="'contain'"
+                                            [maximizable]="true"
+                                        >
+                                        </invian-media-file>
+
+                                        <div class="flex flex-col">
+                                            <!-- art name -->
+                                            <div class="flex flex-row items-center gap-2">
+                                                <h1 class="break-all text-xl font-medium leading-tight">
+                                                    <span>{{ art$.name }}</span>
+                                                    @if (workOrderInstruction.is_required) {
+                                                        <span class="ml-px">*</span>
+                                                    }
+                                                </h1>
+
+                                                @switch (workOrderInstruction.status) {
+                                                    @case ('finalized') {
+                                                        <span
+                                                            class="rounded-full bg-success-50 px-3 text-center text-sm font-bold leading-6 text-success-600 dark:bg-success-950 dark:text-success-500"
+                                                        >
+                                                            {{ 'finalized.label' | translate }}
+                                                        </span>
+                                                    }
+                                                    @case ('pending') {
+                                                        <span
+                                                            class="rounded-full bg-error-50 px-3 text-center text-sm font-bold leading-6 text-error-600 dark:bg-error-950 dark:text-error-500"
+                                                        >
+                                                            {{ 'pending.label' | translate }}
+                                                        </span>
+                                                    }
+                                                    @case ('cancelled') {
+                                                        <span
+                                                            class="rounded-full bg-gray-50 px-3 text-center text-sm font-bold leading-6 text-gray-600 dark:bg-gray-800 dark:text-gray-500"
+                                                        >
+                                                            {{ 'cancelled.label' | translate }}
+                                                        </span>
+                                                    }
+                                                }
+
+                                                <!-- copy -->
+                                                <button
+                                                    mat-icon-button
+                                                    [matTooltip]="'copy_to_clipboard.label' | translate"
+                                                    (click)="copyToClipboard(workOrderInstruction)"
+                                                >
+                                                    <mat-icon [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                                                </button>
+                                            </div>
+
+                                            <!-- art code -->
+                                            <p class="text-hint">
+                                                @if (art$.media_id) {
+                                                    <span class="font-medium">{{ 'art.code' | translate }}:</span>
+                                                    {{ art$.media_id }}
+                                                } @else {
+                                                    <span class="font-medium">{{ 'art.label' | translate }}</span>
+                                                }
+                                            </p>
+
+                                            <!-- work order start date -->
+                                            <p class="text-hint">
+                                                <span class="font-medium">
+                                                    {{ 'work_order.start_date' | translate }}:
+                                                </span>
+                                                {{ workOrderInstruction.start_date }}
+                                            </p>
+
+                                            @if (workOrderInstruction.order.description) {
+                                                <p class="text-hint">
+                                                    <span class="font-medium">
+                                                        {{ 'description.label' | translate }}:
+                                                    </span>
+                                                    {{ workOrderInstruction.order.description }}
+                                                </p>
+                                            }
+
+                                            @let campaign$ =
+                                                workOrderCampaign.get(workOrderInstruction.order.id)?.campaign;
+                                            @if (campaign$) {
+                                                <!-- campaign name -->
+                                                <p
+                                                    class="text-hint"
+                                                    [matTooltip]="campaign$.start_date + ' - ' + campaign$.finish_date"
+                                                >
+                                                    <span class="font-medium">{{ 'campaign.label' | translate }}:</span>
+                                                    {{ campaign$.name }}
+                                                </p>
+
+                                                <!-- advertiser name -->
+                                                <p class="text-hint">
+                                                    <span class="font-medium">
+                                                        {{ 'advertiser.label' | translate }}:
+                                                    </span>
+                                                    {{ campaign$.advertiser.name }}
+                                                </p>
+                                            }
+
+                                            @if (workOrderInstruction.finalized) {
+                                                @let person$ = personsById.get(workOrderInstruction.finalized.by);
+                                                @if (person$) {
+                                                    <div class="flex flex-row items-center gap-2 pt-2">
+                                                        <!-- Avatar -->
+                                                        <invian-user
+                                                            class="size-10 shrink-0"
+                                                            [id]="person$.user.id"
+                                                            [name]="person$.name"
+                                                            [lastname]="person$.lastname"
+                                                            [path]="
+                                                                person$.avatar_url ===
+                                                                'invian-sources/images/profile.png'
+                                                                    ? undefined
+                                                                    : person$.avatar_url
+                                                            "
+                                                            [size]="'xs'"
+                                                            [maximizable]="true"
+                                                        ></invian-user>
+
+                                                        <div class="flex flex-col">
+                                                            <!-- Person -->
+                                                            <p class="font-medium leading-tight">
+                                                                {{ 'finalized.by' | translate }}
+                                                                {{ person$.name + ' ' + person$.lastname }}
+                                                            </p>
+
+                                                            <!-- Date -->
+                                                            <p
+                                                                class="text-secondary leading-5"
+                                                                [matTooltip]="
+                                                                    workOrderInstruction.finalized.at
+                                                                        | dates: 'DATETIME_06'
+                                                                "
+                                                            >
+                                                                {{ workOrderInstruction.finalized.at | timeAgo }}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- Upload image -->
+                                    @let path$ = workOrderInstruction.value;
+                                    <invian-upload
+                                        class="h-36 w-full md:flex-1"
+                                        [accept]="allowedTypes[instruction$.type]"
+                                        [clearable]="true"
+                                        [maximizable]="true"
+                                        [size]="'m'"
+                                        [disabled]="
+                                            loading.submit ||
+                                            workOrderInstruction.order.status !== 'pending' ||
+                                            workOrderInstruction.status !== 'pending' ||
+                                            path$
+                                        "
+                                        [defaultImages]="path$"
+                                        [label]="'file.upload'"
+                                        [maxSize]="4_194_304"
+                                        [reset]="path$ ? undefined : resetChange"
+                                        [matTooltip]="
+                                            workOrderInstruction.order.status === 'cancelled'
+                                                ? ('work_order.cancelled' | translate)
+                                                : undefined
+                                        "
+                                        (fileChange)="onFileChange($event, workOrderInstruction)"
+                                        (deleteChange)="onFileDelete(workOrderInstruction)"
+                                    ></invian-upload>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Actions buttons -->
+                <div class="mt-2 flex w-full justify-end gap-2">
+                    <!-- Cancel -->
+                    <button
+                        mat-stroked-button
+                        [disabled]="filesUpload.length === 0 || loading.submit"
+                        (click)="cancel()"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!-- Confirm -->
+                    <button
+                        mat-flat-button
+                        class="px-7"
+                        [color]="'primary'"
+                        [disabled]="filesUpload.length === 0 || loading.submit"
+                        (click)="submit()"
+                    >
+                        @if (!loading.submit) {
+                            <span class="ml-2 mr-1">
+                                {{ 'save.label' | translate }}
+                                @if (filesUpload.length > 0) {
+                                    {{ '(' + filesUpload.length + ')' }}
+                                }
+                            </span>
+                        } @else {
+                            <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                        }
+                    </button>
+                </div>
+            } @else {
+                @for (i of [0, 1]; track $index) {
+                    <div class="h-100 w-full animate-pulse rounded-lg bg-slate-50 dark:bg-slate-900"></div>
+                }
+            }
+        </div>
+    </div>
+</div>

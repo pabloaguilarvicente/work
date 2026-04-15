@@ -1,0 +1,60 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">
+            {{ 'users.assigned' | translate }}
+        </h2>
+
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="isLoading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="filteredDataSource"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+</div>
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- responsible -->
+    @if (column === 'responsible') {
+        <div
+            mat-icon-button
+            aria-hidden="true"
+            (click)="row.manager ? null : isEditable ? selectedResponsible(row) : null"
+        >
+            @if (row.loadingPut) {
+                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+            } @else {
+                @if (row.manager) {
+                    <mat-icon
+                        [svgIcon]="'heroicons_solid:star'"
+                        class="text-yellow-400"
+                        [matTooltip]="'responsible.label' | translate"
+                    ></mat-icon>
+                } @else {
+                    <mat-icon
+                        [svgIcon]="'heroicons_outline:star'"
+                        class="text-gray-400"
+                        [matTooltip]="'responsible.select_as' | translate"
+                    ></mat-icon>
+                }
+            }
+        </div>
+    }
+</ng-template>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <button [disabled]="!resultsLength" mat-flat-button type="submit" [color]="'primary'" (click)="goForward()">
+        {{ 'next.label' | translate }}
+    </button>
+</div>

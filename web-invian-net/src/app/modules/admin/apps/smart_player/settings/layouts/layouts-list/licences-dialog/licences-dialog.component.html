@@ -1,0 +1,31 @@
+<div class="relative flex h-full w-full flex-col">
+    <!-- Dismiss button -->
+    <div class="absolute right-0 top-0 mr-[-8px] mt-[-8px]">
+        <button mat-icon-button matDialogClose>
+            <mat-icon class="text-secondary" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+        </button>
+    </div>
+
+    <div class="mb-4 flex flex-col">
+        <h2 class="text-2xl font-semibold tracking-tight">{{ data.title }}</h2>
+        <p class="text-secondary font-medium">{{ 'licences.label' | translate }}</p>
+    </div>
+
+    <invian-table
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [serviceParams]="serviceParams"
+        [showPaginator]="false"
+        [skeletonRows]="3"
+    ></invian-table>
+
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- element_type -->
+        @if (column === 'licence.face.type_element') {
+            <p class="overflow-hidden text-ellipsis">
+                {{ row.licence.face.type_element + '.label' | translate }}
+            </p>
+        }
+    </ng-template>
+</div>

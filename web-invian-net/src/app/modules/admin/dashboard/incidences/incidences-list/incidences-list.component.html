@@ -1,0 +1,133 @@
+<div class="sm:grid-cols-2flex mb-6 items-end justify-end gap-4 sm:grid">
+    <!-- filters -->
+    <incidences-filters class="col-span-2 flex w-full flex-col sm:col-span-1 sm:flex-row" [restoreKey]="'list'">
+    </incidences-filters>
+
+    <!-- hide -->
+    <invian-hide-option-menu
+        class="col-start-2 mt-2 flex justify-end"
+        [columns]="columns"
+        (columnsChange)="getColumns($event)"
+    ></invian-hide-option-menu>
+</div>
+
+<!-- table -->
+<invian-table
+    class="bg-card block"
+    [columns]="columns"
+    [customColumns]="customColumns"
+    [sort]="sort"
+    [serviceParams]="serviceParams"
+    (totalChange)="onTotalChange($event)"
+    (sortChange)="getSort($event)"
+    (selecteChange)="onSelectRow($event)"
+></invian-table>
+
+<!-- customColumns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- unit name -->
+    @if (column === 'unit.name') {
+        <div
+            class="flex flex-col"
+            [matTooltip]="(row?.unit?.type_element + '.label' | translate) + ' - ' + row.type_unit?.name"
+        >
+            <p class="leading-tight">{{ row.unit?.name }}</p>
+            <p class="text-secondary text-sm">{{ row?.type_face?.name }}</p>
+        </div>
+    }
+
+    <!-- image_url -->
+    @if (column === 'image_url') {
+        <invian-media-file
+            class="block h-10 w-10"
+            [path]="row?.image_url || 'viia-manager/service/vsc/flaticon_incidencias/' + row.type + '.svg'"
+            [type]="'image'"
+            [size]="row.image_url ? 'xs' : undefined"
+            [maximizable]="row.image_url ? true : false"
+            [matTooltip]="row?.type + '.label' | translate"
+        >
+        </invian-media-file>
+    }
+
+    <!-- captured_at -->
+    @if (column === 'captured.at') {
+        <p class="text-sm">{{ row?.captured?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- diagnosed_at -->
+    @if (column === 'diagnosed.at') {
+        <p class="text-sm">{{ row?.diagnosed?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- image_url -->
+    @if (column === 'finalized.path' && row?.finalized?.path) {
+        <invian-media-file
+            class="block h-10 w-10"
+            [path]="row?.finalized?.path"
+            [type]="'image'"
+            [size]="row.finalized?.path ? 'xs' : undefined"
+            [maximizable]="true"
+        >
+        </invian-media-file>
+    }
+
+    <!-- finalized_at -->
+    @if (column === 'finalized.at') {
+        <p class="text-sm">{{ row?.finalized?.at | dates: 'DATETIME_06' }}</p>
+    }
+
+    <!-- duration -->
+    @if (column === 'duration' && row?.duration) {
+        <p class="text-sm">{{ row?.duration | duration | translate }}</p>
+    }
+
+    <!-- options -->
+    @if (column === 'options') {
+        <button
+            class="hover:bg-slate-200 hover:dark:bg-slate-700"
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            aria-label="options"
+            [disabled]="incidencesLoading.has(row.id)"
+            (click)="$event.stopPropagation()"
+        >
+            <mat-icon [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <!-- view observations -->
+            <button mat-menu-item (click)="viewObservations(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:list-bullet'"></mat-icon>
+                <span>{{ 'observations.view' | translate }}</span>
+            </button>
+
+            @if (row.status === 'pending') {
+                <!-- resolved -->
+                <button mat-menu-item (click)="markAsResolved(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:clipboard-check'"></mat-icon>
+                    <span>{{ 'mark_as_resolved.label' | translate }}</span>
+                </button>
+
+                <!-- convert in task -->
+                <button mat-menu-item (click)="convertInTask(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:bookmark'"></mat-icon>
+                    <span>{{ 'escalate_to_work_order.label' | translate }}</span>
+                </button>
+            }
+
+            <!-- copy -->
+            <button mat-menu-item (click)="copyToClipboard(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                {{ 'copy_to_clipboard.label' | translate }}
+            </button>
+
+            <!-- download_report -->
+            @if (row.image_url) {
+                <button mat-menu-item (click)="download(row.image_url)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:download'"></mat-icon>
+                    <span>{{ 'file.download' | translate }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

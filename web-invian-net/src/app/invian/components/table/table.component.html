@@ -1,0 +1,368 @@
+<!-- table -->
+<div class="flex w-full flex-col overflow-y-auto">
+    <table
+        mat-table
+        [dataSource]="filteredDataSource"
+        matSort
+        [matSortActive]="sort.active"
+        [matSortDirection]="sort.direction"
+        matSortDisableClear
+        class="w-full bg-transparent"
+        [ngClass]="{
+            'border-b border-solid border-slate-200 dark:border-slate-700': !showPaginator(),
+        }"
+    >
+        @for (column of columns; track $index) {
+            <ng-container [matColumnDef]="column.header.key">
+                <!-- header -->
+                <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    [disabled]="!column.sortable ? true : false"
+                    class="text-secondary bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+                >
+                    @switch (column.type) {
+                        <!-- selectable -->
+                        @case ('selectable') {
+                            <mat-checkbox
+                                [checked]="
+                                    column.settings?.isSelectedColumn ? column.settings?.isSelectedColumn() : false
+                                "
+                                [color]="column.settings?.color ?? 'accent'"
+                                [disabled]="column.settings?.disable ? column.settings?.disable() : false"
+                                (change)="onSelectColumn($event)"
+                            ></mat-checkbox>
+                        }
+
+                        <!-- default -->
+                        @default {
+                            {{ column.header.label | translate }}
+                        }
+                    }
+                </th>
+
+                <!-- cell -->
+                @switch (column.type) {
+                    <!-- text -->
+                    @case ('text') {
+                        <td mat-cell *matCellDef="let row">
+                            <span
+                                [matTooltip]="(column.settings?.tooltip ? column.settings?.tooltip(row) : null) ?? ''"
+                            >
+                                {{ [row, column.cell] | callback: getCell }}
+                            </span>
+                        </td>
+                    }
+
+                    <!-- priority -->
+                    @case ('priority') {
+                        <td mat-cell *matCellDef="let row" [ngClass]="[row, column.cell] | callback: getPriorityColor">
+                            @switch ([row, column.cell] | callback: getCell) {
+                                @case ('low') {
+                                    <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                                        {{ 'low.label' | translate }}
+                                    </div>
+                                }
+                                @case ('medium') {
+                                    <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                                        {{ 'medium.label' | translate }}
+                                    </div>
+                                }
+                                @case ('high') {
+                                    <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                                        {{ 'high.label' | translate }}
+                                    </div>
+                                }
+                                @case ('critical') {
+                                    <div class="w-full rounded text-center font-bold text-slate-900 dark:text-slate-50">
+                                        {{ 'critical.label' | translate }}
+                                    </div>
+                                }
+                            }
+                        </td>
+                    }
+
+                    <!-- image -->
+                    @case ('image') {
+                        <td mat-cell *matCellDef="let row">
+                            @if (column.settings?.hidden ? !column.settings?.hidden(row) : true) {
+                                <invian-media-file
+                                    class="block h-10 w-10"
+                                    [path]="([row, column.cell] | callback: getCell) || 'images/no-image/no-image.svg'"
+                                    [type]="fileTypes.image"
+                                    [size]="'xs'"
+                                    [maximizable]="true"
+                                    [matTooltip]="
+                                        (column.settings?.tooltip ? column.settings?.tooltip(row) : null) ?? ''
+                                    "
+                                >
+                                </invian-media-file>
+                            }
+                        </td>
+                    }
+
+                    <!-- avatar -->
+                    @case ('avatar') {
+                        <td mat-cell *matCellDef="let row">
+                            <invian-user
+                                class="block h-10 w-10 text-lg"
+                                [user]="column.settings?.avatar ? column.settings?.avatar(row) : null"
+                                [matTooltip]="(column.settings?.tooltip ? column.settings?.tooltip(row) : null) ?? ''"
+                                [size]="'xs'"
+                                [maximizable]="true"
+                            ></invian-user>
+                        </td>
+                    }
+
+                    <!-- avatars -->
+                    @case ('avatars') {
+                        <td mat-cell *matCellDef="let row">
+                            <div class="flex items-center">
+                                @for (
+                                    item of column.settings?.avatars ? column.settings?.avatars(row) : null;
+                                    track $index
+                                ) {
+                                    <invian-user
+                                        class="ring-bg-card block h-10 w-10 rounded-full text-lg ring ring-offset-1 ring-offset-transparent"
+                                        [user]="item"
+                                        [matTooltip]="item.name + ' ' + (item.lastname ?? '')"
+                                        [size]="'xs'"
+                                        [maximizable]="true"
+                                    ></invian-user>
+                                }
+                            </div>
+                        </td>
+                    }
+
+                    <!-- status -->
+                    @case ('status') {
+                        <td mat-cell *matCellDef="let row">
+                            <div>
+                                @switch ([row, column.cell] | callback: getCell) {
+                                    @case ('pending') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                                            [matTooltip]="'pending.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('rejected') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-error-500 shadow-lg shadow-error-500/50"
+                                            [matTooltip]="'rejected.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('in_process') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                                            [matTooltip]="'in_process.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('process') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                                            [matTooltip]="'in_process.label' | translate"
+                                        ></span>
+                                    }
+
+                                    <!-- TODO: Keep just one word. Cancelled or Canceled -->
+                                    @case ('cancelled') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                                            [matTooltip]="'cancelled.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('canceled') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                                            [matTooltip]="'cancelled.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('generated') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-gray-300 shadow-lg shadow-gray-500/50 dark:bg-gray-700"
+                                            [matTooltip]="'generated.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('approved') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                                            [matTooltip]="'approved.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('finalized') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                                            [matTooltip]="'finalized.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('success') {
+                                        <span
+                                            class="block h-4 w-4 rounded-full bg-success-500 shadow-lg shadow-success-500/50"
+                                            [matTooltip]="'success.label' | translate"
+                                        ></span>
+                                    }
+
+                                    @case ('escalated') {
+                                        <div
+                                            class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                                            [matTooltip]="'escalated.label' | translate"
+                                        ></div>
+                                    }
+
+                                    @case ('observed') {
+                                        <div
+                                            class="block h-4 w-4 rounded-full bg-warning-500 shadow-lg shadow-warning-500/50"
+                                            [matTooltip]="'observed.label' | translate"
+                                        ></div>
+                                    }
+
+                                    @case ('published') {
+                                        <div
+                                            class="block h-4 w-4 rounded-full bg-violet-500 shadow-lg shadow-violet-500/50"
+                                            [matTooltip]="'published.label' | translate"
+                                        ></div>
+                                    }
+                                }
+                            </div>
+                        </td>
+                    }
+
+                    <!-- template -->
+                    @case ('template') {
+                        <td mat-cell *matCellDef="let row">
+                            <ng-container
+                                [ngTemplateOutlet]="customColumns!"
+                                [ngTemplateOutletContext]="{ column: column.header.key, row: row }"
+                            ></ng-container>
+                        </td>
+                    }
+
+                    <!-- selectable -->
+                    @case ('selectable') {
+                        <td mat-cell *matCellDef="let row">
+                            <ng-container
+                                [ngTemplateOutlet]="customColumns!"
+                                [ngTemplateOutletContext]="{ column: column.header.key, row: row }"
+                            ></ng-container>
+                        </td>
+                    }
+
+                    <!-- delete option -->
+                    @case ('delete_option') {
+                        <td class="h-full text-center" mat-cell *matCellDef="let row">
+                            <div
+                                class="w-min"
+                                [matTooltipPosition]="'left'"
+                                [matTooltip]="
+                                    (column.settings?.tooltip ? column.settings?.tooltip(row) : null) ?? 'delete.label'
+                                        | translate
+                                "
+                            >
+                                <button
+                                    mat-icon-button
+                                    class="group h-full"
+                                    [disabled]="
+                                        itemsBeingDeleted.has(row.id) ||
+                                        (column.settings?.disable ? column.settings?.disable(row) : false)
+                                    "
+                                    (click)="
+                                        $event.stopPropagation();
+                                        deleteDialog(row, column.cell, column.settings?.delete_modal ?? true)
+                                    "
+                                >
+                                    <mat-icon
+                                        [svgIcon]="column.settings?.icon ?? 'heroicons_outline:trash'"
+                                        class="group-hover:!text-error-500"
+                                    ></mat-icon>
+                                </button>
+                            </div>
+                        </td>
+                    }
+
+                    <!-- date -->
+                    @case ('date') {
+                        <td mat-cell *matCellDef="let row">
+                            <p class="text-sm leading-tight">
+                                {{ [row, column.cell] | callback: getCell | dates: 'DATETIME_06' }}
+                            </p>
+                        </td>
+                    }
+
+                    <!-- translate -->
+                    @case ('translate') {
+                        <td mat-cell *matCellDef="let row">
+                            <p class="text-sm">
+                                {{ ([row, column.cell] | callback: getCell) + '.label' | translate }}
+                            </p>
+                        </td>
+                    }
+                }
+            </ng-container>
+        }
+
+        <!-- no data -->
+        <ng-container matColumnDef="noData">
+            <th mat-footer-cell *matFooterCellDef [attr.colspan]="columns.length">
+                <div class="flex w-full flex-row items-center justify-center">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            </th>
+        </ng-container>
+
+        <!-- loading -->
+        <ng-container matColumnDef="loading">
+            <th mat-footer-cell *matFooterCellDef [attr.colspan]="columns.length">
+                <div class="timeline-wrapper w-full">
+                    @for (i of skeletonRowsArray(); track $index) {
+                        <div class="timeline-item border-b border-slate-200 px-2">
+                            <div class="animated-background"></div>
+                        </div>
+                    }
+                </div>
+            </th>
+        </ng-container>
+
+        <tr
+            mat-header-row
+            *matHeaderRowDef="[columns] | callback: getHeader"
+            class="text-secondary sticky bg-gray-50 text-md font-semibold dark:bg-black dark:bg-opacity-5"
+        ></tr>
+
+        <tr
+            mat-row
+            *matRowDef="let row; columns: [columns] | callback: getHeader"
+            [ngClass]="{
+                'cursor-pointer dark:hover:bg-hover hover:bg-gray-100': selectable(),
+                'animate-pulse': itemsBeingDeleted.has(row.id),
+                hidden: loading,
+            }"
+            (click)="selectable() ? onSelectRow(row) : null"
+        ></tr>
+
+        <tr mat-footer-row *matFooterRowDef="['noData']" [hidden]="resultsLength > 0 || loading"></tr>
+        <tr mat-footer-row *matFooterRowDef="['loading']" [hidden]="!loading"></tr>
+    </table>
+</div>
+
+<!-- paginator -->
+<mat-paginator
+    class="w-full border-y bg-gray-50 dark:bg-transparent"
+    showFirstLastButtons
+    [length]="resultsLength"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    [disabled]="loading"
+    [ngClass]="{ hidden: !showPaginator() || resultsLength === 0, 'animate-pulse': loading }"
+    (page)="setPageSize($event)"
+>
+</mat-paginator>

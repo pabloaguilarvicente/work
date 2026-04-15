@@ -1,0 +1,100 @@
+@if (!loading) {
+    <div class="flex h-full flex-col gap-x-10 overflow-hidden lg:flex-row">
+        @if (flows.length > 0) {
+            <!-- Steps -->
+            <div class="w-full flex-shrink-0 lg:w-80">
+                <opportunity-flow-sidebar
+                    [flows]="flows"
+                    (flowChange)="onFlowChange($event)"
+                ></opportunity-flow-sidebar>
+            </div>
+
+            <!-- Flow detail, such as the title, status, and forms -->
+            <div class="mt-4 flex flex-1 flex-col gap-4 overflow-y-auto md:pt-0 lg:min-w-[30rem]">
+                @for (item of activeFlows; track item[0]) {
+                    <!-- Flow header -->
+                    <div class="flex w-full flex-col" [ngClass]="{ hidden: item[0] !== activeFlowId }">
+                        <opportunity-flow-header
+                            [disabledReason]="computeDisabledReason()"
+                            [flow]="item[1]"
+                        ></opportunity-flow-header>
+
+                        <mat-divider class="my-4"></mat-divider>
+
+                        <!-- Forms -->
+                        <opportunity-flow-content
+                            [disabledReason]="computeDisabledReason()"
+                            [flow]="item[1]"
+                        ></opportunity-flow-content>
+                    </div>
+                }
+            </div>
+        } @else {
+            <div class="flex h-auto flex-1 flex-col items-center justify-center gap-4">
+                <h2
+                    invianHtmlTranslate="flows.no_flows"
+                    [translateParams]="{ value: opportunity.type.name }"
+                    [translateParamsEffects]="{ value: 'bold' }"
+                    class="text-secondary max-w-200 text-lg font-normal"
+                >
+                    <!-- Empty on purpose -->
+                </h2>
+            </div>
+        }
+    </div>
+} @else {
+    <div class="flex flex-col gap-x-10 overflow-hidden lg:flex-row">
+        <ol class="w-full flex-shrink-0 lg:w-80">
+            @for (flow of [0, 1, 2, 3, 4]; track flow; let index = $index; let last = $last) {
+                <li class="group relative py-6">
+                    @if (!last) {
+                        <div
+                            class="absolute left-4 top-8 -ml-px h-full w-0.5 animate-pulse bg-slate-300 dark:bg-slate-600"
+                        ></div>
+                    }
+                    <div class="relative flex animate-pulse cursor-pointer items-center justify-start">
+                        <div
+                            class="flex h-8 w-8 flex-0 animate-pulse items-center justify-center rounded-full bg-slate-300 ring-2 ring-inset dark:bg-slate-600"
+                        ></div>
+                        <div class="flex-start ml-4 flex animate-pulse flex-col">
+                            <p class="h-5 w-50 bg-slate-300 text-start font-medium leading-4 dark:bg-slate-600"></p>
+                            <p
+                                class="text-secondary mt-1.5 h-5 w-50 bg-slate-300 text-start text-md leading-4 dark:bg-slate-600"
+                            ></p>
+                        </div>
+                        <div
+                            class="ml-auto flex h-8 w-8 flex-0 animate-pulse items-center justify-center rounded-full bg-slate-300 ring-2 ring-inset dark:bg-slate-600"
+                        ></div>
+                    </div>
+                </li>
+            }
+        </ol>
+        <div class="flex-1 overflow-hidden lg:min-w-[30rem]">
+            <h2
+                class="h-7 w-120 animate-pulse bg-slate-300 text-2xl font-semibold text-primary dark:bg-slate-600 dark:text-primary-500"
+            >
+                <!-- Empty on purpose -->
+            </h2>
+            <mat-divider class="my-4"></mat-divider>
+
+            <mat-accordion multi>
+                @for (form of [0, 1, 2, 3]; track form) {
+                    <mat-expansion-panel class="dark:shadow-sm dark:shadow-black" [disabled]="true">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                <p
+                                    class="h-5 w-20 animate-pulse bg-slate-300 text-start font-medium leading-4 dark:bg-slate-600"
+                                ></p>
+                            </mat-panel-title>
+                            <mat-panel-description>
+                                <p
+                                    class="text-secondary mt-1.5 h-5 w-20 animate-pulse bg-slate-300 text-start text-md leading-4 dark:bg-slate-600"
+                                ></p>
+                            </mat-panel-description>
+                        </mat-expansion-panel-header>
+                    </mat-expansion-panel>
+                }
+            </mat-accordion>
+        </div>
+    </div>
+}

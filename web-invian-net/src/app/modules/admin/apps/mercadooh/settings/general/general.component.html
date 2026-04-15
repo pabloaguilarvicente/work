@@ -1,0 +1,229 @@
+<div class="flex w-full min-w-0 flex-col sm:absolute sm:inset-0 sm:overflow-hidden">
+    <mat-drawer-container class="flex-auto sm:h-full">
+        <!-- Drawer -->
+        <mat-drawer
+            class="dark:bg-gray-900 sm:w-96"
+            [autoFocus]="false"
+            [mode]="drawerMode"
+            [opened]="drawerOpened"
+            #drawer
+        >
+            <!-- Breadcrumb -->
+            <invian-bread-crumb [items]="['services.mercadooh', 'settings.label']"></invian-bread-crumb>
+
+            <!-- Header -->
+            <div class="mx-8 mb-8 mr-6 flex items-center justify-between">
+                <!-- Title -->
+                <div class="text-4xl font-extrabold tracking-tight">
+                    {{ 'general.label' | translate }}
+                </div>
+
+                <!-- Close button -->
+                <div class="lg:hidden">
+                    <button mat-icon-button (click)="drawer.close()">
+                        <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel links -->
+            <div class="flex flex-col divide-y border-b border-t">
+                @for (panel of panels; track trackByFn($index, panel)) {
+                    <div
+                        aria-hidden="true"
+                        class="flex cursor-pointer px-8 py-5"
+                        [ngClass]="{
+                            'dark:hover:bg-hover hover:bg-gray-100': !selectedPanel || selectedPanel !== panel.id,
+                            'bg-primary-50 dark:bg-hover': selectedPanel && selectedPanel === panel.id,
+                        }"
+                        (click)="goToPanel(panel.id)"
+                    >
+                        <mat-icon
+                            [ngClass]="{
+                                'text-hint': !selectedPanel || selectedPanel !== panel.id,
+                                'text-primary dark:text-primary-500': selectedPanel && selectedPanel === panel.id,
+                            }"
+                            [svgIcon]="panel.icon"
+                        ></mat-icon>
+                        <div class="ml-3">
+                            <div
+                                class="font-medium leading-6"
+                                [ngClass]="{
+                                    'text-primary dark:text-primary-500': selectedPanel && selectedPanel === panel.id,
+                                }"
+                            >
+                                {{ panel.title | translate }}
+                            </div>
+                            <div class="text-secondary mt-0.5">
+                                {{ panel.description | translate }}
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </mat-drawer>
+
+        <!-- Drawer content -->
+        <mat-drawer-content class="flex flex-col">
+            <!-- Main -->
+            <div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+                <!-- Panel header -->
+                <div class="flex items-center">
+                    <!-- Drawer toggle -->
+                    <button class="-ml-2 lg:hidden" mat-icon-button (click)="drawer.toggle()">
+                        <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+                    </button>
+
+                    <!-- Panel title -->
+                    <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+                        {{ getPanelInfo(selectedPanel)!.title | translate }}
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="text-1xl ml-2 leading-none tracking-tight lg:ml-0">
+                    <div class="text-secondary">{{ getPanelInfo(selectedPanel)!.description | translate }}</div>
+                </div>
+
+                <!-- Load settings panel -->
+                <div class="mt-8">
+                    <div class="w-full max-w-3xl">
+                        @switch (selectedPanel) {
+                            <!-- Ecommerce -->
+                            @case ('ecommerce') {
+                                <app-ecommerce
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    (settingChange)="editClientSettings()"
+                                ></app-ecommerce>
+                            }
+                            <!-- Links Information -->
+                            @case ('links.information') {
+                                <app-links-information
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                >
+                                </app-links-information>
+                            }
+                            <!-- Cost Per Day Filter -->
+                            @case ('cost.per.day.filter') {
+                                <app-cost-per-day-filter
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    [costPerDay]="costPerDay"
+                                    (settingChange)="costPerDay = $event"
+                                ></app-cost-per-day-filter>
+                            }
+                            <!-- Dimensions -->
+                            @case ('dimensions') {
+                                <app-dimensions
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    [dimensions]="dimensions"
+                                    (settingChange)="dimensions = $event"
+                                ></app-dimensions>
+                            }
+                            <!-- Social Media -->
+                            @case ('social.media') {
+                                <app-social-media
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    [socialMedias]="socialMedias"
+                                    (settingChange)="socialMedias = $event"
+                                ></app-social-media>
+                            }
+                            <!-- Apps -->
+                            @case ('apps') {
+                                <app-apps
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    [apps]="apps"
+                                    (settingChange)="apps = $event"
+                                ></app-apps>
+                            }
+                            <!-- Carrousel -->
+                            @case ('carrousel') {
+                                <app-carrousel
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm!"
+                                    [carouselImages]="carouselImages"
+                                    (settingChange)="carouselImages = $event; editClientSettings()"
+                                ></app-carrousel>
+                            }
+                            <!-- Steps -->
+                            @case ('steps') {
+                                <app-steps
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm"
+                                    [stepImages]="stepImages"
+                                    (settingChange)="stepImages = $event; editClientSettings()"
+                                ></app-steps>
+                            }
+                            <!-- Experiences -->
+                            @case ('experiences') {
+                                <app-experiences
+                                    [hasPlatform]="platform.length > 0"
+                                    [platformSettingsForm]="platformSettingsForm"
+                                    [experienceGroup]="experienceGroup"
+                                    (settingChange)="experienceGroup = $event; editClientSettings()"
+                                ></app-experiences>
+                            }
+                            <!-- Currency -->
+                            @case ('currency') {
+                                <app-currency [currencyForm]="currencyForm"></app-currency>
+                            }
+                            <!-- Category -->
+                            @case ('category') {
+                                <app-category [categoryForm]="categoryForm"></app-category>
+                            }
+                        }
+
+                        @if (selectedPanel !== 'design') {
+                            <div class="mt-4 flex items-center justify-end">
+                                <button
+                                    mat-stroked-button
+                                    type="button"
+                                    [disabled]="
+                                        platformSettingsForm.disabled ||
+                                        !(platformSettingsForm.dirty || categoryForm.dirty || currencyForm.dirty)
+                                    "
+                                    (click)="
+                                        pageView = 'reader';
+                                        platformSettingsForm.dirty || categoryForm.dirty || currencyForm.dirty
+                                            ? [getClientSettings(), getSettings()]
+                                            : null
+                                    "
+                                >
+                                    {{ 'cancel.label' | translate }}
+                                </button>
+                                <button
+                                    mat-flat-button
+                                    type="submit"
+                                    [color]="'primary'"
+                                    class="ml-4"
+                                    [disabled]="
+                                        isLoading || selectedPanel === 'category'
+                                            ? categoryForm.invalid || !categoryForm.dirty
+                                            : selectedPanel === 'currency'
+                                              ? currencyForm.invalid || !currencyForm.dirty
+                                              : platformSettingsForm.invalid || !platformSettingsForm.dirty
+                                    "
+                                    (click)="submit()"
+                                >
+                                    @if (!platformSettingsForm.disabled) {
+                                        <p>{{ 'save.label' | translate }}</p>
+                                    } @else {
+                                        <mat-progress-spinner
+                                            [diameter]="24"
+                                            [mode]="'indeterminate'"
+                                        ></mat-progress-spinner>
+                                    }
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </mat-drawer-content>
+    </mat-drawer-container>
+</div>

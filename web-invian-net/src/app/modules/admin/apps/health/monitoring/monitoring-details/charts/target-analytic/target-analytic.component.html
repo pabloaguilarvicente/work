@@ -1,0 +1,215 @@
+<div class="text-secondary font-bold">{{ 'total_records' | translate | uppercase }}: {{ targetData.total }}</div>
+
+<!-- CPU -->
+<div class="my-2 border-t"></div>
+<div class="grid grid-cols-12">
+    <div class="col-span-7 my-auto border-r py-1">
+        <div class="flex flex-col font-medium">
+            <div class="custom-style-cpu flex flex-row">
+                <mat-icon class="custom-style-cpu" [svgIcon]="'heroicons_outline:cpu-chip'"></mat-icon>
+                <p class="mx-1">CPU</p>
+            </div>
+
+            <div class="flex flex-row text-success-500 dark:text-success-700">
+                <mat-icon
+                    class="text-success-500 dark:text-success-700"
+                    [svgIcon]="'heroicons_outline:chevron-down'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.cpu.top }}
+                </p>
+                &nbsp;
+                <p>{{ 'under_target.label' | translate }}</p>
+            </div>
+
+            <div class="flex flex-row text-error-500 dark:text-error-700">
+                <mat-icon
+                    class="text-error-500 dark:text-error-700"
+                    [svgIcon]="'heroicons_outline:chevron-up'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.cpu.bottom }}
+                </p>
+                &nbsp;
+                <p>{{ 'below_target.label' | translate }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-span-5 mx-auto my-auto font-bold">
+        <div
+            class="flex flex-row"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.cpu?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.cpu?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <mat-icon
+                class="icon-size-12"
+                [ngClass]="{
+                    'text-success-500 dark:text-success-700': targetData?.ready && targetData?.cpu?.positive,
+                    'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.cpu?.positive,
+                    'text-gray-500 dark:text-gray-700': !targetData?.ready,
+                }"
+                [svgIcon]="'heroicons_outline:cpu-chip'"
+            ></mat-icon>
+            &nbsp;
+            <p id="targetNumberCPU" class="text-4xl">0%</p>
+        </div>
+        <div
+            class="mx-auto my-auto"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.cpu?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.cpu?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <p class="text-center">
+                {{ (targetData?.cpu?.positive ? 'under_target.label' : 'below_target.label') | translate }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- RAM -->
+<div class="my-2 border-t"></div>
+<div class="grid grid-cols-12">
+    <div class="col-span-7 my-auto border-r py-1">
+        <div class="flex flex-col font-medium">
+            <div class="custom-style-ram flex flex-row">
+                <mat-icon class="custom-style-ram" [svgIcon]="'heroicons_outline:view-columns'"></mat-icon>
+                <p class="mx-1">RAM</p>
+            </div>
+
+            <div class="flex flex-row text-success-500 dark:text-success-700">
+                <mat-icon
+                    class="text-success-500 dark:text-success-700"
+                    [svgIcon]="'heroicons_outline:chevron-down'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.ram.top }}
+                </p>
+                &nbsp;
+                <p>{{ 'under_target.label' | translate }}</p>
+            </div>
+
+            <div class="flex flex-row text-error-500 dark:text-error-700">
+                <mat-icon
+                    class="text-error-500 dark:text-error-700"
+                    [svgIcon]="'heroicons_outline:chevron-up'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.ram.bottom }}
+                </p>
+                &nbsp;
+                <p>{{ 'below_target.label' | translate }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-span-5 mx-auto my-auto font-bold">
+        <div
+            class="flex flex-row"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.ram?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.ram?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <mat-icon
+                class="icon-size-12"
+                [ngClass]="{
+                    'text-success-500 dark:text-success-700': targetData?.ready && targetData?.ram?.positive,
+                    'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.ram?.positive,
+                    'text-gray-500 dark:text-gray-700': !targetData?.ready,
+                }"
+                [svgIcon]="'heroicons_outline:view-columns'"
+            ></mat-icon>
+            &nbsp;
+            <p id="targetNumberRAM" class="text-4xl">0%</p>
+        </div>
+        <div
+            class="mx-auto my-auto"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.ram?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.ram?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <p class="text-center">
+                {{ (targetData?.ram?.positive ? 'under_target.label' : 'below_target.label') | translate }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- DISK -->
+<div class="my-2 border-t"></div>
+<div class="grid grid-cols-12">
+    <div class="col-span-7 my-auto border-r py-1">
+        <div class="flex flex-col font-medium">
+            <div class="custom-style-disk flex flex-row">
+                <mat-icon class="custom-style-disk" [svgIcon]="'heroicons_outline:circle-stack'"></mat-icon>
+                <p class="mx-1">{{ 'disk.label' | translate }}</p>
+            </div>
+
+            <div class="flex flex-row text-success-500 dark:text-success-700">
+                <mat-icon
+                    class="text-success-500 dark:text-success-700"
+                    [svgIcon]="'heroicons_outline:chevron-down'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.disk.top }}
+                </p>
+                &nbsp;
+                <p>{{ 'under_target.label' | translate }}</p>
+            </div>
+
+            <div class="flex flex-row text-error-500 dark:text-error-700">
+                <mat-icon
+                    class="text-error-500 dark:text-error-700"
+                    [svgIcon]="'heroicons_outline:chevron-up'"
+                ></mat-icon>
+                <p>
+                    {{ targetData.disk.bottom }}
+                </p>
+                &nbsp;
+                <p>{{ 'below_target.label' | translate }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-span-5 mx-auto my-auto font-bold">
+        <div
+            class="flex flex-row"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.disk?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.disk?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <mat-icon
+                class="icon-size-12"
+                [ngClass]="{
+                    'text-success-500 dark:text-success-700': targetData?.ready && targetData?.disk?.positive,
+                    'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.disk?.positive,
+                    'text-gray-500 dark:text-gray-700': !targetData?.ready,
+                }"
+                [svgIcon]="'heroicons_outline:circle-stack'"
+            ></mat-icon>
+            &nbsp;
+            <p id="targetNumberDisk" class="text-4xl">0%</p>
+        </div>
+        <div
+            class="mx-auto my-auto"
+            [ngClass]="{
+                'text-success-500 dark:text-success-700': targetData?.ready && targetData?.disk?.positive,
+                'text-error-500 dark:text-error-700': targetData?.ready && !targetData?.disk?.positive,
+                'text-gray-500 dark:text-gray-700': !targetData?.ready,
+            }"
+        >
+            <p class="text-center">
+                {{ (targetData?.disk?.positive ? 'under_target.label' : 'below_target.label') | translate }}
+            </p>
+        </div>
+    </div>
+</div>

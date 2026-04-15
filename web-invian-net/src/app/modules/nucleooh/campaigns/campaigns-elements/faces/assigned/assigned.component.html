@@ -1,0 +1,153 @@
+@switch (viewMode) {
+    <!-- List container -->
+    @case ('list') {
+        <div class="flex w-full flex-row flex-wrap gap-2">
+            <div class="bg-card flex flex-1 flex-col">
+                @if (campaign) {
+                    <invian-table
+                        [selectable]="false"
+                        [columns]="assignedColumns"
+                        [customColumns]="customColumns"
+                        [sort]="sort"
+                        [dataSource]="filteredCampaignFaces"
+                        [loading]="loading"
+                        (sortChange)="getSort($event)"
+                        [showPaginator]="false"
+                    ></invian-table>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Grid container -->
+    @case ('grid') {
+        <div class="grid w-full grid-cols-auto gap-x-6 gap-y-10 xl:gap-x-8">
+            <!-- loading -->
+            @if (loading) {
+                @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) {
+                    <article class="h-[384px] animate-pulse rounded-xl bg-slate-300 dark:bg-slate-700"></article>
+                }
+            }
+
+            @if (!loading && filteredCampaignFaces.length > 0) {
+                <!-- Card -->
+                @for (campaignFace of filteredCampaignFaces; track $index) {
+                    <article
+                        class="bg-card flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow dark:border-slate-700"
+                    >
+                        <!-- Media -->
+                        <invian-media-file
+                            class="block h-60 w-full bg-gray-200 dark:bg-card"
+                            [path]="campaignFace.face.image_url || ''"
+                            [type]="'image'"
+                            [size]="'m'"
+                            [maximizable]="true"
+                            [cacheable]="true"
+                            [mode]="'cover'"
+                        >
+                        </invian-media-file>
+
+                        <!-- Content -->
+                        <div class="flex w-full flex-1 flex-col items-center justify-start gap-2 p-4">
+                            <div class="flex w-full flex-row items-center justify-between">
+                                <div class="flex flex-col">
+                                    <div class="flex flex-row items-center">
+                                        <h2 class="flex-shrink-1 text-2xl font-bold leading-7">
+                                            {{ campaignFace.unit.name }}
+                                        </h2>
+                                        @if (campaignFace.face.illuminated) {
+                                            <mat-icon
+                                                [matTooltip]="'illuminated.on' | translate"
+                                                class="mx-1 flex-1 text-yellow-400"
+                                                [svgIcon]="'heroicons_outline:light-bulb'"
+                                            ></mat-icon>
+                                        } @else {
+                                            <mat-icon
+                                                [matTooltip]="'illuminated.off' | translate"
+                                                class="mx-1 flex-1"
+                                                [svgIcon]="'mat_outline:lightbulb'"
+                                            ></mat-icon>
+                                        }
+                                    </div>
+                                    <p class="text-secondary text-base">
+                                        <span> {{ campaignFace.face.type.name }}</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            @if (campaignFace.unit) {
+                                <div class="text-secondary inline-flex w-full flex-row text-left">
+                                    <h3 class="text-lg font-semibold">
+                                        {{ ('face_type.label' | translate) + ': ' }}&nbsp;
+                                    </h3>
+                                    <p>
+                                        {{ campaignFace.unit.type.name }}
+                                    </p>
+                                </div>
+                            }
+
+                            <div class="text-secondary inline-flex w-full flex-row text-left">
+                                <h3 class="text-lg font-semibold">
+                                    {{ ('element_type.label' | translate) + ': ' }}&nbsp;
+                                </h3>
+                                <p>
+                                    {{ campaignFace.face.type_element + '.label' | translate }}
+                                </p>
+                            </div>
+                            <div class="flex w-full flex-row items-center justify-start gap-1">
+                                <mat-icon
+                                    [matTooltip]="'city.label' | translate"
+                                    [svgIcon]="'heroicons_outline:globe-alt'"
+                                ></mat-icon>
+                                <p class="text-secondary truncate text-md">
+                                    {{ campaignFace.city.name }}
+                                </p>
+                            </div>
+                        </div>
+                    </article>
+                }
+            }
+            @if (filteredCampaignFaces.length === 0 && !loading) {
+                <div class="flex h-full w-full flex-row items-start justify-center bg-slate-100 dark:bg-slate-900">
+                    <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                    <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Map container -->
+    @case ('map') {
+        <div class="h-full min-h-120 w-full">
+            @if (loading) {
+                <div class="block h-120 w-full animate-pulse bg-slate-300 dark:bg-slate-600"></div>
+            } @else {
+                <invian-units-map
+                    class="block h-120 w-full"
+                    [infoWindowsSettings]="infoWindowsSettings"
+                    [selectableFaces]="faceSettings.selectable_faces"
+                    [serviceParams]="serviceParamsMap"
+                    [formatterToFace]="formatterToFace"
+                ></invian-units-map>
+            }
+        </div>
+    }
+}
+<!-- Paginator -->
+<mat-paginator
+    class="bg-card w-full"
+    [ngClass]="{ hidden: filteredCampaignFaces.length === 0 || viewMode === 'map', 'animate-pulse': loading }"
+    showFirstLastButtons
+    [length]="campaignFaces.length"
+    [pageSize]="pageSizeService.getPageSize() | async"
+    [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+    (page)="onPageChange()"
+></mat-paginator>
+
+<!-- Custom columns -->
+<ng-template #customColumns let-column="column" let-row="row">
+    <!-- type_element -->
+    @if (column === 'face.type_element') {
+        <p>{{ row.face.type_element + '.label' | translate }}</p>
+    }
+</ng-template>

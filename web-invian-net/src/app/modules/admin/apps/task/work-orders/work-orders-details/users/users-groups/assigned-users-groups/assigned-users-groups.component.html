@@ -1,0 +1,46 @@
+<!-- body -->
+<div class="flex flex-col rounded-2xl border border-slate-300 shadow dark:border-slate-600">
+    <!-- search -->
+    <div
+        class="flex flex-col items-center justify-center gap-4 border-b px-6 py-8 sm:flex-row sm:justify-between md:px-8"
+    >
+        <h2 class="font-semibold text-slate-800 dark:text-slate-200">{{ 'user_groups.assigned' | translate }}</h2>
+
+        <!-- search -->
+        <invian-search-option-menu [type]="'field'" (search)="getSearch($event)"></invian-search-option-menu>
+    </div>
+
+    <!-- table -->
+    <invian-table
+        [loading]="isLoading"
+        [columns]="columns"
+        [customColumns]="customColumns"
+        [sort]="sort"
+        [dataSource]="filteredDataSource"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+    ></invian-table>
+
+    <!-- customColumns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        @if (column === 'manager.name') {
+            <invian-media-file
+                class="block h-8 w-8"
+                [path]="row.manager?.avatar_url"
+                [matTooltip]="row.manager ? row.manager.name + ' ' + row.manager.lastname : ''"
+                [type]="'image'"
+                [size]="'xs'"
+                [maximizable]="true"
+                [mode]="'avatar'"
+            >
+            </invian-media-file>
+        }
+    </ng-template>
+</div>
+
+<!-- Actions -->
+<div class="mt-8 flex items-center justify-end gap-4">
+    <button [disabled]="!resultsLength" mat-flat-button type="submit" [color]="'primary'" (click)="goForward()">
+        {{ 'next.label' | translate }}
+    </button>
+</div>

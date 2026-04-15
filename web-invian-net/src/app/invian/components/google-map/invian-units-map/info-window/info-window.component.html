@@ -1,0 +1,113 @@
+<div class="shadowflex w-80 flex-col items-start justify-between gap-2 overflow-hidden rounded py-2">
+    <div class="flex h-12 flex-col">
+        <h2 class="text-2xl font-bold text-slate-900">{{ faces[0].unit?.name }}</h2>
+        <p class="truncate text-base text-slate-500">{{ faces[0].unit?.address }}</p>
+    </div>
+
+    <ul class="flex w-full flex-col">
+        @for (face of faces; track face.id) {
+            <li class="flex h-11 w-full flex-row items-center justify-between">
+                @if (loading) {
+                    <div class="flex h-10 w-full flex-row items-center justify-between gap-2 rounded">
+                        <div class="flex w-3/4 flex-row items-center justify-start gap-2">
+                            <div class="h-5 w-5 animate-pulse rounded-full bg-slate-300 dark:bg-slate-700"></div>
+                            <div class="h-7 w-7 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                            <div class="h-5 flex-1 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                        </div>
+
+                        <div class="h-7 w-7 animate-pulse rounded bg-slate-300 dark:bg-slate-700"></div>
+                    </div>
+                } @else {
+                    <div class="flex flex-row items-center justify-start gap-2">
+                        @if (showAvailability && unitFacesAvailable.get(face.id)) {
+                            <span
+                                [matTooltip]="
+                                    ('available.label' | translate) +
+                                    ': ' +
+                                    unitFacesAvailable.get(face.id).available_percentage +
+                                    '% - ' +
+                                    ('occupied.label' | translate) +
+                                    ': ' +
+                                    (100 - unitFacesAvailable.get(face.id).available_percentage) +
+                                    '%'
+                                "
+                                class="h-5 w-5 rounded-full"
+                                [ngClass]="{
+                                    'bg-error-500':
+                                        unitFacesAvailable.get(face.id).available_percentage === 0 ||
+                                        (availabilityType === 'total' &&
+                                            unitFacesAvailable.get(face.id).available_percentage < 100),
+                                    'bg-success-500': unitFacesAvailable.get(face.id).available_percentage === 100,
+                                    'bg-warning-500':
+                                        availabilityType === 'partially' &&
+                                        unitFacesAvailable.get(face.id).available_percentage < 100 &&
+                                        unitFacesAvailable.get(face.id).available_percentage > 0,
+                                }"
+                            ></span>
+                        }
+
+                        @if (showLock) {
+                            <invian-lock-info
+                                [opportunity]="{
+                                    id: id,
+                                    start_date: startDate,
+                                    finish_date: endDate,
+                                }"
+                                [faceLocked]="unitFacesBlocked.get(face.id)"
+                                [editable]="true"
+                                [showDetailsButton]="false"
+                                (changeLockStatus)="onChangeLockStatus(face.id, $event)"
+                            ></invian-lock-info>
+                        }
+
+                        <p class="text-slate-900">{{ face.type_face?.name }}</p>
+                    </div>
+
+                    @if (!readonly) {
+                        @if (!selectedFaces.has(face.id)) {
+                            <!-- Assign button -->
+                            <div [matTooltip]="getMatTooltip(face) | translate">
+                                @if (type === 'unassigned') {
+                                    <button
+                                        class="grid place-items-center"
+                                        mat-icon-button
+                                        (click)="selectFace(face)"
+                                        [disabled]="isDisabled(face)"
+                                    >
+                                        <mat-icon
+                                            class="text-slate-900 icon-size-6"
+                                            [svgIcon]="'heroicons_outline:plus'"
+                                        ></mat-icon>
+                                    </button>
+                                }
+                            </div>
+
+                            <!-- Unassign button -->
+                            @if (type === 'assigned') {
+                                <button
+                                    class="grid place-items-center"
+                                    [matTooltip]="'delete.label' | translate"
+                                    mat-icon-button
+                                    (click)="selectFace(face)"
+                                >
+                                    <mat-icon
+                                        class="text-slate-900 icon-size-6"
+                                        [svgIcon]="'heroicons_outline:trash'"
+                                    ></mat-icon>
+                                </button>
+                            }
+                        } @else {
+                            <!-- Unselect button -->
+                            <mat-checkbox
+                                class="w-10"
+                                [matTooltip]="'unselect.label' | translate"
+                                [checked]="true"
+                                (change)="unselectFace(face)"
+                            ></mat-checkbox>
+                        }
+                    }
+                }
+            </li>
+        }
+    </ul>
+</div>

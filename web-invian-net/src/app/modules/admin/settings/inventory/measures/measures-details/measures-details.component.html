@@ -1,0 +1,183 @@
+<div class="absolute inset-0 flex min-w-0 flex-auto flex-col">
+    <!-- Header -->
+    <invian-header-details
+        [isCreating]="!id"
+        [title]="!id ? 'measure.label' : (measure?.raw ?? '')"
+        [returnLink]="['/settings/inventory/measures']"
+        [returnLabel]="'measures.label'"
+        [reload]="formGroup.disabled"
+    >
+    </invian-header-details>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col gap-12 px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <div class="bg-card w-full overflow-hidden rounded-2xl p-8 shadow">
+                <div class="flex flex-col">
+                    <!-- unit type -->
+                    <invian-form-select-field
+                        class="w-full"
+                        [selectControl]="formGroup!.controls['types_units_id']"
+                        [label]="'unit_type.label'"
+                        [placeholder]="'unit_types.select'"
+                        [searchable]="true"
+                        [fieldConfig]="unitTypesSelector.fieldConfig"
+                        [serviceParams]="unitTypesSelector.serviceParams"
+                        [dataSource]="unitTypesSelector.dataSource"
+                        [lazy]="true"
+                    />
+
+                    <!-- unit measure -->
+                    <mat-form-field class="w-full" [floatLabel]="'always'">
+                        <mat-label> {{ 'unit_measure.label' | translate }}</mat-label>
+                        <mat-select [formControlName]="'unit'" [placeholder]="'unit_measure.select' | translate">
+                            @for (measure of measures; track measure.id) {
+                                <mat-option [value]="measure.id">{{ measure.name | translate }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-error>
+                            @if (formControls['unit'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- width -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'width.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'width'"
+                            type="number"
+                            class="hide-arrows-input"
+                            (change)="onCalculateArea(); onCalculateAspectRatio()"
+                        />
+                        <mat-error>
+                            @if (formControls['width'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- height -->
+                    <mat-form-field class="w-full grow">
+                        <mat-label> {{ 'height.label' | translate }}</mat-label>
+                        <input
+                            matInput
+                            [formControlName]="'height'"
+                            type="number"
+                            class="hide-arrows-input"
+                            (change)="onCalculateArea(); onCalculateAspectRatio()"
+                        />
+                        <mat-error>
+                            @if (formControls['height'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- area -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'area.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'area'" type="number" class="hide-arrows-input" />
+                        <mat-error>
+                            @if (formControls['area'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- aspect_ratio -->
+                    <mat-form-field class="w-full">
+                        <mat-label> {{ 'aspect_ratio.label' | translate }}</mat-label>
+                        <input matInput [formControlName]="'aspect_ratio'" [matAutocomplete]="auto" />
+                        <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+                            @for (item of filteredAspectRatios | async; track item) {
+                                <mat-option [value]="item">{{ item }}</mat-option>
+                            }
+                        </mat-autocomplete>
+                        <mat-error>
+                            @if (formControls['aspect_ratio'].errors; as errors) {
+                                {{ errors | validationError }}
+                            }
+                        </mat-error>
+                    </mat-form-field>
+
+                    <!-- comparison of dimensions and aspect ratio -->
+                    @if (
+                        formGroup.controls['width'].value &&
+                        formGroup.controls['height'].value &&
+                        formGroup.controls['aspect_ratio'].value
+                    ) {
+                        <div class="flex justify-center">
+                            <div class="flex flex-col items-center">
+                                <!-- container -->
+                                <div
+                                    class="relative h-20 w-20"
+                                    [matTooltip]="'usage_of' | translate: { value: dimensionsUsage }"
+                                >
+                                    <!-- dimensions -->
+                                    <div
+                                        class="absolute bg-success-100"
+                                        [ngStyle]="{
+                                            width: dimensions.width + 'px',
+                                            height: dimensions.height + 'px',
+                                        }"
+                                        [ngClass]="{
+                                            'bg-error-100': dimensionsUsage < 90,
+                                        }"
+                                    ></div>
+
+                                    <!-- aspect ratio -->
+                                    <div
+                                        class="absolute bg-success-300/50"
+                                        [ngStyle]="{
+                                            width: aspectRatioDimensions.width + 'px',
+                                            height: aspectRatioDimensions.height + 'px',
+                                        }"
+                                        [ngClass]="{
+                                            'bg-error-300/50': dimensionsUsage < 90,
+                                        }"
+                                    ></div>
+                                </div>
+
+                                <p class="text-secondary mt-2 max-w-24 text-center text-md font-medium">
+                                    {{ 'preview.face' | translate }}
+                                </p>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end gap-4">
+                    <!-- cancel -->
+                    <button
+                        mat-stroked-button
+                        type="button"
+                        [disabled]="!formGroup.dirty || formGroup.disabled"
+                        (click)="cancel()"
+                    >
+                        {{ 'cancel.label' | translate }}
+                    </button>
+
+                    <!-- save -->
+                    <button
+                        mat-flat-button
+                        type="submit"
+                        [color]="'primary'"
+                        [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                        (click)="submit()"
+                    >
+                        @if (!formGroup.disabled) {
+                            <p>{{ 'save.label' | translate }}</p>
+                        } @else {
+                            <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                        }
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

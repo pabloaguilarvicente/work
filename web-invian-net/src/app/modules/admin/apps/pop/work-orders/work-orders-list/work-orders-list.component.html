@@ -1,0 +1,93 @@
+<div class="bg-card absolute inset-0 flex min-w-0 flex-col overflow-y-auto dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['services.viia_pop']"></invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex flex-0 flex-col justify-center gap-4 border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'work_orders.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsData.simple | numbers }} {{ 'work_orders.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-end gap-4">
+            <!-- Search -->
+            <invian-search-option-menu
+                [type]="'field'"
+                [restoreParams]="false"
+                [value]="inputSearch"
+                (search)="getSearch($event)"
+            ></invian-search-option-menu>
+
+            <!-- Button -->
+            <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="addItem()">
+                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="flex flex-auto flex-col">
+        <mat-tab-group
+            #tabGroup
+            mat-stretch-tabs="false"
+            mat-align-tabs="start"
+            class="mt-4 w-full"
+            (selectedTabChange)="onTabChange($event)"
+        >
+            <!-- simple -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'simple.label' | translate }}</span>
+                        @if (resultsData.simple > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData.simple | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <app-work-orders-simple-list
+                    [search]="searchValueTab.simple"
+                    [activeTab]="selectedTab"
+                    (loadData)="resultsData.simple = $event"
+                ></app-work-orders-simple-list>
+            </mat-tab>
+
+            <!-- grouped -->
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <span class="inline-flex items-center space-x-2">
+                        <span>{{ 'grouped.label' | translate }}</span>
+                        @if (resultsData.grouped > 0) {
+                            <span
+                                class="rounded-full bg-primary-100 px-2 py-1 text-sm text-on-primary-100 dark:bg-primary-900 dark:text-on-primary-900"
+                            >
+                                {{ resultsData.grouped | numbers }}
+                            </span>
+                        }
+                    </span>
+                </ng-template>
+
+                <app-work-orders-grouped-list
+                    [search]="searchValueTab.grouped"
+                    (loadData)="resultsData.grouped = $event"
+                ></app-work-orders-grouped-list>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

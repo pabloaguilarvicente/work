@@ -1,0 +1,44 @@
+<!-- Title -->
+<div class="text-secondary flex font-bold">
+    <p>{{ 'work_orders.status' | translate | uppercase }}</p>
+    @if (resultLength) {
+        <p class="text-hint">&nbsp;({{ resultLength + ' ' + ('work_orders.label' | translate | lowercase) }})</p>
+    }
+</div>
+
+<!-- Divider -->
+<div class="my-2 border-t"></div>
+
+<!-- no_data_available -->
+@if (!resultLength) {
+    <div class="flex h-full w-full flex-row items-center justify-center">
+        <fuse-alert [type]="'warning'" [appearance]="'outline'">
+            <span fuseAlertTitle>{{ 'alert.warning' | translate }}</span>
+            <p>{{ 'no_data_available' | translate }}</p>
+        </fuse-alert>
+    </div>
+}
+
+<!-- chart -->
+@if (chartOptions && chartOptions.series && resultLength) {
+    <apx-chart
+        #chart
+        [series]="chartOptions.series"
+        [chart]="chartOptions.chart!"
+        [dataLabels]="chartOptions.dataLabels!"
+        [plotOptions]="chartOptions.plotOptions!"
+        [yaxis]="chartOptions.yaxis!"
+        [xaxis]="chartOptions.xaxis!"
+        [stroke]="chartOptions.stroke!"
+        [legend]="chartOptions.legend!"
+        [colors]="chartOptions.colors!"
+        [grid]="chartOptions.grid!"
+        [tooltip]="chartOptions.tooltip!"
+        [labels]="chartOptions.labels!"
+        [title]="chartOptions.title!"
+        [subtitle]="chartOptions.subtitle!"
+        [markers]="chartOptions.markers!"
+        [theme]="chartOptions.theme!"
+        class="min-h-96 min-w-full"
+    ></apx-chart>
+}

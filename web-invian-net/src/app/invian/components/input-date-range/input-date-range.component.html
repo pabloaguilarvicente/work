@@ -1,0 +1,144 @@
+<!-- Dates -->
+<mat-form-field class="relative w-full min-w-50" [subscriptSizing]="subscriptSizing" [floatLabel]="'always'">
+    @if (timeInDays.length > 0) {
+        <p class="text-secondary absolute -top-[30px] left-full w-max -translate-x-full text-right">
+            ({{ timeInDays }})
+        </p>
+    }
+
+    <!-- Label -->
+    @if (label && label.length > 0) {
+        <mat-label>{{ label | translate }}</mat-label>
+    }
+
+    <div class="flex flex-row items-center justify-center gap-1">
+        <!-- Periods and Segments -->
+        @if (showPeriods) {
+            <button
+                [disabled]="formControlStart.disabled"
+                [matTooltip]="'segments.label' | translate"
+                mat-icon-button
+                [matMenuTriggerFor]="periodsMenu"
+                #periodsMenuTrigger="matMenuTrigger"
+            >
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:queue-list'"></mat-icon>
+            </button>
+
+            <mat-menu [formGroup]="formGroup" #periodsMenu="matMenu" class="max-w-256 rounded-2xl px-4 pb-1 pt-4">
+                <!-- Periods selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['periods']"
+                    [label]="'periods.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [lazy]="true"
+                    [fieldConfig]="periodSelector.fieldConfig"
+                    [serviceParams]="periodSelector.serviceParams"
+                    (click)="$event.stopPropagation()"
+                >
+                </invian-form-select-field>
+
+                <!-- Segments selector -->
+                <invian-form-select-field
+                    [selectControl]="formGroup.controls['segments']"
+                    [label]="'segments.label'"
+                    [cleanable]="true"
+                    [searchable]="true"
+                    [multiple]="multiple"
+                    [lazy]="true"
+                    [fieldConfig]="segmentSelector.fieldConfig"
+                    [serviceParams]="segmentSelector.serviceParams"
+                    (click)="$event.stopPropagation()"
+                    (selectionChange)="onSegmentsChange($event)"
+                >
+                </invian-form-select-field>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-row items-center gap-3">
+                    <div class="flex flex-1 flex-row justify-end gap-2">
+                        <!-- Cancel -->
+                        <button
+                            mat-stroked-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            (click)="cancelSegments()"
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <!-- Accept -->
+                        <button
+                            mat-flat-button
+                            [disabled]="!formGroup.controls['segments'].dirty"
+                            [color]="'primary'"
+                            (click)="acceptSegments()"
+                        >
+                            {{ 'accept.label' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </mat-menu>
+        }
+
+        <!-- Date Range Input -->
+        <mat-date-range-input [min]="min" [max]="max" [rangePicker]="rangePicker">
+            <input
+                matStartDate
+                [formControl]="formControlStart"
+                [placeholder]="'start_date.label' | translate"
+                (dateChange)="onRangeInputSelected()"
+            />
+            <input matEndDate [formControl]="formControlFinish" [placeholder]="'end_date.label' | translate" />
+        </mat-date-range-input>
+    </div>
+
+    <!-- Ranges button -->
+    <mat-datepicker-toggle matIconSuffix [for]="rangePicker"></mat-datepicker-toggle>
+    <mat-date-range-picker #rangePicker>
+        <mat-date-range-picker-actions>
+            <!-- Cancel Button -->
+            <button mat-button matDateRangePickerCancel>{{ 'cancel.label' | translate }}</button>
+
+            <!-- Accept Button -->
+            <button mat-raised-button color="primary" matDateRangePickerApply (click)="accept()">
+                {{ 'accept.label' | translate }}
+            </button>
+        </mat-date-range-picker-actions>
+    </mat-date-range-picker>
+
+    <!-- Clear Selection Button -->
+    @if (cleanable && (formControlStart.value || formControlFinish.value)) {
+        <button
+            matSuffix
+            mat-icon-button
+            [matTooltip]="'delete.label' | translate"
+            (click)="$event.stopPropagation(); onClearSelection()"
+        >
+            <mat-icon [svgIcon]="'heroicons_solid:x-mark'"></mat-icon>
+        </button>
+    }
+
+    <!-- Error Messages -->
+    <mat-error>
+        @if (formControlStart.hasError('required')) {
+            <span>
+                {{ 'required_field' | translate }}
+            </span>
+        }
+        @if (formControlStart.hasError('minDate')) {
+            <span>
+                {{
+                    'min_date.label'
+                        | translate: { value: formControlStart['errors']['minDateValue'] | dates: 'DATE_02' }
+                }}
+            </span>
+        }
+        @if (formControlFinish.hasError('maxDate')) {
+            <span>
+                {{
+                    'max_date.label'
+                        | translate: { value: formControlFinish['errors']['maxDateValue'] | dates: 'DATE_02' }
+                }}
+            </span>
+        }
+    </mat-error>
+</mat-form-field>

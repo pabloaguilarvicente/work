@@ -1,0 +1,75 @@
+<div class="relative mb-5 w-full">
+    <!-- Contenedor del selector -->
+    @if (label.length > 0) {
+        <label class="mb-2" for="">
+            <span class="text-base font-medium">
+                {{ label }}
+            </span>
+
+            @if (isRequired) {
+                <span class="ml-px">*</span>
+            }
+        </label>
+    }
+
+    <button
+        mat-button
+        #chipContainer
+        class="flex w-full cursor-pointer items-center justify-between rounded-md border border-gray-300 p-2"
+        [matMenuTriggerFor]="menu"
+    >
+        <div class="flex flex-wrap gap-2">
+            <!-- Mostrar las opciones seleccionadas -->
+            @if (selectedChips.length > 0) {
+                <mat-chip-listbox>
+                    @for (chip of selectedChips; track $index) {
+                        @if ($index < maximumChips) {
+                            <mat-chip>
+                                {{ chip }}
+                            </mat-chip>
+                        }
+                    }
+
+                    @if (value.length > maximumChips) {
+                        <mat-chip> +{{ value.length - maximumChips }}</mat-chip>
+                    }
+                </mat-chip-listbox>
+            }
+
+            @if (selectedChips.length === 0) {
+                <span class="text-secondary">{{ placeholder }}</span>
+            }
+        </div>
+        <mat-icon class="ml-1" svgIcon="mat_solid:arrow_drop_down"></mat-icon>
+    </button>
+
+    <!-- Dropdown Menu (mat-menu) -->
+    <mat-menu #menu="matMenu" class="z-10 max-h-[275px] w-full overflow-y-auto bg-white">
+        @for (group of groupedOptions; track $index) {
+            <div class="border-b border-gray-200 p-2 last:border-b-0">
+                <!-- Group title -->
+                <div class="mb-2 flex cursor-pointer items-center justify-start gap-2">
+                    <mat-checkbox
+                        [checked]="isGroupSelected(group)"
+                        (click)="$event.stopPropagation(); toggleGroupSelection(group)"
+                    >
+                        <span class="font-semibold text-gray-700">{{ group.name }}</span>
+                    </mat-checkbox>
+                </div>
+
+                <!-- Group options -->
+                <div class="flex flex-col items-start justify-center pl-4">
+                    @for (option of group.options; track $index) {
+                        <mat-checkbox
+                            [checked]="isOptionSelected(option.value)"
+                            (click)="$event.stopPropagation(); toggleOption(option)"
+                            class="mb-2"
+                        >
+                            {{ option.label }}
+                        </mat-checkbox>
+                    }
+                </div>
+            </div>
+        }
+    </mat-menu>
+</div>

@@ -1,0 +1,122 @@
+<div>
+    <!-- header -->
+    <div class="flex flex-row items-center justify-between pb-6">
+        <p class="text-4xl font-extrabold tracking-tight">{{ 'notifications.label' | translate }}</p>
+
+        <!-- mark as read -->
+        @if (([dataSource.data] | callback: getUnreadNotifications) > 0) {
+            <button
+                mat-icon-button
+                [matTooltip]="'notifications.mark_all_as_read' | translate"
+                [disabled]="loading"
+                (click)="markAsRead()"
+            >
+                <mat-icon
+                    class="text-hint hover:text-primary hover:dark:text-primary-500"
+                    [svgIcon]="'mat_outline:checklist'"
+                ></mat-icon>
+            </button>
+        }
+    </div>
+
+    <!-- content -->
+    <div class="flex flex-col gap-4">
+        @for (item of dataSourceObservable | async; track item.id) {
+            <div
+                class="flex flex-row items-center justify-between gap-4 rounded-2xl border border-slate-300 p-4 dark:border-slate-600"
+            >
+                <div class="flex flex-row items-center gap-4">
+                    <!-- avatar -->
+                    <invian-media-file
+                        class="flex h-10 w-10 overflow-hidden"
+                        [path]="item.notification.data.user.avatar_url"
+                        [maximizable]="true"
+                        [type]="'image'"
+                        [size]="'xs'"
+                        [rounded]="true"
+                        [mode]="'avatar'"
+                    >
+                    </invian-media-file>
+
+                    <!-- text -->
+                    <div class="flex flex-col items-start gap-1">
+                        <p class="flex flex-row gap-1">
+                            <!-- user -->
+                            <span class="font-semibold">
+                                {{ item.notification.data.user.name + ' ' + item.notification.data.user.lastname }}
+                            </span>
+
+                            <span>{{ 'notifications.requests.has_a' | translate }}</span>
+
+                            <button
+                                class="font-semibold text-primary-500 hover:underline"
+                                [matTooltip]="'go_to' | translate: { value: ('request.label' | translate) }"
+                                (click)="goToRequest(item)"
+                            >
+                                {{ 'request.label' | translate | lowercase }}
+                            </button>
+
+                            <span>{{ 'notifications.requests.approved' | translate }},</span>
+
+                            <span>{{ 'notifications.requests.affecting' | translate }}</span>
+
+                            <!-- faces -->
+                            @if (item.notification.data.affected_units_faces_ids.length > 0) {
+                                <button
+                                    class="font-semibold text-primary-500 hover:underline"
+                                    [matTooltip]="'requests.see_affected_faces' | translate"
+                                    (click)="seeAffectedFaces(item)"
+                                >
+                                    {{ item.notification.data.affected_units_faces_ids.length }}
+                                    {{ 'faces.label' | translate }}
+                                </button>
+                            }
+
+                            <span>{{ 'notifications.requests.of_your_request' | translate }}.</span>
+                        </p>
+
+                        <p class="text-secondary" [matTooltip]="item.notification.generated_at | dates: 'DATETIME_06'">
+                            {{ item.notification.generated_at | timeAgo }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- mark as read -->
+                <div class="flex place-items-center gap-4">
+                    @if (!item.read_at) {
+                        <div class="block h-3 w-3 rounded-full bg-primary-500"></div>
+                    }
+
+                    <button
+                        mat-icon-button
+                        [matTooltip]="
+                            (item.read_at ? 'notifications.mark_as_unread' : 'notifications.mark_as_read') | translate
+                        "
+                        [disabled]="loading"
+                        (click)="markAsRead(item)"
+                    >
+                        <mat-icon
+                            class="text-hint hover:text-primary hover:dark:text-primary-500"
+                            [svgIcon]="item.read_at ? 'heroicons_outline:bell-slash' : 'heroicons_outline:bell'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- no data -->
+        @if (!loading && dataSource.data.length === 0) {
+            <div class="flex w-full flex-row items-center justify-center">
+                <mat-icon [svgIcon]="'heroicons_outline:magnifying-glass-circle'"></mat-icon>
+                <p class="ml-1 text-sm font-bold text-slate-400">{{ 'no_data_available' | translate }}</p>
+            </div>
+        }
+
+        <mat-paginator
+            showFirstLastButtons
+            [length]="dataSource.data.length"
+            [pageSize]="pageSizeService.getPageSize() | async"
+            [pageSizeOptions]="pageSizeService.getPageSizeOptions()"
+        ></mat-paginator>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="flex w-full flex-col">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold">{{ 'description.input' | translate }}</h2>
+        <button mat-icon-button (click)="onCancel()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-col space-y-4 py-4">
+        <mat-form-field class="w-full">
+            <mat-label>{{ 'description.label' | translate }}</mat-label>
+            <textarea
+                matInput
+                [formControl]="descriptionControl"
+                [rows]="2"
+                [placeholder]="'description.input' | translate"
+            ></textarea>
+            @if (descriptionControl.hasError('required')) {
+                <mat-error>
+                    {{ 'required_field' | translate }}
+                </mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-end gap-2">
+        <button mat-button (click)="onCancel()">
+            {{ 'cancel.label' | translate }}
+        </button>
+        <button mat-flat-button color="primary" (click)="onConfirm()" [disabled]="descriptionControl.invalid">
+            {{ 'accept.label' | translate }}
+        </button>
+    </div>
+</div>

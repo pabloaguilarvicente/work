@@ -1,0 +1,149 @@
+<!-- Action buttons -->
+<div class="mb-5 flex w-full flex-row items-center justify-end gap-4">
+    @if (requestSettings.editable.reports) {
+        <button mat-flat-button [color]="'primary'" class="min-w-32 px-7" (click)="openDialogToAddFiles()">
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+            <span class="ml-2 mr-1">{{ 'add' | translate }}</span>
+        </button>
+    }
+</div>
+
+@if (request.id) {
+    <div class="bg-card flex flex-1 flex-col">
+        <invian-table
+            [selectable]="false"
+            [columns]="columns"
+            [sort]="sort"
+            [serviceParams]="serviceParams"
+            [customColumns]="customColumns"
+            (totalChange)="onTotalChange($event)"
+        ></invian-table>
+    </div>
+}
+
+<div class="mt-4 flex w-full flex-row items-center justify-end gap-4">
+    <!-- Creation Mode -->
+    @if (requestSettings.mode === 'create') {
+        <button mat-stroked-button [color]="'primary'" matStepperPrevious (click)="stepperService.back('reports')">
+            {{ 'back.label' | translate }}
+        </button>
+        <button mat-flat-button [color]="'primary'" matStepperNext (click)="stepperService.next('reports')">
+            {{ 'finish.label' | translate }}
+        </button>
+    }
+</div>
+
+<ng-template #customColumns let-column="column" let-row="row">
+    @if (column === 'type') {
+        <a [matTooltip]="row.size === '' ? '' : (row.size | fileSizes)" class="m-2 flex h-10 w-10 cursor-pointer p-4">
+            <div class="aspect-[9/6]">
+                <div class="flex h-full items-center justify-center">
+                    <!-- Icons -->
+                    <div class="relative">
+                        <mat-icon
+                            class="text-hint opacity-50 icon-size-8"
+                            [svgIcon]="'heroicons_solid:document'"
+                        ></mat-icon>
+                        <div
+                            class="absolute bottom-0 left-0 rounded px-0.5 text-xs font-bold leading-3 text-white"
+                            [ngClass]="row.type | fileDecoration: 'bg'"
+                        >
+                            {{ row.type.toUpperCase() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    }
+
+    @if (column === 'size') {
+        <span>{{ row.size | fileSizes }}</span>
+    }
+
+    <!-- privacity -->
+    @if (column === 'privacity') {
+        @switch ([row] | callback: getStatus) {
+            @case ('private') {
+                <span
+                    [matTooltip]="'report.only_available_to_editor' | translate"
+                    class="truncate rounded-full bg-info-50 px-3 py-1 text-center text-sm font-bold text-info-600 dark:bg-info-950 dark:text-info-500"
+                >
+                    {{ 'report.private' | translate }}
+                </span>
+            }
+            @case ('public') {
+                <span
+                    [matTooltip]="'report.available_to_advisor' | translate"
+                    class="truncate rounded-full bg-success-50 px-3 py-1 text-center text-sm font-bold text-success-600 dark:bg-success-950 dark:text-success-500"
+                >
+                    {{ 'report.public' | translate }}
+                </span>
+            }
+            @case ('error') {
+                <span
+                    [matTooltip]="'report.report_not_created' | translate"
+                    class="truncate rounded-full bg-error-50 px-3 py-1 text-center text-sm font-bold text-error-600 dark:bg-error-950 dark:text-error-500"
+                >
+                    {{ 'alert.error' | translate }}
+                </span>
+            }
+            @case ('pending') {
+                <span
+                    [matTooltip]="'report.pending' | translate"
+                    class="rounded-full bg-gray-50 px-3 py-1 text-center text-sm font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-500"
+                >
+                    {{ 'report.pending' | translate }}
+                </span>
+            }
+        }
+    }
+
+    @if (column === 'options') {
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+            <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:ellipsis-vertical'"></mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            @if (row.status !== 'pending' && requestSettings.editable.reports) {
+                <!-- publish -->
+                @if (!row.is_published) {
+                    <button mat-menu-item (click)="onPublish(row.id, true)">
+                        <mat-icon [svgIcon]="'heroicons_outline:eye'"></mat-icon>
+                        <span>{{ 'report.publish.label' | translate }}</span>
+                    </button>
+                }
+
+                <!-- unpublish -->
+                @if (row.is_published) {
+                    <button mat-menu-item (click)="onPublish(row.id, false)">
+                        <mat-icon [svgIcon]="'heroicons_outline:eye-slash'"></mat-icon>
+                        <span>{{ 'report.unpublish.label' | translate }}</span>
+                    </button>
+                }
+            }
+
+            <button mat-menu-item (click)="copyToClipboard(row)">
+                <mat-icon class="icon-size-5" [svgIcon]="'mat_outline:file_copy'"></mat-icon>
+                <span>{{ 'copy_to_clipboard.label' | translate }}</span>
+            </button>
+
+            @if (request.status === 'pending' && requestSettings.editable.reports) {
+                <button mat-menu-item (click)="openDialogToAddFiles(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                    <span>{{ 'edit.label' | translate }}</span>
+                </button>
+            }
+
+            <button mat-menu-item (click)="openFile(row)">
+                <mat-icon [svgIcon]="'heroicons_outline:arrow-down-tray'"></mat-icon>
+                <span>{{ 'toolbar.download' | translate }}</span>
+            </button>
+
+            @if (request.status === 'pending' && requestSettings.editable.reports) {
+                <button mat-menu-item (click)="deleteReport(row)">
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+                    <span>{{ 'delete.label' | translate }}</span>
+                </button>
+            }
+        </mat-menu>
+    }
+</ng-template>

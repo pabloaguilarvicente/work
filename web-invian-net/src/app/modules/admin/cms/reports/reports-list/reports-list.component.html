@@ -1,0 +1,66 @@
+<div class="bg-card absolute inset-0 flex flex-auto flex-col dark:bg-transparent">
+    <!-- Navigation -->
+    <invian-bread-crumb [items]="['CSM']"> </invian-bread-crumb>
+
+    <!-- Header -->
+    <div
+        class="flex min-h-24 flex-col justify-center gap-4 overflow-hidden border-b px-6 pb-8 pt-3 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pt-0"
+    >
+        <!-- Title -->
+        <div class="flex flex-col">
+            <div class="flex-1 flex-row text-4xl font-extrabold tracking-tight sm:whitespace-nowrap">
+                {{ 'reports.label' | translate }}
+                <button [matTooltip]="'more_information.label' | translate" mat-icon-button class="ml-2">
+                    <mat-icon [svgIcon]="'error_outline'"></mat-icon>
+                </button>
+            </div>
+            <div class="text-secondary ml-0.5 font-medium">
+                {{ resultsLength | numbers }} {{ 'files.label' | translate | lowercase }}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <!-- Search -->
+            <invian-search-option-menu [type]="'field'" (search)="onSearch($event)"></invian-search-option-menu>
+
+            <!-- Export -->
+            <div [matTooltip]="!filters?.campaign ? ('campaign.select' | translate) : ''">
+                <button
+                    mat-flat-button
+                    class="flex flex-row items-center justify-center gap-2"
+                    [ngClass]="{
+                        'bg-slate-800 text-slate-100 dark:bg-slate-700 dark:text-slate-300':
+                            filters?.campaign && !exportLoading,
+                    }"
+                    [disabled]="!filters?.campaign || exportLoading"
+                    (click)="generateReport()"
+                >
+                    @if (!exportLoading) {
+                        <mat-icon class="icon-size-6" [svgIcon]="'heroicons_outline:arrow-up-on-square'"></mat-icon>
+                    }
+                    @if (!exportLoading) {
+                        <span class="ml-2 mr-1">{{ 'export.label' | translate }}</span>
+                    }
+                    @if (exportLoading) {
+                        <mat-spinner mode="indeterminate" diameter="24"></mat-spinner>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Body -->
+    <div class="flex flex-auto flex-col">
+        <div class="flex justify-end gap-4 bg-slate-100 px-6 py-3 dark:bg-slate-900">
+            <!-- filters -->
+            <app-reports-filters (selectionChange)="onSelectionChange($event)"></app-reports-filters>
+        </div>
+
+        <app-faces-table
+            [searchText]="searchText"
+            [filters]="filters"
+            (totalChange)="resultsLength = $event"
+        ></app-faces-table>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+<div class="flex flex-row gap-3">
+    <!-- forms  -->
+    <invian-form-select-field
+        class="w-full"
+        [selectControl]="flowFormControl"
+        [label]="'forms.label'"
+        [placeholder]="'forms.select'"
+        [cleanable]="true"
+        [searchable]="true"
+        [fieldConfig]="flowsConfig.fieldConfig"
+        [serviceParams]="flowsConfig.serviceParams"
+        [lazy]="true"
+    ></invian-form-select-field>
+
+    <!-- button -->
+    <button
+        mat-icon-button
+        class="m-auto"
+        type="button"
+        [matTooltip]="'add' | translate"
+        [disabled]="!flowFormControl.value || loading"
+        (click)="addFlow()"
+    >
+        @if (!loading) {
+            <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+        } @else {
+            <mat-spinner [mode]="'indeterminate'" [diameter]="24"></mat-spinner>
+        }
+    </button>
+</div>
+
+<div class="flex flex-auto flex-col overflow-auto sm:overflow-y-auto">
+    <invian-table
+        [columns]="columns"
+        [sort]="sort"
+        [dataSource]="dataSource"
+        [customColumns]="customColumns"
+        [selectable]="false"
+        (totalChange)="resultsLength = $event"
+        (sortChange)="getSort($event)"
+        (deleteChange)="deleteItem($event)"
+    ></invian-table>
+
+    <!-- customColumns -->
+    <ng-template #customColumns let-column="column" let-row="row">
+        <!-- name -->
+        @if (column === 'form.name') {
+            <a
+                class="cursor-pointer font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                [routerLink]="['/apps/nucleooh_v2/settings/general/forms/details', row.form.id]"
+                (click)="$event.stopPropagation()"
+            >
+                {{ row.form.name }}
+            </a>
+        }
+    </ng-template>
+</div>

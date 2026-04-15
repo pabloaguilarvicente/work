@@ -1,0 +1,370 @@
+<div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+    <!-- Panel header -->
+    <div class="flex items-center">
+        <!-- Drawer toggle -->
+        <button class="-ml-2 lg:hidden" mat-icon-button (click)="toggleDrawer()">
+            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+        </button>
+
+        <!-- Panel title -->
+        <div class="ml-2 text-3xl font-bold leading-none tracking-tight lg:ml-0">
+            {{ 'settings.label' | translate }}
+        </div>
+    </div>
+
+    <!-- Load settings panel -->
+    <div class="mt-8 w-full max-w-3xl">
+        <!-- Form -->
+        <form [formGroup]="formGroup">
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'sales_executives.label' | translate }}</div>
+                <div class="text-secondary">{{ 'sales_executives.for_campaign' | translate }}</div>
+            </div>
+
+            <div class="mt-8 grid sm:grid-cols-2">
+                <!-- categories -->
+                <mat-form-field [floatLabel]="'always'">
+                    <mat-label>{{ 'categories.label' | translate }}</mat-label>
+                    <mat-select
+                        [formControlName]="'campaigns_categories_responsables_id'"
+                        [placeholder]="'categories.select' | translate"
+                    >
+                        @for (category of categories; track $index) {
+                            <mat-option [value]="category.id">
+                                {{ category.name | translate }}
+                            </mat-option>
+                        }
+                    </mat-select>
+                    @if (formControls['campaigns_categories_responsables_id'].hasError('required')) {
+                        <mat-error>
+                            {{ 'required_field' | translate }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <!-- Section -->
+            <div class="w-full">
+                <div class="text-xl">{{ 'default_settings.label' | translate }}</div>
+                <div class="text-secondary">
+                    {{ 'default_settings.description' | translate }}
+                </div>
+            </div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-8 sm:grid-cols-2">
+                <!-- Arts -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'art.label' | translate"
+                        [selectControl]="formGroup.controls['default_arts_id']"
+                        [placeholder]="'art.select'"
+                        [searchable]="true"
+                        [fieldConfig]="artsSelectorConfig.fieldConfig"
+                        [serviceParams]="artsSelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                    <div class="text-hint text-md font-normal">
+                        {{ 'art.default' | translate }}
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'instruction.label' | translate"
+                        [selectControl]="formGroup.controls['default_instructions_id']"
+                        [placeholder]="'instruction.select'"
+                        [searchable]="true"
+                        [fieldConfig]="instructionsSelectorConfig.fieldConfig"
+                        [serviceParams]="instructionsSelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                    <div class="text-hint text-md font-normal">
+                        {{ 'instruction.default.detail' | translate }}
+                    </div>
+                </div>
+
+                <!-- Distribution type -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'distribution_type.label' | translate"
+                        [selectControl]="formGroup.controls['default_distribution_types_id']"
+                        [placeholder]="'distribution_type.select'"
+                        [searchable]="true"
+                        [fieldConfig]="distributionTypeSelectorConfig.fieldConfig"
+                        [serviceParams]="distributionTypeSelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                    <div class="text-hint text-md font-normal">
+                        {{ 'distribution_type.default_detail' | translate }}
+                    </div>
+                </div>
+
+                <!-- Incidence Category -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'incidence_category.label' | translate"
+                        [selectControl]="formGroup.controls['default_incidences_categories_id']"
+                        [placeholder]="'incidence_category.select'"
+                        [searchable]="true"
+                        [fieldConfig]="incidenceCategorySelectorConfig.fieldConfig"
+                        [serviceParams]="incidenceCategorySelectorConfig.serviceParams"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                    <div class="text-hint text-md font-normal">
+                        {{ 'incidence_category.default' | translate }}
+                    </div>
+                </div>
+
+                <!-- Date formats -->
+                <div>
+                    <mat-form-field [floatLabel]="'always'" class="w-full">
+                        <mat-label>{{ 'date_format.label' | translate }}</mat-label>
+                        <mat-select [formControlName]="'date_format'" [placeholder]="'date_format.select' | translate">
+                            @for (format of dateFormats; track $index) {
+                                <mat-option [value]="format">
+                                    {{ format }}
+                                </mat-option>
+                            }
+                        </mat-select>
+                        @if (formControls['date_format'].hasError('required')) {
+                            <mat-error>
+                                {{ 'required_field' | translate }}
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                    @if (formControls['date_format'].value) {
+                        <div class="text-hint text-md font-normal">
+                            {{ 'date_format.visualization' | translate }}:
+                            {{ currentDate | dates: formControls['date_format'].value }}
+                        </div>
+                    }
+                </div>
+
+                <!-- required_advertiser_tin -->
+                <div class="col-span-full">
+                    <mat-slide-toggle [formControlName]="'required_advertiser_tin'" [color]="'primary'">
+                        <div class="ml-4">
+                            <div class="font-medium leading-6">
+                                {{ 'advertiser.required_tin.label' | translate }}
+                            </div>
+                            <div class="text-secondary text-md">
+                                {{ 'advertiser.required_tin.description' | translate }}
+                            </div>
+                        </div>
+                    </mat-slide-toggle>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <div [formGroupName]="'quality_art'" class="flex w-full flex-col">
+                <!-- Section -->
+                <div class="w-full">
+                    <div class="text-xl">{{ 'quality_art.label' | translate }}</div>
+                    <div class="text-secondary">{{ 'quality_art.description' | translate }}</div>
+                </div>
+
+                <!-- desktop -->
+                <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+                    <div class="text-secondary mb-2 text-xl font-semibold">
+                        {{ 'desktop.label' | translate }}
+                    </div>
+
+                    <div [formGroupName]="'desktop'" class="flex flex-row flex-wrap justify-between gap-6">
+                        <!-- image  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.desktop.image')"
+                            [label]="'quality.image'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+
+                        <!-- video  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.desktop.video')"
+                            [label]="'quality.video'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+                    </div>
+                </div>
+
+                <!-- mobile -->
+                <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+                    <div class="text-secondary mb-2 text-xl font-semibold">
+                        {{ 'mobile.label' | translate }}
+                    </div>
+
+                    <div [formGroupName]="'mobile'" class="flex flex-row flex-wrap justify-between gap-6">
+                        <!-- image  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.mobile.image')"
+                            [label]="'quality.image'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+
+                        <!-- video  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.mobile.video')"
+                            [label]="'quality.video'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+                    </div>
+                </div>
+
+                <!-- web -->
+                <div class="bg-card mt-8 flex w-full flex-col gap-x-3 rounded-2xl px-6 py-4 shadow">
+                    <div class="text-secondary mb-2 text-xl font-semibold">
+                        {{ 'web.label' | translate }}
+                    </div>
+
+                    <div [formGroupName]="'web'" class="flex flex-row flex-wrap justify-between gap-6">
+                        <!-- image  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.web.image')"
+                            [label]="'quality.image'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+
+                        <!-- video  -->
+                        <invian-form-select-field
+                            class="flex min-w-72 flex-1 flex-row flex-wrap items-center justify-between"
+                            [selectControl]="formGroup.get('quality_art.web.video')"
+                            [label]="'quality.video'"
+                            [placeholder]="'quality.select' | translate"
+                            [fieldConfig]="qualityTypes.fieldConfig"
+                            [dataSource]="qualityTypes.dataSource"
+                        ></invian-form-select-field>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="my-10 border-t"></div>
+
+            <div class="mt-8 grid w-full gap-x-6 gap-y-8 sm:grid-cols-2">
+                <!-- currencies -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'currency.label' | translate"
+                        [selectControl]="formGroup.controls['currencies_id']"
+                        [placeholder]="'currency.select'"
+                        [hint]="'requires_contacting_support_change'"
+                        [fieldConfig]="currenciesSelectorConfig.fieldConfig"
+                        [serviceParams]="currenciesSelectorConfig.serviceParams"
+                        [dataSource]="currenciesSelectorConfig.dataSource"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                </div>
+
+                <!-- languages -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'language.label' | translate"
+                        [selectControl]="formGroup.controls['languages_id']"
+                        [placeholder]="'language.select'"
+                        [hint]="'requires_contacting_support_change'"
+                        [fieldConfig]="languagesSelectorConfig.fieldConfig"
+                        [serviceParams]="languagesSelectorConfig.serviceParams"
+                        [dataSource]="languagesSelectorConfig.dataSource"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                </div>
+
+                <!-- timezones -->
+                <div>
+                    <invian-form-select-field
+                        [label]="'timezone.label' | translate"
+                        [selectControl]="formGroup.controls['timezones_id']"
+                        [placeholder]="'timezone.select'"
+                        [hint]="'requires_contacting_support_change'"
+                        [fieldConfig]="timezonesSelectorConfig.fieldConfig"
+                        [serviceParams]="timezonesSelectorConfig.serviceParams"
+                        [dataSource]="timezonesSelectorConfig.dataSource"
+                        [lazy]="true"
+                    >
+                    </invian-form-select-field>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="mb-10 mt-11 border-t"></div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end">
+                @switch (pageView) {
+                    @case ('reader') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            (click)="
+                                pageView = 'editor';
+                                formGroup.enable();
+                                formControls['currencies_id'].disable();
+                                formControls['languages_id'].disable();
+                                formControls['timezones_id'].disable()
+                            "
+                        >
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:pencil-square'"></mat-icon>
+                            <p class="ml-2">{{ 'edit.label' | translate }}</p>
+                        </button>
+                    }
+                    @case ('editor') {
+                        <button
+                            mat-stroked-button
+                            type="button"
+                            [disabled]="formGroup.disabled"
+                            (click)="
+                                pageView = 'reader';
+                                formGroup.disable();
+                                formGroup.dirty ? [getClientSettings(), formGroup.markAsPristine()] : null
+                            "
+                        >
+                            {{ 'cancel.label' | translate }}
+                        </button>
+
+                        <button
+                            mat-flat-button
+                            type="button"
+                            [color]="'primary'"
+                            class="ml-4"
+                            [disabled]="!formGroup.dirty || formGroup.disabled || formGroup.invalid"
+                            (click)="submit()"
+                        >
+                            @if (!formGroup.disabled) {
+                                <p>{{ 'save.label' | translate }}</p>
+                            } @else {
+                                <mat-progress-spinner [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>

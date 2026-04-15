@@ -1,0 +1,38 @@
+<button
+    [disabled]="disabled()"
+    [matTooltip]="tooltip()"
+    mat-stroked-button
+    [color]="'primary'"
+    [matMenuTriggerFor]="menu"
+    class="min-w-10 rounded-l-none p-0"
+>
+    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:calendar'"></mat-icon>
+</button>
+
+<mat-menu #menu="matMenu" class="min-w-72">
+    <mat-calendar
+        [selected]="selectedDate"
+        (click)="$event.stopPropagation()"
+        (selectedChange)="onDateSelection($event)"
+        [dateClass]="dateClass"
+        [minDate]="min()"
+        [maxDate]="customMaxDate() || max()"
+    ></mat-calendar>
+    <div class="flex w-full items-center">
+        <!-- Delete button -->
+        @if (clearable() && (startControl()?.value || endControl()?.value)) {
+            <button class="flex flex-row" mat-icon-button (click)="deleteRangeDate()">
+                <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:trash'"></mat-icon>
+            </button>
+        }
+
+        <div class="flex flex-1 flex-row justify-end gap-1">
+            <button mat-stroked-button (click)="cancel()">
+                {{ 'cancel.label' | translate }}
+            </button>
+            <button mat-flat-button [color]="'primary'" (click)="save()">
+                {{ 'accept.label' | translate }}
+            </button>
+        </div>
+    </div>
+</mat-menu>

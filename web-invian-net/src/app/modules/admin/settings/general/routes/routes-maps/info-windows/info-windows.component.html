@@ -1,0 +1,136 @@
+<ng-template #template let-marker="templateData">
+    <!-- faces -->
+    @if (marker.item.type === 'faces') {
+        <!--itemFaceTypeUnit-->
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="custom-mat-tab w-[350px]">
+            @for (routeFace of marker.item.routeFaces; track routeFace.id) {
+                <mat-tab>
+                    <!-- position -->
+                    <ng-template mat-tab-label class="border-b">
+                        <span
+                            class="rounded-full bg-primary-500 px-2 py-1 text-sm font-bold text-white"
+                            [matTooltip]="'position.label' | translate"
+                        >
+                            #{{ routeFace.position }}
+                        </span>
+
+                        <span class="ml-1">{{ routeFace.type_face.name }}</span>
+                    </ng-template>
+
+                    <div class="flex flex-row">
+                        <!-- image_url -->
+                        <div class="flex flex-col items-center justify-center">
+                            <invian-media-file
+                                class="h-[84px] w-[84px] bg-gray-200"
+                                [path]="routeFace?.face?.image_url"
+                                [maximizable]="true"
+                                [type]="'image'"
+                                [mode]="'contain'"
+                                [size]="'l'"
+                            >
+                            </invian-media-file>
+                        </div>
+
+                        <!-- face info -->
+                        <div class="ml-4 flex flex-col justify-start gap-2">
+                            <!-- name -->
+                            <div class="flex flex-row gap-x-2">
+                                <label class="text-hint text-left" for="">{{ 'unit.label' | translate }}:</label>
+                                <div class="font-bold text-primary">{{ routeFace.unit.name }}</div>
+                            </div>
+
+                            <!-- face_type -->
+                            <div class="flex flex-row gap-x-2">
+                                <label class="text-hint text-left" for="">{{ 'face_type.label' | translate }}:</label>
+                                <div class="font-bold text-primary">{{ routeFace.type_face?.name }}</div>
+                            </div>
+
+                            <!-- unit_type -->
+                            <div class="flex flex-row gap-x-2">
+                                <label class="text-hint text-left" for="">{{ 'unit_type.label' | translate }}:</label>
+                                <div class="font-bold text-primary">{{ routeFace.type_unit.name }}</div>
+                            </div>
+
+                            <!-- city -->
+                            <div class="flex flex-row gap-x-2">
+                                <label class="text-hint text-left" for="">{{ 'city.label' | translate }}:</label>
+                                <div class="font-bold text-primary">{{ routeFace.city.name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+            }
+        </mat-tab-group>
+
+        <!-- street view -->
+        <div class="flex w-full flex-row justify-start">
+            <div
+                class="flex cursor-pointer flex-row items-center gap-1"
+                aria-hidden="true"
+                (click)="openStreetView(marker)"
+            >
+                <mat-icon class="icon-size-6" color="primary" [svgIcon]="'mat_outline:directions'"></mat-icon>
+                <h2 class="font-semibold text-primary hover:underline">Street View</h2>
+            </div>
+        </div>
+    } @else {
+        <!--isOnlyUnit-->
+        <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="custom-mat-tab w-[350px]">
+            <mat-tab>
+                <!-- position -->
+                <ng-template mat-tab-label class="border-b">
+                    <span
+                        class="rounded-full bg-primary-500 px-2 py-1 text-sm font-bold text-white"
+                        [matTooltip]="'position.label' | translate"
+                    >
+                        #{{ marker.item.routeUnit.position }}
+                    </span>
+
+                    <span class="ml-1">{{ marker.item.routeUnit.unit.name }}</span>
+                </ng-template>
+
+                <div class="flex flex-row">
+                    <div class="ml-6 flex flex-col justify-center gap-2">
+                        <!-- name -->
+                        <div class="flex flex-row gap-x-2">
+                            <label class="text-hint text-left" for="">{{ 'unit.label' | translate }}:</label>
+                            <div class="font-bold text-primary">{{ marker.item.routeUnit.unit.name }}</div>
+                        </div>
+
+                        <!-- unit_type -->
+                        <div class="flex flex-row gap-x-2">
+                            <label class="text-hint text-left" for="">{{ 'unit_type.label' | translate }}:</label>
+                            <div class="font-bold text-primary">{{ marker.item.routeUnit.unit.type.name }}</div>
+                        </div>
+
+                        <!-- element_type -->
+                        <div class="flex flex-row gap-x-2">
+                            <label class="text-hint text-left" for="">{{ 'element_type.label' | translate }}:</label>
+                            <div class="font-bold text-primary">
+                                {{ marker.item.routeUnit.unit.type_element + '.label' | translate }}
+                            </div>
+                        </div>
+
+                        <!-- city -->
+                        <div class="flex flex-row gap-x-2">
+                            <label class="text-hint text-left" for="">{{ 'city.label' | translate }}:</label>
+                            <div class="font-bold text-primary">{{ marker.item.routeUnit.unit.city.name }}</div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+
+        <!-- street view -->
+        <div class="mt-4 flex w-full flex-row justify-start">
+            <div
+                class="flex cursor-pointer flex-row items-center gap-1"
+                aria-hidden="true"
+                (click)="openStreetView(marker)"
+            >
+                <mat-icon class="icon-size-6" color="primary" [svgIcon]="'mat_outline:directions'"></mat-icon>
+                <h2 class="font-semibold text-primary hover:underline">Street View</h2>
+            </div>
+        </div>
+    }
+</ng-template>
